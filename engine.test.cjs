@@ -155,7 +155,7 @@ test('Charge across a ledge: roll distance before climb, no free reroll',()=>{
  s.terrain=[{kind:'platform',x:9,y:3,w:6,h:5,z:3,opaque:true}];
  dispatch(s,{...charge,method:'risk'});resolve(s,6);
  assert.equal(s.pending.kind,'climb');assert.throws(()=>dispatch(s,{type:'cancelRoll',key:s.pending.key}));
- resolve(s,4);assert.equal(s.models[0].z,3);dispatch(s,fight);
+ resolve(s,4);assert.equal(s.models[0].z,3);confirmLanding(s);dispatch(s,fight);
 });
 test('Move pauses at ledge, checks actor and remaining allowance, then waits for a fresh destination',()=>{
  const send=ledge(6,0);
@@ -238,12 +238,18 @@ test('A charge into existing melee ends by target, outside the other enemy bubbl
  const s=duel(5);s.models.push(unit('c',9.5,5));
  dispatch(s,charge);resolve(s);assert.deepEqual(E.engagedWith(s.models[0],s).map(x=>x.id),['b']);
 });
+function confirmLanding(s){
+ assert.equal(s.pending.stage,'landing');
+ const {x,y}=s.models.find(m=>m.id===s.pending.id);
+ dispatch(s,{type:'placeCharge',key:s.pending.key,x,y});
+}
 test('Wall contact permits descent, dive lands in melee on both outcomes with sustained bonus',()=>{
  for(const gap of [0,2])for(const face of [1,4]){
    const s=duel(gap);s.cap=1000;s.models[0].z=3;
    s.terrain=[{x:0,y:0,w:2.5,h:10,z:3,kind:'platform',opaque:true}];
    dispatch(s,charge);resolve(s);
    if(gap){assert.equal(s.pending.kind,'dive');resolve(s,face);}
+   confirmLanding(s);
    assert.equal(s.pending,null);assert.equal(E.engagedWith(s.models[0],s).length,1);
    assert.ok(E.valid(s.models[0],s.models[0],s));
    if(gap&&face===1){assert.equal(s.models[0].status,'Down');assert.equal(s.active,null);}
@@ -500,4 +506,46 @@ test('Planned climb retains unspent distance, checks Blood, and cannot bypass th
  resolve(s,5);approx(u.x,16);approx(u.y,20);assert.equal(u.z,3);
  approx(s.resume.remaining,plan.plan.remaining);
  assert.ok(s.resume.remaining>1);
+});
+
+test('Crown corner: Doom lands clear of the corner, can choose a custom spot and undo the whole charge',()=>{
+ const r=ridgeRoom.newRoom(true),s=r.state;
+ s.deploy=null;s.active='b1';
+ s.models=['b1','a4'].map((id,i)=>({...s.reserve.find(m=>m.id===id),x:i?13.37:14.63,y:i?12.65:12.64,z:i?0:3}));
+ const send=c=>ridgeRoom.applyCommand(r,{actor:'B',...c},rng(4));
+ const die=send({type:'charge',id:'b1',target:'a4'}).pending;
+ const dive=send({type:'resolveRoll',key:die.key}).pending;
+ assert.equal(dive.kind,'dive');
+ const after=send({type:'resolveRoll',key:dive.key}),[a,b]=after.models;
+ assert.equal(a.z,0);assert.ok(E.landingLegal(a,b,a,after));assert.equal(after.pending.stage,'landing');
+ assert.throws(()=>send({type:'fight',id:a.id,target:b.id}));
+ const place={type:'placeCharge',key:after.pending.key,x:12.07,y:13.1,z:3};
+ assert.throws(()=>send({...place,actor:'A'}),/Waiting/);
+ assert.throws(()=>send({...place,key:'old'}),/matching/);
+ for(const [x,y] of [[15,13],[13.37,12.65],[11,13],[15.03,11.35],[13.8,14]])
+   assert.throws(()=>send({...place,x,y}),/open space/);
+ const done=send(place);assert.equal(done.pending,null);
+ const [doom,foe]=done.models;
+ approx(doom.x,place.x);approx(doom.y,place.y);assert.equal(doom.z,0);
+ assert.equal(E.combat(doom,foe,done).fight,'');assert.equal(doom.dive,true);assert.equal(done.undoDepth,1);
+ const undo=send({type:'requestUndo',actor:'shared',confirm:true});
+ assert.equal(undo.models[0].z,3);assert.equal(undo.pending,null);assert.deepEqual(undo.models[0].spent,[]);
+});
+test('Landing uses edge-to-edge reach and excludes other enemies and occupied bases',()=>{
+ const s=duel(2),[a,b]=s.models;
+ const q={x:b.x,y:b.y+2};
+ assert.ok(E.landingLegal(a,b,q,s));
+ assert.ok(!E.landingLegal(a,b,{...q,y:q.y+.01},s));
+ s.models.push(unit('c',q.x+1.5,q.y));assert.ok(!E.landingLegal(a,b,q,s));
+ Object.assign(s.models.at(-1),{side:'A',x:q.x});assert.ok(!E.landingLegal(a,b,q,s));
+});
+test('Failed charge climb stays below without placement, a successful safe ascent allows placement',()=>{
+ for(const method of ['risk','safe']){
+   const s=duel(4);s.cap=1000;s.models[1].z=3;
+   s.terrain=[{kind:'platform',x:6,y:3,w:6,h:5,z:3,opaque:true}];
+   dispatch(s,{...charge,method});resolve(s,6);
+   if(method==='risk'){
+     resolve(s,1);assert.equal(s.pending,null);assert.equal(s.active,null);assert.equal(s.models[0].z,0);
+   }else{confirmLanding(s);assert.equal(s.models[0].z,3);}
+ }
 });

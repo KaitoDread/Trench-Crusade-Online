@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Trench Tabletop — v0.11</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Trench Tabletop — v0.12</title>
 <style>
 :root{color-scheme:dark;--bg:#171916;--panel:#222620;--border:#434a40;--ink:#eee9da;--muted:#a9afa0;--accent:#d9bc79;--green:#9bd2a3;--red:#e29a8b}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px system-ui,sans-serif}header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 22px;border-bottom:1px solid var(--border);flex-wrap:wrap}h1{font:600 25px Georgia,serif;margin:0;letter-spacing:.035em}small,.muted{color:var(--muted)}.tag{font-size:10px;letter-spacing:.13em;color:var(--accent)}main{max-width:1700px;margin:auto;display:grid;grid-template-columns:210px minmax(340px,1fr) 320px;gap:12px;padding:12px;align-items:start}.panel{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:13px;min-width:0}.panel h2,.eyebrow{font-size:11px;color:var(--accent);text-transform:uppercase;letter-spacing:.13em;margin:0 0 9px}.panel h3{font-size:13px;margin:12px 0 6px}button,input,select{font:inherit;color:var(--ink);background:#30372e;border:1px solid #555e4e;border-radius:6px;padding:8px}button{cursor:pointer;transition:border-color .15s}button:hover{border-color:var(--accent)}button:disabled{opacity:.43;cursor:default}button.primary{background:var(--accent);color:#171b15;border-color:var(--accent);font-weight:700}button.on{border-color:var(--accent)}input,select{min-width:0;width:100%}input[type=checkbox]{width:auto}button.danger{color:var(--red)}.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.row>*{flex:1 1 auto}.stack{display:grid;gap:8px}.unit{display:block;width:100%;text-align:left;margin:4px 0;background:#292d27}.unit.selected{border-color:var(--accent);box-shadow:inset 3px 0 var(--accent)}.unit.done{opacity:.65}.unit .u-name{display:flex;justify-content:space-between;font-weight:600}.unit small{display:block;font-size:11px;margin-top:3px}.sideA{color:#9dc6a1}.sideB{color:#e49b8c}.boardpanel{padding:8px}.boardhead{display:flex;justify-content:space-between;align-items:center;padding:7px 4px 10px;gap:7px;flex-wrap:wrap}.boardwrap{background:#262921;border-radius:6px;overflow:hidden;aspect-ratio:1;width:100%;margin:auto}svg{width:100%;height:100%;display:block;touch-action:manipulation;user-select:none}.boardfoot{font-size:12px;min-height:39px;line-height:1.5;padding:8px 4px 0}.legend{font-size:11px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap;padding:6px 4px}.section{border-top:1px solid var(--border);margin-top:13px;padding-top:12px}.target{display:flex;align-items:center;justify-content:space-between;gap:5px;border-bottom:1px solid var(--border);padding:7px 0;font-size:12px}.target button{font-size:11px;padding:6px}.log{max-height:210px;overflow:auto;font-size:12px;line-height:1.5}.log div{border-bottom:1px solid #383e34;padding:5px 0}.error{min-height:18px;color:var(--red);font-size:12px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.formgrid label{font-size:11px;color:var(--muted)}.formgrid input,.formgrid select{margin-top:3px}.metric{font-size:12px;color:var(--muted);line-height:1.65}.metric b{color:var(--ink)}details summary{cursor:pointer;color:var(--accent);font-size:12px;margin-bottom:8px}.wide{width:100%}.modal{position:fixed;inset:0;background:#080a08bd;display:grid;place-items:center;padding:18px;z-index:10;backdrop-filter:blur(3px)}.modal[hidden]{display:none}.dice-card{width:min(100%,520px);background:#272d24;border:1px solid #667259;border-radius:15px;padding:23px;box-shadow:0 18px 70px #0008;max-height:90vh;overflow:auto}.dice-card h2{font:600 26px Georgia,serif;margin:4px 0 10px}.dice{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:17px 0}.die{width:57px;height:57px;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);gap:4px;padding:10px;border:1px solid #d7c6a2;border-radius:10px;background:#e9dfc5;box-shadow:0 4px 0 #978b70;color:#333d30}.die.discard{opacity:.38;background:#7c8274;border-color:#788273;box-shadow:0 3px 0 #4c5549}.die.rolling{animation:shake .48s infinite}.pip{border-radius:50%;background:currentColor;align-self:center;justify-self:center;width:9px;height:9px}.result{text-align:center;padding:12px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);margin-bottom:14px}.result strong{display:block;font-size:42px;line-height:1.1}.result span{font-size:17px;color:var(--accent)}.warning{color:var(--red);padding:8px 10px;border:1px solid #775248;border-radius:6px;background:#49372f}.checks{margin:10px 0;display:grid;gap:4px;color:var(--muted);font-size:13px}.checks div{padding:4px 0;border-bottom:1px solid #394136}.dialog-error{color:var(--red);min-height:17px;margin-top:7px;font-size:12px}.busy{color:var(--muted);text-align:center}@keyframes shake{0%,100%{transform:rotate(-7deg) translateY(0)}50%{transform:rotate(8deg) translateY(-5px)}}@media(prefers-reduced-motion:reduce){.die.rolling{animation:none}}@media(max-width:1050px){main{grid-template-columns:170px minmax(260px,1fr)}.right{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.right>.section{border-top:0;margin-top:0;padding-top:0}}@media(max-width:600px){header{padding:10px}main{display:flex;flex-direction:column;padding:6px}.panel{width:100%}.boardpanel{order:-1}.right{display:block}.right>.section{border-top:1px solid var(--border);margin-top:12px;padding-top:12px}.boardwrap{width:100%}.roster{display:grid;grid-template-columns:1fr 1fr;gap:5px}.roster h2,.roster .full{grid-column:1/-1}.unit{margin:2px 0}.boardfoot{min-height:0}}
 .kit{margin:10px 0;padding:10px;background:#10150f66;border-left:2px solid #bdab74;line-height:1.6}.kit span{display:inline-block;background:#414638;padding:2px 6px;margin:2px;font-size:13px}.unit small{display:block}.unit{overflow-wrap:anywhere}body.deploying .right>.section:not(#targets){display:none}
@@ -124,6 +124,10 @@ function finishResult(){const r=shownResult;clearResult();renderDialog();if(r?.k
 function receive(s){if(state&&s.rev<state.rev)return;const newer=!state||s.rev>state.rev,undone=state&&s.undoSerial!==state.undoSerial;state=s;for(const o of document.querySelectorAll('#playerSide option,#modelSide option'))if(o.value!=='shared')o.textContent=o.value+' · '+bandName(o.value);if(selected&&!me())selected=null;
  if(first||undone){first=false;clearResult();lastSeen=s.lastRoll?.key??null;modalKey=null;modalValues=null;if(undone){tool=null;points=[];rulerStart=rulerEnd=null;}}
  else if(s.lastRoll&&s.lastRoll.key!==lastSeen){clearResult();lastSeen=s.lastRoll.key;shownResult=s.lastRoll;dialogMode='result';animating=true;const key=lastSeen;animationTimer=setTimeout(()=>{if(shownResult?.key===key){animating=false;renderDialog();}},480);resultTimer=setTimeout(()=>{if(shownResult?.key===key)finishResult();},1900);}
+ if(s.pending?.stage==='landing'){
+   selected=s.pending.id;tool=null;points=[];menu='';
+   if(landingPick?.key!==s.pending.key)landingPick=null;
+ }else landingPick=null;
  if(s.resume){selected=s.resume.id;tool=null;points=[];menu='';$('profile').parentElement.scrollTop=0;}
  if(newer&&tool&&!['ruler','deploy','place'].includes(tool)&&me()&&state.active!==selected){tool=null;points=[];}render();renderDialog();}
 const event=new EventSource('/events'+q);event.onopen=()=>{$('connection').textContent='Live';};event.onerror=()=>{$('connection').textContent='Reconnecting…';};event.onmessage=e=>receive(JSON.parse(e.data));
@@ -153,6 +157,7 @@ $('toggleRoster').onclick=()=>{
  $('toggleRoster').textContent=hidden?'Roster':'Hide list';
  $('toggleRoster').setAttribute('aria-expanded',String(!hidden));
 };
+let landingPick=null;
 let menu='',angle=false,extend=false;
 const lift=p=>angle?(p.z??G.surface(p,state))*.76:0;
 const project=p=>({...p,y:p.y-lift(p)});
@@ -203,7 +208,7 @@ function figure(m,color){
 }
 
 $('angle').onclick=()=>{angle=!angle;$('angle').textContent=angle?'Top view':'2.5D';draw();};
-function choose(id){clearPreview();if(state.resume)return;menu='';$('profile').parentElement.scrollTop=0;method="safe";selected=id;tool=null;points=[];rulerStart=rulerEnd=null;render();}
+function choose(id){clearPreview();if(state.resume||state.pending?.stage==='landing')return;menu='';$('profile').parentElement.scrollTop=0;method="safe";selected=id;tool=null;points=[];rulerStart=rulerEnd=null;render();}
 function setTool(t){clearPreview();report('');extend=false;tool=t;points=[];rulerStart=rulerEnd=null;draw();hint();}
 function line(a,b,color,width=.065,dash=''){a=project(a);b=project(b);return '<line x1="'+a.x+'" y1="'+a.y+'" x2="'+b.x+'" y2="'+b.y+'" stroke="'+color+'" stroke-width="'+width+'" '+(dash?'stroke-dasharray="'+dash+'"':'')+'/>';}
 function draw(){clearPreview();if(!state)return;let u=me(),s='<defs><pattern id="grid" width="1" height="1" patternUnits="userSpaceOnUse"><path d="M1 0H0V1" fill="none" stroke="#79816d" stroke-width=".035"/></pattern><pattern id="big" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M6 0H0V6" fill="none" stroke="#8b9074" stroke-width=".065"/></pattern><pattern id="wall" width=".6" height=".6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width=".6" height=".6" fill="#514e44"/><rect width=".18" height=".6" fill="#797264"/></pattern><pattern id="rubble" width=".8" height=".8" patternUnits="userSpaceOnUse"><rect width=".8" height=".8" fill="#4c5945"/><circle cx=".18" cy=".2" r=".08" fill="#879477"/><path d="M.4 .6l.2 -.15 .1 .2Z" fill="#65745c"/></pattern></defs><rect width="36" height="36" fill="#30382c"/><rect width="36" height="36" fill="url(#grid)"/><rect width="36" height="36" fill="url(#big)"/><rect x="0" y="0" width="4" height="36" fill="#63906a" opacity=".12"/><rect x="32" y="0" width="4" height="36" fill="#b1655b" opacity=".12"/>';
@@ -229,9 +234,33 @@ function draw(){clearPreview();if(!state)return;let u=me(),s='<defs><pattern id=
  if(G.engagedWith(actual,state).length)s+='<text x="'+(m.x-.55)+'" y="'+(m.y-.25)+'" font-size=".72" fill="#ffe098" stroke="#181811" stroke-width=".09" paint-order="stroke">⚔</text>';
  if(m.id===selected)s+='<text pointer-events="none" x="'+Math.max(3.5,Math.min(32.5,m.x))+'" y="'+(m.y>34?m.y-m.r-.25:m.y+m.r+.62)+'" text-anchor="middle" font-size=".62" fill="#fff1c8" paint-order="stroke" stroke="#20241c" stroke-width=".18">'+esc(m.name)+(m.z?' · +'+m.z+'″':'')+'</text>';
  if(m.blood)s+='<circle cx="'+(m.x+icon*.92)+'" cy="'+(m.y-icon*.92)+'" r=".22" fill="#9e3027"/><text x="'+(m.x+icon*.92)+'" y="'+(m.y-icon*.92+.11)+'" text-anchor="middle" font-size=".32" fill="white">'+m.blood+'</text>';s+='</g>';}
+ if(state.pending?.stage==='landing'){
+   const {charger,target,spot,own}=landingState();
+   const q=project(spot);
+   if(own)for(const dot of G.landingSpots(charger,target,state,24)){
+     const v=project(dot);
+     s+='<circle data-land-x="'+dot.x+'" data-land-y="'+dot.y+'" cx="'+v.x+'" cy="'+v.y+'" r=".11" fill="#96f5bb" stroke="#173328" stroke-width=".04" style="cursor:pointer"/>';
+   }
+   s+='<circle cx="'+q.x+'" cy="'+q.y+'" r="'+charger.r+'" fill="#f2d58b33" stroke="#ffe098" stroke-width=".11" pointer-events="none"/>';
+ }
  s+='<g id="movementLayer" pointer-events="none"></g>';
  $('board').innerHTML=s+(angle?'</g>':'');}
+function landingState(){
+ const p=state.pending,charger=state.models.find(m=>m.id===p.id),target=state.models.find(m=>m.id===p.target);
+ return {charger,target,spot:landingPick||charger,own:canAct(p.rollerSide)};
+}
+function landingHint(){
+ const {charger,target,spot,own}=landingState(),p=state.pending;
+ $('hint').textContent=own?'Click a green dot or any open spot within 1″ of '+target.name+'.':'Waiting for '+charger.name+' to land.';
+ $('profile').innerHTML='<h2>Charge landing</h2><b>'+esc(charger.name)+' → '+esc(target.name)+'</b><p>'+
+   (spot.z?'Elevation +'+spot.z+'″':'Ground')+' · '+G.baseRange({...charger,...spot},target,state).toFixed(2)+'″ between bases</p>'+
+   (own?'<p>The gold ring marks your choice. Keep the whole base on the target’s level and outside other enemies’ melee range.</p><button class="primary wide" id="placeCharge">Confirm landing</button>':'Waiting for the charging player.');
+ if(own)$('placeCharge').onclick=async()=>{
+   if(await cmd({type:'placeCharge',key:p.key,x:spot.x,y:spot.y})&&state.active===charger.id){menu='Fight';render();}
+ };
+}
 function hint(){
+ if(state.pending?.stage==='landing')return landingHint();
  const u=me(),route=tool?.startsWith('Route'),resume=state.resume;
  if(resume){
    const own=canAct(u?.side);
@@ -283,6 +312,11 @@ function deployment(u){
 }
 function render(){if(!state)return;if($('targets').parentElement!==$('profile').parentElement)$('profile').after($('targets'));renderScore();$('targets').hidden=false;let u=me();$('undo').disabled=!state.undoDepth||!!state.undoRequest;$('undo').title=state.undoLabel?'Undo '+state.undoLabel:'Nothing to undo';$('turn').textContent='Turn '+state.turn;$('lastRoll').disabled=!state.lastRoll;document.body.classList.toggle('deploying',!!state.deploy);
  if(state.deploy)return deployment(u);
+ if(state.pending?.stage==='landing'){
+   $('targets').hidden=true;
+   $('log').innerHTML=state.log.map(x=>'<div>'+esc(x)+'</div>').join('');
+   $('profile').parentElement.scrollTop=0;draw();hint();return;
+ }
  if(state.resume){
    $('profile').innerHTML='<h2>'+(u.z?'Climb complete':'Jump complete')+'</h2><b>'+esc(u.name)+'</b><p>'+state.resume.remaining.toFixed(2)+'″ left. Choose a new point or click beyond the edge or stop.</p>';
    $('targets').hidden=true;if($('nextTurn'))$('nextTurn').disabled=true;
@@ -367,7 +401,7 @@ function renderDialog(){
  if(shownResult&&(dialogMode==='result'||dialogMode==='history')){$('modal').hidden=false;const r=shownResult;if(animating){d.innerHTML='<div class="eyebrow">Shared dice</div><h2 id="dialogTitle">'+esc(r.title)+'</h2><div class="dice">'+r.dice.map(()=>die(null,false,true)).join('')+'</div><p class="busy">Rolling…</p>';return;}
  d.innerHTML='<div class="eyebrow">Roll result'+(r.bloodbath?' · Bloodbath':'')+'</div><h2 id="dialogTitle">'+esc(r.title)+'</h2><div class="dice">'+r.dice.map((v,i)=>die(v,!r.keptIndices.includes(i))).join('')+'</div><div class="result"><strong>'+r.modifiedTotal+'</strong><span>'+esc(r.result)+'</span><div class="metric">Kept '+r.kept.join(' + ')+(r.adjust?' '+signed(r.adjust)+' injury modifier':'')+'</div></div><p>'+esc(r.effect||'Roll recorded in the shared battle log.')+'</p><button id="continueRoll" class="primary wide">'+(p?'Continue now':'Close')+'</button>';
  $('continueRoll').onclick=finishResult;return;}
- if(!p){$('modal').hidden=true;d.innerHTML='';return;}$('modal').hidden=false;let marker=state.models.find(x=>x.id===(p.kind==='injury'?p.target:p.id));const title='<h2 id="dialogTitle">'+esc(p.title)+'</h2>';
+ if(!p||p.stage==='landing'){$('modal').hidden=true;d.innerHTML='';return;}$('modal').hidden=false;let marker=state.models.find(x=>x.id===(p.kind==='injury'?p.target:p.id));const title='<h2 id="dialogTitle">'+esc(p.title)+'</h2>';
  if(p.stage==='strikeChoice'){
    if(!canAct(p.rollerSide))return waitFor(p.rollerSide,'Free strike');
    const foe=state.models.find(v=>v.id===p.target);
@@ -543,7 +577,16 @@ function boardPoint(e){let p=$('board').createSVGPoint();p.x=e.clientX;p.y=e.cli
  const wall=e.target.closest('[data-wall]')?.dataset.wall;
  if(wall&&movementAction())v.y=me()?.z===3?Math.min(36,Number(wall)+.65):Number(wall);
 }return {x:Math.max(0,Math.min(36,v.x)),y:Math.max(0,Math.min(36,v.y))};}
-$('board').onclick=async e=>{if(!state||state.pending||state.undoRequest||shownResult)return;
+$('board').onclick=async e=>{if(!state||state.undoRequest||shownResult)return;
+ if(state.pending?.stage==='landing'){
+   const {charger,target,own}=landingState();
+   if(!own||busy)return;
+   const dot=e.target.closest('[data-land-x]');
+   const q=dot?{x:Number(dot.dataset.landX),y:Number(dot.dataset.landY)}:boardPoint(e);
+   if(!G.landingLegal(charger,target,q,state))return report('Choose a clear spot within 1″ on the same level. Try a green dot.');
+   landingPick={...q,z:target.z,key:state.pending.key};report('');draw();hint();return;
+ }
+ if(state.pending)return;
  if(ignoreClick){ignoreClick=false;return;}
  if(busy)return;
  const exit=e.target.closest('[data-exit]');

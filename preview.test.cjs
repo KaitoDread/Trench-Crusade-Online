@@ -18,7 +18,7 @@ function table(gap=18){
  const board=$('board');
  Object.assign(board,{setPointerCapture(){},getBoundingClientRect:()=>({left:0,top:0,right:720,bottom:720}),
    getScreenCTM:()=>({inverse(){}}),createSVGPoint:()=>({matrixTransform(){return {x:this.x/20,y:this.y/20};}})});
- const context=vm.createContext({clearTimeout,Geometry:require('./public/geometry'),URLSearchParams,location:{search:''},
+ const context=vm.createContext({setTimeout,clearTimeout,Geometry:require('./public/geometry'),URLSearchParams,location:{search:''},
    sessionStorage:{getItem(){}},EventSource:class{},document:{body:$('body'),querySelectorAll:()=>[],getElementById:$,
      addEventListener:(key,fn)=>events[key]=fn,elementFromPoint:()=>blank},
    requestAnimationFrame:fn=>{next=fn;return 1;},cancelAnimationFrame:()=>{next=null;},
@@ -124,4 +124,22 @@ test('Drag onto a platform during Dash offers both prices without a separate led
    assert.ok(Math.abs(room.state.models[0].x-(safe?6:9))<1e-6);
    assert.deepEqual(room.state.models[0].spent,['Dash']);
  }
+});
+test('Hotseat can click a custom charge landing on the map, confirm and open Fight',async()=>{
+ const {room,$,receive,calls,context}=table(2);
+ const s=room.state;s.cap=1000;s.terrain=[{kind:'platform',x:0,y:0,w:5.5,h:10,z:3,opaque:true}];
+ s.models[0].z=3;s.models[0].kit=['Bayonet'];
+ const send=c=>R.applyCommand(room,c,()=>4);
+ const charge=send({type:'charge',id:'a1',target:'b1'}).pending;
+ const dive=send({type:'resolveRoll',key:charge.key}).pending;
+ send({type:'resolveRoll',key:dive.key});receive();context.finishResult();
+ assert.equal($('modal').hidden,true);
+ assert.match($('board').innerHTML,/data-land-x/);
+ assert.match($('profile').innerHTML,/Confirm landing/);
+ await $('board').onclick({clientX:8*20,clientY:6.4*20,target:{closest:()=>null}});
+ assert.equal(calls.length,0);
+ await $('placeCharge').onclick();
+ assert.equal(room.state.pending,null);
+ assert.equal(calls[0].type,'placeCharge');assert.equal(room.state.models[0].y,6.4);
+ assert.match($('options').innerHTML,/Bayonet/);
 });

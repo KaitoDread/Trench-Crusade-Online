@@ -46,7 +46,7 @@ function apply(s,c,rng=randomInt){
    return applied+detail;
  };
  if(s.deploy){require('./ridge.cjs').deploy(s,c,requireSide,log);s.rev++;return s;}
- if(s.pending&&!['freeStrike','chooseClimb','resolveRoll','cancelRoll','manualInjury','chooseBlood','chooseInjurySpend','chooseInjuryBlessing'].includes(c.type))fail('Resolve the pending dice prompt first.');
+ if(s.pending&&!['placeCharge','freeStrike','chooseClimb','resolveRoll','cancelRoll','manualInjury','chooseBlood','chooseInjurySpend','chooseInjuryBlessing'].includes(c.type))fail('Resolve the pending dice prompt first.');
  const rolling=()=>{if(!s.pending||s.pending.key!==c.key)fail('No matching pending roll');return s.pending;};
  if(!s.pending&&u?.dashReady&&s.active===u.id&&!['move','jumpDown','end','skipDash','status'].includes(c.type))fail('Finish or skip the successful Dash first.');
 
@@ -156,6 +156,14 @@ function apply(s,c,rng=randomInt){
  case 'activate': live();requireSide(u.side);if(s.active)fail('End current activation first');if(u.activated)fail('Already activated');s.active=u.id;if(u.status==='Down'){u.status='Ready';u.halfMove=true;log(u.name+' stands up — half movement this turn');}log(u.name+' activates');break;
  case 'end': active();end(u);break;
  case 'turn':if(s.active)fail('End activation first');s.turn++;for(const m of s.models){m.activated=false;m.spent=[];delete m.volley;delete m.dive;delete m.offhand;m.dashReady=false;m.halfMove=false;}log('Turn '+s.turn);break;
+ case 'placeCharge':{
+   const p=rolling();requireStage(p,'landing');requireSide(p.rollerSide);
+   const m=find(p.id),v=find(p.target),q=pos(c);
+   if(!G.landingLegal(m,v,q,s))fail('Choose open space on the target’s level within 1″, clear of other enemies.');
+   Object.assign(m,q,{z:surface(q,s)});
+   s.pending=null;
+   log(m.name+' lands beside '+v.name+' · '+baseRange(m,v,s).toFixed(2)+'″ apart.');
+ }break;
  case 'charge':case 'fight':{
    active();
    const v=find(c.target);
@@ -249,7 +257,15 @@ function apply(s,c,rng=randomInt){
  let r=roll(mod,p.mode,count,rng),total=r.total+adjust,result=p.mode==='raw'?'Total':p.kind==='injury'?injury(total):success(total);if(blessing){m.blessing-=blessing;log(m.name+' spends '+blessing+' blessing');}s.pending=null;
  if(m&&!['fight','injury','strike'].includes(p.kind))delete m.offhand;
  let effect='';if(p.kind==='dash'){m.spent.push('Dash');if(total>=7){m.dashReady=true;effect='Choose Dash move next.';}else{end(m,'failed risky Dash');effect='Activation ended.';}}
- const chargeResult=(a,b)=>baseRange(a,b,s)<=1+1e-8?'Reached '+b.name+'. Choose Fight.':'Charge fell short.';
+ const startHeight=m?.z;
+ function chargeResult(a,b){
+   if(baseRange(a,b,s)>1+1e-8)return 'Charge fell short.';
+   if(startHeight===a.z)return 'Reached '+b.name+'. Choose Fight.';
+   if(!G.landingLegal(a,b,a,s))fail('Charge has no legal landing.');
+   s.pending={kind:'chargeLanding',stage:'landing',action:'Charge',key:'landing-'+(s.rev+1),
+     id:a.id,target:b.id,rollerSide:a.side};
+   return 'Confirm a landing within 1″ of '+b.name+'.';
+ }
  if(p.kind==='special'){
    m.spent.push(p.name);
    if(total<7&&p.risky){end(m,'failed '+p.name);effect='Activation ended.';}
@@ -279,7 +295,8 @@ function apply(s,c,rng=randomInt){
  if(p.kind==='dive'){
    Object.assign(m,p.destination);
    if(total<7){m.status='Down';end(m,'failed diving charge');effect='Landed Down in melee.';}
-   else{m.dive=true;effect='In melee · +1 die on melee attacks this activation.';}
+   else{m.dive=true;effect='Diving charge · +1 melee die this activation.';}
+   effect+=' '+chargeResult(m,v);
  }
  if(['climb','jump'].includes(p.kind)){
    Object.assign(m,total>=7?p.destination:p.failure);

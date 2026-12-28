@@ -1,10 +1,13 @@
 # Trench-Crusade-Online
 An attempt to play online Trench Crusade with friends.
 
-## Trench Tabletop v0.11 · Five Heights
+## Trench Tabletop v0.12 · Five Heights
 Unofficial tabletop helper. No official art or rulebook is included.
 
-### Playing v0.11
+### Playing v0.12
+
+- When an uphill or downhill charge reaches melee, confirm a landing before fighting. The gold ring marks the suggested base position. Click a green dot or any legal point on the target’s level to change it. Measure the 1″ gap between base edges. The full base must fit without overlap or engaging another enemy, with no blocking wall or platform between the combatants.
+- Charge distance determines whether you reach melee. Once there, choosing a spot within the target’s legal 1″ zone costs no extra distance. A failed dive still needs a landing and leaves the charger Down with activation ended. Undo covers the roll, crossing and placement together.
 
 - In 2.5D, a dashed cyan outline and a label mark a model seen through raised terrain. Select it to see which piece is in front and the model’s actual elevation. Camera overlap has no effect on LOS.
 - Drag onto a platform to preview the position and LOS after a successful climb. The blue 6″ marker shows the safe finish if it differs. Choose the 3″ check or pay 6″ if available. A failed check stops at the foot of the wall and ends activation.

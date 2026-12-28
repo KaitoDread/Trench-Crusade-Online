@@ -294,6 +294,25 @@
  const assault=u=>u.gun?.assault??u.kit?.some(k=>['Submachine Gun','Automatic Pistol','War-Cross'].includes(k));
  const weapons=u=>u.blades?u.blades.map(w=>w.name):u.kit?u.kit.filter(k=>['Polearm','Bonebreaker Mace','Catherine Wheel','Flail / Scourge','Trench Club','Sacrificial Blade','Bayonet','Boarding Axe'].includes(k)):['Melee weapon'];
  const reach=u=>u.halfMove?u.m/2:u.m;
+ // Once charge distance and the crossing are resolved, choose a legal
+ // position in the target's melee zone. Elevation always comes from terrain.
+ function landingLegal(a,b,point,s){
+   const q={...a,x:point.x,y:point.y,z:surface(point,s)};
+   if(q.z!==level(b,s)||baseRange(q,b,s)>1+EPS||!supported(q,a,s)||!valid(q,a,s))return false;
+   if(enemies(a,s).some(v=>v.id!==b.id&&baseRange(q,v,s)<=1+EPS))return false;
+   if(s.terrain.some(t=>(t.solid||t.kind==='platform')&&t.z>q.z&&hitsRect(q,b,t)))return false;
+   // A failed dive changes posture after the landing has been earned.
+   return visibility({...q,status:'Ready'},b,s).visible;
+ }
+ function landingSpots(a,b,s,steps=36){
+   const spots=[];
+   for(const gap of [0,.5,1])for(let i=0;i<steps;i++){
+     const angle=i*Math.PI*2/steps,r=a.r+b.r+gap;
+     const q={x:b.x+Math.cos(angle)*r,y:b.y+Math.sin(angle)*r,z:level(b,s)};
+     if(landingLegal(a,b,q,s))spots.push(q);
+   }
+   return spots;
+ }
  function chargePath(a,b,s,budget,method){
    const d=dist(a,b),f=d?Math.max(0,1-(a.r+b.r)/d):0;
    let point={x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f};
@@ -322,6 +341,11 @@
        Object.assign(plan,point,{z:level(b,s)});
      else return {...plan,...stop,crossing:null};
    }
+   if(plan.crossing&&level(a,s)!==level(b,s)&&baseRange({...a,...plan},b,s)<=1+EPS&&!landingLegal(a,b,plan,s)){
+     const alternate=landingSpots(a,b,s,72).sort((x,y)=>dist(x,plan)-dist(y,plan))[0];
+     if(!alternate)return {...plan,...plan.crossing.before,crossing:null,reason:'No clear charge landing'};
+     Object.assign(plan,alternate);
+   }
    if(plan.crossing&&!plan.crossing.up&&plan.crossing.risky){
      if(baseRange({...a,...plan},b,s)>1+EPS)return {...plan,...plan.crossing.before,crossing:null,reason:'Cannot land in melee'};
      plan.crossing.dive=true;
@@ -343,5 +367,5 @@
    const fight=common||(!close?'Beyond 1″':!options.length?(a.spent.includes('Fight')?'Fight used':'No melee weapon'):'');
    return {charge,fight,options,close,cover:los.cover};
  }
- return {ascent,placement,previewMove,shots,canShoot,jumps,needed,exits,specials,deeds,engagedWith,supported,combat,reach,weapons,assault,chargePath,W,H,dist,inside,rectDist,surface,level,height,baseRange,hitsRect,rayBlocked,visibility,valid,planMove,attackInfo};
+ return {landingLegal,landingSpots,ascent,placement,previewMove,shots,canShoot,jumps,needed,exits,specials,deeds,engagedWith,supported,combat,reach,weapons,assault,chargePath,W,H,dist,inside,rectDist,surface,level,height,baseRange,hitsRect,rayBlocked,visibility,valid,planMove,attackInfo};
 });
