@@ -1,6 +1,6 @@
 # Development roadmap
 
-Last reviewed December 28, 2026, at v0.15.0. Milestones after this release are proposals and can be reordered by the user. Prioritize completing reliable, repeatable matches and the current playtest bug reports.
+Last reviewed at v0.15.1. Milestones after this release are proposals and can be reordered by the user. Prioritize completing reliable, repeatable matches and the current playtest bug reports.
 
 ## Baseline
 
@@ -12,11 +12,11 @@ Last reviewed December 28, 2026, at v0.15.0. Milestones after this release are p
 - [x] Drag/confirm/retry movement and grouped takebacks.
 - [x] Local custom unit and weapon editor, with a few supported effects.
 - [x] Default objective scenario with secret choices and turn-end scoring.
-- [x] Automated suite at release: 100 passing tests.
+- [x] Automated suite at release: 101 passing tests.
 
 ## Before expanding: verify v0.15 in a real match
 
-Automated coverage is substantial but the latest interface has not been visually verified in an actual browser. Run a hotseat battle using both sample rosters and one two-seat smoke test.
+v0.15.1 Chromium checks covered Fit in both views with both roster states at 1366×768, 1024×768, 900×600 and 390×844. Hotseat and separate A/B clients deployed both sample rosters, locked priorities, scored five turns without combat, revealed priorities and reversed final scoring. A tactical match and visual review remain open.
 
 - [ ] Confirm that Fit shows the full 48-inch field at the user's screen size in both views, with the roster visible and hidden.
 - [ ] Verify deployment snaps on both sides and open steps support movement, Dash, Charge and Disengage.
@@ -70,7 +70,7 @@ Goal: play a full match reliably across computers and return to it later.
 
 | Priority | Issue or limitation | Next verification/change |
 | --- | --- | --- |
-| High | Latest default map has only simulated interface tests | Real-browser view at Fit, screenshots, and a complete hotseat match |
+| High | Default map needs visual and tactical review | Real-browser view at Fit, screenshots, and a complete hotseat match |
 | High | Movement routing uses local detours and simplified shapes | Reproduce tight allied formations, corner turns, landing footprints and elevation transitions |
 | High | LOS and cover are approximations | Compare selected edge cases with tabletop measurements; add geometry regressions and inspectable ray diagnostics |
 | High | Current scenario control is one interpretation of the reference | Confirm on/near counts, height precedence, Down treatment and tie cases with playtest feedback |

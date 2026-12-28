@@ -214,3 +214,16 @@ test('High Ground hotseat locks priorities and scores five turns through the pag
  assert.match($('scores').innerHTML,/Priority was North spur/);
  assert.match($('profile').innerHTML,/Draw/);
 });
+test('Fit and percentage controls reset the pan and bring the field back into view',()=>{
+ const {$}=table(),view=$('viewport'),calls=[];
+ view.scrollIntoView=options=>calls.push(options.block);
+ for(const id of ['fit','zoom']){
+   $('more').onclick();
+   view.scrollLeft=100;view.scrollTop=150;
+   $(id).onclick();
+   assert.equal(view.scrollTop,0);
+   assert.equal(view.scrollLeft,0);
+   assert.equal($('zoom').textContent,'100%');
+ }
+ assert.deepEqual(calls,['nearest','nearest']);
+});

@@ -1,6 +1,6 @@
 # Implemented rules and adjudication
 
-Status as of v0.15.0 (December 28, 2026). This is a guide to the application's current behavior, including the user's chosen house rules. It is not a replacement for an official rulebook or a claim of complete rules compliance.
+Status as of v0.15.1 (rules unchanged from v0.15.0). This is a guide to the application's current behavior, including the user's chosen house rules. It is not a replacement for an official rulebook or a claim of complete rules compliance.
 
 ## Sources and scope
 

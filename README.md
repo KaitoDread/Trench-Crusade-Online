@@ -1,7 +1,7 @@
 # Trench-Crusade-Online
 An attempt to play online Trench Crusade with friends.
 
-## Trench Tabletop v0.15 · The High Ground
+## Trench Tabletop v0.15.1 · The High Ground
 Unofficial tabletop helper. No official art or rulebook is included.
 
 ## Project and development documents
@@ -11,9 +11,9 @@ Unofficial tabletop helper. No official art or rulebook is included.
 - [ROADMAP.md](ROADMAP.md) — playtest backlog and proposed development milestones.
 - [AGENTS.md](AGENTS.md) — instructions for Codex and other coding sessions.
 
-### Playing v0.15
+### Playing v0.15.1
 
-After updating, restart the Node server and hard-refresh any older tabs once. Check for **Live · v0.15** and **48″ × 48″** during deployment. On later server restarts the app reloads a reconnected tab with the same room link. Rooms are held in memory and restart empty.
+After updating, restart the Node server and hard-refresh any older tabs once. Check for **Live · v0.15.1** and **48″ × 48″** during deployment. On later server restarts the app reloads a reconnected tab with the same room link. Rooms are held in memory and restart empty.
 
 ### The High Ground
 
@@ -109,3 +109,9 @@ Run the included engine, HTTP/SSE, simulated interface and scenario tests; they 
 ## Recommended next milestones
 
 See [ROADMAP.md](ROADMAP.md) for the current playtest checklist, proposed warband library and combat improvements, multiplayer/persistence, and later campaign plans.
+
+### Fit and browser checks in v0.15.1
+
+On narrow screens the controls sit below the battlefield. Tap Fit or the zoom percentage to reset magnification and bring the whole field back into view.
+
+Run `npm test` for the Node suite. For optional browser checks, install Python Playwright with `python -m pip install playwright` and Chromium with `python -m playwright install chromium`, then run `python browser_smoke.py` from the repository root. The script uses Chromium on PATH if available and starts a temporary Node server on an unused port. It checks deployment, priorities, five scoring turns, reveal and Undo in hotseat and two seats, plus Fit across four viewport sizes.
