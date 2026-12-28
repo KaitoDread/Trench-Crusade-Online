@@ -135,7 +135,7 @@ function apply(s,c,rng=randomInt){
    if(!foes.length||u.spent.some(x=>['Move','Charge','Retreat'].includes(x)))fail('Disengage needs melee and unused movement');
    const exit=c.exit===undefined?pos(c):G.exits(u,s)[int(c.exit,0,23)]?.point;
    if(!exit)fail('Choose a marked exit');
-   const plan=planMove(u,[exit],G.reach(u),s,'safe',false,'retreat');
+   const plan=G.retreatPlan(u,exit,s);
    const destination={x:plan.x,y:plan.y,z:plan.z};
    if(!plan.used||G.engagedWith({...u,...destination},s).length)fail('Choose a clear destination beyond melee range');
    delete u.offhand;u.spent.push('Retreat');

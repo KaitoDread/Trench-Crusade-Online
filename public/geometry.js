@@ -150,10 +150,60 @@
    if(!risk)return base;
    return {...risk,ascent:true,safe:ascent(u,points,budget,s,'safe')};
  }
+ // A Retreat may leave the zones it started in. A safe descent costs 6″
+ // in addition to any travel to the lip. Both endpoints must fit.
+ function retreatDrops(u,s){
+   const t=s.terrain.find(t=>t.kind==='platform'&&inside(u,t)&&u.z===t.z&&t.z===3);
+   const budget=reach(u),options=[];
+   if(!t||budget<6||!engagedWith(u,s).length)return options;
+   for(const [name,axis,edge,sign] of [['West','x',t.x,-1],['East','x',t.x+t.w,1],['North','y',t.y,-1],['South','y',t.y+t.h,1]]){
+     const along=axis==='x'?'y':'x',extent=axis==='x'?t.h:t.w;
+     const side=clamp(u[along],t[along]+u.r,t[along]+extent-u.r);
+     const lip={[axis]:edge-sign*u.r,[along]:side,z:3};
+     const landing={[axis]:edge+sign*u.r,[along]:side,z:0};
+     const gap=Math.max(0,Math.abs(u[axis]-edge)-u.r);
+     if(gap>budget-6+.25+EPS||surface(landing,s)!==0||!supported(landing,u,s)||
+        !valid(landing,u,s)||engagedWith({...u,...landing},s).length)continue;
+     let approach={used:0,path:[u]};
+     if(gap>.25+EPS||Math.abs(u[along]-side)>.25){
+       approach=planMove(u,[lip],budget-6,s,'safe',false,'retreat');
+       if(dist(approach,lip)>.003||!valid(lip,u,s)||!supported(lip,u,s))continue;
+     }
+     options.push({name,axis,edge,sign,landing,used:approach.used+6,path:[...approach.path,landing]});
+   }
+   return options;
+ }
+ function retreatPlan(u,point,s){
+   const budget=reach(u);
+   if(u.z===3&&surface(point,s)===0){
+     const drop=retreatDrops(u,s).filter(d=>(point[d.axis]-d.edge)*d.sign>EPS&&Math.abs(point[d.axis]-u[d.axis])>=.45*dist(point,u))
+       .sort((a,b)=>dist(a.landing,point)-dist(b.landing,point))[0];
+     if(drop){
+       const after=planMove({...u,...drop.landing},[point],Math.max(0,budget-drop.used),s,'safe',false,'retreat');
+       return {...after,used:drop.used+after.used,path:drop.path.concat(after.path),descent:drop.name};
+     }
+   }
+   const direct=planMove(u,[point],budget,s,'safe',false,'retreat');
+   if(!engagedWith({...u,...direct},s).length||dist(u,point)<EPS)return direct;
+   // A slightly diagonal side drag can run straight into a touching base.
+   // Try a tangent first, keeping every step inside the original allowance.
+   for(const v of engagedWith(u,s)){
+     const d=dist(u,v);
+     if(d<EPS||baseRange({...u,...point},v,s)<=1+EPS)continue;
+     const dx=(u.y-v.y)/d,dy=(v.x-u.x)/d;
+     const lateral=dx*(point.x-u.x)+dy*(point.y-u.y);
+     if(Math.abs(lateral)<u.r+v.r)continue;
+     const shift=Math.sign(lateral)*Math.min(Math.abs(lateral),u.r+v.r+.1);
+     const bend={x:u.x+dx*shift,y:u.y+dy*shift};
+     const around=planMove(u,[bend,point],budget,s,'safe',false,'retreat');
+     if(!engagedWith({...u,...around},s).length)return around;
+   }
+   return direct;
+ }
  // The client and server use the same capped path. Only the server commits it.
  function previewMove(u,point,s,action){
    const retreat=action==='Disengage',budget=s.resume?.remaining??reach(u);
-   const plan=retreat?planMove(u,[point],budget,s,'safe',false,'retreat'):placement(u,[point],budget,s);
+   const plan=retreat?retreatPlan(u,point,s):placement(u,[point],budget,s);
    const model={...u,x:plan.x,y:plan.y,z:plan.z};
    const engaged=engagedWith(model,s);
    const legal=retreat?plan.used>0&&!engaged.length:!!plan.ledge||plan.used>=.001;
@@ -177,7 +227,8 @@
      }));
      for(const distance of [Math.min(nearest,budget),budget]){
        const point={x:clamp(u.x+distance*dx,u.r,W-u.r),y:clamp(u.y+distance*dy,u.r,H-u.r)};
-       const end=planMove(u,[point],budget,s,'safe',false,'retreat');
+       const end=retreatPlan(u,point,s);
+       if(end.descent)continue;
        if(!end.used||engagedWith({...u,...end},s).length)continue;
        if(!moves.some(v=>dist(v,end)<.55))moves.push({x:end.x,y:end.y,z:end.z,point});
        break;
@@ -204,20 +255,33 @@
      }
    }
    const engaged=engagedWith(u,s),other=enemies(u,s).filter(v=>!engaged.includes(v));
-   const transit={...s,models:enemies(u,s)};
+   // Legacy edge placements can be slightly overhung or overlapping.
+   // Let the base slide parallel to the edge until it can sit fully on top.
+   const recovering=mode==='retreat'&&u.z===3&&!supported(u,u,s);
+   const touching=mode==='retreat'?engaged.filter(v=>dist(u,v)<u.r+v.r-EPS):[];
+   const transit={...s,models:enemies(u,s).filter(v=>!touching.includes(v))};
    let p={x:u.x,y:u.y,z:level(u,s)},used=0,path=[p],crossing=null,ledge=null;
    let last={p,used,length:1},reason='Destination reached';
-   const clear=q=>valid(q,u,transit)&&!other.some(v=>baseRange({...u,...q},v,s)<=1+EPS)&&
+   const clear=q=>valid(q,u,transit)&&
+     touching.every(v=>dist(q,v)+EPS>=Math.min(dist(p,v),u.r+v.r))&&!other.some(v=>baseRange({...u,...q},v,s)<=1+EPS)&&
      (mode==='retreat'||!engaged.some(v=>baseRange({...u,...q},v,s)>1+EPS));
    const save=()=>{if(valid(p,u,s)&&(!s.cap||supported(p,u,s)))last={p,used,length:path.length};};
    const route=edgeRoute(u,mode==='walk'&&!engaged.length?detour(u,points,s):points.slice(),s,mode);
+   if(recovering&&route.length){
+     const t=s.terrain.find(t=>t.kind==='platform'&&inside(u,t)&&t.z===u.z);
+     if(t){
+       const axis=Math.min(u.x-t.x,t.x+t.w-u.x)<u.r?'y':'x';
+       const shift=route[0][axis]-u[axis];
+       if(Math.abs(shift)>.01)route.unshift({x:u.x,y:u.y,[axis]:u[axis]+Math.sign(shift)*Math.min(Math.abs(shift),u.r*2)});
+     }
+   }
    outer:for(const target of route){
      const d=dist(p,target);if(d<EPS)continue;
      const origin=p,n=Math.ceil(d/.025);
      for(let i=1;i<=n;i++){
        let next=at(origin,target,i/n);next.z=surface(next,s);
        const edge=s.cap&&s.terrain.find(t=>t.kind==='platform'&&t.z===3&&
-         (p.z===0?circleRect(next,u.r,t):inside(p,t)&&(!inside(next,t)||!supported(next,u,s))));
+         (p.z===0?circleRect(next,u.r,t):inside(p,t)&&(!inside(next,t)||(!supported(next,u,s)&&!(recovering&&!supported(p,u,s))))));
        if(edge){
          const up=p.z===0;
          if(crossing||mode==='retreat'){reason='Elevation boundary';break outer;}
@@ -367,5 +431,5 @@
    const fight=common||(!close?'Beyond 1″':!options.length?(a.spent.includes('Fight')?'Fight used':'No melee weapon'):'');
    return {charge,fight,options,close,cover:los.cover};
  }
- return {landingLegal,landingSpots,ascent,placement,previewMove,shots,canShoot,jumps,needed,exits,specials,deeds,engagedWith,supported,combat,reach,weapons,assault,chargePath,W,H,dist,inside,rectDist,surface,level,height,baseRange,hitsRect,rayBlocked,visibility,valid,planMove,attackInfo};
+ return {retreatPlan,retreatDrops,landingLegal,landingSpots,ascent,placement,previewMove,shots,canShoot,jumps,needed,exits,specials,deeds,engagedWith,supported,combat,reach,weapons,assault,chargePath,W,H,dist,inside,rectDist,surface,level,height,baseRange,hitsRect,rayBlocked,visibility,valid,planMove,attackInfo};
 });

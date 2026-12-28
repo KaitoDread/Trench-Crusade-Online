@@ -90,7 +90,7 @@ test('Only projected overlap marks Dr Doom behind the Crown, without changing th
  const {$,context}=table();
  const s=R.newRoom(true).state;
  s.deploy=null;s.active='b1';s.rev=1;
- const doom={...s.reserve.find(m=>m.id==='b1'),x:21.36,y:11.36,z:0};
+ const doom={...s.reserve.find(m=>m.id==='b1'),x:20.36,y:13.36,z:0};
  s.models=[doom];context.receive(s);context.choose('b1');
  const before=structuredClone(s);
  assert.doesNotMatch($('board').innerHTML,/behind-terrain/);
@@ -98,7 +98,7 @@ test('Only projected overlap marks Dr Doom behind the Crown, without changing th
  assert.match($('board').innerHTML,/behind-terrain/);
  assert.match($('board').innerHTML,/Behind Crown · Ground/);
  assert.deepEqual(s,before);
- for(const position of [{y:9,z:0},{y:12.65,z:3},{x:20,y:18,z:3}]){
+ for(const position of [{y:9,z:0},{y:14.65,z:3},{x:20,y:18,z:3}]){
    Object.assign(doom,position);context.draw();
    assert.doesNotMatch($('board').innerHTML,/behind-terrain/);
  }
@@ -142,4 +142,17 @@ test('Hotseat can click a custom charge landing on the map, confirm and open Fig
  assert.equal(room.state.pending,null);
  assert.equal(calls[0].type,'placeCharge');assert.equal(room.state.models[0].y,6.4);
  assert.match($('options').innerHTML,/Bayonet/);
+});
+test('Hotseat Move menu offers a priced descent and lets the opponent pass before Doom moves',async()=>{
+ const {room,$,receive,context,calls}=table();
+ const s=room.state=R.newRoom(true).state;
+ s.deploy=null;s.active='b1';s.rev=2;
+ s.models=['b1','a1'].map((id,i)=>({...s.reserve.find(m=>m.id===id),x:i?16.55:15.32,y:17.8,z:3}));
+ receive();context.choose('b1');$('tabMove').onclick();
+ assert.match($('options').innerHTML,/Disengage down · West · 6.00″/);
+ $('withdrawDown0').onclick();
+ assert.equal($('acceptMove').textContent,'Disengage down');assert.equal(calls.length,0);
+ await $('acceptMove').onclick();assert.equal(room.state.pending.stage,'strikeChoice');
+ assert.equal(room.state.models[0].z,3);
+ await $('declineStrike').onclick();assert.equal(room.state.models[0].z,0);
 });

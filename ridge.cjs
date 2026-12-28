@@ -6,8 +6,8 @@ function setup(s) {
     terrain.push({id:'ridge'+terrain.length,name,x,y,w,h,z,kind,opaque:true,cover:true,solid:false});
   }
   for(const [name,x,y,w,h] of [
-    ['North spur',10,6,8,12],['East watch',26,6,8,12],
-    ['Crown',18,18,8,12],['West watch',10,30,8,12],['South spur',26,30,8,12]
+    ['North spur',6,4,6,8],['East watch',30,4,6,8],
+    ['Crown',18,18,6,8],['West watch',6,32,6,8],['South spur',30,32,6,8]
   ]) patch(name,x-w/2,y-h/2,w,h,3,'platform');
   for(const [x,y,w,h] of [[8,15,1,4],[16,7,4,1],[11,20,1,3],[3,12,2,1]])
     for(const [a,b] of [[x,y],[36-x-w,36-y-h]]) patch('Sandbags',a,b,w,h,.8,'cover');
@@ -28,16 +28,17 @@ function deploymentSpot(m,s,click){
     for(const X of i?[preferred-i/100,preferred+i/100]:[preferred]){
       if(X<(left?r:front)||X>(left?front:G.W-r))continue;
       const ys=[Y,r,G.H-r];
+      for(const t of s.terrain)if(t.kind==='platform')ys.push(t.y-r,t.y+t.h+r);
       for(const v of s.models){
         const h2=(r+v.r)**2-(X-v.x)**2;
         if(h2>0)ys.push(v.y-Math.sqrt(h2),v.y+Math.sqrt(h2));
       }
       for(const cy of ys){
         const p={x:X,y:cy},d=G.dist(p,click);
-        if(d<distance&&G.valid(p,m,s)){distance=d;best=p;}
+        if(d<distance&&G.valid(p,m,s)&&!G.surface(p,s)&&G.supported(p,m,s)){distance=d;best=p;}
       }
     }
-    if(best&&(preferred===front||i/100>distance))break;
+    if(best&&((preferred===front&&G.supported({x:front,y:Y},m,s)&&!G.surface({x:front,y:Y},s))||i/100>distance))break;
   }
   if(!best)throw Error('No open space in this deployment zone.');
   return best;

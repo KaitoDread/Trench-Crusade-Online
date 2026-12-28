@@ -1,10 +1,14 @@
 # Trench-Crusade-Online
 An attempt to play online Trench Crusade with friends.
 
-## Trench Tabletop v0.12 · Five Heights
+## Trench Tabletop v0.13 · Five Heights
 Unofficial tabletop helper. No official art or rulebook is included.
 
-### Playing v0.12
+### Playing v0.13
+
+- **Move → Disengage** allows a sideways exit through your starting opponents’ 1″ zones. Avoid their bases and new enemies’ zones. End more than 1″ from every enemy. The preview can bend around a touching base. Free Strikes still resolve before the final placement.
+- **Disengage down** uses the table’s 6″ safe-descent house rule plus any approach beyond the existing 0.25″ contact tolerance. The button appears for each reachable edge with a clear landing. A Down or Out result on a Free Strike prevents the descent. See the supplied v1.1 rules, pp. 17–20, for standard retreat, climbing and jumping rules.
+- Five Heights uses five 6″ × 8″ × 3″ blocks. The Crown occupies x=15–21, y=14–22. Corner platforms occupy x=3–9 or 27–33 and y=0–8 or 28–36. This leaves 6″ between the extended edges on both axes. Deployment snaps to open ground around the corners.
 
 - When an uphill or downhill charge reaches melee, confirm a landing before fighting. The gold ring marks the suggested base position. Click a green dot or any legal point on the target’s level to change it. Measure the 1″ gap between base edges. The full base must fit without overlap or engaging another enemy, with no blocking wall or platform between the combatants.
 - Charge distance determines whether you reach melee. Once there, choosing a spot within the target’s legal 1″ zone costs no extra distance. A failed dive still needs a landing and leaves the charger Down with activation ended. Undo covers the roll, crossing and placement together.
@@ -29,7 +33,7 @@ Five raised objectives are 3 inches high. Sandbags can be crossed without penalt
 The supplied profiles and individual equipment names are in bands.json. Base diameters use Trench Companion profiles (25, 32 and 60 mm). Body heights use 36 mm or 45 mm for the Shrines. Weapon reach remains approximate. Use Special for named checks. Healing and standing effects are automated. Apply forced movement and exceptional weapon effects manually.
 
 ## Playing the board
-Use 2.5D for a raised view with stylized playing pieces. Top view is the measurement reference. The five 8 × 12 × 3 inch blocks have solid edges. A sight ray from the upper body determines visibility over an edge. Low cover must intervene and obscure the nearby target. Use Move → Waypoints to turn corners. Click to replace the preview, Shift-click or use Add point to extend it, then confirm. Reset clears the route. Dash has the same tools. Friendly bases allow transit but cannot be landing positions. Local detours spend distance around enemy bubbles. Tight formations may need extra waypoints.
+Use 2.5D for a raised view with stylized playing pieces. Top view is the measurement reference. The five 6 × 8 × 3 inch blocks have solid edges. A sight ray from the upper body determines visibility over an edge. Low cover must intervene and obscure the nearby target. Use Move → Waypoints to turn corners. Click to replace the preview, Shift-click or use Add point to extend it, then confirm. Reset clears the route. Dash has the same tools. Friendly bases allow transit but cannot be landing positions. Local detours spend distance around enemy bubbles. Tight formations may need extra waypoints.
 
 Use the VP summary to award objective, priority and diving points by agreement. Check each deed once per side to add a point automatically, except for campaign victory. The taller-objective deed requires different heights, so is unavailable on the default equal-height board.
 
@@ -38,7 +42,7 @@ Activate a model and open Move to select a Charge target. Choose a safe or risky
 
 Choose Fight separately for a visible enemy within 1 inch. A model starting in melee can Fight immediately. Each weapon button names the target above it. An available second weapon can attack with an off-hand penalty. Resolve blood, the hit and the injury with the shared prompts. Undo treats the charge and each attack as separate decisions.
 
-Under the diving house rule a target touching the wall allows a normal downward charge. Otherwise a reachable dive ends in melee with +1 melee die for this activation on success or Down on failure. Use Move → Disengage for a same-level withdrawal. Green marks suggest short exits. Drag or click any legal distance, ending strictly more than 1 inch from all enemies. Confirm to spend Move and start reactions. Eligible enemies choose one weapon or pass in sequence. A Down result cancels withdrawal. Undo groups the reactions and move.
+Under the diving house rule a target touching the wall allows a normal downward charge. Otherwise a reachable dive ends in melee with +1 melee die for this activation on success or Down on failure. Use Move → Disengage for a withdrawal. Green marks suggest short exits. Drag or click any legal distance, ending strictly more than 1 inch from all enemies. Confirm to spend Move and start reactions. Eligible enemies choose one weapon or pass in sequence. A Down result cancels withdrawal. Undo groups the reactions and move.
 
 Charge paths are direct with alternate contact points. Resolve complex detours, pistol substitutions, extra Cleave hits and other exceptional weapon rules manually. The faint circle marks the measured base, while the smaller filled token identifies the model.
 
