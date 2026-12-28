@@ -28,6 +28,13 @@ test('Two seats deploy both full rosters and receive the same battle',async()=>{
   }
   assert.equal(state.models.length,18);assert.equal(state.deploy,null);
   assert.ok(state.models.filter(m=>m.side==='B').every(m=>m.dashBonus===1));
+  assert.equal((await send('B',{type:'activate',id:'b1'})).status,400);
+  for(const side of ['A','B']){
+    assert.equal((await send(side,{type:'priority',side,objective:'hill3'})).status,200);
+    state=await read();
+    assert.equal(state.high.locked[side],true);
+    assert.ok(!state.high.reveal&&!state.secrets);
+  }
   assert.equal((await send('B',{type:'activate',id:'b1'})).status,200);
   state=await read();await send('B',{type:'dash',id:'b1'});
   assert.equal((await read()).pending.mod,1);

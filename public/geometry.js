@@ -25,7 +25,7 @@
  function valid(p,u,s){let z=surface(p,s);return p.x>=u.r&&p.x<=W-u.r&&p.y>=u.r&&p.y<=H-u.r&&!s.terrain.some(t=>t.solid&&t.kind!=='platform'&&(t.z??99)>z+EPS&&(t.bottom||0)<z+height(u)&&circleRect(p,u.r,t))&&!s.models.some(v=>v.id!==u.id&&v.status!=='Out'&&Math.abs(z-level(v,s))<Math.max(height(v),height(u))&&dist(p,v)<u.r+v.r-EPS);}
  const enemies=(u,s)=>s.models.filter(v=>v.side!==u.side&&v.status!=='Out');
  const engagedWith=(u,s)=>u.status==='Out'?[]:enemies(u,s).filter(v=>baseRange(u,v,s)<=1+EPS);
- const supported=(p,u,s)=>!s.terrain.some(t=>t.kind==='platform'&&t.z===3&&
+ const supported=(p,u,s)=>!s.terrain.some(t=>t.kind==='platform'&&(t.z===3||t.openSteps)&&
     (inside(p,t)? Math.min(p.x-t.x,p.y-t.y,t.x+t.w-p.x,t.y+t.h-p.y)<u.r-EPS:circleRect(p,u.r,t)));
  const at=(a,b,f)=>({x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f});
  function detour(u,points,s){
@@ -333,7 +333,7 @@
          }
          continue outer;
        }
-       if(Math.abs(next.z-p.z)>1+EPS){reason='Elevation boundary';break outer;}
+       if(Math.abs(next.z-p.z)>1+EPS&&!s.terrain.some(t=>t.openSteps&&inside(p,t)!==inside(next,t))){reason='Elevation boundary';break outer;}
        const cost=dist(p,next)*(s.terrain.some(t=>t.kind==='difficult'&&inside(next,t))?2:1);
        if(used+cost>budget+EPS){next=at(p,next,(budget-used)/cost);next.z=surface(next,s);}
        if(!clear(next)){reason=other.some(v=>baseRange({...u,...next},v,s)<=1+EPS)?'Enemy engagement boundary':'Blocked by terrain or board edge';break outer;}
@@ -352,6 +352,25 @@
    'Enforced Orthodoxy':{mod:1,risky:true,text:'Stand Down allies within 8″.'},
    'Loudspeakers':{mod:2,risky:true,text:'On success manually move eligible allies within 8″ up to 3″ toward their nearest visible enemy.'}
  };
+ const highDeeds=['Back to the Mud','Castle Raider','Death From Above','Down With You','King of the Hill','Victory or Death'];
+ const onObjective=(m,t)=>inside(m,t)&&m.z>=t.z-EPS;
+ function objectiveControl(s){
+   return s.terrain.filter(t=>t.objective).map(t=>{
+     const count={A:0,B:0},top={A:0,B:0};
+     for(const m of s.models){
+       if(m.status==='Out')continue;
+       const on=onObjective(m,t);
+       if(on)top[m.side]=Math.max(top[m.side],m.z);
+       if(on||rectDist(m,t)<=m.r+1+EPS)count[m.side]++;
+     }
+     const diff=top.A-top.B||count.A-count.B;
+     return {id:t.id,name:t.name,number:t.objective,count,owner:diff>0?'A':diff<0?'B':null};
+   });
+ }
+ function vp(s,side,final=!!s.high?.finished){
+   const a=s.scores[side];
+   return a.control+a.dives+a.points+(final?a.priority+a.deeds.filter(i=>i!==5).length:0);
+ }
  const deeds=['Fatal fall from an objective','Defended melee kill on an objective','Diving melee kill','Ranged kill on a higher objective','One model visits all five','Campaign victory · 0 VP'];
  const shots=u=>u.gun?.shots??(u.kit?.includes('Automatic Pistol')?2:1);
  const canShoot=(u,v,s)=>!u.spent.includes('Shoot')||!!u.volley&&u.volley.length<shots(u)&&u.volley.every(t=>baseRange(t,v,s)<=6+EPS);
@@ -399,6 +418,10 @@
      }))||ranked[0]||point;
    }
    let plan=planMove(a,[point],budget,route,method,false,'charge');
+   if(s.high&&a.z>b.z&&plan.z===b.z&&baseRange({...a,...plan},b,s)<=1+EPS&&
+      !s.terrain.some(t=>t.openSteps&&inside(a,t)&&rectDist(b,t)<=b.r+.05)){
+     plan.crossing={up:false,risky:true,dive:true,before:{x:a.x,y:a.y,z:a.z},landing:{x:plan.x,y:plan.y,z:plan.z},price:0};
+   }
    if(plan.crossing&&dist(plan,b)<a.r+b.r-EPS&&level(plan,s)===level(b,s)){
      const stop=plan.crossing.before;
      if(dist(a,point)+plan.crossing.price<=budget+EPS&&supported(point,a,s)&&valid(point,a,s)&&surface(point,s)===level(b,s))
@@ -431,5 +454,5 @@
    const fight=common||(!close?'Beyond 1″':!options.length?(a.spent.includes('Fight')?'Fight used':'No melee weapon'):'');
    return {charge,fight,options,close,cover:los.cover};
  }
- return {retreatPlan,retreatDrops,landingLegal,landingSpots,ascent,placement,previewMove,shots,canShoot,jumps,needed,exits,specials,deeds,engagedWith,supported,combat,reach,weapons,assault,chargePath,W,H,dist,inside,rectDist,surface,level,height,baseRange,hitsRect,rayBlocked,visibility,valid,planMove,attackInfo};
+ return {objectiveControl,onObjective,highDeeds,vp,retreatPlan,retreatDrops,landingLegal,landingSpots,ascent,placement,previewMove,shots,canShoot,jumps,needed,exits,specials,deeds,engagedWith,supported,combat,reach,weapons,assault,chargePath,W,H,dist,inside,rectDist,surface,level,height,baseRange,hitsRect,rayBlocked,visibility,valid,planMove,attackInfo};
 });

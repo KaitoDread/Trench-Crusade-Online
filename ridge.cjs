@@ -19,14 +19,14 @@ function setup(s) {
 // Project onto the legal centre rectangle. At the front, try tangent positions
 // along the line first, so a crowded rank fills sideways before moving back.
 function deploymentSpot(m,s,click){
-  const {x,y}=click,r=m.r,left=m.side==='A';
+  const {x,y}=click,r=m.r,left=m.side==='A',zone=s.high?12:6;
   if(!Number.isFinite(x)||!Number.isFinite(y)||x<0||x>G.W||y<0||y>G.H||
-    (left?x>6+r:x<G.W-6-r))throw Error('Choose your deployment zone or its front line.');
-  const front=left?6-r:G.W-6+r;
+    (left?x>zone+r:x<G.W-zone-r))throw Error('Choose your deployment zone or its front line.');
+  const front=left?zone-r:G.W-zone+r;
   const preferred=left?Math.max(r,Math.min(front,x)):Math.min(G.W-r,Math.max(front,x));
   const Y=Math.max(r,Math.min(G.H-r,y));
   let best=null,distance=Infinity;
-  for(let i=0;i<=Math.ceil((6-2*r)*100);i++){
+  for(let i=0;i<=Math.ceil((zone-2*r)*100);i++){
     for(const X of i?[preferred-i/100,preferred+i/100]:[preferred]){
       if(X<(left?r:front)||X>(left?front:G.W-r))continue;
       const ys=[Y,r,G.H-r];
@@ -81,6 +81,14 @@ function deploy(s,c,requireSide,log) {
   const side=s.deploy, other=side==='A'?'B':'A';
   if(c.type==='loadBand')return loadBand(s,c,requireSide,log);
   requireSide(side);
+  if(c.type==='scenario'&&!s.models.length){
+    if(s.high){
+      delete s.high;delete s.scores;
+      s.terrain=setup(require('./engine.cjs').initial()).terrain;
+      log('Five Heights · 6″ deployment strips');
+    }else require('./high-ground.cjs').setup(s);
+    return;
+  }
   const spent=a=>s.models.filter(m=>m.side===a).reduce((n,m)=>n+m.cost,0);
   if(c.type==='limit'&&!s.models.length&&[700,1000].includes(c.cap)){
     s.cap=c.cap;

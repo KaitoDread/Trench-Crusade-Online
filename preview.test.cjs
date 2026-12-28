@@ -194,3 +194,23 @@ test('Room dimensions replace an old viewport, and a server change reloads even 
  assert.equal(next.searchParams.get('refresh'),'new-run');
  assert.equal(next.searchParams.get('room'),'friends');
 });
+test('High Ground hotseat locks priorities and scores five turns through the page',async()=>{
+ const {room,$,receive,context}=table();
+ const models=room.state.models;
+ room.state=R.newRoom('high').state;room.state.rev=2;receive();
+ assert.match($('hint').textContent,/48″ × 48″ · 12″ zones · 24″ gap/);
+ for(let i=0;i<2;i++){
+   assert.match($('board').innerHTML,/x="36" width="12" height="48"/);
+   assert.equal(($('board').innerHTML.match(/data-surface="5(?:.5)?"/g)||[]).length,5);
+   $('angle').onclick();
+ }
+ room.state.models=models;room.state.deploy=null;room.state.rev++;receive();
+ for(const id of ['hill1','hill2']){
+   $('priorityPick').value=id;await $('lockPick').onclick();receive();
+   assert.equal($('priorityPick').value,'');
+ }
+ context.confirm=()=>true;
+ for(let i=0;i<5;i++){await $('scoreTurn').onclick();receive();}
+ assert.match($('scores').innerHTML,/Priority was North spur/);
+ assert.match($('profile').innerHTML,/Draw/);
+});

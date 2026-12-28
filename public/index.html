@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Trench Tabletop — v0.14.1</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Trench Tabletop — v0.15</title>
 <style>
 :root{color-scheme:dark;--bg:#171916;--panel:#222620;--border:#434a40;--ink:#eee9da;--muted:#a9afa0;--accent:#d9bc79;--green:#9bd2a3;--red:#e29a8b}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px system-ui,sans-serif}header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 22px;border-bottom:1px solid var(--border);flex-wrap:wrap}h1{font:600 25px Georgia,serif;margin:0;letter-spacing:.035em}small,.muted{color:var(--muted)}.tag{font-size:10px;letter-spacing:.13em;color:var(--accent)}main{max-width:1700px;margin:auto;display:grid;grid-template-columns:210px minmax(340px,1fr) 320px;gap:12px;padding:12px;align-items:start}.panel{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:13px;min-width:0}.panel h2,.eyebrow{font-size:11px;color:var(--accent);text-transform:uppercase;letter-spacing:.13em;margin:0 0 9px}.panel h3{font-size:13px;margin:12px 0 6px}button,input,select{font:inherit;color:var(--ink);background:#30372e;border:1px solid #555e4e;border-radius:6px;padding:8px}button{cursor:pointer;transition:border-color .15s}button:hover{border-color:var(--accent)}button:disabled{opacity:.43;cursor:default}button.primary{background:var(--accent);color:#171b15;border-color:var(--accent);font-weight:700}button.on{border-color:var(--accent)}input,select{min-width:0;width:100%}input[type=checkbox]{width:auto}button.danger{color:var(--red)}.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.row>*{flex:1 1 auto}.stack{display:grid;gap:8px}.unit{display:block;width:100%;text-align:left;margin:4px 0;background:#292d27}.unit.selected{border-color:var(--accent);box-shadow:inset 3px 0 var(--accent)}.unit.done{opacity:.65}.unit .u-name{display:flex;justify-content:space-between;font-weight:600}.unit small{display:block;font-size:11px;margin-top:3px}.sideA{color:#9dc6a1}.sideB{color:#e49b8c}.boardpanel{padding:8px}.boardhead{display:flex;justify-content:space-between;align-items:center;padding:7px 4px 10px;gap:7px;flex-wrap:wrap}.boardwrap{background:#262921;border-radius:6px;overflow:hidden;aspect-ratio:1;width:100%;margin:auto}svg{width:100%;height:100%;display:block;touch-action:manipulation;user-select:none}.boardfoot{font-size:12px;min-height:39px;line-height:1.5;padding:8px 4px 0}.legend{font-size:11px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap;padding:6px 4px}.section{border-top:1px solid var(--border);margin-top:13px;padding-top:12px}.target{display:flex;align-items:center;justify-content:space-between;gap:5px;border-bottom:1px solid var(--border);padding:7px 0;font-size:12px}.target button{font-size:11px;padding:6px}.log{max-height:210px;overflow:auto;font-size:12px;line-height:1.5}.log div{border-bottom:1px solid #383e34;padding:5px 0}.error{min-height:18px;color:var(--red);font-size:12px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.formgrid label{font-size:11px;color:var(--muted)}.formgrid input,.formgrid select{margin-top:3px}.metric{font-size:12px;color:var(--muted);line-height:1.65}.metric b{color:var(--ink)}details summary{cursor:pointer;color:var(--accent);font-size:12px;margin-bottom:8px}.wide{width:100%}.modal{position:fixed;inset:0;background:#080a08bd;display:grid;place-items:center;padding:18px;z-index:10;backdrop-filter:blur(3px)}.modal[hidden]{display:none}.dice-card{width:min(100%,520px);background:#272d24;border:1px solid #667259;border-radius:15px;padding:23px;box-shadow:0 18px 70px #0008;max-height:90vh;overflow:auto}.dice-card h2{font:600 26px Georgia,serif;margin:4px 0 10px}.dice{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:17px 0}.die{width:57px;height:57px;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);gap:4px;padding:10px;border:1px solid #d7c6a2;border-radius:10px;background:#e9dfc5;box-shadow:0 4px 0 #978b70;color:#333d30}.die.discard{opacity:.38;background:#7c8274;border-color:#788273;box-shadow:0 3px 0 #4c5549}.die.rolling{animation:shake .48s infinite}.pip{border-radius:50%;background:currentColor;align-self:center;justify-self:center;width:9px;height:9px}.result{text-align:center;padding:12px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);margin-bottom:14px}.result strong{display:block;font-size:42px;line-height:1.1}.result span{font-size:17px;color:var(--accent)}.warning{color:var(--red);padding:8px 10px;border:1px solid #775248;border-radius:6px;background:#49372f}.checks{margin:10px 0;display:grid;gap:4px;color:var(--muted);font-size:13px}.checks div{padding:4px 0;border-bottom:1px solid #394136}.dialog-error{color:var(--red);min-height:17px;margin-top:7px;font-size:12px}.busy{color:var(--muted);text-align:center}@keyframes shake{0%,100%{transform:rotate(-7deg) translateY(0)}50%{transform:rotate(8deg) translateY(-5px)}}@media(prefers-reduced-motion:reduce){.die.rolling{animation:none}}@media(max-width:1050px){main{grid-template-columns:170px minmax(260px,1fr)}.right{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.right>.section{border-top:0;margin-top:0;padding-top:0}}@media(max-width:600px){header{padding:10px}main{display:flex;flex-direction:column;padding:6px}.panel{width:100%}.boardpanel{order:-1}.right{display:block}.right>.section{border-top:1px solid var(--border);margin-top:12px;padding-top:12px}.boardwrap{width:100%}.roster{display:grid;grid-template-columns:1fr 1fr;gap:5px}.roster h2,.roster .full{grid-column:1/-1}.unit{margin:2px 0}.boardfoot{min-height:0}}
 .kit{margin:10px 0;padding:10px;background:#10150f66;border-left:2px solid #bdab74;line-height:1.6}.kit span{display:inline-block;background:#414638;padding:2px 6px;margin:2px;font-size:13px}.unit small{display:block}.unit{overflow-wrap:anywhere}body.deploying .right>.section:not(#targets){display:none}
@@ -71,6 +71,12 @@ header select{width:auto;flex:1}
 .sightRow{display:grid;grid-template-columns:1fr auto;gap:2px 8px;border-bottom:1px solid var(--border);padding:7px 0;font-size:13px}
 .sightRow small{grid-column:1/-1}
 #library a{color:var(--accent)}
+.vpHead,.hillRow{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.vpHead{background:#161c17;padding:9px;border-radius:6px;font-size:14px}
+.hillRow{padding:5px 0;border-bottom:1px solid var(--border)}
+.hillRow span{flex:1}.deed{display:flex;gap:6px;align-items:center;padding:3px 0;font-size:12px}
+#scores summary{margin:6px 0;cursor:pointer;color:var(--accent)}
+#scores details{padding-bottom:8px}#priorityPick{width:100%;margin:8px 0}
 </style></head><body>
 <main><aside class="panel roster" id="roster"></aside><section class="panel boardpanel"><div class="boardwrap" id="viewport"><svg id="board" viewBox="0 0 48 48" aria-label="48 inch square battlefield"></svg></div>
  <div id="movementCard" hidden><b id="moveSummary"></b><small id="moveNote"></small>
@@ -150,7 +156,7 @@ function receive(s){
  }else landingPick=null;
  if(s.resume){selected=s.resume.id;tool=null;points=[];menu='';$('profile').parentElement.scrollTop=0;}
  if(newer&&tool&&!['ruler','deploy','place'].includes(tool)&&me()&&state.active!==selected){tool=null;points=[];}render();renderDialog();}
-const event=new EventSource('/events'+q);event.onopen=()=>{$('connection').textContent='Live · v0.14.1';};event.onerror=()=>{$('connection').textContent='Reconnecting…';};event.onmessage=e=>receive(JSON.parse(e.data));
+const event=new EventSource('/events'+q);event.onopen=()=>{$('connection').textContent='Live · v0.15';};event.onerror=()=>{$('connection').textContent='Reconnecting…';};event.onmessage=e=>receive(JSON.parse(e.data));
 let scale=1;
 function resizeBoard(value){clearPreview();
  const view=$('viewport'),board=$('board');
@@ -181,16 +187,83 @@ let landingPick=null;
 let menu='',angle=false,extend=false;
 const lift=p=>angle?(p.z??G.surface(p,state))*.76:0;
 const project=p=>({...p,y:p.y-lift(p)});
+function scoreTurn(){
+   if(state.high){
+     const control=G.objectiveControl(state),gain=side=>control.filter(t=>t.owner===side).length*2;
+     if(!confirm('End turn '+state.turn+'? A +'+gain('A')+' VP, B +'+gain('B')+' VP.'+(state.turn===5?' Reveal priorities and score deeds now.':'')))return;
+   }
+   return cmd({type:'turn'});
+}
+function highScore(open){
+ const h=state.high,done=h.finished,sites=G.objectiveControl(state);
+ const held=side=>sites.filter(t=>t.owner===side).length*2;
+ const round=(r)=>'<div class="row"><small>Turn '+r.turn+'</small><span>A +'+r.earned.A+' · B +'+r.earned.B+'</span></div>';
+ const breakdown=side=>{
+   const a=state.scores[side],can=canAct(side)&&!done&&h.locked.A&&h.locked.B;
+   const reveal=sites.find(t=>t.id===h.reveal?.[side]);
+   const deeds=a.deeds.filter(i=>i!==5).length;
+   return '<h3 class="side'+side+'">'+band(side)+' · '+G.vp(state,side)+' VP</h3>'+
+     '<small>Control '+a.control+' · Dives '+a.dives+' · Adjust '+signed(a.points)+'<br>Deeds '+deeds+(done?' · Priority '+a.priority:' at game end')+
+     (reveal?'<br>Priority was '+esc(reveal.name):'')+'</small>'+
+     (can?'<div class="row">'+[-1,1].map(n=>'<button data-side="'+side+'" data-vp="'+n+'">'+signed(n)+' VP</button>').join('')+'</div>':'')+
+     G.highDeeds.map((name,i)=>'<label class="deed" title="'+esc(G.deeds[i])+'"><input type="checkbox" data-side="'+side+'" data-deed="'+i+'" '+(a.deeds.includes(i)?'checked ':'')+(!can?'disabled':'')+'>'+name+(i===5?' · 0 VP':'')+'</label>').join('')+
+     (can?'<button data-flee="'+side+'">Declare '+side+' fled</button>':'');
+ };
+ $('scores').innerHTML='<div class="vpHead"><b class="sideA">A · '+G.vp(state,'A')+' VP</b><span>'+(done?'Final':'Turn '+state.turn+'/5')+'</span><b class="sideB">B · '+G.vp(state,'B')+' VP</b></div>'+
+   (!done?'<small>Control this turn · A +'+held('A')+' / B +'+held('B')+' VP</small>':'')+
+   (done?'<strong>'+(done.winner?band(done.winner)+' wins':'Draw')+' · '+esc(done.reason)+'</strong>':
+    h.locked.A&&h.locked.B&&!state.active&&!state.pending?'<button id="scoreTurn">'+(state.turn===5?'Score final turn':'Score turn '+state.turn)+'</button>':'')+
+   '<details id="scoreBox" '+(open||done?'open':'')+'><summary>Objectives & scoring</summary>'+
+   sites.map(t=>'<div class="hillRow"><span>'+t.number+' · '+esc(t.name)+'</span> <b class="side'+(t.owner||'')+'">'+(t.owner||((t.count.A+t.count.B)?'Tied':'Open'))+'</b> <small>'+t.count.A+' / '+t.count.B+'</small></div>').join('')+
+   '<small>Count A / B within 1″. Occupying higher ground takes precedence. Ties score 0.</small>'+
+   h.rounds.map(round).join('')+['A','B'].map(breakdown).join('')+
+   (done?'':'<small>Check manual deeds before ending turn 5. Use ±1 for agreed adjustments.</small>')+'</details>';
+ if($('scoreTurn'))$('scoreTurn').onclick=scoreTurn;
+ $('scores').querySelectorAll('[data-side]').forEach(b=>b.onclick=()=>cmd({type:'score',side:b.dataset.side,...(b.dataset.vp?{delta:+b.dataset.vp}:{deed:+b.dataset.deed})}));
+ $('scores').querySelectorAll('[data-flee]').forEach(b=>b.onclick=()=>{
+   if(confirm('Declare '+bandName(b.dataset.flee)+' fled and end the battle?'))cmd({type:'flee',side:b.dataset.flee});
+ });
+}
+function scenarioPause(){
+ const h=state.high,done=h.finished;
+ $('targets').hidden=true;
+ $('roster').innerHTML='<h2>The High Ground</h2><p>5 turns · 5 objectives</p><p>2 VP per held objective each turn. A diving melee kill earns 1 VP.</p><p>At game end, each scoring deed earns 1 VP and each held priority earns 3 VP.</p>';
+ $('log').innerHTML=state.log.map(x=>'<div>'+esc(x)+'</div>').join('');
+ if(done){
+   $('scores').parentElement.scrollTop=0;
+   $('profile').innerHTML='<h2>'+(done.winner?band(done.winner)+' wins':'Draw')+'</h2><p>'+esc(done.reason)+'</p>';
+   $('hint').textContent='Battle complete · Undo to revise the last action.';
+   $('turn').textContent='The High Ground · Final';
+ }else{
+   const side=actor()==='shared'?(h.locked.A?'B':'A'):actor();
+   const waiting=h.locked[side];
+   $('profile').innerHTML='<h2>Secret priority · '+band(side)+'</h2>'+
+     (waiting?'<p>Locked. Waiting for the other player.</p>':
+      '<p>Choose privately. Your choice is hidden until the final reveal.</p><select id="priorityPick" aria-label="Secret priority"><option value="">Select an objective</option>'+
+      G.objectiveControl(state).map(t=>'<option value="'+t.id+'">'+t.number+' · '+esc(t.name)+'</option>').join('')+'</select><button class="primary wide" id="lockPick">Lock priority</button>');
+   if(!waiting)$('lockPick').onclick=()=>{
+     const objective=$('priorityPick').value;
+     if(!objective)return report('Select an objective first.');
+     $('priorityPick').value='';
+     return cmd({type:'priority',side,objective});
+   };
+   $('hint').textContent=actor()==='shared'?'Pass the screen to '+bandName(side)+' for a private choice.':'Both sides must lock a priority before turn 1.';
+ }
+ draw();
+}
+
 function renderScore(){
  const open=$('scoreBox')?.open;
  $('scores').hidden=!!state.deploy;
  if(state.deploy)return;
+ if(state.high)return highScore(open);
  const data=a=>state.scores?.[a]||{points:0,deeds:[]};
  const total=a=>data(a).points+data(a).deeds.filter(i=>i!==5).length;
  $('scores').innerHTML='<details id="scoreBox" '+(open?'open':'')+'><summary>'+band('A')+' '+total('A')+' · '+total('B')+' '+band('B')+' — VP</summary><small>Manual VP: +2 per held objective each turn, +1 per diving melee kill, +3 per priority objective at game end. Scoring deeds add 1 automatically.</small>'+['A','B'].map(a=>'<h3>'+band(a)+' · '+data(a).points+' manual VP</h3><div class="row">'+[-1,1].map(n=>'<button data-side="'+a+'" data-vp="'+n+'" '+(!canAct(a)?'disabled':'')+'>'+(n>0?'+1':'−1')+' VP</button>').join('')+'</div>'+G.deeds.map((name,i)=>'<label style="display:block"><input type="checkbox" data-side="'+a+'" data-deed="'+i+'" '+(data(a).deeds.includes(i)?'checked ':'')+(!canAct(a)?'disabled':'')+'>'+name+'</label>').join('')).join('')+'</details>';
  $('scores').querySelectorAll('[data-side]').forEach(b=>b.onclick=()=>cmd({type:'score',side:b.dataset.side,...(b.dataset.vp?{delta:+b.dataset.vp}:{deed:+b.dataset.deed})}));
 }
 function scenery(){
+ const sites=state.high?G.objectiveControl(state):[];
  let html='';
  for(const t of [...state.terrain].sort((a,b)=>a.y+a.h-b.y-b.h)){
    const top=t.kind==='platform',sand=t.kind==='cover',z=lift(t),y=t.y-z;
@@ -199,7 +272,15 @@ function scenery(){
    html+='<g data-surface="'+t.z+'"><rect x="'+t.x+'" y="'+y+'" width="'+t.w+'" height="'+t.h+'" fill="'+fill+'" stroke="#d5c49a" stroke-width=".08"/>';
    if(top)html+='<rect x="'+t.x+'" y="'+y+'" width="'+t.w+'" height="'+t.h+'" fill="url(#grid)"/>';
    if(sand)for(let i=.5;i<Math.max(t.w,t.h);i++)html+='<rect x="'+(t.x+(t.w>t.h?i-.45:.06))+'" y="'+(y+(t.h>=t.w?i-.45:.06))+'" rx=".19" width=".88" height=".88" fill="#c8af80" stroke="#6f5c40" stroke-width=".06"/>';
-   if(!sand)html+='<text x="'+(t.x+t.w/2)+'" y="'+(y+t.h/2)+'" text-anchor="middle" font-size=".49" fill="#fff3ce" paint-order="stroke" stroke="#333a28" stroke-width=".1">'+esc(t.name)+' · '+t.z+'″</text>';
+   if(t.objective){
+     const site=sites.find(v=>v.id===t.id),cx=t.x+t.w/2,cy=y+t.h/2;
+     const tint=site.owner==='A'?'#a6f4c0':site.owner==='B'?'#ffa68e':'#ffe5a6';
+     html+='<rect x="'+t.x+'" y="'+y+'" width="'+t.w+'" height="'+t.h+'" fill="none" stroke="'+tint+'" stroke-width=".13"/>'+
+       '<g transform="translate('+cx+' '+cy+')"><path d="M0 -1.04L1.04 0L0 1.04L-1.04 0Z" fill="#1e251e" stroke="'+tint+'" stroke-width=".1"/>'+
+       '<text y=".28" fill="'+tint+'" font-size=".85" text-anchor="middle">'+t.objective+'</text>'+
+       '<text y="1.76" fill="white" stroke="#202820" stroke-width=".14" paint-order="stroke" font-size=".52" text-anchor="middle">'+esc(t.name)+'</text>'+
+       '<text y="-1.42" fill="'+tint+'" font-weight="bold" font-size=".55" text-anchor="middle">'+(site.owner?'Held · '+site.owner:(site.count.A?'Tied':t.z+'″'))+'</text></g>';
+   }else if(!sand)html+='<text x="'+(t.x+t.w/2)+'" y="'+(y+t.h/2)+'" text-anchor="middle" font-size=".49" fill="#fff3ce" paint-order="stroke" stroke="#333a28" stroke-width=".1">'+esc(t.name)+' · '+t.z+'″</text>';
    html+='</g>';
  }
  return html;
@@ -231,12 +312,12 @@ $('angle').onclick=()=>{angle=!angle;$('angle').textContent=angle?'Top view':'2.
 function choose(id){clearPreview();if(state.resume||state.pending?.stage==='landing')return;menu='';$('profile').parentElement.scrollTop=0;method="safe";selected=id;tool=null;points=[];rulerStart=rulerEnd=null;render();}
 function setTool(t){clearPreview();report('');extend=false;tool=t;points=[];rulerStart=rulerEnd=null;draw();hint();}
 function line(a,b,color,width=.065,dash=''){a=project(a);b=project(b);return '<line x1="'+a.x+'" y1="'+a.y+'" x2="'+b.x+'" y2="'+b.y+'" stroke="'+color+'" stroke-width="'+width+'" '+(dash?'stroke-dasharray="'+dash+'"':'')+'/>';}
-function draw(){clearPreview();if(!state)return;let u=me(),s='<defs><pattern id="grid" width="1" height="1" patternUnits="userSpaceOnUse"><path d="M1 0H0V1" fill="none" stroke="#79816d" stroke-width=".035"/></pattern><pattern id="big" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M6 0H0V6" fill="none" stroke="#8b9074" stroke-width=".065"/></pattern><pattern id="wall" width=".6" height=".6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width=".6" height=".6" fill="#514e44"/><rect width=".18" height=".6" fill="#797264"/></pattern><pattern id="rubble" width=".8" height=".8" patternUnits="userSpaceOnUse"><rect width=".8" height=".8" fill="#4c5945"/><circle cx=".18" cy=".2" r=".08" fill="#879477"/><path d="M.4 .6l.2 -.15 .1 .2Z" fill="#65745c"/></pattern></defs><rect width="'+G.W+'" height="'+G.H+'" fill="#30382c"/><rect width="'+G.W+'" height="'+G.H+'" fill="url(#grid)"/><rect width="'+G.W+'" height="'+G.H+'" fill="url(#big)"/><rect x="0" y="0" width="6" height="'+G.H+'" fill="#63906a" opacity=".12"/><rect x="'+(G.W-6)+'" y="0" width="6" height="'+G.H+'" fill="#b1655b" opacity=".12"/>';
+function draw(){clearPreview();if(!state)return;const zone=state.high?12:6;let u=me(),s='<defs><pattern id="grid" width="1" height="1" patternUnits="userSpaceOnUse"><path d="M1 0H0V1" fill="none" stroke="#79816d" stroke-width=".035"/></pattern><pattern id="big" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M6 0H0V6" fill="none" stroke="#8b9074" stroke-width=".065"/></pattern><pattern id="wall" width=".6" height=".6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width=".6" height=".6" fill="#514e44"/><rect width=".18" height=".6" fill="#797264"/></pattern><pattern id="rubble" width=".8" height=".8" patternUnits="userSpaceOnUse"><rect width=".8" height=".8" fill="#4c5945"/><circle cx=".18" cy=".2" r=".08" fill="#879477"/><path d="M.4 .6l.2 -.15 .1 .2Z" fill="#65745c"/></pattern></defs><rect width="'+G.W+'" height="'+G.H+'" fill="#30382c"/><rect width="'+G.W+'" height="'+G.H+'" fill="url(#grid)"/><rect width="'+G.W+'" height="'+G.H+'" fill="url(#big)"/><rect x="0" y="0" width="'+zone+'" height="'+G.H+'" fill="#63906a" opacity=".12"/><rect x="'+(G.W-zone)+'" y="0" width="'+zone+'" height="'+G.H+'" fill="#b1655b" opacity=".12"/>';
  if(angle)s='<g transform="translate(0 4) scale(1 .875)">'+s;
  s+=scenery();
  if(state.deploy)for(const side of ['A','B']){
- const x=side==='A'?0:G.W-6,color=side==='A'?'#9bdbaa':'#ffa698';
- s+='<rect x="'+x+'" width="6" height="'+G.H+'" fill="'+color+'" fill-opacity="'+(side===state.deploy?.23:.06)+'" stroke="'+color+'" stroke-width=".1" stroke-dasharray=".32 .14"/><text x="'+(x+3)+'" y="1" font-size=".61" text-anchor="middle" fill="'+color+'">'+band(side)+'</text>';
+ const x=side==='A'?0:G.W-zone,color=side==='A'?'#9bdbaa':'#ffa698';
+ s+='<rect x="'+x+'" width="'+zone+'" height="'+G.H+'" fill="'+color+'" fill-opacity="'+(side===state.deploy?.23:.06)+'" stroke="'+color+'" stroke-width=".1" stroke-dasharray=".32 .14"/><text x="'+(x+zone/2)+'" y="1" font-size=".61" text-anchor="middle" fill="'+color+'">'+band(side)+'</text>';
  }
  s+='<g id="oldGuides" pointer-events="none">';
  if(!state.deploy&&u&&u.status!=='Out'){if(state.resume||tool?.includes('Move')||tool?.includes('Dash'))s+='<circle cx="'+u.x+'" cy="'+project(u).y+'" r="'+(state.resume?.remaining??G.reach(u))+'" fill="#d7b877" fill-opacity=".07" stroke="#d7b877" stroke-width=".065" stroke-dasharray=".25 .15"/>';else for(let v of state.models.filter(v=>v.side!==u.side&&v.status!=='Out')){let a=G.attackInfo(u,v,state);if(menu==='Shoot'&&a.visible&&a.inRange)s+=line(u,v,a.cover?'#e7bd75':'#a4d5a0',.09,'.23 .13');}}
@@ -312,7 +393,8 @@ function card(m){
 }
 function deployment(u){
  const a=state.deploy,chooser=canAct(a);
- $('turn').textContent='Five Heights · '+bandName(a)+' deploys';
+ const title=state.high?'The High Ground':'Five Heights',zone=state.high?12:6;
+ $('turn').textContent=title+' · '+bandName(a)+' deploys';
  $('roster').innerHTML=['A','B'].map(side=>{
    const left=state.cap-spent(side);
    return '<div><h3 class="side'+side+'">'+(a===side?'▶ ':'')+band(side)+'</h3><small>'+spent(side)+' / '+state.cap+'D · '+left+' left</small>'+
@@ -321,17 +403,19 @@ function deployment(u){
  $('roster').querySelectorAll('.unit').forEach(b=>b.onclick=()=>choose(b.dataset.id));
  $('profile').innerHTML='<h2 class="side'+a+'">'+band(a)+' · '+(a==='A'?'Left':'Right')+' zone</h2>'+
  (chooser?'Select a model and click the front line to deploy flush against it. Occupied spots snap to open space.':'Waiting for '+band(a)+' to deploy.')+
- (!state.models.length&&chooser?'<p><button id="limit">'+(state.cap===700?'Use full rosters (1,000D)':'Use 700D cap')+'</button></p>':'')+
+ (!state.models.length&&chooser?'<p><button id="scenario">Switch to '+(state.high?'Five Heights':'The High Ground')+'</button><button id="limit">'+(state.cap===700?'Use full rosters (1,000D)':'Use 700D cap')+'</button></p>':'')+
  (u?'<h3>'+esc(u.name)+'</h3>'+card(u):'')+
  (chooser&&state.models.some(m=>m.side===a)?'<button id="finish" class="wide">Finish deploying '+band(a)+'</button>':'');
+ if($('scenario'))$('scenario').onclick=()=>cmd({type:'scenario'});
  if($('limit'))$('limit').onclick=()=>cmd({type:'limit',cap:state.cap===700?1000:700});
  if($('finish'))$('finish').onclick=()=>{if(confirm('Leave all remaining models in reserve for this battle?'))cmd({type:'finishDeployment'});};
- $('targets').innerHTML='<h2>Five Heights</h2>Hold the five raised objectives. Sandbags provide cover and allow movement through them. Record VP and deeds in the sidebar.';
- $('hint').textContent=''+G.W+'″ × '+G.H+'″ · 6″ zones · '+(G.W-12)+'″ gap';
+ $('targets').innerHTML=state.high?'<h2>The High Ground</h2>Hold the five numbered platforms for 2 VP each per turn. Steps are open terrain. Choose a secret priority after deployment.':'<h2>Five Heights</h2>Hold the five raised objectives. Sandbags provide cover and allow movement through them. Record VP and deeds in the sidebar.';
+ $('hint').textContent=''+G.W+'″ × '+G.H+'″ · '+zone+'″ zones · '+(G.W-2*zone)+'″ gap';
  draw();
 }
 function render(){if(!state)return;if($('targets').parentElement!==$('profile').parentElement)$('profile').after($('targets'));renderScore();$('targets').hidden=false;let u=me();$('undo').disabled=!state.undoDepth||!!state.undoRequest;$('undo').title=state.undoLabel?'Undo '+state.undoLabel:'Nothing to undo';$('turn').textContent='Turn '+state.turn;$('lastRoll').disabled=!state.lastRoll;document.body.classList.toggle('deploying',!!state.deploy);
  if(state.deploy)return deployment(u);
+ if(state.high&&(state.high.finished||!state.high.locked.A||!state.high.locked.B))return scenarioPause();
  if(state.pending?.stage==='landing'){
    $('targets').hidden=true;
    $('log').innerHTML=state.log.map(x=>'<div>'+esc(x)+'</div>').join('');
@@ -343,7 +427,8 @@ function render(){if(!state)return;if($('targets').parentElement!==$('profile').
    $('log').innerHTML=state.log.map(s=>'<div>'+esc(s)+'</div>').join('');
    draw();hint();return;
  }
- $('roster').innerHTML='<h2>Warbands</h2>'+['A','B'].map(side=>'<div><h3 class="side'+side+'">'+(state.cap?band(side):"Warband "+side)+'</h3>'+state.models.filter(m=>m.side===side).map(m=>'<button class="unit '+(m.id===selected?'selected':'')+' '+(m.activated?'done':'')+'" data-id="'+esc(m.id)+'"><span class="u-name"><span>'+(m.kit?esc(m.id.toUpperCase())+' · ':'')+esc(m.name)+'</span><span>'+(m.id===state.active?'▶':m.activated?'✓':'')+'</span></span><small>'+(G.engagedWith(m,state).length?'⚔ In melee'+(m.status==='Down'?' · Down':''):esc(m.status))+' · '+m.blood+' blood · '+m.blessing+' bless · '+(m.halfMove?m.m/2:m.m)+'″ move</small></button>').join('')+'</div>').join('')+'<div class="full"><button class="wide" id="nextTurn" '+(state.active?'disabled':'')+'>Next turn</button><small>Alternate activations by agreement.</small></div>';$('roster').querySelectorAll('.unit').forEach(b=>b.onclick=()=>choose(b.dataset.id));$('nextTurn').onclick=()=>cmd({type:'turn'});
+ $('roster').innerHTML='<h2>Warbands</h2>'+['A','B'].map(side=>'<div><h3 class="side'+side+'">'+(state.cap?band(side):"Warband "+side)+'</h3>'+state.models.filter(m=>m.side===side).map(m=>'<button class="unit '+(m.id===selected?'selected':'')+' '+(m.activated?'done':'')+'" data-id="'+esc(m.id)+'"><span class="u-name"><span>'+(m.kit?esc(m.id.toUpperCase())+' · ':'')+esc(m.name)+'</span><span>'+(m.id===state.active?'▶':m.activated?'✓':'')+'</span></span><small>'+(G.engagedWith(m,state).length?'⚔ In melee'+(m.status==='Down'?' · Down':''):esc(m.status))+' · '+m.blood+' blood · '+m.blessing+' bless · '+(m.halfMove?m.m/2:m.m)+'″ move</small></button>').join('')+'</div>').join('')+'<div class="full"><button class="wide" id="nextTurn" '+(state.active?'disabled':'')+'>Next turn</button><small>Alternate activations by agreement.</small></div>';$('roster').querySelectorAll('.unit').forEach(b=>b.onclick=()=>choose(b.dataset.id));if(state.high)$('nextTurn').textContent=state.turn===5?'Score final turn':'Score turn '+state.turn;
+ $('nextTurn').onclick=scoreTurn;
  if(!u){$('profile').innerHTML='<h2>Selected model</h2><p class="muted">Select a model to inspect its actions.</p>';$('targets').innerHTML='<h2>Targets</h2><small>Select a model to check LOS.</small>';}else{let active=state.active===u.id,owns=canAct(u.side),live=u.status!=='Out',ready=u.status==='Ready',free=owns&&active&&live&&!u.dashReady,noMove=!u.spent.includes('Retreat')&&!u.spent.includes('Move')&&!u.spent.includes('Charge'),noDash=!u.spent.includes('Dash'),disabled=x=>x?'':'disabled';$('profile').innerHTML='<h2>Selected model</h2><div style="font-size:20px;font-weight:650">'+esc(u.name)+'</div>'+(G.engagedWith(u,state).length?'<b class="sideB">⚔ In melee</b>':'')+card(u)+'<div class="metric"><b>'+(u.halfMove?u.m/2:u.m)+'″</b> move · <b>'+u.range+'″</b> range · <b>'+signed(u.ranged)+'D</b> ranged<br>Elevation <b>+'+u.z+'″</b> · Armour <b>−'+u.armour+'</b></div><div class="stack" style="margin-top:10px"><button id="activate" class="primary" '+disabled(owns&&(active||(!state.active&&live&&!u.activated)))+'>'+(active?'End activation':'Activate')+'</button><div id="actions" class="stack"></div><div class="row"><button id="dash" '+disabled(free&&ready&&noDash)+'>Dash</button><button id="risk" '+disabled(free)+'>Risky action</button><button id="check" '+disabled(free)+'>Success action</button></div>'+(u.dashReady?'<button id="skipDash">Skip Dash movement</button>':'')+'<div class="row"><button id="place" '+disabled(live&&!u.dashReady)+'>Manual place</button><button id="bloodMinus">− blood</button><button id="bloodPlus">+ blood</button></div><div class="row"><button id="blessMinus">− blessing</button><button id="blessPlus">+ blessing</button></div><select id="status">'+['Ready','Down','Out'].map(v=>'<option '+(u.status===v?'selected':'')+'>'+v+'</option>').join('')+'</select><details><summary>Edit profile</summary><div class="stack"><input id="editName" value="'+esc(u.name)+'"><div class="formgrid">'+[['Move (in)','editMove',u.m,.5],['Weapon range (in)','editRange',u.range,.5],['Base radius (in)','editRadius',u.r,.01],['Body height (in)','editHeight',u.bodyHeight,.1],['Elevation (in)','editZ',u.z,.5],['Ranged dice','editRanged',u.ranged,1],['Armour (0–3)','editArmour',u.armour,1]].map(([l,id,v,step])=>'<label>'+l+'<input id="'+id+'" type="number" step="'+step+'" value="'+v+'"></label>').join('')+'</div><label><input id="editTough" type="checkbox" '+(u.tough?'checked':'')+'> Tough</label><label><input id="editToughUsed" type="checkbox" '+(u.toughUsed?'checked':'')+'> Tough used</label><button id="saveEdit">Save profile</button><button id="remove" class="danger">Remove model</button></div></details></div>'; const action=(type,extra={})=>cmd({type,id:u.id,...extra});$('activate').onclick=()=>{setTool(null);action(active?'end':'activate');};$('dash').onclick=()=>{setTool(null);action('dash',{mod:mod()});};$('risk').onclick=()=>{let label=prompt('What risky action are you attempting?','Special action');if(label?.trim()){setTool(null);action('manualRisky',{label,mod:mod()});}};$('check').onclick=()=>{let label=prompt('What success action are you attempting?','Special action');if(label?.trim()){setTool(null);action('manualCheck',{label,mod:mod()});}};if($('skipDash'))$('skipDash').onclick=()=>{setTool(null);action('skipDash');};$('place').onclick=()=>setTool('place');$('bloodMinus').onclick=()=>action('blood',{delta:-1});$('bloodPlus').onclick=()=>action('blood',{delta:1});$('blessMinus').onclick=()=>action('blessing',{delta:-1});$('blessPlus').onclick=()=>action('blessing',{delta:1});$('status').onchange=e=>action('status',{status:e.target.value});$('saveEdit').onclick=()=>action('edit',{name:$('editName').value,m:Number($('editMove').value),range:Number($('editRange').value),r:Number($('editRadius').value),bodyHeight:Number($('editHeight').value),z:Number($('editZ').value),ranged:Number($('editRanged').value),armour:Number($('editArmour').value),tough:$('editTough').checked,toughUsed:$('editToughUsed').checked});$('remove').onclick=()=>{if(confirm('Remove '+u.name+'?'))action('remove');};
  let engaged=G.engagedWith(u,state).length>0;let targets=state.models.filter(v=>v.side!==u.side&&v.status!=='Out').map(v=>({v,...G.attackInfo(u,v,state),friendly:state.models.some(x=>x.side===u.side&&x.id!==u.id&&x.status!=='Out'&&G.baseRange(x,v,state)<=1)})).sort((a,b)=>(b.visible&&b.inRange)-(a.visible&&a.inRange)||a.d-b.d);
  const moving=free&&noMove;
@@ -365,14 +450,14 @@ function render(){if(!state)return;if($('targets').parentElement!==$('profile').
    if(menu==='Move'||u.dashReady){
      const kind=u.dashReady?'Dash':'Move',ok=u.dashReady?owns:moving;
      const jumps=G.jumps(u,state);
-     let rows=button('walk',canExit?'Stay in melee':kind+' to point',ok)+button('bend','Waypoints',ok)+button('climb','Climb',ok);
+     let rows=button('walk',canExit?'Stay in melee':kind+' to point',ok)+button('bend','Waypoints',ok)+(state.high?'':button('climb','Climb',ok));
      if(canExit)rows=button('leave','Disengage')+rows;
      const drops=canExit?G.retreatDrops(u,state):[];
-     const descent=canExit?drops.map((d,i)=>button('withdrawDown'+i,'Disengage down · '+d.name+' · '+d.used.toFixed(2)+'″')).join(''):jumps.length?'<label>Jump edge<select id="jumpEdge">'+jumps.map(j=>'<option value="'+j.name+'">'+j.name+' · '+j.cost.toFixed(2)+'″ approach</option>').join('')+'</select></label>'+button('jump','Jump down · Risky',ok):u.z>0?'<small>No clear jump available within this movement.</small>':'';
-     options.innerHTML='<div class="row">'+rows+'</div>'+descent+(canExit?'<small>Disengage sideways or away. End more than 1″ from all enemies. A clear descent costs 6″ plus the approach.</small>':'<small>Drag onto a platform to preview a climb. A dashed cyan ring marks a model behind terrain in 2.5D. Waypoints let you turn corners.</small>');
+     const descent=state.high?'<small>Objective steps are open terrain.</small>':canExit?drops.map((d,i)=>button('withdrawDown'+i,'Disengage down · '+d.name+' · '+d.used.toFixed(2)+'″')).join(''):jumps.length?'<label>Jump edge<select id="jumpEdge">'+jumps.map(j=>'<option value="'+j.name+'">'+j.name+' · '+j.cost.toFixed(2)+'″ approach</option>').join('')+'</select></label>'+button('jump','Jump down · Risky',ok):u.z>0?'<small>No clear jump available within this movement.</small>':'';
+     options.innerHTML='<div class="row">'+rows+'</div>'+descent+(state.high?'':canExit?'<small>Disengage sideways or away. End more than 1″ from all enemies. A clear descent costs 6″ plus the approach.</small>':'<small>Drag onto a platform to preview a climb. A dashed cyan ring marks a model behind terrain in 2.5D. Waypoints let you turn corners.</small>');
      if(!u.dashReady&&moving&&!engaged){
        options.innerHTML+='<strong>Charge</strong>'+ (combat.filter(a=>!a.charge).map(a=>{
-         const up=a.v.z>u.z,down=a.v.z<u.z;
+         const up=!state.high&&a.v.z>u.z,down=a.v.z<u.z;
          const chargeButton=(how,label)=>{
            const min=G.needed(u,a.v,state,how);
            if(!min)return '';
@@ -488,7 +573,7 @@ function clearPreview(){
 }
 function movementAction(){
  const u=me();
- if(!state||state.deploy||state.pending||state.undoRequest||shownResult||
+ if(!state||state.high?.finished||state.deploy||state.pending||state.undoRequest||shownResult||
     !u||u.id!==state.active||!canAct(u.side)||u.status!=='Ready')return;
  if(state.resume)return state.resume.action;
  if(tool&&!['Move','Dash','Disengage'].includes(tool))return;
@@ -600,7 +685,7 @@ function boardPoint(e){let p=$('board').createSVGPoint();p.x=e.clientX;p.y=e.cli
  const z=token?state.models.find(m=>m.id===token.dataset.model)?.z:Number(surface?.dataset.surface||0);
  v.y=(v.y-4)/.875+.76*(z||0);
  const wall=e.target.closest('[data-wall]')?.dataset.wall;
- if(wall&&movementAction())v.y=me()?.z===3?Math.min(G.H,Number(wall)+.65):Number(wall);
+ if(wall&&movementAction())v.y=me()?.z>=3?Math.min(G.H,Number(wall)+.65):Number(wall);
 }return {x:Math.max(0,Math.min(G.W,v.x)),y:Math.max(0,Math.min(G.H,v.y))};}
 $('board').onclick=async e=>{if(!state||state.undoRequest||shownResult)return;
  if(state.pending?.stage==='landing'){

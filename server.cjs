@@ -6,7 +6,7 @@ const geometry=fs.readFileSync(path.join(__dirname,'public','geometry.js'));
 const page=fs.readFileSync(path.join(__dirname,'public','index.html'),'utf8').replaceAll('__SERVER_RUN__',run);
 function get(k){
  if(!rooms.has(k)){
-   const room=R.newRoom(!k.startsWith('sandbox-'));
+   const room=R.newRoom(k.startsWith('sandbox-')?false:'high');
    room.state.board={width:W,height:H,run};
    rooms.set(k,room);
  }
