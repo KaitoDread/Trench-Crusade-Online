@@ -153,6 +153,7 @@ test('Hotseat Move menu offers a priced descent and lets the opponent pass befor
  $('withdrawDown0').onclick();
  assert.equal($('acceptMove').textContent,'Disengage to ledge');assert.equal(calls.length,0);
  await $('acceptMove').onclick();assert.equal(room.state.pending.stage,'strikeChoice');
+ assert.equal($('decisionBar').hidden,false);assert.equal($('modal').hidden,true);
  assert.equal(room.state.models[0].z,3);
  await $('declineStrike').onclick();receive();assert.equal(room.state.pending.stage,'ledge');
  await $('safeUp').onclick();assert.equal(room.state.models[0].z,0);
@@ -227,4 +228,30 @@ test('Fit and percentage controls reset the pan and bring the field back into vi
    assert.equal($('zoom').textContent,'100%');
  }
  assert.deepEqual(calls,['nearest','nearest']);
+});
+
+test('Orbit rotates both maps without touching state and reverses elevated coordinates',()=>{
+ const {context,$,events}=table();
+ for(const mode of [true,'high']){
+   const s=R.newRoom(mode).state;s.rev=mode===true?3:4;
+   context.receive(s);
+   const before=structuredClone(s);
+   $('orbit').onclick();
+   for(const degrees of [0,45,90,180,270,335]){
+     vm.runInContext('rotateView('+degrees+'-yaw)',context);
+     assert.match($('board').innerHTML,/data-face=/);
+     const pos=vm.runInContext(`(()=>{
+       const t=state.terrain.find(t=>t.kind==='platform');
+       const p=project({x:t.x+2,y:t.y+2,z:t.z});
+       const x=cam.a*p.x+cam.f*p.y+cam.tx;
+       const q=unproject({x,y:screenY(p)},{target:{closest:key=>key==='[data-surface]'?{dataset:{surface:t.z}}:null}});
+       return Math.hypot(q.x-t.x-2,q.y-t.y-2);
+     })()`,context);
+     assert.ok(pos<1e-7);
+   }
+   events.keydown({key:'q',target:{closest:()=>true}});
+   assert.equal(vm.runInContext('yaw',context),335);
+   assert.deepEqual(s,before);
+   $('angle').onclick();
+ }
 });

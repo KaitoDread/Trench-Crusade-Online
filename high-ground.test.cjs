@@ -158,3 +158,24 @@ test('Mid-Dash terrace ascent and checked descent share one checkpoint',()=>{
  assert.equal(r.state.models[0].z,3);assert.equal(r.state.resume,undefined);
  act(undo);assert.deepEqual(r.state.models[0].spent,[]);
 });
+
+test('Doom can spend a full Dash descending onto a terrace needing 0.25″ of alignment',()=>{
+ const {r,send}=game(),doom=r.state.models[1];
+ r.state.active=doom.id;
+ Object.assign(doom,{x:21.5+doom.r,y:16.39,z:6});
+ const act=c=>send({actor:'B',id:doom.id,key:r.state.pending?.key,...c},5);
+ act({type:'dash'});act({type:'resolveRoll'});
+ const roll=r.state.lastRoll.key;
+ act({type:'move',action:'Dash',points:[{x:19,y:16.39}]});
+ assert.equal(r.state.pending.remaining,6);
+ assert.equal(r.state.pending.safeEnd.z,3);
+ assert.ok(Math.abs(r.state.pending.safeEnd.y-16.64)<.001);
+ act({type:'chooseClimb',choice:'safe'});
+ const m=r.state.models[1];
+ assert.equal(m.z,3);assert.ok(G.supported(m,m,r.state));
+ assert.equal(r.state.lastRoll.key,roll);assert.ok(!r.state.resume&&!m.dashReady);
+ send(undo);assert.equal(r.state.models[1].z,6);
+ const s=r.state,u=s.models[1];
+ Object.assign(s.models[0],{x:20.85,y:16.64,z:3});
+ assert.equal(G.planMove(u,[{x:19,y:16.39}],6,s,'safe').crossing,null);
+});

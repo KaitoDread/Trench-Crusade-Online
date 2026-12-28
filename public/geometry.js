@@ -324,12 +324,16 @@
          if(!legal(landing)&&mode==='walk'){
            const axis=Math.min(Math.abs(next.x-t.x),Math.abs(next.x-t.x-t.w))<
              Math.min(Math.abs(next.y-t.y),Math.abs(next.y-t.y-t.h))?'y':'x';
-           // A blocked lip can be skirted. Charge the lateral steps as well.
+           // A terrace may be slightly narrower than the upper face. Align the
+           // footprint within contact tolerance, never waive an occupied detour.
            const anchor={...landing};
-           for(let i=1;i<=Math.ceil(40*(budget-used-price));i++){
+           const align=!up&&!supported(anchor,u,s)&&valid(anchor,u,s)&&clear(anchor)?contact:0;
+           const limit=Math.max(align,budget-used-price);
+           for(let i=1;i<=Math.ceil(40*limit);i++){
              const shift=Math.ceil(i/2)*.05*(i%2?1:-1);
              const side={...anchor,[axis]:anchor[axis]+shift};
-             if(used+price+Math.abs(shift)>budget+EPS)break;
+             const extra=Math.abs(shift)<=align+EPS?0:Math.abs(shift);
+             if(used+price+extra>budget+EPS)break;
              if(!legal(side))continue;
              const approach={...p,[axis]:p[axis]+shift};
              if(!valid(approach,u,s)||!supported(approach,u,s))continue;
@@ -338,7 +342,7 @@
                const q={...at(p,approach,j/Math.ceil(Math.abs(shift)*30)),z:p.z};
                if(!clear(q)||!supported(q,u,s)){ok=false;break;}
              }
-             if(ok){landing=side;used+=Math.abs(shift);p=approach;break;}
+             if(ok){landing=side;used+=extra;p=approach;break;}
            }
          }
          if(!legal(landing)){reason='No open landing';break outer;}

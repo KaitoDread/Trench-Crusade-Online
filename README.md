@@ -1,7 +1,7 @@
 # Trench-Crusade-Online
 An attempt to play online Trench Crusade with friends.
 
-## Trench Tabletop v0.15.2 · The High Ground
+## Trench Tabletop v0.15.3 · The High Ground
 Unofficial tabletop helper. No official art or rulebook is included.
 
 ## Project and development documents
@@ -11,9 +11,15 @@ Unofficial tabletop helper. No official art or rulebook is included.
 - [ROADMAP.md](ROADMAP.md) — playtest backlog and proposed development milestones.
 - [AGENTS.md](AGENTS.md) — instructions for Codex and other coding sessions.
 
-### Playing v0.15.2
+### Playing v0.15.3
 
-After updating, restart the Node server and hard-refresh any older tabs once. Check for **Live · v0.15.2** and **48″ × 36″** during deployment. On later server restarts the app reloads a reconnected tab with the same room link. Rooms are held in memory and restart empty.
+After updating, restart the Node server and hard-refresh any older tabs once. Check for **Live · v0.15.3** and **48″ × 36″** during deployment. On later server restarts the app reloads a reconnected tab with the same room link. Rooms are held in memory and restart empty.
+
+### Camera controls
+
+Select **3D** for a rotating orthographic view. **Q / E** rotate left and right. Hold the right mouse button on the board and drag sideways to rotate or vertically to tilt. Click the angle in the 3D button to reset the camera, or **Top view** to return to the flat map. **2.5D** remains available. Each player controls their own view.
+
+Ledge and Free Strike choices appear in a compact bar over the board. With 6″ left in Move or Dash, choose **Safe descent · 6″** to avoid a roll. A small shift of up to 0.35″ to fit the lower terrain is included. Longer approaches and detours around models still consume movement.
 
 ### The High Ground
 
@@ -34,7 +40,7 @@ Use the deed checkboxes for falls and exceptions. The helper tracks visits on co
 - When an uphill or downhill charge reaches melee, confirm a landing before fighting. The gold ring marks the suggested base position. Click a green dot or any legal point on the target’s level to change it. Measure the 1″ gap between base edges. The full base must fit without overlap or engaging another enemy, with no blocking wall or platform between the combatants.
 - Charge distance determines whether you reach melee. Once there, choosing a spot within the target’s legal 1″ zone costs no extra distance. A failed dive still needs a landing and leaves the charger Down with activation ended. Undo covers the roll, crossing and placement together.
 
-- In 2.5D, a cyan x-ray silhouette, base outline and a label mark a model seen through raised terrain. Select it to see which piece is in front and the model’s actual elevation. Camera overlap has no effect on LOS.
+- In 2.5D and 3D, a cyan x-ray silhouette, base outline and a label mark a model seen through raised terrain. Select it to see which piece is in front and the model’s actual elevation. Camera overlap has no effect on LOS.
 - Drag onto a platform to preview the position and LOS after a successful climb. The blue 6″ marker shows the safe finish if it differs. Choose the 3″ check or pay 6″ if available. A failed check stops at the foot of the wall and ends activation.
 - To slide along the wall before climbing, choose Waypoints. Click the approach point beside the wall, then Shift-click the destination on top and confirm. With 6″ available, sliding 3″ and climbing 3″ leaves no further travel on top.
 - Drag the selected active model to preview a Move, a successful Dash, or a Disengage when in melee. The path respects terrain, engagement and remaining distance. A ghost marks the proposed position. Release and choose Place here, Try again, or drag the original model again. Escape cancels the preview. Only confirmation sends the move to the room.

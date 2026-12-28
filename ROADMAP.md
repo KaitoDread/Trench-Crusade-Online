@@ -1,6 +1,6 @@
 # Development roadmap
 
-Last reviewed at v0.15.2. Milestones after this release are proposals and can be reordered by the user. Prioritize completing reliable, repeatable matches and the current playtest bug reports.
+Last reviewed at v0.15.3. Milestones after this release are proposals and can be reordered by the user. Prioritize completing reliable, repeatable matches and the current playtest bug reports.
 
 ## Baseline
 
@@ -12,9 +12,11 @@ Last reviewed at v0.15.2. Milestones after this release are proposals and can be
 - [x] Drag/confirm/retry movement and grouped takebacks.
 - [x] Local custom unit and weapon editor, with a few supported effects.
 - [x] Default objective scenario with secret choices and turn-end scoring.
-- [x] Automated suite at release: 106 passing tests.
+- [x] Automated suite at release: 108 passing tests.
 
 ## Before expanding: verify v0.15 in a real match
+
+v0.15.3 adds compact mid-action decisions, terrain alignment for full-budget descents and a rotating orthographic camera. Chromium checks cover Q/E, right-drag rotation and tilt, rotated rooftop dragging, preview rotation, Undo and safe descent. Test crowded model selection at shallow viewing angles in a tactical game.
 
 v0.15.2 Chromium checks covered Fit in both views with both roster states at 1920×1080, 1366×768, 1024×768, 900×600 and 390×844. Hotseat and separate A/B clients deployed both sample rosters, locked priorities, scored five turns without combat, revealed priorities and reversed final scoring. The wide map, x-ray cue, safe climb and Undo were checked in Chromium. A full tactical match remains open.
 

@@ -1,6 +1,6 @@
 # Implemented rules and adjudication
 
-Status as of v0.15.2. This is a guide to the application's current behavior, including the user's chosen house rules. It is not a replacement for an official rulebook or a claim of complete rules compliance.
+Status as of v0.15.3. This is a guide to the application's current behavior, including the user's chosen house rules. It is not a replacement for an official rulebook or a claim of complete rules compliance.
 
 ## Sources and scope
 
@@ -45,7 +45,7 @@ Marker pools are bounded at six. Current Bloodbath costs are six against Ready o
 | Walls and elevation | Partial | Raised rectangles have a discrete surface height. The engine checks blocked rays near edges, supported bases and terrain prisms. Difficult ground costs double horizontal travel. |
 | LOS and range | Partial | Use base-edge distance with elevation and simplified body/eye samples. Suggested cover, elevation and range modifiers are shown. Models do not block sight rays; complex silhouettes, doors, windows and overhangs are unsupported. |
 | Drag preview | Automatic | Update projected position, used/remaining movement, candidate target range, LOS and cover without modifying room state. Release to confirm, retry or cancel. |
-| 2.5D view | Visual | A separate projection of the same state as top-down view. Cyan outline and attribution indicate a model displayed through foreground terrain. Camera overlap alone cannot change LOS or actual altitude. |
+| 2.5D and 3D orbit | Visual | Each camera shows a projection of the same state as top-down view. Cyan outline and attribution indicate a model displayed through foreground terrain. Camera overlap alone cannot change LOS or actual altitude. |
 
 ### Shared ledge house rules
 
@@ -53,7 +53,7 @@ Both maps use these house rules for Move, Dash and Disengage. Stop at the edge o
 
 - Safe ascent costs 6 inches; a successful risky climb costs 3 inches. A failed climb leaves the model at the approach below the ledge and ends activation.
 - Safe descent costs 6 inches. A downward Climb check costs 3 inches on success and leaves the model above the edge with activation ended on failure. A successful risky jump down costs 0 inches vertically; failure places the model Down on the lower level and ends activation.
-- Horizontal approach and travel after landing consume the remaining budget. An initial gap of up to 0.35″ counts as contact on a direct approach. Near misses snap toward a supported edge or tangent corner.
+- Horizontal approach and travel after landing consume the remaining budget. An initial gap of up to 0.35″ counts as contact on a direct approach. On Move or Dash descent, an otherwise clear base that overhangs a lower terrace may align sideways by up to 0.35″ without extra cost. Occupied landing detours remain priced. Near misses snap toward a supported edge or tangent corner.
 - Move and Dash can both reach a ledge, offer an affordable crossing choice, and spend remaining distance afterward. They can also preview a proposed endpoint on top before committing to a climb. Avoid triggering climbs when the route merely skirts the wall.
 - One movement sequence, including the crossing, risk roll and continued movement, is grouped for Undo. Tight landing spaces may require a different destination.
 

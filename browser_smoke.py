@@ -44,6 +44,53 @@ def check_ledge(page):
     page.wait_for_function("state.models.find(m=>m.id==='a1').z === 0")
 
 
+def check_orbit(page):
+    # Exercise the inverse projection with real pointer events on a rotated roof.
+    page.evaluate("cmd({type:'place',id:'a1',x:18,y:10,z:6})")
+    page.click('#orbit')
+    page.keyboard.press('q')
+    assert page.evaluate('yaw') == 10
+    page.keyboard.press('e')
+    assert page.evaluate('yaw') == 25
+    page.mouse.move(600, 400)
+    page.mouse.down(button='right')
+    page.mouse.move(750, 375, steps=6)
+    page.mouse.up(button='right')
+    assert abs(page.evaluate('yaw') - 85) < .01 and page.evaluate('pitch') > 52
+    assert page.evaluate('state.models[0].z') == 6
+
+    def roof(x):
+        return page.evaluate("""x => {
+          const q = project({x,y:10,z:6});
+          const pt = new DOMPoint(q.x,q.y).matrixTransform(document.getElementById('world').getScreenCTM());
+          return [pt.x,pt.y];
+        }""", x)
+
+    page.mouse.move(*roof(18))
+    page.mouse.down()
+    page.mouse.move(*roof(16), steps=8)
+    page.mouse.up()
+    expect(page.locator('#acceptMove')).to_be_visible()
+    page.keyboard.press('e')
+    page.click('#acceptMove')
+    page.wait_for_function("state.models[0].spent.includes('Move')")
+    m = page.evaluate('state.models[0]')
+    assert abs(m['x']-16) < .12 and abs(m['y']-10) < .12 and m['z'] == 6, m
+    page.click('#undo')
+    page.wait_for_function("!state.models[0].spent.includes('Move')")
+    page.click('#angle')
+    # Exercise the same ledge alignment as Doom's Dash with a full Move.
+    page.evaluate("cmd({type:'place',id:'a1',x:22.13,y:16.39,z:6})")
+    page.evaluate("cmd({type:'move',id:'a1',action:'Move',points:[{x:19,y:16.39}]})")
+    expect(page.locator('#decisionBar')).to_be_visible()
+    expect(page.locator('#modal')).to_be_hidden()
+    expect(page.locator('#safeUp')).to_be_enabled()
+    page.keyboard.press('q')
+    page.click('#safeUp')
+    page.wait_for_function('state.models[0].z === 3')
+    expect(page.locator('#decisionBar')).to_be_hidden()
+
+
 def match(browser, url, shared):
     pages = [browser.new_page() for _ in range(1 if shared else 2)]
     errors = []
@@ -88,6 +135,7 @@ def match(browser, url, shared):
     if shared:
         check_fit(a)
         check_ledge(a)
+        check_orbit(a)
     assert not errors, errors
     for page in pages:
         page.close()

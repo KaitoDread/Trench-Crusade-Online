@@ -8,11 +8,11 @@ The player should be able to complete the ordinary sequence of an activation wit
 
 ## Current baseline
 
-- Release: v0.15.2.
+- Release: v0.15.3.
 - Default: a 48″ × 36″ board with five 6″ objectives and six 3″ terraces, two sample warbands (Tanz and Say It With Me) and a 1,000-ducat cap. Players can switch to the original Five Heights test map or choose the 700-ducat cap before deployment.
 - Two seats (A and B) and Shared / hotseat. Hotseat is the main manual testing workflow.
-- Top-down and 2.5D board views, alternating deployment, drag previews, LOS, staged dice, basic combat, undo, editable warbands and automatic scoring for the default scenario.
-- 106 Node tests plus optional Chromium checks. A full tactical playtest remains open.
+- Top-down, 2.5D and rotating 3D board views, alternating deployment, drag previews, LOS, staged dice, basic combat, undo, editable warbands and automatic scoring for the default scenario.
+- 108 Node tests plus optional Chromium checks. A full tactical playtest remains open.
 - Live rooms currently reside in the server's memory. Local warband and weapon drafts reside in browser local storage. There is no authenticated multiplayer identity, durable match storage or public hosting.
 
 ## Run and update
@@ -52,7 +52,7 @@ There are no runtime npm dependencies.
 | `ridge.cjs` | Five Heights terrain, deployment, roster loading and validation, recruitment cap. |
 | `high-ground.cjs` | Default objective scenario, secret priorities, round scoring, deed events and victory determination. |
 | `public/geometry.js` | Shared inch-based geometry for client previews and engine decisions. Also holds several rules-assistance helpers. |
-| `public/index.html` | Current browser interface, SVG board, pointer and keyboard handling, role-specific prompts, dice animation, roster and local library editor. |
+| `public/index.html` | Current browser interface, SVG board, orthographic camera and inverse pointer projection, pointer and keyboard handling, role-specific prompts, dice animation, roster and local library editor. |
 | `bands.json` | Sample roster instances and their individual kit. |
 | `engine.test.cjs` | Deterministic rules, geometry and undo regressions. |
 | `integration.test.cjs` | Real HTTP/SSE room isolation, stale requests and two-seat synchronization. |
