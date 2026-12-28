@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Trench Tabletop — v0.10</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Trench Tabletop — v0.11</title>
 <style>
 :root{color-scheme:dark;--bg:#171916;--panel:#222620;--border:#434a40;--ink:#eee9da;--muted:#a9afa0;--accent:#d9bc79;--green:#9bd2a3;--red:#e29a8b}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px system-ui,sans-serif}header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 22px;border-bottom:1px solid var(--border);flex-wrap:wrap}h1{font:600 25px Georgia,serif;margin:0;letter-spacing:.035em}small,.muted{color:var(--muted)}.tag{font-size:10px;letter-spacing:.13em;color:var(--accent)}main{max-width:1700px;margin:auto;display:grid;grid-template-columns:210px minmax(340px,1fr) 320px;gap:12px;padding:12px;align-items:start}.panel{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:13px;min-width:0}.panel h2,.eyebrow{font-size:11px;color:var(--accent);text-transform:uppercase;letter-spacing:.13em;margin:0 0 9px}.panel h3{font-size:13px;margin:12px 0 6px}button,input,select{font:inherit;color:var(--ink);background:#30372e;border:1px solid #555e4e;border-radius:6px;padding:8px}button{cursor:pointer;transition:border-color .15s}button:hover{border-color:var(--accent)}button:disabled{opacity:.43;cursor:default}button.primary{background:var(--accent);color:#171b15;border-color:var(--accent);font-weight:700}button.on{border-color:var(--accent)}input,select{min-width:0;width:100%}input[type=checkbox]{width:auto}button.danger{color:var(--red)}.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.row>*{flex:1 1 auto}.stack{display:grid;gap:8px}.unit{display:block;width:100%;text-align:left;margin:4px 0;background:#292d27}.unit.selected{border-color:var(--accent);box-shadow:inset 3px 0 var(--accent)}.unit.done{opacity:.65}.unit .u-name{display:flex;justify-content:space-between;font-weight:600}.unit small{display:block;font-size:11px;margin-top:3px}.sideA{color:#9dc6a1}.sideB{color:#e49b8c}.boardpanel{padding:8px}.boardhead{display:flex;justify-content:space-between;align-items:center;padding:7px 4px 10px;gap:7px;flex-wrap:wrap}.boardwrap{background:#262921;border-radius:6px;overflow:hidden;aspect-ratio:1;width:100%;margin:auto}svg{width:100%;height:100%;display:block;touch-action:manipulation;user-select:none}.boardfoot{font-size:12px;min-height:39px;line-height:1.5;padding:8px 4px 0}.legend{font-size:11px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap;padding:6px 4px}.section{border-top:1px solid var(--border);margin-top:13px;padding-top:12px}.target{display:flex;align-items:center;justify-content:space-between;gap:5px;border-bottom:1px solid var(--border);padding:7px 0;font-size:12px}.target button{font-size:11px;padding:6px}.log{max-height:210px;overflow:auto;font-size:12px;line-height:1.5}.log div{border-bottom:1px solid #383e34;padding:5px 0}.error{min-height:18px;color:var(--red);font-size:12px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.formgrid label{font-size:11px;color:var(--muted)}.formgrid input,.formgrid select{margin-top:3px}.metric{font-size:12px;color:var(--muted);line-height:1.65}.metric b{color:var(--ink)}details summary{cursor:pointer;color:var(--accent);font-size:12px;margin-bottom:8px}.wide{width:100%}.modal{position:fixed;inset:0;background:#080a08bd;display:grid;place-items:center;padding:18px;z-index:10;backdrop-filter:blur(3px)}.modal[hidden]{display:none}.dice-card{width:min(100%,520px);background:#272d24;border:1px solid #667259;border-radius:15px;padding:23px;box-shadow:0 18px 70px #0008;max-height:90vh;overflow:auto}.dice-card h2{font:600 26px Georgia,serif;margin:4px 0 10px}.dice{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:17px 0}.die{width:57px;height:57px;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);gap:4px;padding:10px;border:1px solid #d7c6a2;border-radius:10px;background:#e9dfc5;box-shadow:0 4px 0 #978b70;color:#333d30}.die.discard{opacity:.38;background:#7c8274;border-color:#788273;box-shadow:0 3px 0 #4c5549}.die.rolling{animation:shake .48s infinite}.pip{border-radius:50%;background:currentColor;align-self:center;justify-self:center;width:9px;height:9px}.result{text-align:center;padding:12px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);margin-bottom:14px}.result strong{display:block;font-size:42px;line-height:1.1}.result span{font-size:17px;color:var(--accent)}.warning{color:var(--red);padding:8px 10px;border:1px solid #775248;border-radius:6px;background:#49372f}.checks{margin:10px 0;display:grid;gap:4px;color:var(--muted);font-size:13px}.checks div{padding:4px 0;border-bottom:1px solid #394136}.dialog-error{color:var(--red);min-height:17px;margin-top:7px;font-size:12px}.busy{color:var(--muted);text-align:center}@keyframes shake{0%,100%{transform:rotate(-7deg) translateY(0)}50%{transform:rotate(8deg) translateY(-5px)}}@media(prefers-reduced-motion:reduce){.die.rolling{animation:none}}@media(max-width:1050px){main{grid-template-columns:170px minmax(260px,1fr)}.right{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.right>.section{border-top:0;margin-top:0;padding-top:0}}@media(max-width:600px){header{padding:10px}main{display:flex;flex-direction:column;padding:6px}.panel{width:100%}.boardpanel{order:-1}.right{display:block}.right>.section{border-top:1px solid var(--border);margin-top:12px;padding-top:12px}.boardwrap{width:100%}.roster{display:grid;grid-template-columns:1fr 1fr;gap:5px}.roster h2,.roster .full{grid-column:1/-1}.unit{margin:2px 0}.boardfoot{min-height:0}}
 .kit{margin:10px 0;padding:10px;background:#10150f66;border-left:2px solid #bdab74;line-height:1.6}.kit span{display:inline-block;background:#414638;padding:2px 6px;margin:2px;font-size:13px}.unit small{display:block}.unit{overflow-wrap:anywhere}body.deploying .right>.section:not(#targets){display:none}
@@ -74,7 +74,7 @@ header select{width:auto;flex:1}
 </style></head><body>
 <main><aside class="panel roster" id="roster"></aside><section class="panel boardpanel"><div class="boardwrap" id="viewport"><svg id="board" viewBox="0 0 36 36" aria-label="36 inch square battlefield"></svg></div>
  <div id="movementCard" hidden><b id="moveSummary"></b><small id="moveNote"></small>
- <div id="moveChoices" hidden><button id="retryMove">Try again</button> <button id="acceptMove" class="primary">Place here</button></div></div></section>
+ <div id="moveChoices" hidden><button id="retryMove">Try again</button> <button id="safeMove" hidden>Safe climb · 6″</button> <button id="acceptMove" class="primary">Place here</button></div></div></section>
 <div class="dock"><section class="panel controls"><header><div><h1>Trench Tabletop</h1><span id="connection" class="muted">Connecting…</span></div><div class="row"><label>Play as <select id="playerSide" aria-label="Player side"><option value="shared">Shared / hotseat</option><option value="A">A · Tanz</option><option value="B">B · Say It With Me</option></select></label><button id="angle">2.5D</button><button id="libOpen">Warbands</button><button id="newRoom">New room</button><button id="share">Copy room link</button></div></header>
 <div class="boardhead"><div><b id="turn">Turn 1</b> <span id="room" class="muted"></span></div><div class="row"><button id="toggleRoster" aria-controls="roster" aria-expanded="true">Hide list</button><button id="less" aria-label="Zoom out">−</button><button id="zoom" title="Fit entire board">100%</button><button id="more" aria-label="Zoom in">+</button><button id="fit" class="on">Fit</button><button id="undo" title="Undo the last complete action">Undo</button><button id="ruler">Ruler</button><button id="cancel">Cancel</button></div></div><div class="legend"><span class="sideA">● A</span><span class="sideB">● B</span><span style="color:#dac18c">▰ Sandbags</span><span style="color:#a7c099">◎ Raised ground</span><span>□ 1″ grid</span></div><div id="hint" class="boardfoot"></div><div id="error" class="error"></div></section><aside class="panel right"><div id="scores"></div><div id="sightPreview" hidden></div><div id="profile"></div><div class="section" id="targets"></div><div class="section"><h2>Shared dice tray</h2><div class="row"><label>Extra dice modifier <input id="modifier" type="number" min="-6" max="6" value="0"></label><button id="rollSuccess">Success check</button></div><div class="row" style="margin-top:7px"><label>Raw d6 <input id="count" type="number" min="1" max="30" value="3"></label><button id="rollRaw">Raw dice</button></div><button id="lastRoll" class="wide" style="margin-top:7px">View last roll</button><small>For a shot, the extra modifier is added to the suggested ranged modifiers. Review before rolling.</small></div>
 <div class="section"><h2>Battle log</h2><div class="log" id="log"></div><div class="row" style="margin-top:8px"><input id="note" placeholder="Record a manual ruling"><button id="noteButton">Add</button></div></div>
@@ -179,6 +179,23 @@ function scenery(){
  }
  return html;
 }
+// Foreground overlap is a view cue only. It never changes LOS or elevation.
+function behindTerrain(m){
+ if(!angle||m.status==='Out')return null;
+ const center=project(m);
+ return state.terrain.find(t=>t.kind==='platform'&&t.z>m.z&&m.y<t.y&&
+   G.rectDist(center,{x:t.x,y:t.y-lift(t),w:t.w,h:t.h})<m.r);
+}
+function behindOutline(actual){
+ const t=behindTerrain(actual);
+ if(!t)return '';
+ const m=project(actual),r=m.r+.14;
+ const label=actual.id===selected?'Behind '+(t.name||'terrain')+' · '+(m.z?'+'+m.z+'″':'Ground'):'Behind terrain';
+ const ring='cx="'+m.x+'" cy="'+m.y+'" r="'+r+'"';
+ return '<g class="behind-terrain" pointer-events="none"><circle '+ring+' fill="none" stroke="#10232b" stroke-width=".2"/>'+
+   '<circle '+ring+' fill="none" stroke="#8ff1ff" stroke-width=".115" stroke-dasharray=".24 .12"/>'+
+   '<text x="'+Math.max(3.4,Math.min(32.6,m.x))+'" y="'+(m.y-Math.max(r,G.height(m)*.8)-.22)+'" text-anchor="middle" font-size=".46" font-weight="bold" fill="#a6f5ff" paint-order="stroke" stroke="#10232b" stroke-width=".14">'+esc(label)+'</text></g>';
+}
 function figure(m,color){
  const h=G.height(m)*.76;
  if(!angle||m.status!=='Ready')return '';
@@ -198,7 +215,7 @@ function draw(){clearPreview();if(!state)return;let u=me(),s='<defs><pattern id=
  }
  s+='<g id="oldGuides" pointer-events="none">';
  if(!state.deploy&&u&&u.status!=='Out'){if(state.resume||tool?.includes('Move')||tool?.includes('Dash'))s+='<circle cx="'+u.x+'" cy="'+project(u).y+'" r="'+(state.resume?.remaining??G.reach(u))+'" fill="#d7b877" fill-opacity=".07" stroke="#d7b877" stroke-width=".065" stroke-dasharray=".25 .15"/>';else for(let v of state.models.filter(v=>v.side!==u.side&&v.status!=='Out')){let a=G.attackInfo(u,v,state);if(menu==='Shoot'&&a.visible&&a.inRange)s+=line(u,v,a.cover?'#e7bd75':'#a4d5a0',.09,'.23 .13');}}
- if(u&&points.length){const plan=G.planMove(u,points,u.halfMove?u.m/2:u.m,state,method,true);for(let i=1;i<plan.path.length;i++)s+=line(plan.path[i-1],plan.path[i],'#e7c783',.13);for(let p of points)s+='<circle cx="'+p.x+'" cy="'+project(p).y+'" r=".18" fill="#d7b877"/>';s+='<circle cx="'+plan.x+'" cy="'+project(plan).y+'" r="'+u.r+'" fill="none" stroke="#f1cd78" stroke-width=".09" stroke-dasharray=".2 .1"/>';}
+ if(u&&points.length){const plan=G.placement(u,points,G.reach(u),state);for(let i=1;i<plan.path.length;i++)s+=line(plan.path[i-1],plan.path[i],'#e7c783',.13);for(let p of points)s+='<circle cx="'+p.x+'" cy="'+project(p).y+'" r=".18" fill="#d7b877"/>';s+='<circle cx="'+plan.x+'" cy="'+project(plan).y+'" r="'+u.r+'" fill="none" stroke="#f1cd78" stroke-width=".09" stroke-dasharray=".2 .1"/>';}
  if(rulerStart){let b=rulerEnd||rulerStart;s+=line(rulerStart,b,'#f1da9a',.13);s+='<text x="'+(rulerStart.x+b.x)/2+'" y="'+((rulerStart.y+b.y)/2-.4)+'" text-anchor="middle" font-size=".65" fill="#fff1cd" paint-order="stroke" stroke="#1b1e18" stroke-width=".15">'+G.dist(rulerStart,b).toFixed(2)+'″</text>';}
  s+='</g>';
  if(tool==='Disengage'&&u){
@@ -208,7 +225,7 @@ function draw(){clearPreview();if(!state)return;let u=me(),s='<defs><pattern id=
    });
  }
  for(const actual of [...state.models].sort((a,b)=>a.y-b.y)){const m=project(actual);const icon=Math.min(.57,m.r*.72);let color=m.side==='A'?'#9dc6a1':'#e49b8c',fill=m.side==='A'?'#426c49':'#824f47',a=!state.deploy&&u&&u.side!==m.side?G.attackInfo(u,actual,state):null,n=menu==='Shoot'&&a?.visible&&a?.inRange&&m.status!=='Out';s+='<g data-model="'+esc(m.id)+'" style="cursor:pointer" '+(m.id===selected&&movementAction()?'data-draggable':'')+' opacity="'+(m.status==='Out'?.34:m.activated?.72:1)+'">';if(m.id===selected||n||m.id===state.active)s+='<circle cx="'+m.x+'" cy="'+m.y+'" r="'+(icon+.11)+'" fill="none" stroke="'+(m.id===selected?'#f2d58b':m.id===state.active?'#f4eee0':a.cover?'#e7bd75':'#94bc93')+'" stroke-width=".12"/>';s+='<circle cx="'+m.x+'" cy="'+m.y+'" r="'+m.r+'" fill="transparent" stroke="'+color+'" stroke-opacity="'+(m.id===selected?.68:.22)+'" stroke-width=".035"/><circle cx="'+m.x+'" cy="'+m.y+'" r="'+icon+'" fill="'+fill+'" stroke="'+color+'" stroke-width=".10"/><text x="'+m.x+'" y="'+(m.y+icon*.35)+'" text-anchor="middle" font-size="'+(icon*1.07)+'" font-weight="bold" fill="#fff">'+(m.status==='Out'?'×':m.status==='Down'?'↓':esc(m.kit?m.id.toUpperCase():m.name.slice(0,2).toUpperCase()))+'</text>';
- s+=figure(m,color);
+ s+=figure(m,color)+behindOutline(actual);
  if(G.engagedWith(actual,state).length)s+='<text x="'+(m.x-.55)+'" y="'+(m.y-.25)+'" font-size=".72" fill="#ffe098" stroke="#181811" stroke-width=".09" paint-order="stroke">⚔</text>';
  if(m.id===selected)s+='<text pointer-events="none" x="'+Math.max(3.5,Math.min(32.5,m.x))+'" y="'+(m.y>34?m.y-m.r-.25:m.y+m.r+.62)+'" text-anchor="middle" font-size=".62" fill="#fff1c8" paint-order="stroke" stroke="#20241c" stroke-width=".18">'+esc(m.name)+(m.z?' · +'+m.z+'″':'')+'</text>';
  if(m.blood)s+='<circle cx="'+(m.x+icon*.92)+'" cy="'+(m.y-icon*.92)+'" r=".22" fill="#9e3027"/><text x="'+(m.x+icon*.92)+'" y="'+(m.y-icon*.92+.11)+'" text-anchor="middle" font-size=".32" fill="white">'+m.blood+'</text>';s+='</g>';}
@@ -225,13 +242,13 @@ function hint(){
  }
  const text=tool==='Disengage'?'Drag or click any distance beyond 1″ from all enemies. Green dots suggest short exits. Free strikes resolve first.':
  tool==='ruler'?'Click two points to measure horizontal distance.':tool==='deploy'?'Click a free location to deploy.':
- tool==='place'?'Manual placement: click destination.':route?'Click to replace the route. Shift-click to add a bend.':
+ tool==='place'?'Manual placement: click destination.':route?'Click beside the wall, then Shift-click on top to plan a climb. A plain click replaces the route.':
  tool?'Drag the model or click a destination to preview movement and LOS.':movementAction()?'Drag to preview '+movementAction()+' and LOS. Release to review.':u?'Selected '+u.name+'. '+(u.dashReady?'Choose Dash movement or skip.':'Select an action.'):'Click a model on the map or roster.';
  $('hint').innerHTML=esc(text);
  if(route&&points.length){
-   const preview=G.planMove(u,points,G.reach(u),state,method,true);
+   const preview=G.placement(u,points,G.reach(u),state);
    $('hint').innerHTML+=' <button id="confirmRoute">Confirm '+preview.used.toFixed(2)+'″</button> <button id="addBend">Add point</button> <button id="resetRoute">Reset</button>';
-   $('confirmRoute').onclick=async()=>{if(await cmd({type:'move',method,id:selected,action:tool.endsWith('Dash')?'Dash':'Move',points}))setTool(null);};
+   $('confirmRoute').onclick=async()=>{if(await cmd({type:'move',planTop:true,method,id:selected,action:tool.endsWith('Dash')?'Dash':'Move',points}))setTool(null);};
    $('resetRoute').onclick=()=>setTool(tool);
    $('addBend').onclick=()=>{extend=true;$('addBend').textContent='Click map…';};
  }
@@ -297,7 +314,7 @@ function render(){if(!state)return;if($('targets').parentElement!==$('profile').
      let rows=button('walk',kind+' to point',ok)+button('bend','Waypoints',ok)+button('climb','Climb',ok);
      if(canExit)rows+=button('leave','Disengage');
      const descent=jumps.length?'<label>Jump edge<select id="jumpEdge">'+jumps.map(j=>'<option value="'+j.name+'">'+j.name+' · '+j.cost.toFixed(2)+'″ approach</option>').join('')+'</select></label>'+button('jump','Jump down · Risky',ok):u.z>0?'<small>No clear jump available within this movement.</small>':'';
-     options.innerHTML='<div class="row">'+rows+'</div>'+descent+'<small>Click onto a platform to climb or at its edge to jump down. Waypoints let you turn corners.</small>';
+     options.innerHTML='<div class="row">'+rows+'</div>'+descent+'<small>Drag onto a platform to preview a climb. A dashed cyan ring marks a model behind terrain in 2.5D. Waypoints let you turn corners.</small>';
      if(!u.dashReady&&moving&&!engaged){
        options.innerHTML+='<strong>Charge</strong>'+ (combat.filter(a=>!a.charge).map(a=>{
          const up=a.v.z>u.z,down=a.v.z<u.z;
@@ -360,11 +377,11 @@ function renderDialog(){
  }
  if(p.stage==='ledge'){
    if(!canAct(p.rollerSide))return waitFor(p.rollerSide,'Ledge decision');
-   const cost=p.up?3:0,shift=p.remaining-cost-p.riskLeft;
+   const cost=p.up?3:0,shift=p.remaining-cost-p.riskLeft-(p.riskWalk||0);
    const advice=p.riskyEnd?(p.up?'Pass to climb for 3″. Failure ends activation below the ledge.':'Pass to descend for free. Failure lands you Down on the lower ground and ends activation.') :
     p.up&&p.remaining<3?'You need 3″ to attempt a climb.':'No clear landing within reach. Check bases and enemy engagement ranges.';
    d.innerHTML='<div class="eyebrow">'+(p.up?'Climb':'Jump down')+' · '+p.remaining.toFixed(2)+'″ remaining</div>'+title+
-    '<p>'+advice+(shift>.025?' Allow '+shift.toFixed(2)+'″ to reach a clear landing along the edge.':'')+'</p>'+
+    '<p>'+advice+(p.riskWalk>.025?' On a pass, continue '+p.riskWalk.toFixed(2)+'″ on top along your route.':'')+(shift>.025?' Allow '+shift.toFixed(2)+'″ to reach a clear landing along the edge.':'')+'</p>'+
     buttons('<button id="riskUp" class="primary" '+(p.riskyEnd?'':'disabled')+'>'+(p.up?'Attempt climb · 3″':'Risky jump down · 0″')+'</button>'+
     '<button id="safeUp" '+(p.safeEnd?'':'disabled')+'>'+(p.up?'Climb':'Descend')+' without rolling · 6″</button>'+
     '<button id="stopHere">Stop here · finish '+p.action+'</button>'+dialogUndo());
@@ -428,10 +445,16 @@ function previewPosition(point,action,released){
  const command=state.resume?{type:'continueMove',id:u.id,points:[point]}:
    action==='Disengage'?{type:'disengage',id:u.id,...point}:
    {type:'move',id:u.id,action,method:'safe',points:[point]};
- proposal={command,rev:state.rev,legal,released};
+ if(plan.ascent)command.planTop=true;
+ proposal={command,rev:state.rev,legal,released,ascent:plan.ascent,safe:!!plan.safe};
  board.classList.toggle('preview',true);board.classList.toggle('dragging',!released);
  const m=project(model),tone=legal?'#ffe098':'#ff9384';
  let svg='<circle cx="'+u.x+'" cy="'+project(u).y+'" r="'+budget+'" fill="none" stroke="#ffe098" stroke-width=".055" stroke-dasharray=".25 .16"/>';
+ if(plan.safe&&G.dist(plan.safe,plan)>.05){
+   const q=project(plan.safe);
+   svg+='<circle cx="'+q.x+'" cy="'+q.y+'" r="'+m.r+'" fill="#20323a" stroke="#99ccf8" stroke-width=".095"/>'+
+    '<text x="'+q.x+'" y="'+(q.y+.13)+'" font-size=".37" text-anchor="middle" fill="#cceaff">6″</text>';
+ }
  let rows='',lost=0,visible=0;
  for(const a of targets){
    const v=project(a.v);
@@ -446,28 +469,34 @@ function previewPosition(point,action,released){
  }
  for(let i=1;i<plan.path.length;i++)svg+=line(plan.path[i-1],plan.path[i],tone,.125);
  svg+='<circle cx="'+m.x+'" cy="'+m.y+'" r="'+m.r+'" fill="#202820" fill-opacity=".82" stroke="'+tone+'" stroke-width=".11" stroke-dasharray="'+(released?'.23 .10':'none')+'"/>'+
-   '<text x="'+m.x+'" y="'+(m.y+.14)+'" font-size=".42" text-anchor="middle" fill="'+tone+'">'+esc(u.id.toUpperCase())+'</text>'+figure(m,tone);
+   '<text x="'+m.x+'" y="'+(m.y+.14)+'" font-size=".42" text-anchor="middle" fill="'+tone+'">'+esc(u.id.toUpperCase())+'</text>'+figure(m,tone)+behindOutline(model);
  $('movementLayer').innerHTML=svg;
  const card=$('movementCard');
  card.hidden=false;
  card.classList.toggle('atTop',(angle?m.y*.875+4:m.y)*board.clientHeight/36-$('viewport').scrollTop>$('viewport').clientHeight*.65);
  const info=!legal?(action==='Disengage'?'Finish more than 1″ from every enemy':'Choose a clear point'):
+   plan.ascent?'Risky climb · 3″ + '+plan.walk.toFixed(2)+'″ on top. Failure ends activation below.'+(plan.safe?(G.dist(plan.safe,plan)>.05?' Blue ring shows safe finish.':' Safe climb reaches the same point.'):'') :
    plan.ledge?(plan.ledge.up?'Climb decision next':'Jump decision next'):
    action==='Disengage'?'Free strikes before leaving':plan.reason==='Destination reached'?'':plan.reason;
  $('moveSummary').textContent=action+' · '+plan.used.toFixed(2)+'″ / '+budget.toFixed(2)+'″ · LOS '+visible+'/'+targets.length+(lost?' · '+lost+' lost':'');
  $('moveNote').textContent=info;
  $('moveChoices').hidden=!released;
  $('acceptMove').disabled=!legal;
- $('acceptMove').textContent=plan.ledge?'Go to ledge':action==='Disengage'?'Disengage here':'Place here';
+ $('safeMove').hidden=!plan.safe;
+ $('acceptMove').textContent=plan.ascent?'Roll for climb · 3″':plan.ledge?'Go to ledge':action==='Disengage'?'Disengage here':'Place here';
  $('sightPreview').hidden=false;
- $('sightPreview').innerHTML='<h2>LOS from preview</h2><small>Green in range · Gold cover · Blue out of range · Red blocked</small>'+rows;
+ $('sightPreview').innerHTML='<h2>'+(plan.ascent?'LOS after successful climb':'LOS from preview')+'</h2><small>Green in range · Gold cover · Blue out of range · Red blocked</small>'+rows;
 }
-$('acceptMove').onclick=async()=>{
+async function acceptPlacement(choice){
  const p=proposal;
  if(!p?.legal||!p.released||p.rev!==state.rev||busy)return;
+ if(choice==='safe'&&!p.safe)return;
+ if(p.ascent)p.command.ascent=choice;
  clearPreview();
  if(await cmd(p.command))setTool(null);
-};
+}
+$('acceptMove').onclick=()=>acceptPlacement('risk');
+$('safeMove').onclick=()=>acceptPlacement('safe');
 $('retryMove').onclick=clearPreview;
 document.addEventListener('keydown',e=>{if(e.key==='Escape')clearPreview();});
 board.onpointerdown=e=>{

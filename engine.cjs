@@ -51,16 +51,36 @@ function apply(s,c,rng=randomInt){
  if(!s.pending&&u?.dashReady&&s.active===u.id&&!['move','jumpDown','end','skipDash','status'].includes(c.type))fail('Finish or skip the successful Dash first.');
 
  if(s.resume&&!['continueMove','finishMove'].includes(c.type))fail('Choose where to use the remaining movement or stop.');
+ function chooseCrossing(p,choice){
+   const m=find(p.id);
+   if(choice==='risk'&&p.riskyEnd){
+     pending({kind:p.up?'climb':'jump',mode:'success',risky:true,mod:0,id:m.id,action:p.action,
+       title:m.name+(p.up?' · Climb':' · Jump down'),destination:p.riskyEnd,failure:p.up?p.riskyBefore:p.riskyEnd,
+       offer:p,details:[p.up?'Pass: climb for 3″. Fail: stop below and end activation.':'Pass: descend for 0″. Fail: land Down and end activation.']});
+     return;
+   }
+   if(choice==='safe'&&p.safeEnd){Object.assign(m,p.safeEnd);landed(m,{...p,remaining:p.safeLeft},0);}
+   else if(choice!=='stop')fail('Choose an affordable crossing or stop here.');
+   if(p.action==='Move'){if(!m.spent.includes('Move'))m.spent.push('Move');}else m.dashReady=false;
+   s.pending=null;
+   log(m.name+(choice==='stop'?' stops at the ledge.':' crosses for 6″ without rolling.'));
+ }
  function offerLedge(m,points,budget,r,action,continuing=false){
    const risk=planMove(m,points,budget,s,'risk').crossing;
    const safe=planMove(m,points,budget,s,'safe').crossing;
+   const planned=c.planTop===true&&r.ledge.up;
+   const advance=how=>planned?G.ascent(m,points,budget,s,how):null;
+   const a=advance('risk'),b=advance('safe');
+   const destination=t=>({x:t.x,y:t.y,z:t.z});
+   if(c.ascent&&!(c.ascent==='risk'?a:c.ascent==='safe'?b:null))fail('Climb unavailable at this destination');
    delete m.offhand;
    Object.assign(m,{x:r.x,y:r.y,z:r.z});
    s.pending={kind:'ledge',stage:'ledge',key:'ledge-'+(s.rev+1),id:m.id,rollerSide:m.side,
      action,title:m.name+' · '+action,remaining:r.ledge.remaining,up:r.ledge.up,continuing,
-     riskyEnd:risk?.landing??null,riskyBefore:risk?.before,riskLeft:risk?.remaining,
-     safeEnd:safe?.landing??null,safeLeft:safe?.remaining};
+     riskyEnd:a?destination(a):risk?.landing??null,riskyBefore:risk?.before,riskLeft:a?.remaining??risk?.remaining,riskWalk:a?.walk,
+     safeEnd:b?destination(b):safe?.landing??null,safeLeft:b?.remaining??safe?.remaining,safeWalk:b?.walk};
    log(m.name+' reaches the ledge · '+r.ledge.remaining.toFixed(2)+'″ remaining.');
+   if(c.ascent)chooseCrossing(s.pending,c.ascent);
  }
  function landed(m,offer,cost){
    const remaining=Math.max(0,offer.remaining-cost);
@@ -179,7 +199,7 @@ function apply(s,c,rng=randomInt){
      if(!Array.isArray(c.points)||!c.points.length||c.points.length>20)fail('Invalid route');
      const points=c.points.map(pos),budget=s.resume.remaining;
      const r=planMove(u,points,budget,s,'safe',true);
-     if(r.ledge){offerLedge(u,points,budget,r,s.resume.action,true);delete s.resume;break;}
+     if(r.ledge){const action=s.resume.action;delete s.resume;offerLedge(u,points,budget,r,action,true);break;}
      if(r.used<.001)fail('Choose a clear point on this level or stop.');
      Object.assign(u,{x:r.x,y:r.y,z:r.z});
      log(u.name+' continues '+s.resume.action+' for '+r.used.toFixed(2)+'″.');
@@ -188,18 +208,7 @@ function apply(s,c,rng=randomInt){
  }break;
  case 'chooseClimb':{
    const p=rolling();requireStage(p,'ledge');requireSide(p.rollerSide);
-   const m=find(p.id);
-   if(c.choice==='risk'&&p.riskyEnd){
-     pending({kind:p.up?'climb':'jump',mode:'success',risky:true,mod:0,id:m.id,action:p.action,
-       title:m.name+(p.up?' · Climb':' · Jump down'),destination:p.riskyEnd,failure:p.up?p.riskyBefore:p.riskyEnd,
-       offer:p,details:[p.up?'Pass: climb for 3″. Fail: stop below and end activation.':'Pass: descend for 0″. Fail: land Down and end activation.']});
-     break;
-   }
-   if(c.choice==='safe'&&p.safeEnd){Object.assign(m,p.safeEnd);landed(m,{...p,remaining:p.safeLeft},0);}
-   else if(c.choice!=='stop')fail('Choose an affordable crossing or stop here.');
-   if(p.action==='Move'){if(!m.spent.includes('Move'))m.spent.push('Move');}else m.dashReady=false;
-   s.pending=null;
-   log(m.name+(c.choice==='stop'?' stops at the ledge.':' crosses for 6″ without rolling.'));
+   chooseCrossing(p,c.choice);
  }break;
  case 'move':active();if(u.status==='Down')fail('Resolve standing up manually first');if(!['Move','Dash'].includes(c.action))fail('Invalid action');if(u.dashReady&&c.action!=='Dash')fail('Finish Dash first');if(c.action==='Move'&&(u.spent.includes('Move')||u.spent.includes('Retreat')||u.spent.includes('Charge')))fail('Move already used');if(c.action==='Dash'&&!u.dashReady)fail('Pass Dash roll first');if(!Array.isArray(c.points)||!c.points.length||c.points.length>20)fail('Invalid route');{const points=c.points.map(pos),budget=G.reach(u);
  if(!['safe','risk',undefined].includes(c.method))fail('Invalid movement method');

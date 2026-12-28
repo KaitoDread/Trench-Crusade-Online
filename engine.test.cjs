@@ -468,3 +468,36 @@ test('Custom Automatic weapon can switch to a nearby target but another action c
  dispatch(s,{type:'move',id:'a',action:'Move',points:[{x:2,y:6}]});
  assert.throws(()=>dispatch(s,shoot),/No shots/);
 });
+test('East watch: slide 3″ along a wall and spend the last 3″ climbing, fail at the chosen approach',()=>{
+ for(const face of [1,4]){
+   const r=ridgeRoom.newRoom(true),s=r.state;
+   const m={...s.reserve.find(m=>m.id==='b1'),x:25.5,y:12+32/50.8,z:0};
+   s.models=[m];s.deploy=null;s.active=m.id;
+   const send=(c,n=4)=>ridgeRoom.applyCommand(r,{id:m.id,...c},rng(n));
+   const d=send({type:'dash'}).pending;send({type:'resolveRoll',key:d.key});
+   const points=[{x:28.5,y:m.y},{x:28.5,y:10}];
+   const preview=E.placement(m,points,6,s);
+   assert.ok(preview.ascent);assert.equal(preview.safe,null);
+   const p=send({type:'move',action:'Dash',planTop:true,points}).pending;
+   assert.equal(p.safeEnd,null);
+   assert.throws(()=>send({type:'chooseClimb',key:p.key,choice:'safe'}));
+   const roll=send({type:'chooseClimb',key:p.key,choice:'risk'}).pending;
+   const after=send({type:'resolveRoll',key:roll.key},face);
+   const end=after.models[0];approx(end.x,28.5);assert.ok(!after.resume);
+   assert.equal(end.z,face===1?0:3);
+   if(face===1){assert.equal(after.active,null);assert.ok(end.y>12);}
+   else approx(end.y,preview.y);
+ }
+});
+test('Planned climb retains unspent distance, checks Blood, and cannot bypass the roll',()=>{
+ const s=crown(13.5,20,0),id='a4';
+ const u=s.models[0];u.blood=1;
+ const points=[{x:16,y:20}],plan=E.previewMove(u,points[0],s,'Move');
+ dispatch(s,{type:'move',id,action:'Move',points,planTop:true,ascent:'risk'});
+ assert.equal(s.pending.stage,'opponentBlood');
+ assert.throws(()=>resolve(s));
+ dispatch(s,{type:'chooseBlood',key:s.pending.key,actor:'B',blood:1});
+ resolve(s,5);approx(u.x,16);approx(u.y,20);assert.equal(u.z,3);
+ approx(s.resume.remaining,plan.plan.remaining);
+ assert.ok(s.resume.remaining>1);
+});

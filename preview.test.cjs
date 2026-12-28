@@ -86,3 +86,42 @@ test('Suggested exits include a short retreat that clears all enemies',()=>{
  assert.ok(exits.some(q=>G.dist(u,q)<1));
  for(const q of exits)assert.equal(G.engagedWith({...u,...q},s).length,0);
 });
+test('Only projected overlap marks Dr Doom behind the Crown, without changing the game',()=>{
+ const {$,context}=table();
+ const s=R.newRoom(true).state;
+ s.deploy=null;s.active='b1';s.rev=1;
+ const doom={...s.reserve.find(m=>m.id==='b1'),x:21.36,y:11.36,z:0};
+ s.models=[doom];context.receive(s);context.choose('b1');
+ const before=structuredClone(s);
+ assert.doesNotMatch($('board').innerHTML,/behind-terrain/);
+ $('angle').onclick();
+ assert.match($('board').innerHTML,/behind-terrain/);
+ assert.match($('board').innerHTML,/Behind Crown · Ground/);
+ assert.deepEqual(s,before);
+ for(const position of [{y:9,z:0},{y:12.65,z:3},{x:20,y:18,z:3}]){
+   Object.assign(doom,position);context.draw();
+   assert.doesNotMatch($('board').innerHTML,/behind-terrain/);
+ }
+});
+test('Drag onto a platform during Dash offers both prices without a separate ledge click',async()=>{
+ for(const safe of [true,false]){
+   const {room,$,start,move,release,calls,receive}=table();
+   const s=room.state;s.cap=1000;s.rev++;
+   s.terrain=[{kind:'platform',x:5.5,y:1,w:8,h:12,z:3,opaque:true}];
+   s.models[0].dashReady=true;s.models[0].spent=['Dash'];receive();
+   start();move(11,5);await release(11,5);
+   assert.match($('moveSummary').textContent,/6.00″/);
+   assert.match($('sightPreview').innerHTML,/successful climb/);
+   assert.equal($('safeMove').hidden,false);assert.equal(calls.length,0);
+   await $(safe?'safeMove':'acceptMove').onclick();
+   assert.equal(calls.length,1);
+   if(!safe){
+     const p=room.state.pending;
+     assert.equal(p.kind,'climb');assert.equal(room.state.models[0].z,0);
+     R.applyCommand(room,{type:'resolveRoll',key:p.key},()=>4);
+   }
+   assert.equal(room.state.models[0].z,3);
+   assert.ok(Math.abs(room.state.models[0].x-(safe?6:9))<1e-6);
+   assert.deepEqual(room.state.models[0].spent,['Dash']);
+ }
+});

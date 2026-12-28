@@ -128,10 +128,32 @@
    }
    return options.sort((a,b)=>a.cost-b.cost);
  }
+ // Price the approach and vertical step first. Only spend the balance on
+ // the requested platform, stopping before another edge or enemy.
+ function ascent(u,points,budget,s,method){
+   const approach=planMove(u,points,budget,s,method),c=approach.crossing;
+   if(!c?.up)return null;
+   const dest=points.at(-1),top=s.terrain.find(t=>t.kind==='platform'&&inside(c.landing,t)&&inside(dest,t)&&t.z===3);
+   if(!top)return null;
+   const goal={x:clamp(dest.x,top.x+u.r,top.x+top.w-u.r),y:clamp(dest.y,top.y+u.r,top.y+top.h-u.r)};
+   const walk=planMove({...u,...c.landing},[goal],c.remaining,s,'safe',true);
+   const end={x:walk.x,y:walk.y,z:walk.z};
+   const remaining=Math.max(0,c.remaining-walk.used);
+   const path=approach.path.slice(0,approach.path.indexOf(c.landing)).concat(walk.path);
+   return {...end,path,used:budget-remaining,remaining,before:c.before,landing:c.landing,walk:walk.used,
+     reason:dist(end,goal)>.025?'Stops short of requested point':'Destination reached'};
+ }
+ function placement(u,points,budget,s){
+   const base=planMove(u,points,budget,s,'safe',true);
+   if(!base.ledge?.up)return base;
+   const risk=ascent(u,points,budget,s,'risk');
+   if(!risk)return base;
+   return {...risk,ascent:true,safe:ascent(u,points,budget,s,'safe')};
+ }
  // The client and server use the same capped path. Only the server commits it.
  function previewMove(u,point,s,action){
    const retreat=action==='Disengage',budget=s.resume?.remaining??reach(u);
-   const plan=planMove(u,[point],budget,s,'safe',!retreat,retreat?'retreat':'walk');
+   const plan=retreat?planMove(u,[point],budget,s,'safe',false,'retreat'):placement(u,[point],budget,s);
    const model={...u,x:plan.x,y:plan.y,z:plan.z};
    const engaged=engagedWith(model,s);
    const legal=retreat?plan.used>0&&!engaged.length:!!plan.ledge||plan.used>=.001;
@@ -207,6 +229,8 @@
            reason='Stop at ledge';break outer;
          }
          const risky=method==='risk',price=up?(risky?3:6):method==='drop'||risky?0:6;
+         // Edge snapping adds a 0.001″ clearance at waypoints.
+         if(up&&mode==='walk'&&budget>=price&&Math.abs(used+price-budget)<.001)used=budget-price;
          if(used+price>budget+EPS&&!(used<=.026&&budget>=price)){reason='Stop at ledge · need '+price+'″';break outer;}
          const t=edge,r=u.r;
          let landing={x:clamp(next.x,t.x+r,t.x+t.w-r),y:clamp(next.y,t.y+r,t.y+t.h-r),z:up?3:0};
@@ -319,5 +343,5 @@
    const fight=common||(!close?'Beyond 1″':!options.length?(a.spent.includes('Fight')?'Fight used':'No melee weapon'):'');
    return {charge,fight,options,close,cover:los.cover};
  }
- return {previewMove,shots,canShoot,jumps,needed,exits,specials,deeds,engagedWith,supported,combat,reach,weapons,assault,chargePath,W,H,dist,inside,rectDist,surface,level,height,baseRange,hitsRect,rayBlocked,visibility,valid,planMove,attackInfo};
+ return {ascent,placement,previewMove,shots,canShoot,jumps,needed,exits,specials,deeds,engagedWith,supported,combat,reach,weapons,assault,chargePath,W,H,dist,inside,rectDist,surface,level,height,baseRange,hitsRect,rayBlocked,visibility,valid,planMove,attackInfo};
 });

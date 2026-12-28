@@ -1,1 +1,1 @@
-{"name":"trench-tabletop-prototype","version":"0.10.0","private":true,"scripts":{"start":"node server.cjs","test":"node --test engine.test.cjs integration.test.cjs preview.test.cjs"},"engines":{"node":">=18"}}
+{"name":"trench-tabletop-prototype","version":"0.11.0","private":true,"scripts":{"start":"node server.cjs","test":"node --test engine.test.cjs integration.test.cjs preview.test.cjs"},"engines":{"node":">=18"}}

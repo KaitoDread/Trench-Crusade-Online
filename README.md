@@ -1,10 +1,14 @@
 # Trench-Crusade-Online
 An attempt to play online Trench Crusade with friends.
 
-## Trench Tabletop v0.10 · Five Heights
+## Trench Tabletop v0.11 · Five Heights
 Unofficial tabletop helper. No official art or rulebook is included.
 
-### Playing v0.10
+### Playing v0.11
+
+- In 2.5D, a dashed cyan outline and a label mark a model seen through raised terrain. Select it to see which piece is in front and the model’s actual elevation. Camera overlap has no effect on LOS.
+- Drag onto a platform to preview the position and LOS after a successful climb. The blue 6″ marker shows the safe finish if it differs. Choose the 3″ check or pay 6″ if available. A failed check stops at the foot of the wall and ends activation.
+- To slide along the wall before climbing, choose Waypoints. Click the approach point beside the wall, then Shift-click the destination on top and confirm. With 6″ available, sliding 3″ and climbing 3″ leaves no further travel on top.
 - Drag the selected active model to preview a Move, a successful Dash, or a Disengage when in melee. The path respects terrain, engagement and remaining distance. A ghost marks the proposed position. Release and choose Place here, Try again, or drag the original model again. Escape cancels the preview. Only confirmation sends the move to the room.
 - Live LOS shows range and cover from the preview. Green means visible in range, gold indicates cover in range, blue indicates visible beyond range, and red indicates blocked. Dashed red lines show newly lost LOS. This is a sight check. Other action and target restrictions still apply.
 - The weapon editor links to the [Battlekit glossary](https://trench-companion.com/compendium/battlekit) for reference.
@@ -17,7 +21,7 @@ Both players open the same room link. Choose A (Tanz, left) and B (Say It With M
 
 The default cap is 1,000 ducats per side. The supplied lists total 1,000 and 995. A can choose a 700-ducat cap before placing anything. Only cost is checked, so agree on roster legality. Use ?room=sandbox-practice for the previous sandbox.
 
-Five raised objectives are 3 inches high. Sandbags can be crossed without penalty. Agree on control and scoring manually. Move and Dash pause at an uphill edge. Stop there, attempt the 3-inch climb or pay 6 inches without rolling. Land on top before choosing a new destination or Stop here. The remaining distance stays part of the same Move or Dash for Undo. A gap of up to 0.25 inches at the start counts as touching for ascent. Aim inside the block to climb. Click alongside it to skirt the edge. Under Move or after passing Dash, choose a reachable edge and click Jump down to open the risky check immediately. The nearest clear edge is selected by default. On success only the approach costs movement. Pick a fresh destination after landing or stop there. Routes support one crossing per movement with full-base landings. Safe ascent and descent cost 6 inches. Approach the edge first if needed. Risky ascent costs 3 on success, otherwise stop below and end activation. Jump down costs zero on success, otherwise land Down and end activation. Horizontal travel still counts. The opponent can spend blood before each check. B gets one extra Dash die automatically.
+Five raised objectives are 3 inches high. Sandbags can be crossed without penalty. Agree on control and scoring manually. Move and Dash include travel toward the ledge, the climb and movement on top. Spend any remaining movement after landing or choose Stop here. The remaining distance stays part of the same Move or Dash for Undo. A gap of up to 0.25 inches at the start counts as touching for ascent. Aim inside the block to climb. Click alongside it to skirt the edge. Under Move or after passing Dash, choose a reachable edge and click Jump down to open the risky check immediately. The nearest clear edge is selected by default. On success only the approach costs movement. Pick a fresh destination after landing or stop there. Routes support one crossing per movement with full-base landings. Safe ascent and descent cost 6 inches. Approach the edge first if needed. Risky ascent costs 3 on success, otherwise stop below and end activation. Jump down costs zero on success, otherwise land Down and end activation. Horizontal travel still counts. The opponent can spend blood before each check. B gets one extra Dash die automatically.
 
 The supplied profiles and individual equipment names are in bands.json. Base diameters use Trench Companion profiles (25, 32 and 60 mm). Body heights use 36 mm or 45 mm for the Shrines. Weapon reach remains approximate. Use Special for named checks. Healing and standing effects are automated. Apply forced movement and exceptional weapon effects manually.
 
