@@ -64,6 +64,61 @@
    }
    return out;
  }
+ // Clamp near misses to a walkable edge and route shallow corner cuts around it.
+ function edgeRoute(u,points,s,mode){
+   if(!s.cap||mode==='charge')return points;
+   const blocks=s.terrain.filter(t=>t.kind==='platform'&&t.z===3);
+   const out=[];let start=u;
+   const r=u.r+.001,margin=.18;
+   for(const point of points){
+     let q={...point};
+     for(const t of blocks){
+       const L=t.x,R=L+t.w,T=t.y,B=T+t.h;
+       if(inside(start,t)){
+         if(rectDist(q,t)<=margin||mode==='retreat')
+           q={x:clamp(q.x,L+r,R-r),y:clamp(q.y,T+r,B-r)};
+         continue;
+       }
+       const depth=Math.min(q.x-L,R-q.x,q.y-T,B-q.y);
+       if(depth>margin&&mode!=='retreat')continue;
+       if(depth>=-r){
+         const sides=[[q.x-L,'x',L-r],[R-q.x,'x',R+r],[q.y-T,'y',T-r],[B-q.y,'y',B+r]];
+         const [,axis,value]=sides.sort((a,b)=>a[0]-b[0])[0];
+         q[axis]=value;
+       }
+       const hull={x:L-r+.002,y:T-r+.002,w:t.w+2*r-.004,h:t.h+2*r-.004};
+       const segment=clip(start,q,hull);
+       if(!segment||segment[1]*dist(start,q)<.025)continue;
+       const corners=[{x:L-r,y:T-r},{x:R+r,y:T-r},{x:L-r,y:B+r},{x:R+r,y:B+r}];
+       const clear=(a,b)=>{const hit=clip(a,b,hull);return !hit||hit[1]*dist(a,b)<.025;};
+       const corner=corners.filter(c=>clear(start,c)&&clear(c,q)&&c.x>=u.r&&c.x<=W-u.r&&c.y>=u.r&&c.y<=H-u.r)
+         .sort((a,b)=>dist(start,a)+dist(a,q)-dist(start,b)-dist(b,q))[0];
+       if(corner){out.push(corner);start=corner;}
+     }
+     out.push(q);start=q;
+   }
+   return out;
+ }
+ function exits(u,s){
+   const moves=[],budget=reach(u);
+   for(let i=0;i<24;i++){
+     const t=i*Math.PI/12;
+     const point={x:clamp(u.x+budget*Math.cos(t),u.r,W-u.r),y:clamp(u.y+budget*Math.sin(t),u.r,H-u.r)};
+     const end=planMove(u,[point],budget,s,'safe',false,'retreat');
+     if(end.used>0&&!engagedWith({...u,...end},s).length&&!moves.some(v=>dist(v,end)<.65))
+       moves.push({x:end.x,y:end.y,z:end.z,point});
+   }
+   return moves;
+ }
+ function needed(a,b,s,method){
+   const reaches=die=>{
+     const plan=chargePath(a,b,s,Math.min(12,reach(a)+die),method);
+     return baseRange({...a,...plan},b,s)<=1+EPS;
+   };
+   if(!reaches(6))return null;
+   for(let die=1;die<6;die++)if(reaches(die))return die;
+   return 6;
+ }
  function planMove(u,points,budget,s,method='safe',askUp=false,mode='walk'){
    const engaged=engagedWith(u,s),other=enemies(u,s).filter(v=>!engaged.includes(v));
    const transit={...s,models:enemies(u,s)};
@@ -72,7 +127,7 @@
    const clear=q=>valid(q,u,transit)&&!other.some(v=>baseRange({...u,...q},v,s)<=1+EPS)&&
      (mode==='retreat'||!engaged.some(v=>baseRange({...u,...q},v,s)>1+EPS));
    const save=()=>{if(valid(p,u,s)&&(!s.cap||supported(p,u,s)))last={p,used,length:path.length};};
-   const route=mode==='walk'&&!engaged.length?detour(u,points,s):points.slice();
+   const route=edgeRoute(u,mode==='walk'&&!engaged.length?detour(u,points,s):points.slice(),s,mode);
    outer:for(const target of route){
      const d=dist(p,target);if(d<EPS)continue;
      const origin=p,n=Math.ceil(d/.025);
@@ -84,6 +139,8 @@
          const up=p.z===0;
          if(crossing||mode==='retreat'){reason='Elevation boundary';break outer;}
          if(!valid(p,u,s)){reason='Need clear space at the ledge';break outer;}
+         // A small visual gap between base and wall counts as contact for an ascent.
+         if(up&&mode==='walk'&&used<=.25+EPS)used=0;
          if(up&&askUp){
            ledge={remaining:used<=.026?budget:Math.max(0,budget-used)};
            reason='Stop at ledge';break outer;
@@ -168,14 +225,15 @@
    const common=a.status!=='Ready'||b.status==='Out'||a.side===b.side?'Invalid combatant':
      a.spent.includes('Shoot')&&!assault(a)?'Shot without Assault':!los.visible?'No LOS':'';
    let charge=common||(['Move','Charge','Retreat'].some(x=>a.spent.includes(x))?'Movement used':
-      d>12+EPS?'Beyond 12″':s.models.some(v=>v.status!=='Out'&&v.side!==a.side&&baseRange(a,v,s)<=1+EPS)?'Already engaged':'');
+      s.models.some(v=>v.status!=='Out'&&v.side!==a.side&&baseRange(a,v,s)<=1+EPS)?'Already engaged':'');
    if(!charge){
      const plan=chargePath(a,b,s,100,'safe');
      if(plan.reason.startsWith('Enemy engagement')&&baseRange({...a,x:plan.x,y:plan.y,z:plan.z},b,s)>1+EPS)charge='Enemy screens target';
    }
+   if(!charge&&!needed(a,b,s,'safe')&&!needed(a,b,s,'risk'))charge='Unreachable even on a 6';
    const options=weapons(a).map((name,i)=>({name,i})).filter(w=>!a.spent.includes('Fight')||w.i===a.offhand);
    const fight=common||(!close?'Beyond 1″':!options.length?(a.spent.includes('Fight')?'Fight used':'No melee weapon'):'');
    return {charge,fight,options,close,cover:los.cover};
  }
- return {specials,deeds,engagedWith,supported,combat,reach,weapons,assault,chargePath,W,H,dist,inside,rectDist,surface,level,height,baseRange,hitsRect,rayBlocked,visibility,valid,planMove,attackInfo};
+ return {needed,exits,specials,deeds,engagedWith,supported,combat,reach,weapons,assault,chargePath,W,H,dist,inside,rectDist,surface,level,height,baseRange,hitsRect,rayBlocked,visibility,valid,planMove,attackInfo};
 });

@@ -23,8 +23,8 @@ function applyCommand(r,c,rng){
    next.undoRequest=null;next.rev++;
  }else{
    if(s.undoRequest)throw Error('Resolve the undo request first.');
-   const inAction=!!s.pending||s.models.some(m=>m.id===s.active&&m.dashReady);
-   if(inAction&&!s.pending&&!(c.type==='move'&&c.action==='Dash')&&!['skipDash','end','status'].includes(c.type))throw Error('Finish or skip Dash movement first.');
+   const inAction=!!s.resume||!!s.pending||s.models.some(m=>m.id===s.active&&m.dashReady);
+   if(inAction&&!s.resume&&!s.pending&&!(c.type==='move'&&c.action==='Dash')&&!['skipDash','end','status'].includes(c.type))throw Error('Finish or skip Dash movement first.');
    E.apply(next,c,rng);
    if(!inAction){r.history.push({label:LABEL[c.type]||c.type,state:structuredClone(s)});if(r.history.length>100)r.history.shift();}
    if(c.type==='cancelRoll'&&inAction&&!s.pending?.offer&&s.pending?.action!=='Dash')r.history.pop(); // no roll occurred, reserved markers refunded

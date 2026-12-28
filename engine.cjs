@@ -50,6 +50,14 @@ function apply(s,c,rng=randomInt){
  const rolling=()=>{if(!s.pending||s.pending.key!==c.key)fail('No matching pending roll');return s.pending;};
  if(!s.pending&&u?.dashReady&&s.active===u.id&&!['move','end','skipDash','status'].includes(c.type))fail('Finish or skip the successful Dash first.');
 
+ if(s.resume&&!['continueMove','finishMove'].includes(c.type))fail('Choose where to use the remaining movement or stop.');
+ function landed(m,offer,cost){
+   const remaining=Math.max(0,offer.remaining-cost);
+   if(remaining>.025){
+     s.resume={id:m.id,action:offer.action,remaining};
+     log(m.name+' has '+remaining.toFixed(2)+'″ of '+offer.action+' left.');
+   }
+ }
  function advanceRetreat(){
    const r=s.retreat,m=find(r.id);
    s.pending=null;
@@ -91,7 +99,9 @@ function apply(s,c,rng=randomInt){
  case 'disengage':{
    active();const foes=G.engagedWith(u,s);
    if(!foes.length||u.spent.some(x=>['Move','Charge','Retreat'].includes(x)))fail('Disengage needs melee and unused movement');
-   const plan=planMove(u,[pos(c)],G.reach(u),s,'safe',false,'retreat');
+   const exit=c.exit===undefined?pos(c):G.exits(u,s)[int(c.exit,0,23)]?.point;
+   if(!exit)fail('Choose a marked exit');
+   const plan=planMove(u,[exit],G.reach(u),s,'safe',false,'retreat');
    const destination={x:plan.x,y:plan.y,z:plan.z};
    if(!plan.used||G.engagedWith({...u,...destination},s).length)fail('Choose a clear destination beyond melee range');
    delete u.offhand;u.spent.push('Retreat');
@@ -119,8 +129,10 @@ function apply(s,c,rng=randomInt){
    const info=G.combat(u,v,s);
    if(info[c.type])fail(info[c.type]);
    if(c.type==='charge'){
+     const need=G.needed(u,v,s,c.method==='risk'?'risk':'safe');
+     if(!need)fail('This route cannot reach melee even on a 6.');
      pending({kind:'charge',mode:'raw',count:1,id:u.id,target:v.id,mod:0,method:c.method==='risk'?'risk':'safe',
-       title:u.name+' · Charge → '+v.name,details:['Move '+G.reach(u)+'″ + 1D6, maximum 12″.','Direct route · '+baseRange(u,v,s).toFixed(2)+'″ to contact. Fight separately within 1″.']});
+       title:u.name+' · Charge → '+v.name,details:['Need '+need+'+ to reach melee.','Move '+G.reach(u)+'″ + 1D6, maximum 12″.','Direct route · '+baseRange(u,v,s).toFixed(2)+'″ to contact. Fight separately within 1″.']});
    }else{
      const w=info.options.find(x=>x.i===(c.weapon??info.options[0].i));
      if(!w)fail('Choose an unused melee weapon');
@@ -134,6 +146,18 @@ function apply(s,c,rng=randomInt){
  case 'dash':active();if(u.spent.includes('Dash'))fail('Dash already attempted');if(u.status==='Down')fail('Resolve standing up manually first');pending({kind:'dash',id:u.id,title:u.name+' · Dash',mode:'success',risky:true,mod:int(c.mod??0,-12,12)+(u.dashBonus||0),details:[...(u.dashBonus?['Say It With Me · +1 Dash die']:[]),'Risky roll: failure ends activation.']});break;
  case 'manualCheck':case 'manualRisky':active();{const risky=c.type==='manualRisky';pending({kind:c.type,id:u.id,title:u.name+' · '+string(c.label||(risky?'Risky action':'Success action')),mode:'success',risky,mod:int(c.mod??0,-12,12),details:[risky?'Resolve special effects by agreement. Failure ends activation.':'Resolve special effects by agreement.']});}break;
  case 'skipDash':active();if(!u.dashReady)fail('No pending Dash');u.dashReady=false;log(u.name+' skips Dash movement');break;
+ case 'continueMove':case 'finishMove':{
+   active();
+   if(!s.resume||s.resume.id!==u.id)fail('No remaining movement');
+   if(c.type==='continueMove'){
+     if(!Array.isArray(c.points)||!c.points.length||c.points.length>20)fail('Invalid route');
+     const r=planMove(u,c.points.map(pos),s.resume.remaining,s,'safe',false,'continue');
+     if(r.used<.001)fail('Choose a clear point on this platform or stop.');
+     Object.assign(u,{x:r.x,y:r.y,z:r.z});
+     log(u.name+' continues '+s.resume.action+' for '+r.used.toFixed(2)+'″.');
+   }else log(u.name+' stops on the platform.');
+   delete s.resume;
+ }break;
  case 'chooseClimb':{
    const p=rolling();requireStage(p,'ledge');requireSide(p.rollerSide);
    const m=find(p.id);
@@ -143,7 +167,7 @@ function apply(s,c,rng=randomInt){
        offer:p,details:['Pass: climb for 3″ and continue. Fail: remain here and end activation.']});
      break;
    }
-   if(c.choice==='safe'&&p.safeEnd)Object.assign(m,p.safeEnd);
+   if(c.choice==='safe'&&p.safeEnd){Object.assign(m,p.safeEnd);landed(m,p,6);}
    else if(c.choice!=='stop')fail('Choose an affordable climb or stop here.');
    if(p.action==='Move')m.spent.push('Move');else m.dashReady=false;
    s.pending=null;
@@ -154,7 +178,7 @@ function apply(s,c,rng=randomInt){
  if(r.ledge){
    const endpoint=method=>{
      const plan=planMove(u,points,budget,s,method);
-     return plan.crossing?{x:plan.x,y:plan.y,z:plan.z}:null;
+     return plan.crossing?.landing??null;
    };
    const riskyEnd=endpoint('risk'),safeEnd=endpoint('safe');
    delete u.offhand;
@@ -235,6 +259,9 @@ function apply(s,c,rng=randomInt){
      if(p.kind==='jump')m.status='Down';
      end(m,'failed '+p.kind);
      effect=p.kind==='jump'?'Landed Down. Activation ended.':'Stopped below. Activation ended.';
+   }else if(p.offer){
+     landed(m,p.offer,3);
+     effect=s.resume?'Climbed. Choose where to spend '+s.resume.remaining.toFixed(2)+'″.':'Climbed. Movement complete.';
    }else if(p.action==='Charge')effect=chargeResult(m,v);else effect='Movement completed at '+m.z+'″ elevation.';
  }
  if(p.kind==='manualRisky'&&total<7){end(m,'failed risky action');effect='Activation ended.';}

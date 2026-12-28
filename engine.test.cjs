@@ -78,7 +78,7 @@ test('climb and jump outcomes, including failure landing',()=>{
   const s=send({type:'resolveRoll',key:p.key,face}),m=s.models[0];
   assert.equal(m.z,up&&face===5?3:0);assert.equal(m.status,!up&&face===1?'Down':'Ready');
   assert.equal(s.active,face===1?null:'b1');
-  if(face===5)assert.ok(Math.abs(m.x-(up?9+64/50.8:3))<.05);
+  if(face===5)approx(m.x,up?7+32/50.8:3);
  }
 });
 test('Dash bonus, opposing blood, nested climb and grouped undo',()=>{
@@ -129,7 +129,7 @@ test('Short charge moves full distance, consumes movement and leaves activation 
  assert.equal(capped.lastRoll.result,'12″ charge');approx(capped.models[0].x,14);
 });
 test('Charge checks engagement, range, intervening enemy, sight, Move and Assault',()=>{
- for(const d of [1,12.1])assert.throws(()=>dispatch(duel(d),charge));
+ for(const d of [1,13.1])assert.throws(()=>dispatch(duel(d),charge));
  const s=duel(8);s.models.push(unit('c',5,5));assert.throws(()=>dispatch(s,charge),/screens/);
  s.models.pop();s.terrain.push({x:4,y:4,w:1,h:3,z:4,opaque:true,kind:'wall'});
  assert.throws(()=>dispatch(s,charge),/LOS/);s.terrain=[];
@@ -157,7 +157,7 @@ test('Charge across a ledge: roll distance before climb, no free reroll',()=>{
  assert.equal(s.pending.kind,'climb');assert.throws(()=>dispatch(s,{type:'cancelRoll',key:s.pending.key}));
  resolve(s,4);assert.equal(s.models[0].z,3);dispatch(s,fight);
 });
-test('Move pauses at ledge, checks actor and remaining allowance, then resumes route',()=>{
+test('Move pauses at ledge, checks actor and remaining allowance, then waits for a fresh destination',()=>{
  const send=ledge(6,0);
  const s=send({type:'move',action:'Move',points:[{x:8,y:10},{x:8,y:12}]});
  const p=s.pending,choice={type:'chooseClimb',key:p.key,choice:'risk'};
@@ -167,7 +167,13 @@ test('Move pauses at ledge, checks actor and remaining allowance, then resumes r
  assert.throws(()=>send({type:'resolveRoll',key:p.key}));
  const roll=send(choice).pending;assert.throws(()=>send(choice));
  const t=send({type:'resolveRoll',key:roll.key});
- approx(t.models[0].x,8);approx(t.models[0].y,12);
+ approx(t.models[0].x,7+32/50.8);approx(t.models[0].y,10);
+ assert.ok(t.resume.remaining>2.6&&t.resume.remaining<2.7);
+ assert.throws(()=>send({type:'continueMove',actor:'A',points:[{x:10,y:10}]}));
+ assert.throws(()=>send({type:'end'}));
+ const next=send({type:'continueMove',points:[{x:14,y:10}]});
+ approx(next.models[0].x,7+32/50.8+t.resume.remaining);assert.equal(next.resume,undefined);
+ assert.throws(()=>send({type:'continueMove',points:[{x:14,y:10}]}));
  assert.deepEqual(t.models[0].spent,['Move']);
 });
 test('Insufficient climb allowance leaves only Stop and Undo',()=>{
@@ -262,4 +268,55 @@ test('Scenario sizes and synchronized deed toggle with VP undo',()=>{
  assert.throws(()=>send({...c,actor:'A'}));send(c);send(c);
  assert.deepEqual(r.state.scores.B.deeds,[]);
  assert.deepEqual(send({type:'requestUndo',confirm:true}).scores.B.deeds,[2]);
+});
+test('Hotseat: raised corner disengage selects a legal exit and prompts Free Strike',()=>{
+ const r=ridgeRoom.newRoom(true),s=r.state;
+ s.deploy=null;s.active='b1';
+ s.models=['b1','a1'].map((id,i)=>({...s.reserve.find(m=>m.id===id),x:21.3-i*1.3,y:12.7,z:3}));
+ const send=c=>ridgeRoom.applyCommand(r,{...c,actor:'shared'});
+ const exits=E.exits(s.models[0],s);assert.ok(exits.length>0);
+ const ask=send({id:'b1',type:'disengage',exit:0}).pending;
+ assert.equal(ask.stage,'strikeChoice');
+ const after=send({type:'freeStrike',key:ask.key,skip:true});
+ approx(after.models[0].x,exits[0].x);approx(after.models[0].y,exits[0].y);
+ assert.equal(after.models[0].z,3);assert.equal(E.engagedWith(after.models[0],after).length,0);
+});
+test('Walk alongside, around, and along the top edge without a climb or drop',()=>{
+ const send=ledge(6.3,0);
+ const a=send({type:'move',action:'Move',points:[{x:6.99,y:14}]});
+ assert.equal(a.pending,null);approx(a.models[0].y,14);assert.equal(a.models[0].z,0);
+ const b=ledge(6.3,0)({type:'move',action:'Move',points:[{x:8,y:6.3}]});
+ assert.equal(b.pending,null);approx(b.models[0].x,8);approx(b.models[0].y,6.3);
+ const t=ledge(7.7,3)({type:'move',action:'Move',points:[{x:7.05,y:14}]});
+ assert.equal(t.models[0].z,3);approx(t.models[0].y,14);
+});
+test('Quarter-inch contact tolerance only applies near wall',()=>{
+ for(const gap of [.2,.4]){
+   const send=ledge(7-32/50.8-gap,0);
+   const p=send({type:'move',action:'Move',points:[{x:10,y:10}]}).pending;
+   assert.equal(!!p.safeEnd,gap<.25);
+   if(p.safeEnd){const s=send({type:'chooseClimb',key:p.key,choice:'safe'});approx(s.models[0].x,7+32/50.8);assert.equal(s.resume,undefined);}
+ }
+});
+test('Dash climb waits for the new destination and remains a single undo',()=>{
+ const send=ledge(6.3,0),dash=send({type:'dash'}).pending;
+ send({type:'resolveRoll',key:dash.key});
+ const p=send({type:'move',action:'Dash',points:[{x:13,y:10}]}).pending;
+ const roll=send({type:'chooseClimb',key:p.key,choice:'risk'}).pending;
+ const top=send({type:'resolveRoll',key:roll.key});
+ approx(top.resume.remaining,3);assert.equal(top.resume.action,'Dash');
+ const end=send({type:'continueMove',points:[{x:7.7,y:17}]});
+ approx(E.dist(top.models[0],end.models[0]),3);assert.equal(end.undoDepth,1);
+ assert.deepEqual(end.models[0].spent,['Dash']);assert.equal(end.models[0].dashReady,false);
+ send({type:'requestUndo'});const before=send({type:'confirmUndo',actor:'A'});
+ approx(before.models[0].x,6.3);assert.equal(before.resume,undefined);
+});
+test('Charge threshold uses actual melee reach, including half movement and uphill costs',()=>{
+ const s=duel(13);assert.equal(E.needed(...s.models,s,'safe'),6);
+ dispatch(s,charge);resolve(s,5);approx(s.models[0].x,13);assert.equal(E.engagedWith(s.models[0],s).length,0);
+ const half=duel(11);half.models[0].halfMove=true;assert.throws(()=>dispatch(half,charge),/Unreachable/);
+ const up=duel(7);up.cap=1000;up.models[1].z=3;
+ up.terrain=[{x:9,y:3,w:6,h:5,z:3,kind:'platform',opaque:true}];
+ assert.throws(()=>dispatch(up,charge),/cannot reach/);
+ dispatch(up,{...charge,method:'risk'});assert.equal(up.pending.kind,'charge');
 });
