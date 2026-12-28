@@ -1,8 +1,14 @@
 # Trench-Crusade-Online
 An attempt to play online Trench Crusade with friends.
 
-## Trench Tabletop v0.8 · Five Heights
+## Trench Tabletop v0.9 · Five Heights
 Unofficial tabletop helper. No official art or rulebook is included.
+
+### Playing v0.9
+- Click beyond an edge during Move or Dash. A risky jump costs 0″ vertically. Failure lands the model Down below and ends activation. A risky climb costs 3″, or pay 6″ without rolling. A clear landing may require extra travel along the edge. Spend any remaining distance or stop, then charge if Move is still available.
+- Automatic Pistol allows two shots. Resolve each separately. Choose the same target or another within 6″ of every earlier target, or stop shooting. Sacrificial Blade adds 2 to the injury result.
+- Open Warbands to build or duplicate a roster, save a weapon and equip it, or copy a selected model. Save each unit before switching. Load a side before the first placement. Saved rosters live in this browser on this site. Only loaded units are shared with the room.
+- Each custom model supports one ranged weapon and two melee weapons. Enter the total cost including kit and set shots per Shoot for Automatic weapons. The editor does not enforce faction legality or automate arbitrary abilities.
 
 Both players open the same room link. Choose A (Tanz, left) and B (Say It With Me, right) or use Shared for hotseat. A starts. Select an unplaced model to see its kit, then click in your shaded 6-inch strip. Click the front line to place the base flush against it. Occupied front positions slide to the nearest open space on the line. Clicks up to one base radius past the line also snap back inside. Alternate until neither side can afford another model or both have finished. Finish deployment leaves the rest off the board. Undo works during setup.
 

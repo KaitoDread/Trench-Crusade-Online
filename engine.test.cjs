@@ -367,3 +367,104 @@ test('Jump Down rejects flat ground, invalid seats and stale edges',()=>{
  const jump=send({type:'jumpDown',action:'Move'}).pending;
  send({type:'cancelRoll',key:jump.key});assert.throws(()=>send({type:'resolveRoll',key:jump.key}));
 });
+
+test('Dash to the rim with 1″ left offers a free risky descent, including a failed landing',()=>{
+ for(const face of [1,4]){
+   const send=ledge(7+32/50.8+5,3);
+   send({type:'resolveRoll',key:send({type:'dash'}).pending.key});
+   const p=send({type:'move',action:'Dash',points:[{x:7,y:10}]}).pending;
+   assert.equal(p.up,false);assert.ok(Math.abs(p.remaining-1)<.03);
+   assert.equal(p.safeEnd,null);assert.equal(p.riskyEnd.z,0);
+   const jump=send({type:'chooseClimb',key:p.key,choice:'risk'}).pending;
+   assert.equal(jump.kind,'jump');assert.ok(jump.risky);
+   const s=send({type:'resolveRoll',key:jump.key,face});
+   assert.equal(s.models[0].z,0);
+   if(face===1){assert.equal(s.models[0].status,'Down');assert.equal(s.active,null);}
+   else {approx(s.resume.remaining,p.remaining);assert.equal(s.resume.action,'Dash');}
+ }
+});
+function crown(x,y,z){
+ const s=ridgeRoom.newRoom(true).state;
+ s.models=['a4','b1'].map((id,i)=>({...s.reserve.find(m=>m.id===id),...(i?{x:15.55,y:16.3,z:3}:{x,y,z})}));
+ s.deploy=null;s.active='a4';return s;
+}
+test('Crown charge is available in both directions even with a slightly overhanging base',()=>{
+ for(const [id,target] of [['a4','b1'],['b1','a4']]){
+   const s=crown(14.32,18.5,3);s.active=id;
+   dispatch(s,{id,target,type:'charge',method:'safe'});resolve(s);
+   assert.ok(require('./public/geometry').engagedWith(s.models[0],s).length);
+ }
+});
+test('Trung Trac can Dash past an occupied landing, take either ascent, then charge Dr Doom',()=>{
+ for(const choice of ['safe','risk']){
+   const s=crown(13.5,16.3,0),id='a4';
+   dispatch(s,{type:'dash',id});resolve(s);
+   dispatch(s,{type:'move',id,action:'Dash',points:[{x:17,y:17}]});
+   const p=s.pending;assert.ok(p.safeEnd&&p.riskyEnd);approx(p.remaining,8);
+   dispatch(s,{type:'chooseClimb',choice,key:p.key});if(choice==='risk')resolve(s);
+   approx(s.resume.remaining,choice==='safe'?p.safeLeft:p.riskLeft);
+   dispatch(s,{type:'finishMove',id});
+   assert.deepEqual(s.models[0].spent,['Dash']);
+   dispatch(s,{type:'charge',id,target:'b1',method:'safe'});resolve(s);
+   assert.ok(require('./public/geometry').engagedWith(s.models[0],s).length);
+ }
+});
+test('Automatic Pistol can stop or take one more legal shot after a miss or injury',()=>{
+ const shoot={...charge,type:'shoot'};
+ for(const stop of [true,false]){
+   const s=duel(4,['Automatic Pistol']);
+   dispatch(s,shoot);resolve(s,stop?1:4);
+   if(!stop){
+     dispatch(s,{type:'chooseInjurySpend',key:s.pending.key});resolve(s,2);
+     s.models.push(unit('c',7,14));
+     assert.throws(()=>dispatch(s,{...shoot,target:'c'}),/6″/);
+     dispatch(s,shoot);resolve(s,1);
+   }else dispatch(s,{type:'stopShooting',id:'a'});
+   assert.throws(()=>dispatch(s,shoot),/No shots/);
+ }
+});
+test('Sacrificial Blade adds 2 to injury total before armour without extra injury dice',()=>{
+ const s=duel(.2,['Sacrificial Blade']);s.models[1].armour=1;
+ dispatch(s,fight);resolve(s);assert.equal(s.pending.adjust,1);
+ dispatch(s,{type:'chooseInjurySpend',key:s.pending.key});resolve(s,3);
+ assert.equal(s.lastRoll.modifiedTotal,7);assert.equal(s.lastRoll.dice.length,2);
+});
+test('Saved roster is seat-specific, validated, undoable and locked after first placement',()=>{
+ const r=ridgeRoom.newRoom(true),send=c=>ridgeRoom.applyCommand(r,c);
+ const m={name:'Scout',role:'Infantry',gear:[],abilities:[],m:7,base:32,height:36,cost:100,armour:1,melee:1,ranged:2,dashBonus:1,blades:[],
+   gun:{name:'Twin',shots:2,range:12,assault:true,bonus:1}};
+ const load={type:'loadBand',name:'Scouts',side:'B',units:[m]};
+ assert.throws(()=>send({...load,actor:'A'}),/Waiting/);
+ assert.throws(()=>send({...load,units:[{...m,m:999}]}));
+ const s=send({...load,actor:'B'});
+ assert.equal(s.reserve.find(u=>u.id==='b1').gun.shots,2);
+ assert.equal(send({type:'requestUndo',confirm:true}).names,undefined);
+ send(load);send({type:'deploy',id:'a1',x:2,y:6});assert.throws(()=>send(load),/first placement/);
+});
+test('Crown north rim jump asks for opponent blood and restores the full Dash on undo',()=>{
+ const r=ridgeRoom.newRoom(true),s=r.state=crown(13.51,16.3,0),id=s.active='b1';
+ Object.assign(s.models[1],{x:21.37,blood:1});
+ const send=c=>ridgeRoom.applyCommand(r,{id,...c},rng(4));
+ const dash=send({type:'dash'}).pending;
+ send({type:'chooseBlood',actor:'A',key:dash.key,blood:0});
+ send({type:'resolveRoll',key:dash.key});
+ const p=send({type:'move',action:'Dash',points:[{x:17.8,y:12}]}).pending;
+ assert.equal(p.up,false);assert.ok(p.remaining<2&&p.remaining>1);
+ const j=send({type:'chooseClimb',key:p.key,choice:'risk'}).pending;
+ assert.equal(j.stage,'opponentBlood');
+ assert.throws(()=>send({type:'chooseBlood',actor:'B',key:j.key,blood:1}),/Waiting/);
+ send({type:'chooseBlood',actor:'A',key:j.key,blood:1});
+ send({type:'resolveRoll',key:j.key});
+ const restored=send({type:'requestUndo',confirm:true}).models[1];
+ assert.equal(restored.blood,1);assert.equal(restored.z,3);assert.deepEqual(restored.spent,[]);
+});
+test('Custom Automatic weapon can switch to a nearby target but another action closes the volley',()=>{
+ const s=duel(4),shoot={...charge,type:'shoot'};
+ s.models[0].gun={shots:3,assault:true,bonus:1};
+ s.models.push(unit('c',7,9));
+ dispatch(s,shoot);resolve(s,1);dispatch(s,{...shoot,target:'c'});resolve(s,4);
+ assert.equal(s.pending.adjust,1);
+ dispatch(s,{type:'manualInjury',key:s.pending.key});
+ dispatch(s,{type:'move',id:'a',action:'Move',points:[{x:2,y:6}]});
+ assert.throws(()=>dispatch(s,shoot),/No shots/);
+});

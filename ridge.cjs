@@ -42,8 +42,41 @@ function deploymentSpot(m,s,click){
   if(!best)throw Error('No open space in this deployment zone.');
   return best;
 }
+function loadBand(s,c,requireSide,log){
+  if(s.models.length||!['A','B'].includes(c.side))throw Error('Load a warband before the first placement.');
+  requireSide(c.side);
+  function label(x){
+    if(typeof x!=='string'||!x.trim()||x.length>48)throw Error('Use a name of 1–48 characters.');
+    return x.trim();
+  }
+  function stat(x,min,max){
+    if(!Number.isInteger(x)||x<min||x>max)throw Error('Check the numbers in the warband library.');
+    return x;
+  }
+  const side=c.side,name=label(c.name);
+  if(!Array.isArray(c.units)||!c.units.length||c.units.length>24)throw Error('Choose 1–24 units.');
+  const roster=c.units.map((m,i)=>{
+    const gun=m.gun?{name:label(m.gun.name),range:stat(m.gun.range,1,72),shots:stat(m.gun.shots,1,6),assault:!!m.gun.assault,bonus:stat(m.gun.bonus??0,-3,6)}:null;
+    if(!Array.isArray(m.blades)||m.blades.length>2)throw Error('Equip up to two melee weapons.');
+    const blades=m.blades.map(w=>({name:label(w.name),bonus:stat(w.bonus,-3,6)}));
+    if(!Array.isArray(m.gear)||!Array.isArray(m.abilities)||m.gear.length>8||m.abilities.length>12)throw Error('Invalid equipment or abilities.');
+    const kit=[...(gun?[gun.name]:[]),...blades.map(w=>w.name),...m.gear.slice(0,8).map(label)];
+    const abilities=m.abilities.slice(0,12).map(label);
+    return {id:side.toLowerCase()+(i+1),side,name:label(m.name),role:label(m.role),kit,gun,blades,abilities,
+      m:stat(m.m,1,24),melee:stat(m.melee,-6,6),ranged:stat(m.ranged,-6,6),armour:stat(m.armour,0,3),cost:stat(m.cost,0,10000),
+      r:stat(m.base,10,100)/50.8,bodyHeight:stat(m.height,10,150)/25.4,range:gun?.range||0,
+      dashBonus:stat(m.dashBonus,0,1),tough:!!m.tough,toughUsed:false,spent:[],blood:0,blessing:0,
+      status:'Ready',x:0,y:0,z:0,activated:false,dashReady:false,halfMove:false};
+  });
+  if(roster.every(m=>m.cost>s.cap))throw Error('No affordable units for this limit.');
+  s.reserve=s.reserve.filter(m=>m.side!==side).concat(roster);
+  s.names={...s.names,[side]:name};
+  log(side+' loaded '+name+' · '+roster.length+' models');
+}
+
 function deploy(s,c,requireSide,log) {
   const side=s.deploy, other=side==='A'?'B':'A';
+  if(c.type==='loadBand')return loadBand(s,c,requireSide,log);
   requireSide(side);
   const spent=a=>s.models.filter(m=>m.side===a).reduce((n,m)=>n+m.cost,0);
   if(c.type==='limit'&&!s.models.length&&[700,1000].includes(c.cap)){
@@ -51,7 +84,7 @@ function deploy(s,c,requireSide,log) {
     log('Deployment limit: '+s.cap+' ducats');
     return;
   }
-  if(c.type==='finishDeployment'&&spent(side)>0){
+  if(c.type==='finishDeployment'&&s.models.some(m=>m.side===side)){
     s.done.push(side);
     log(side+' finishes deployment.');
   } else if(c.type==='deploy'){

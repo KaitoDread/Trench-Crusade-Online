@@ -26,7 +26,7 @@ function apply(s,c,rng=randomInt){
  const num=(v,min,max)=>{if(typeof v!=='number'||!Number.isFinite(v)||v<min||v>max)fail('Invalid number');return v;};
  const int=(v,min,max)=>{num(v,min,max);if(!Number.isInteger(v))fail('Use whole numbers for dice');return v;};
  const pos=p=>({x:num(p?.x,0,W),y:num(p?.y,0,H)}),string=(v,n=60)=>{if(typeof v!=='string'||!v.trim()||v.length>n)fail('Invalid text');return v.trim();};
- const end=(m,reason)=>{delete m.dive;m.activated=true;m.dashReady=false;s.active=null;log(m.name+' ends activation'+(reason?' — '+reason:''));};
+ const end=(m,reason)=>{delete m.volley;delete m.dive;m.activated=true;m.dashReady=false;s.active=null;log(m.name+' ends activation'+(reason?' — '+reason:''));};
  const opponent=side=>side==='A'?'B':'A';
  const actor=c.actor??'shared';
  if(!['A','B','shared'].includes(actor))fail('Choose Warband A, B or Shared.');
@@ -51,6 +51,17 @@ function apply(s,c,rng=randomInt){
  if(!s.pending&&u?.dashReady&&s.active===u.id&&!['move','jumpDown','end','skipDash','status'].includes(c.type))fail('Finish or skip the successful Dash first.');
 
  if(s.resume&&!['continueMove','finishMove'].includes(c.type))fail('Choose where to use the remaining movement or stop.');
+ function offerLedge(m,points,budget,r,action,continuing=false){
+   const risk=planMove(m,points,budget,s,'risk').crossing;
+   const safe=planMove(m,points,budget,s,'safe').crossing;
+   delete m.offhand;
+   Object.assign(m,{x:r.x,y:r.y,z:r.z});
+   s.pending={kind:'ledge',stage:'ledge',key:'ledge-'+(s.rev+1),id:m.id,rollerSide:m.side,
+     action,title:m.name+' · '+action,remaining:r.ledge.remaining,up:r.ledge.up,continuing,
+     riskyEnd:risk?.landing??null,riskyBefore:risk?.before,riskLeft:risk?.remaining,
+     safeEnd:safe?.landing??null,safeLeft:safe?.remaining};
+   log(m.name+' reaches the ledge · '+r.ledge.remaining.toFixed(2)+'″ remaining.');
+ }
  function landed(m,offer,cost){
    const remaining=Math.max(0,offer.remaining-cost);
    if(remaining>.025){
@@ -71,7 +82,10 @@ function apply(s,c,rng=randomInt){
    }
    Object.assign(m,r.destination);delete s.retreat;log(m.name+' disengages');
  }
+ if(!s.pending&&u?.volley&&['charge','move','disengage','fight','special','manualRisky','manualCheck','dash','jumpDown'].includes(c.type))delete u.volley;
  switch(c.type){
+ case 'stopShooting':active();if(!u.volley)fail('No follow-up shot');delete u.volley;log(u.name+' finishes shooting.');break;
+
  case 'score':{
    requireSide(c.side);
    if(!['A','B'].includes(c.side))fail('Choose a side');
@@ -115,13 +129,13 @@ function apply(s,c,rng=randomInt){
    const w=G.weapons(striker)[int(c.weapon,0,20)];
    if(!w)fail('Select a melee weapon');
    const cover=visibility(striker,target,s).cover;
-   pending({kind:'strike',mode:'success',id:p.id,target:p.target,title:striker.name+' · Free strike · '+w,
+   pending({kind:'strike',injuryBonus:striker.blades?.[c.weapon]?.bonus??(w==='Sacrificial Blade'?2:0),mode:'success',id:p.id,target:p.target,title:striker.name+' · Free strike · '+w,
      mod:(striker.melee||0)-Number(cover),details:[target.name+' is disengaging.',cover?'Defended obstacle −1':'Single melee attack']});
  }break;
 
  case 'activate': live();requireSide(u.side);if(s.active)fail('End current activation first');if(u.activated)fail('Already activated');s.active=u.id;if(u.status==='Down'){u.status='Ready';u.halfMove=true;log(u.name+' stands up — half movement this turn');}log(u.name+' activates');break;
  case 'end': active();end(u);break;
- case 'turn':if(s.active)fail('End activation first');s.turn++;for(const m of s.models){m.activated=false;m.spent=[];delete m.dive;delete m.offhand;m.dashReady=false;m.halfMove=false;}log('Turn '+s.turn);break;
+ case 'turn':if(s.active)fail('End activation first');s.turn++;for(const m of s.models){m.activated=false;m.spent=[];delete m.volley;delete m.dive;delete m.offhand;m.dashReady=false;m.halfMove=false;}log('Turn '+s.turn);break;
  case 'charge':case 'fight':{
    active();
    const v=find(c.target);
@@ -137,13 +151,13 @@ function apply(s,c,rng=randomInt){
      const w=info.options.find(x=>x.i===(c.weapon??info.options[0].i));
      if(!w)fail('Choose an unused melee weapon');
      const off=u.spent.includes('Fight');
-     pending({kind:'fight',id:u.id,target:v.id,mode:'success',weapon:w.i,
+     pending({kind:'fight',injuryBonus:u.blades?.[w.i]?.bonus??(w.name==='Sacrificial Blade'?2:0),id:u.id,target:v.id,mode:'success',weapon:w.i,
        title:u.name+' · '+w.name+' → '+v.name,
        mod:(u.melee||0)+Number(!!u.dive)-Number(info.cover)-Number(off)+int(c.mod??0,-6,6),
        details:[u.dive?'Diving charge +1':'','Melee '+(u.melee||0),info.cover?'Defended obstacle −1':'',off?'Off hand −1':'','Adjust special weapon effects manually.'].filter(Boolean)});
    }
  }break;
- case 'dash':active();if(u.spent.includes('Dash'))fail('Dash already attempted');if(u.status==='Down')fail('Resolve standing up manually first');pending({kind:'dash',id:u.id,title:u.name+' · Dash',mode:'success',risky:true,mod:int(c.mod??0,-12,12)+(u.dashBonus||0),details:[...(u.dashBonus?['Say It With Me · +1 Dash die']:[]),'Risky roll: failure ends activation.']});break;
+ case 'dash':active();if(u.spent.includes('Dash'))fail('Dash already attempted');if(u.status==='Down')fail('Resolve standing up manually first');pending({kind:'dash',id:u.id,title:u.name+' · Dash',mode:'success',risky:true,mod:int(c.mod??0,-12,12)+(u.dashBonus||0),details:[...(u.dashBonus?['Warband bonus · +1 Dash die']:[]),'Risky roll: failure ends activation.']});break;
  case 'manualCheck':case 'manualRisky':active();{const risky=c.type==='manualRisky';pending({kind:c.type,id:u.id,title:u.name+' · '+string(c.label||(risky?'Risky action':'Success action')),mode:'success',risky,mod:int(c.mod??0,-12,12),details:[risky?'Resolve special effects by agreement. Failure ends activation.':'Resolve special effects by agreement.']});}break;
  case 'skipDash':active();if(!u.dashReady)fail('No pending Dash');u.dashReady=false;log(u.name+' skips Dash movement');break;
  case 'jumpDown':{
@@ -163,42 +177,35 @@ function apply(s,c,rng=randomInt){
    if(!s.resume||s.resume.id!==u.id)fail('No remaining movement');
    if(c.type==='continueMove'){
      if(!Array.isArray(c.points)||!c.points.length||c.points.length>20)fail('Invalid route');
-     const r=planMove(u,c.points.map(pos),s.resume.remaining,s,'safe',false,'continue');
+     const points=c.points.map(pos),budget=s.resume.remaining;
+     const r=planMove(u,points,budget,s,'safe',true);
+     if(r.ledge){offerLedge(u,points,budget,r,s.resume.action,true);delete s.resume;break;}
      if(r.used<.001)fail('Choose a clear point on this level or stop.');
      Object.assign(u,{x:r.x,y:r.y,z:r.z});
      log(u.name+' continues '+s.resume.action+' for '+r.used.toFixed(2)+'″.');
-   }else log(u.name+' stops on the platform.');
+   }else log(u.name+' finishes movement.');
    delete s.resume;
  }break;
  case 'chooseClimb':{
    const p=rolling();requireStage(p,'ledge');requireSide(p.rollerSide);
    const m=find(p.id);
    if(c.choice==='risk'&&p.riskyEnd){
-     pending({kind:'climb',mode:'success',risky:true,mod:0,id:m.id,action:p.action,
-       title:m.name+' · Climb',destination:p.riskyEnd,failure:{x:m.x,y:m.y,z:m.z},
-       offer:p,details:['Pass: climb for 3″ and continue. Fail: remain here and end activation.']});
+     pending({kind:p.up?'climb':'jump',mode:'success',risky:true,mod:0,id:m.id,action:p.action,
+       title:m.name+(p.up?' · Climb':' · Jump down'),destination:p.riskyEnd,failure:p.up?p.riskyBefore:p.riskyEnd,
+       offer:p,details:[p.up?'Pass: climb for 3″. Fail: stop below and end activation.':'Pass: descend for 0″. Fail: land Down and end activation.']});
      break;
    }
-   if(c.choice==='safe'&&p.safeEnd){Object.assign(m,p.safeEnd);landed(m,p,6);}
-   else if(c.choice!=='stop')fail('Choose an affordable climb or stop here.');
-   if(p.action==='Move')m.spent.push('Move');else m.dashReady=false;
+   if(c.choice==='safe'&&p.safeEnd){Object.assign(m,p.safeEnd);landed(m,{...p,remaining:p.safeLeft},0);}
+   else if(c.choice!=='stop')fail('Choose an affordable crossing or stop here.');
+   if(p.action==='Move'){if(!m.spent.includes('Move'))m.spent.push('Move');}else m.dashReady=false;
    s.pending=null;
-   log(m.name+(c.choice==='stop'?' stops below the ledge.':' climbs for 6″ without rolling.'));
+   log(m.name+(c.choice==='stop'?' stops at the ledge.':' crosses for 6″ without rolling.'));
  }break;
  case 'move':active();if(u.status==='Down')fail('Resolve standing up manually first');if(!['Move','Dash'].includes(c.action))fail('Invalid action');if(u.dashReady&&c.action!=='Dash')fail('Finish Dash first');if(c.action==='Move'&&(u.spent.includes('Move')||u.spent.includes('Retreat')||u.spent.includes('Charge')))fail('Move already used');if(c.action==='Dash'&&!u.dashReady)fail('Pass Dash roll first');if(!Array.isArray(c.points)||!c.points.length||c.points.length>20)fail('Invalid route');{const points=c.points.map(pos),budget=G.reach(u);
  if(!['safe','risk',undefined].includes(c.method))fail('Invalid movement method');
  const r=planMove(u,points,budget,s,c.method,true);
  if(r.ledge){
-   const endpoint=method=>{
-     const plan=planMove(u,points,budget,s,method);
-     return plan.crossing?.landing??null;
-   };
-   const riskyEnd=endpoint('risk'),safeEnd=endpoint('safe');
-   delete u.offhand;
-   Object.assign(u,{x:r.x,y:r.y,z:r.z});
-   s.pending={kind:'ledge',stage:'ledge',key:'ledge-'+(s.rev+1),id:u.id,rollerSide:u.side,
-     action:c.action,title:u.name+' · '+c.action,remaining:r.ledge.remaining,riskyEnd,safeEnd};
-   log(u.name+' reaches the ledge · '+r.ledge.remaining.toFixed(2)+'″ remaining.');
+   offerLedge(u,points,budget,r,c.action);
    break;
  }
  if(r.used<.001&&!r.crossing)fail(r.reason);
@@ -213,10 +220,10 @@ function apply(s,c,rng=randomInt){
  delete u.offhand;Object.assign(u,destination);if(c.action==='Move')u.spent.push('Move');else u.dashReady=false;
  log(u.name+' '+c.action+': '+r.used.toFixed(2)+'″ allowance used — '+r.reason);}break;
  case 'place':live();{let p=pos(c);if(p.x<u.r||p.x>W-u.r||p.y<u.r||p.y>H-u.r)fail('Base must stay on board');Object.assign(u,p,{z:c.z==null?surface(p,s):num(c.z,0,24)});log('MANUAL: '+u.name+' placed at '+u.x.toFixed(1)+', '+u.y.toFixed(1)+' · elevation '+u.z+'″');}break;
- case 'shoot':active();{if(!c.override&&!G.assault(u)&&u.spent.some(x=>['Charge','Fight'].includes(x)))fail('Requires Assault');if(u.spent.includes('Shoot')&&!c.override)fail('Shoot already used; use override for exceptions');const v=find(c.target);if(!v||v.id===u.id||v.status==='Out'||v.side===u.side)fail('Invalid target');const info=attackInfo(u,v,s),manual=!!c.override;const engaged=s.models.some(x=>x.side!==u.side&&x.status!=='Out'&&baseRange(u,x,s)<=1);const friendly=s.models.some(x=>x.side===u.side&&x.id!==u.id&&x.status!=='Out'&&baseRange(x,v,s)<=1);if(!manual&&(!info.visible||!info.inRange||engaged||friendly))fail('Target restricted; adjudicate melee or LOS and use override if appropriate.');const details=['Ranged '+(u.ranged||0),info.long?'Long range −1':'Short range',info.high?'Elevation +1':'No elevation bonus',info.cover?'Suggested cover −1':'No suggested cover',u.status==='Down'?'Down −1':'',manual?'Manual exception — check target and modifiers':''].filter(Boolean);pending({kind:'shoot',id:u.id,target:v.id,title:u.name+' → '+v.name,mode:'success',risky:!!c.risky,mod:int(c.mod??0,-6,6)+info.mod,details,manual});}break;
+ case 'shoot':active();{if(!c.override&&!G.assault(u)&&u.spent.some(x=>['Charge','Fight'].includes(x)))fail('Requires Assault');const v=find(c.target);if(!v||v.id===u.id||v.status==='Out'||v.side===u.side)fail('Invalid target');if(!c.override&&!G.canShoot(u,v,s))fail('No shots left or target outside the 6″ group.');const info=attackInfo(u,v,s),manual=!!c.override;const engaged=s.models.some(x=>x.side!==u.side&&x.status!=='Out'&&baseRange(u,x,s)<=1);const friendly=s.models.some(x=>x.side===u.side&&x.id!==u.id&&x.status!=='Out'&&baseRange(x,v,s)<=1);if(!manual&&(!info.visible||!info.inRange||engaged||friendly))fail('Target restricted; adjudicate melee or LOS and use override if appropriate.');const details=['Ranged '+(u.ranged||0),info.long?'Long range −1':'Short range',info.high?'Elevation +1':'No elevation bonus',info.cover?'Suggested cover −1':'No suggested cover',u.status==='Down'?'Down −1':'',manual?'Manual exception — check target and modifiers':''].filter(Boolean);pending({kind:'shoot',injuryBonus:u.gun?.bonus??0,id:u.id,target:v.id,title:u.name+' → '+v.name,mode:'success',risky:!!c.risky,mod:int(c.mod??0,-6,6)+info.mod,details,manual});}break;
  case 'roll':{const mode=c.mode==='raw'?'raw':'success';pending({kind:'free',mode,title:mode==='raw'?'Raw dice':'Success check',mod:mode==='raw'?0:int(c.mod??0,-12,12),count:mode==='raw'?int(c.count,1,30):2,details:['Independent shared roll.']});}break;
  case 'chooseBlood':{let p=rolling();requireStage(p,'opponentBlood');const m=find(p.id);requireSide(opponent(m.side));const blood=int(c.blood??0,0,m.blood);m.blood-=blood;p.blood=blood;p.stage='roll';log('Warband '+opponent(m.side)+' '+(blood?'spends '+blood+' blood to penalize '+m.name:'declines to spend blood on '+m.name));}break;
- case 'chooseInjurySpend':{let p=rolling();requireStage(p,'injurySpend');requireSide(p.rollerSide);let v=find(p.target);const bath=!!c.bloodbath,deadly=!!c.deadly,bathCost=bath?(v.status==='Down'?3:6):0;int(bathCost,0,v.blood);const blood=int(c.blood??0,0,v.blood-bathCost);const mod=int(c.mod??p.mod,-12,12),adjust=int(c.adjust??p.adjust,-3,12);
+ case 'chooseInjurySpend':{let p=rolling();requireStage(p,'injurySpend');requireSide(p.rollerSide);let v=find(p.target);const bath=!!c.bloodbath,deadly=!!c.deadly,bathCost=bath?(v.status==='Down'?3:6):0;int(bathCost,0,v.blood);const blood=int(c.blood??0,0,v.blood-bathCost);const mod=int(c.mod??p.mod,-12,12),adjust=int(c.adjust??p.adjust,-6,12);
  if(Math.abs(mod+blood)>12)fail('Injury dice modifier exceeds prototype limit.');
  v.blood-=bathCost+blood;Object.assign(p,{bloodbath:bath,bathCost,blood,deadly,mod,adjust,stage:v.blessing>0?'injuryBlessing':'roll'});
  log(p.title+' — '+(bath?'Bloodbath ('+bathCost+' blood)':'Normal injury')+(blood?' + '+blood+' extra blood':'')+(deadly?' · Deadly':''));}break;
@@ -267,7 +274,7 @@ function apply(s,c,rng=randomInt){
  }
  if(['climb','jump'].includes(p.kind)){
    Object.assign(m,total>=7?p.destination:p.failure);
-   if(p.action==='Move')m.spent.push('Move');else m.dashReady=false;
+   if(p.action==='Move'){if(!m.spent.includes('Move'))m.spent.push('Move');}else m.dashReady=false;
    if(total<7){
      if(p.kind==='jump')m.status='Down';
      end(m,'failed '+p.kind);
@@ -276,8 +283,8 @@ function apply(s,c,rng=randomInt){
      landed(m,{action:p.action,remaining:p.jumpLeft},0);
      effect='Landed · descent cost 0″.'+(s.resume?' '+s.resume.remaining.toFixed(2)+'″ left.':'');
    }else if(p.offer){
-     landed(m,p.offer,3);
-     effect=s.resume?'Climbed. Choose where to spend '+s.resume.remaining.toFixed(2)+'″.':'Climbed. Movement complete.';
+     landed(m,{...p.offer,remaining:p.offer.riskLeft},0);
+     effect=(p.kind==='jump'?'Landed · descent 0″. ':'Climbed. ')+(s.resume?'Choose where to spend '+s.resume.remaining.toFixed(2)+'″.':'Movement complete.');
    }else if(p.action==='Charge')effect=chargeResult(m,v);else effect='Movement completed at '+m.z+'″ elevation.';
  }
  if(p.kind==='manualRisky'&&total<7){end(m,'failed risky action');effect='Activation ended.';}
@@ -286,8 +293,16 @@ function apply(s,c,rng=randomInt){
    if(p.kind==='fight'){
      m.offhand=!m.spent.includes('Fight')&&G.weapons(m).length===2?1-p.weapon:null;
      if(!m.spent.includes('Fight'))m.spent.push('Fight');
-   }else if(!melee&&!m.spent.includes('Shoot'))m.spent.push('Shoot');
-   if(total<7){effect='Miss.';if(p.risky){end(m,'failed risky attack');effect='Miss; activation ended.';}}else{effect='Hit. Choose injury spending next.';pending({kind:'injury',id:m.id,target:v.id,title:'Injury · '+v.name,mode:'success',mod:Number(total===12)+Number(down),adjust:-(v.armour||0),details:[...(down?['Down in melee +1 injury die']:[]),total===12?'Critical hit +1 injury die':'Normal hit','Armour '+(-(v.armour||0)),'Review weapon effects before committing injury spending.']});}}
+   }else if(!melee){
+     const first=!m.spent.includes('Shoot');
+     if(first)m.spent.push('Shoot');
+     if((first||m.volley)&&G.shots(m)>1){
+       m.volley??=[];
+       m.volley.push({x:v.x,y:v.y,z:v.z,r:v.r});
+       if(m.volley.length>=G.shots(m))delete m.volley;
+     }
+   }
+   if(total<7){effect='Miss.';if(p.risky){end(m,'failed risky attack');effect='Miss; activation ended.';}}else{effect='Hit. Choose injury spending next.';pending({kind:'injury',id:m.id,target:v.id,title:'Injury · '+v.name,mode:'success',mod:Number(total===12)+Number(down),adjust:(p.injuryBonus||0)-(v.armour||0),details:[...(p.injuryBonus?['Weapon injury adjustment '+p.injuryBonus]:[]),...(down?['Down in melee +1 injury die']:[]),total===12?'Critical hit +1 injury die':'Normal hit','Armour '+(-(v.armour||0)),'Review weapon effects before committing injury spending.']});}}
  if(p.kind==='injury'){const applied=ordinaryInjury(v,result);effect=v.name+': '+applied+' · '+v.blood+' blood remaining';}
  if(s.retreat&&!s.pending&&['strike','injury'].includes(p.kind))advanceRetreat();
  s.lastRoll={...r,key:p.key,title:p.title,kind:p.kind,mod,adjust,modifiedTotal:total,result,effect,target:p.target,blood:p.blood,bloodbath:p.bloodbath,deadly:p.deadly,keptCount:count};log(p.title+': ['+r.dice.join(', ')+'] → '+total+' · '+result+(effect?' — '+effect:''));}break;

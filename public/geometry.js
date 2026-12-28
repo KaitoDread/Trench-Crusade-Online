@@ -75,7 +75,12 @@
      for(const t of blocks){
        const L=t.x,R=L+t.w,T=t.y,B=T+t.h;
        if(inside(start,t)){
-         if(rectDist(q,t)<=margin||mode==='retreat')
+         // A deliberate approach to the painted edge also requests a jump.
+         // Preserve the snap for travel parallel to the rim and for waypoints.
+         const towardRim=mode==='walk'&&point===points.at(-1)&&
+           [[start.x-L,q.x-L],[R-start.x,R-q.x],[start.y-T,q.y-T],[B-start.y,B-q.y]]
+             .some(([from,to])=>to<=margin&&from-to>dist(start,q)*.4);
+         if(!towardRim&&(rectDist(q,t)<=margin||mode==='retreat'))
            q={x:clamp(q.x,L+r,R-r),y:clamp(q.y,T+r,B-r)};
          continue;
        }
@@ -144,6 +149,14 @@
    return 6;
  }
  function planMove(u,points,budget,s,method='safe',askUp=false,mode='walk'){
+   // Recover slightly overhanging placements before testing the first step.
+   if(s.cap&&u.z===3&&!supported(u,u,s)){
+     const t=s.terrain.find(t=>t.kind==='platform'&&inside(u,t)&&t.z===3);
+     if(t){
+       const q={...u,x:clamp(u.x,t.x+u.r,t.x+t.w-u.r),y:clamp(u.y,t.y+u.r,t.y+t.h-u.r)};
+       if(valid(q,q,s)&&supported(q,q,s))u=q;
+     }
+   }
    const engaged=engagedWith(u,s),other=enemies(u,s).filter(v=>!engaged.includes(v));
    const transit={...s,models:enemies(u,s)};
    let p={x:u.x,y:u.y,z:level(u,s)},used=0,path=[p],crossing=null,ledge=null;
@@ -165,8 +178,8 @@
          if(!valid(p,u,s)){reason='Need clear space at the ledge';break outer;}
          // A small visual gap between base and wall counts as contact for an ascent.
          if(up&&mode==='walk'&&used<=.25+EPS)used=0;
-         if(up&&askUp){
-           ledge={remaining:used<=.026?budget:Math.max(0,budget-used)};
+         if(askUp&&(up||method!=='risk')){
+           ledge={up,remaining:used<=.026?budget:Math.max(0,budget-used)};
            reason='Stop at ledge';break outer;
          }
          const risky=method==='risk',price=up?(risky?3:6):method==='drop'||risky?0:6;
@@ -177,8 +190,29 @@
            const sides=[[next.x-t.x,'x',t.x-r],[t.x+t.w-next.x,'x',t.x+t.w+r],[next.y-t.y,'y',t.y-r],[t.y+t.h-next.y,'y',t.y+t.h+r]];
            const [,axis,value]=sides.sort((a,b)=>a[0]-b[0])[0];landing[axis]=value;
          }
-         if(!clear(landing)||!valid(landing,u,s)||!supported(landing,u,s)||surface(landing,s)!==landing.z){reason='No open landing';break outer;}
-         crossing={up,risky,before:p,landing,price};used=Math.min(budget,used+price);
+         const legal=q=>clear(q)&&valid(q,u,s)&&supported(q,u,s)&&surface(q,s)===q.z;
+         if(!legal(landing)&&mode==='walk'){
+           const axis=Math.min(Math.abs(next.x-t.x),Math.abs(next.x-t.x-t.w))<
+             Math.min(Math.abs(next.y-t.y),Math.abs(next.y-t.y-t.h))?'y':'x';
+           // A blocked lip can be skirted. Charge the lateral steps as well.
+           const anchor={...landing};
+           for(let i=1;i<=Math.ceil(40*(budget-used-price));i++){
+             const shift=Math.ceil(i/2)*.05*(i%2?1:-1);
+             const side={...anchor,[axis]:anchor[axis]+shift};
+             if(used+price+Math.abs(shift)>budget+EPS)break;
+             if(!legal(side))continue;
+             const approach={...p,[axis]:p[axis]+shift};
+             if(!valid(approach,u,s)||!supported(approach,u,s))continue;
+             let ok=true;
+             for(let j=1;j<=Math.ceil(Math.abs(shift)*30);j++){
+               const q={...at(p,approach,j/Math.ceil(Math.abs(shift)*30)),z:p.z};
+               if(!clear(q)||!supported(q,u,s)){ok=false;break;}
+             }
+             if(ok){landing=side;used+=Math.abs(shift);p=approach;break;}
+           }
+         }
+         if(!legal(landing)){reason='No open landing';break outer;}
+         crossing={up,risky,before:p,landing,price,remaining:Math.max(0,budget-used-price)};used=Math.min(budget,used+price);
          path.push(p);p=landing;path.push(p);save();
          if((target.x-p.x)*(target.x-origin.x)+(target.y-p.y)*(target.y-origin.y)>EPS){
 
@@ -207,8 +241,10 @@
    'Loudspeakers':{mod:2,risky:true,text:'On success manually move eligible allies within 8″ up to 3″ toward their nearest visible enemy.'}
  };
  const deeds=['Fatal fall from an objective','Defended melee kill on an objective','Diving melee kill','Ranged kill on a higher objective','One model visits all five','Campaign victory · 0 VP'];
- const assault=u=>u.kit?.some(k=>['Submachine Gun','Automatic Pistol','War-Cross'].includes(k));
- const weapons=u=>u.kit?u.kit.filter(k=>['Polearm','Bonebreaker Mace','Catherine Wheel','Flail / Scourge','Trench Club','Sacrificial Blade','Bayonet','Boarding Axe'].includes(k)):['Melee weapon'];
+ const shots=u=>u.gun?.shots??(u.kit?.includes('Automatic Pistol')?2:1);
+ const canShoot=(u,v,s)=>!u.spent.includes('Shoot')||!!u.volley&&u.volley.length<shots(u)&&u.volley.every(t=>baseRange(t,v,s)<=6+EPS);
+ const assault=u=>u.gun?.assault??u.kit?.some(k=>['Submachine Gun','Automatic Pistol','War-Cross'].includes(k));
+ const weapons=u=>u.blades?u.blades.map(w=>w.name):u.kit?u.kit.filter(k=>['Polearm','Bonebreaker Mace','Catherine Wheel','Flail / Scourge','Trench Club','Sacrificial Blade','Bayonet','Boarding Axe'].includes(k)):['Melee weapon'];
  const reach=u=>u.halfMove?u.m/2:u.m;
  function chargePath(a,b,s,budget,method){
    const d=dist(a,b),f=d?Math.max(0,1-(a.r+b.r)/d):0;
@@ -259,5 +295,5 @@
    const fight=common||(!close?'Beyond 1″':!options.length?(a.spent.includes('Fight')?'Fight used':'No melee weapon'):'');
    return {charge,fight,options,close,cover:los.cover};
  }
- return {jumps,needed,exits,specials,deeds,engagedWith,supported,combat,reach,weapons,assault,chargePath,W,H,dist,inside,rectDist,surface,level,height,baseRange,hitsRect,rayBlocked,visibility,valid,planMove,attackInfo};
+ return {shots,canShoot,jumps,needed,exits,specials,deeds,engagedWith,supported,combat,reach,weapons,assault,chargePath,W,H,dist,inside,rectDist,surface,level,height,baseRange,hitsRect,rayBlocked,visibility,valid,planMove,attackInfo};
 });
