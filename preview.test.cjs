@@ -13,10 +13,10 @@ function table(gap=18){
  let next;
  const blank={closest:()=>null};
  const $=id=>elements[id]??={...blank,parentElement:{},classList:{toggle(){}},style:{setProperty(){}},
-   clientWidth:720,clientHeight:720,scrollTop:0,scrollLeft:0,value:'',querySelectorAll:()=>[],
+   clientWidth:960,clientHeight:960,scrollTop:0,scrollLeft:0,value:'',querySelectorAll:()=>[],
    after(){},appendChild(){},insertAdjacentHTML(){}};
  const board=$('board');
- Object.assign(board,{setPointerCapture(){},getBoundingClientRect:()=>({left:0,top:0,right:720,bottom:720}),
+ Object.assign(board,{setPointerCapture(){},getBoundingClientRect:()=>({left:0,top:0,right:960,bottom:960}),
    getScreenCTM:()=>({inverse(){}}),createSVGPoint:()=>({matrixTransform(){return {x:this.x/20,y:this.y/20};}})});
  const context=vm.createContext({setTimeout,clearTimeout,Geometry:require('./public/geometry'),URLSearchParams,location:{search:''},
    sessionStorage:{getItem(){}},EventSource:class{},document:{body:$('body'),querySelectorAll:()=>[],getElementById:$,
@@ -90,7 +90,7 @@ test('Only projected overlap marks Dr Doom behind the Crown, without changing th
  const {$,context}=table();
  const s=R.newRoom(true).state;
  s.deploy=null;s.active='b1';s.rev=1;
- const doom={...s.reserve.find(m=>m.id==='b1'),x:20.36,y:13.36,z:0};
+ const doom={...s.reserve.find(m=>m.id==='b1'),x:25.36,y:18.36,z:0};
  s.models=[doom];context.receive(s);context.choose('b1');
  const before=structuredClone(s);
  assert.doesNotMatch($('board').innerHTML,/behind-terrain/);
@@ -98,7 +98,7 @@ test('Only projected overlap marks Dr Doom behind the Crown, without changing th
  assert.match($('board').innerHTML,/behind-terrain/);
  assert.match($('board').innerHTML,/Behind Crown · Ground/);
  assert.deepEqual(s,before);
- for(const position of [{y:9,z:0},{y:14.65,z:3},{x:20,y:18,z:3}]){
+ for(const position of [{y:9,z:0},{y:19.65,z:3},{x:25,y:23,z:3}]){
    Object.assign(doom,position);context.draw();
    assert.doesNotMatch($('board').innerHTML,/behind-terrain/);
  }
@@ -147,7 +147,7 @@ test('Hotseat Move menu offers a priced descent and lets the opponent pass befor
  const {room,$,receive,context,calls}=table();
  const s=room.state=R.newRoom(true).state;
  s.deploy=null;s.active='b1';s.rev=2;
- s.models=['b1','a1'].map((id,i)=>({...s.reserve.find(m=>m.id===id),x:i?16.55:15.32,y:17.8,z:3}));
+ s.models=['b1','a1'].map((id,i)=>({...s.reserve.find(m=>m.id===id),x:i?21.55:20.32,y:22.8,z:3}));
  receive();context.choose('b1');$('tabMove').onclick();
  assert.match($('options').innerHTML,/Disengage down · West · 6.00″/);
  $('withdrawDown0').onclick();
@@ -155,4 +155,23 @@ test('Hotseat Move menu offers a priced descent and lets the opponent pass befor
  await $('acceptMove').onclick();assert.equal(room.state.pending.stage,'strikeChoice');
  assert.equal(room.state.models[0].z,3);
  await $('declineStrike').onclick();assert.equal(room.state.models[0].z,0);
+});
+
+test('48″ map renders deployment at 42″ and accepts far-corner drags in both views',async()=>{
+ for(const angled of [false,true]){
+   const {room,$,receive,context,calls}=table();
+   const s=room.state=R.newRoom(true).state;s.rev=1;receive();
+   assert.match($('board').innerHTML,/x="42" width="6" height="48"/);
+   assert.match($('hint').textContent,/48″ × 48″ · 6″ zones · 36″ gap/);
+   s.deploy=null;s.active='a1';s.rev++;
+   s.models=[{...s.reserve[0],x:44,y:43,z:0}];receive();context.choose('a1');
+   if(angled)$('angle').onclick();
+   const event=(x,y)=>({button:0,pointerId:1,clientX:x*20,clientY:(angled?4+.875*y:y)*20,target:{closest:()=>({dataset:{model:'a1'}})}});
+   $('board').onpointerdown(event(44,43));
+   $('board').onpointermove(event(47,47));
+   $('board').onpointerup(event(47,47));
+   await $('acceptMove').onclick();
+   assert.equal(calls.length,1);
+   assert.equal(room.state.models[0].x,47);assert.equal(room.state.models[0].y,47);
+ }
 });

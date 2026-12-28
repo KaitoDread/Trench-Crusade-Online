@@ -47,9 +47,9 @@ test('zone, whole base, seat, cost, kit, undo and early finish',()=>{
  assert.throws(()=>put('a1',2,3,'B'));assert.throws(()=>put('a1',12,3));
  assert.throws(()=>send({type:'turn'}));
  put('a1',3,3);assert.throws(()=>put('a2',3,6));assert.throws(()=>put('b1',24,3));
- put('b1',33,3);assert.throws(()=>put('a2',NaN,3));
- put('a2',3,6);put('b2',33,6);put('a3',3,10);put('b3',33,10);
- put('a4',3,13);put('b4',33,13);
+ put('b1',45,3);assert.throws(()=>put('a2',NaN,3));
+ put('a2',3,6);put('b2',45,6);put('a3',3,10);put('b3',45,10);
+ put('a4',3,13);put('b4',45,13);
  assert.throws(()=>put('a5',3,17),/limit/);
  send({type:'finishDeployment',actor:'A'});send({type:'finishDeployment',actor:'B'});
  assert.equal(r.state.deploy,null);send({type:'requestUndo',confirm:true});
@@ -266,7 +266,7 @@ test('Special actions validate model, apply healing and cannot be repeated',()=>
 });
 test('Scenario sizes and synchronized deed toggle with VP undo',()=>{
  const r=ridgeRoom.newRoom(true);
- assert.equal(r.state.terrain.filter(t=>t.kind==='platform'&&t.w===6&&t.h===8&&t.z===3).length,5);
+ assert.equal(r.state.terrain.filter(t=>t.kind==='platform'&&t.w===8&&t.h===10&&t.z===3).length,5);
  const mm=id=>Math.round(r.state.reserve.find(m=>m.id===id).r*50.8);
  assert.deepEqual(['a1','a2','a4','b4'].map(mm),[32,60,25,25]);
  r.state.deploy=null;const send=c=>ridgeRoom.applyCommand(r,c);
@@ -278,7 +278,7 @@ test('Scenario sizes and synchronized deed toggle with VP undo',()=>{
 test('Hotseat: raised corner disengage selects a legal exit and prompts Free Strike',()=>{
  const r=ridgeRoom.newRoom(true),s=r.state;
  s.deploy=null;s.active='b1';
- s.models=['b1','a1'].map((id,i)=>({...s.reserve.find(m=>m.id===id),x:20.3-i*1.3,y:14.7,z:3}));
+ s.models=['b1','a1'].map((id,i)=>({...s.reserve.find(m=>m.id===id),x:27.3-i*1.3,y:19.7,z:3}));
  const send=c=>ridgeRoom.applyCommand(r,{...c,actor:'shared'});
  const exits=E.exits(s.models[0],s);assert.ok(exits.length>0);
  const ask=send({id:'b1',type:'disengage',exit:0}).pending;
@@ -329,10 +329,10 @@ test('Charge threshold uses actual melee reach, including half movement and uphi
 
 test('Front rank snaps flush on both sides and slides along occupied lines',()=>{
  const r=ridgeRoom.newRoom(true);
- for(const [id,x] of [['a1',6],['b1',30],['a2',6.1],['b4',29.95],['a4',6],['b2',30]]){
+ for(const [id,x] of [['a1',6],['b1',42],['a2',6.1],['b4',41.95],['a4',6],['b2',42]]){
    const s=ridgeRoom.applyCommand(r,{type:'deploy',actor:'shared',id,x,y:17});
    const m=s.models.at(-1);
-   approx(m.side==='A'?m.x+m.r:m.x-m.r,m.side==='A'?6:30);
+   approx(m.side==='A'?m.x+m.r:m.x-m.r,m.side==='A'?6:42);
    assert.ok(E.valid(m,m,s));
  }
  const before=ridgeRoom.applyCommand(r,{type:'requestUndo',confirm:true});
@@ -391,21 +391,21 @@ test('Dash to the rim with 1″ left offers a free risky descent, including a fa
 });
 function crown(x,y,z){
  const s=ridgeRoom.newRoom(true).state;
- s.models=['a4','b1'].map((id,i)=>({...s.reserve.find(m=>m.id===id),...(i?{x:16.55,y:16.3,z:3}:{x,y,z})}));
+ s.models=['a4','b1'].map((id,i)=>({...s.reserve.find(m=>m.id===id),...(i?{x:21.55,y:21.3,z:3}:{x,y,z})}));
  s.deploy=null;s.active='a4';return s;
 }
 test('Crown charge is available in both directions even with a slightly overhanging base',()=>{
  for(const [id,target] of [['a4','b1'],['b1','a4']]){
-   const s=crown(15.32,18.5,3);s.active=id;
+   const s=crown(20.32,23.5,3);s.active=id;
    dispatch(s,{id,target,type:'charge',method:'safe'});resolve(s);
    assert.ok(require('./public/geometry').engagedWith(s.models[0],s).length);
  }
 });
 test('Trung Trac can Dash past an occupied landing, take either ascent, then charge Dr Doom',()=>{
  for(const choice of ['safe','risk']){
-   const s=crown(14.5,16.3,0),id='a4';
+   const s=crown(19.5,21.3,0),id='a4';
    dispatch(s,{type:'dash',id});resolve(s);
-   dispatch(s,{type:'move',id,action:'Dash',points:[{x:17,y:17}]});
+   dispatch(s,{type:'move',id,action:'Dash',points:[{x:22,y:22}]});
    const p=s.pending;assert.ok(p.safeEnd&&p.riskyEnd);approx(p.remaining,8);
    dispatch(s,{type:'chooseClimb',choice,key:p.key});if(choice==='risk')resolve(s);
    approx(s.resume.remaining,choice==='safe'?p.safeLeft:p.riskLeft);
@@ -448,13 +448,13 @@ test('Saved roster is seat-specific, validated, undoable and locked after first 
  send(load);send({type:'deploy',id:'a1',x:2,y:6});assert.throws(()=>send(load),/first placement/);
 });
 test('Crown north rim jump asks for opponent blood and restores the full Dash on undo',()=>{
- const r=ridgeRoom.newRoom(true),s=r.state=crown(14.51,16.3,0),id=s.active='b1';
- Object.assign(s.models[1],{x:20.37,y:18.3,blood:1});
+ const r=ridgeRoom.newRoom(true),s=r.state=crown(19.51,21.3,0),id=s.active='b1';
+ Object.assign(s.models[1],{x:25.37,y:23.3,blood:1});
  const send=c=>ridgeRoom.applyCommand(r,{id,...c},rng(4));
  const dash=send({type:'dash'}).pending;
  send({type:'chooseBlood',actor:'A',key:dash.key,blood:0});
  send({type:'resolveRoll',key:dash.key});
- const p=send({type:'move',action:'Dash',points:[{x:16.8,y:14}]}).pending;
+ const p=send({type:'move',action:'Dash',points:[{x:21.8,y:19}]}).pending;
  assert.equal(p.up,false);assert.ok(p.remaining<2&&p.remaining>1);
  const j=send({type:'chooseClimb',key:p.key,choice:'risk'}).pending;
  assert.equal(j.stage,'opponentBlood');
@@ -477,11 +477,11 @@ test('Custom Automatic weapon can switch to a nearby target but another action c
 test('East watch: slide 3″ along a wall and spend the last 3″ climbing, fail at the chosen approach',()=>{
  for(const face of [1,4]){
    const r=ridgeRoom.newRoom(true),s=r.state;
-   const m={...s.reserve.find(m=>m.id==='b1'),x:28,y:8+32/50.8,z:0};
+   const m={...s.reserve.find(m=>m.id==='b1'),x:35,y:13+32/50.8,z:0};
    s.models=[m];s.deploy=null;s.active=m.id;
    const send=(c,n=4)=>ridgeRoom.applyCommand(r,{id:m.id,...c},rng(n));
    const d=send({type:'dash'}).pending;send({type:'resolveRoll',key:d.key});
-   const points=[{x:31,y:m.y},{x:31,y:6}];
+   const points=[{x:38,y:m.y},{x:38,y:11}];
    const preview=E.placement(m,points,6,s);
    assert.ok(preview.ascent);assert.equal(preview.safe,null);
    const p=send({type:'move',action:'Dash',planTop:true,points}).pending;
@@ -489,21 +489,21 @@ test('East watch: slide 3″ along a wall and spend the last 3″ climbing, fail
    assert.throws(()=>send({type:'chooseClimb',key:p.key,choice:'safe'}));
    const roll=send({type:'chooseClimb',key:p.key,choice:'risk'}).pending;
    const after=send({type:'resolveRoll',key:roll.key},face);
-   const end=after.models[0];approx(end.x,31);assert.ok(!after.resume);
+   const end=after.models[0];approx(end.x,38);assert.ok(!after.resume);
    assert.equal(end.z,face===1?0:3);
-   if(face===1){assert.equal(after.active,null);assert.ok(end.y>8);}
+   if(face===1){assert.equal(after.active,null);assert.ok(end.y>13);}
    else approx(end.y,preview.y);
  }
 });
 test('Planned climb retains unspent distance, checks Blood, and cannot bypass the roll',()=>{
- const s=crown(14.5,20,0),id='a4';
+ const s=crown(19.5,25,0),id='a4';
  const u=s.models[0];u.blood=1;
- const points=[{x:16,y:20}],plan=E.previewMove(u,points[0],s,'Move');
+ const points=[{x:21,y:25}],plan=E.previewMove(u,points[0],s,'Move');
  dispatch(s,{type:'move',id,action:'Move',points,planTop:true,ascent:'risk'});
  assert.equal(s.pending.stage,'opponentBlood');
  assert.throws(()=>resolve(s));
  dispatch(s,{type:'chooseBlood',key:s.pending.key,actor:'B',blood:1});
- resolve(s,5);approx(u.x,16);approx(u.y,20);assert.equal(u.z,3);
+ resolve(s,5);approx(u.x,21);approx(u.y,25);assert.equal(u.z,3);
  approx(s.resume.remaining,plan.plan.remaining);
  assert.ok(s.resume.remaining>1);
 });
@@ -511,7 +511,7 @@ test('Planned climb retains unspent distance, checks Blood, and cannot bypass th
 test('Crown corner: Doom lands clear of the corner, can choose a custom spot and undo the whole charge',()=>{
  const r=ridgeRoom.newRoom(true),s=r.state;
  s.deploy=null;s.active='b1';
- s.models=['b1','a4'].map((id,i)=>({...s.reserve.find(m=>m.id===id),x:i?14.37:15.63,y:i?14.65:14.64,z:i?0:3}));
+ s.models=['b1','a4'].map((id,i)=>({...s.reserve.find(m=>m.id===id),x:i?19.37:20.63,y:i?19.65:19.64,z:i?0:3}));
  const send=c=>ridgeRoom.applyCommand(r,{actor:'B',...c},rng(4));
  const die=send({type:'charge',id:'b1',target:'a4'}).pending;
  const dive=send({type:'resolveRoll',key:die.key}).pending;
@@ -519,10 +519,10 @@ test('Crown corner: Doom lands clear of the corner, can choose a custom spot and
  const after=send({type:'resolveRoll',key:dive.key}),[a,b]=after.models;
  assert.equal(a.z,0);assert.ok(E.landingLegal(a,b,a,after));assert.equal(after.pending.stage,'landing');
  assert.throws(()=>send({type:'fight',id:a.id,target:b.id}));
- const place={type:'placeCharge',key:after.pending.key,x:13.07,y:15.1,z:3};
+ const place={type:'placeCharge',key:after.pending.key,x:18.07,y:20.1,z:3};
  assert.throws(()=>send({...place,actor:'A'}),/Waiting/);
  assert.throws(()=>send({...place,key:'old'}),/matching/);
- for(const [x,y] of [[16,15],[14.37,14.65],[12,15],[16.03,13.35],[14.8,16]])
+ for(const [x,y] of [[21,20],[19.37,19.65],[17,20],[21.03,18.35],[19.8,21]])
    assert.throws(()=>send({...place,x,y}),/open space/);
  const done=send(place);assert.equal(done.pending,null);
  const [doom,foe]=done.models;
@@ -553,13 +553,13 @@ test('Failed charge climb stays below without placement, a successful safe ascen
 function doomAtWestEdge(){
  const r=ridgeRoom.newRoom(true),s=r.state;
  s.deploy=null;s.active='b1';
- s.models=['b1','a1'].map((id,i)=>({...s.reserve.find(m=>m.id===id),x:i?16.55:15.32,y:17.8,z:3}));
+ s.models=['b1','a1'].map((id,i)=>({...s.reserve.find(m=>m.id===id),x:i?21.55:20.32,y:22.8,z:3}));
  return r;
 }
 test('Doom can slide both ways inside his starting engagement and leave an overhanging position',()=>{
- for(const y of [15,20.6]){
+ for(const y of [20,25.6]){
    const r=doomAtWestEdge(),s=r.state,[doom,vanga]=s.models;
-   const q={x:15.4,y};
+   const q={x:20.4,y};
    const p=E.previewMove(doom,q,s,'Disengage');
    assert.ok(p.legal);assert.equal(p.model.z,3);assert.ok(E.supported(p.model,doom,s));
    assert.ok(p.plan.used<=6);assert.ok(E.baseRange(p.model,vanga,s)>1);
@@ -581,13 +581,13 @@ test('6″ retreat descent resolves strikes first, Down keeps Doom on top and un
  for(const skip of [true,false]){
    const r=doomAtWestEdge(),s=r.state,doom=s.models[0];
    const send=c=>ridgeRoom.applyCommand(r,c,rng(5));
-   const p=E.previewMove(doom,{x:12,y:17.8},s,'Disengage');
+   const p=E.previewMove(doom,{x:17,y:22.8},s,'Disengage');
    assert.equal(p.plan.descent,'West');assert.equal(p.model.z,0);approx(p.plan.used,6);
-   const ask=send({type:'disengage',id:doom.id,x:12,y:17.8}).pending;
+   const ask=send({type:'disengage',id:doom.id,x:17,y:22.8}).pending;
    assert.equal(r.state.models[0].z,3);
    send({type:'freeStrike',key:ask.key,weapon:0,skip});
    if(skip){
-     assert.equal(r.state.models[0].z,0);approx(r.state.models[0].x,15-doom.r);
+     assert.equal(r.state.models[0].z,0);approx(r.state.models[0].x,20-doom.r);
      assert.deepEqual(r.state.models[0].spent,['Retreat']);
    }else{
      send({type:'resolveRoll',key:r.state.pending.key});
@@ -603,18 +603,32 @@ test('6″ retreat descent resolves strikes first, Down keeps Doom on top and un
 test('No free descent from half movement, a blocked landing or a distant edge',()=>{
  const s=doomAtWestEdge().state,[u,v]=s.models;
  u.halfMove=true;assert.equal(E.retreatDrops(u,s).length,0);u.halfMove=false;
- s.models.push(unit('guard',14,17.8,{side:'A'}));assert.equal(E.retreatDrops(u,s).length,0);
+ s.models.push(unit('guard',19,22.8,{side:'A'}));assert.equal(E.retreatDrops(u,s).length,0);
  s.models.pop();u.x+=1;v.x+=1;assert.equal(E.retreatDrops(u,s).length,0);
 });
-test('Six-inch corridors on both axes and ground-only deployment around the smaller platforms',()=>{
+test('Six-inch corridors on both axes and ground-only deployment around the outer platforms',()=>{
  const r=ridgeRoom.newRoom(true),s=r.state;
  const blocks=s.terrain.filter(t=>t.kind==='platform'),c=blocks.find(t=>t.name==='Crown');
  for(const t of blocks.filter(t=>t!==c)){
    approx(Math.max(t.x-c.x-c.w,c.x-t.x-t.w),6);
    approx(Math.max(t.y-c.y-c.h,c.y-t.y-t.h),6);
  }
- for(const [id,x,y] of [['a1',6,2],['b1',30,2],['a3',6,33],['b3',30,33]]){
+ for(const [id,x,y] of [['a1',6,2],['b1',42,2],['a3',6,39],['b3',42,39]]){
    const next=ridgeRoom.applyCommand(r,{type:'deploy',id,x,y});
    const u=next.models.at(-1);assert.equal(E.surface(u,next),0);assert.ok(E.supported(u,u,next));
  }
+});
+
+test('48″ battlefield centers the Crown, protects deployment strips and constrains the outer boundary',()=>{
+ const s=ridgeRoom.newRoom(true).state;
+ assert.deepEqual([E.W,E.H],[48,48]);
+ const c=s.terrain.find(t=>t.name==='Crown');
+ assert.deepEqual([c.x+c.w/2,c.y+c.h/2],[24,24]);
+ for(const t of s.terrain){
+   assert.ok(t.x>=6&&t.x+t.w<=42&&t.y>=3&&t.y+t.h<=45);
+ }
+ const a=unit('a',47,47);
+ assert.ok(E.valid(a,a,s));
+ assert.ok(!E.valid({x:47.6,y:47},a,s));
+ assert.ok(!E.valid({x:47,y:47.6},a,s));
 });

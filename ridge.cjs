@@ -5,12 +5,14 @@ function setup(s) {
   function patch(name,x,y,w,h,z,kind) {
     terrain.push({id:'ridge'+terrain.length,name,x,y,w,h,z,kind,opaque:true,cover:true,solid:false});
   }
-  for(const [name,x,y,w,h] of [
-    ['North spur',6,4,6,8],['East watch',30,4,6,8],
-    ['Crown',18,18,6,8],['West watch',6,32,6,8],['South spur',30,32,6,8]
-  ]) patch(name,x-w/2,y-h/2,w,h,3,'platform');
-  for(const [x,y,w,h] of [[8,15,1,4],[16,7,4,1],[11,20,1,3],[3,12,2,1]])
-    for(const [a,b] of [[x,y],[36-x-w,36-y-h]]) patch('Sandbags',a,b,w,h,.8,'cover');
+  // Offset the four outer platforms by one full footprint plus the lane.
+  const cx=G.W/2,cy=G.H/2,w=8,h=10,lane=6;
+  for(const [name,col,row] of [
+    ['North spur',-1,-1],['East watch',1,-1],['Crown',0,0],
+    ['West watch',-1,1],['South spur',1,1]
+  ]) patch(name,cx+col*(w+lane)-w/2,cy+row*(h+lane)-h/2,w,h,3,'platform');
+  for(const [x,y,width,height] of [[10,20,1,4],[22,10,4,1],[13,25,1,3],[7,15,3,1]])
+    for(const [a,b] of [[x,y],[G.W-x-width,G.H-y-height]]) patch('Sandbags',a,b,width,height,.8,'cover');
   return Object.assign(s,{terrain,models:[],reserve:bands.map(m=>({...s.models[0],...m,spent:[],
     dashBonus:m.side==='B'?1:0})),deploy:'A',done:[],cap:1000,log:['Five Heights · Tanz deploys first.']});
 }
@@ -19,8 +21,8 @@ function setup(s) {
 function deploymentSpot(m,s,click){
   const {x,y}=click,r=m.r,left=m.side==='A';
   if(!Number.isFinite(x)||!Number.isFinite(y)||x<0||x>G.W||y<0||y>G.H||
-    (left?x>6+r:x<30-r))throw Error('Choose your deployment zone or its front line.');
-  const front=left?6-r:30+r;
+    (left?x>6+r:x<G.W-6-r))throw Error('Choose your deployment zone or its front line.');
+  const front=left?6-r:G.W-6+r;
   const preferred=left?Math.max(r,Math.min(front,x)):Math.min(G.W-r,Math.max(front,x));
   const Y=Math.max(r,Math.min(G.H-r,y));
   let best=null,distance=Infinity;

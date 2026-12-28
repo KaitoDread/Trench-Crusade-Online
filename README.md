@@ -1,14 +1,14 @@
 # Trench-Crusade-Online
 An attempt to play online Trench Crusade with friends.
 
-## Trench Tabletop v0.13 · Five Heights
+## Trench Tabletop v0.14 · Five Heights
 Unofficial tabletop helper. No official art or rulebook is included.
 
-### Playing v0.13
+### Playing v0.14
 
 - **Move → Disengage** allows a sideways exit through your starting opponents’ 1″ zones. Avoid their bases and new enemies’ zones. End more than 1″ from every enemy. The preview can bend around a touching base. Free Strikes still resolve before the final placement.
 - **Disengage down** uses the table’s 6″ safe-descent house rule plus any approach beyond the existing 0.25″ contact tolerance. The button appears for each reachable edge with a clear landing. A Down or Out result on a Free Strike prevents the descent. See the supplied v1.1 rules, pp. 17–20, for standard retreat, climbing and jumping rules.
-- Five Heights uses five 6″ × 8″ × 3″ blocks. The Crown occupies x=15–21, y=14–22. Corner platforms occupy x=3–9 or 27–33 and y=0–8 or 28–36. This leaves 6″ between the extended edges on both axes. Deployment snaps to open ground around the corners.
+- Five Heights uses a 48″ × 48″ board with five 8″ × 10″ × 3″ platforms. The Crown occupies x=20–28, y=19–29. Outer platforms occupy x=6–14 or 34–42 and y=3–13 or 35–45. The platforms leave 6″ corridors along both axes. The 6″ deployment strips stay clear, with 36″ between their front lines.
 
 - When an uphill or downhill charge reaches melee, confirm a landing before fighting. The gold ring marks the suggested base position. Click a green dot or any legal point on the target’s level to change it. Measure the 1″ gap between base edges. The full base must fit without overlap or engaging another enemy, with no blocking wall or platform between the combatants.
 - Charge distance determines whether you reach melee. Once there, choosing a spot within the target’s legal 1″ zone costs no extra distance. A failed dive still needs a landing and leaves the charger Down with activation ended. Undo covers the roll, crossing and placement together.
@@ -33,7 +33,7 @@ Five raised objectives are 3 inches high. Sandbags can be crossed without penalt
 The supplied profiles and individual equipment names are in bands.json. Base diameters use Trench Companion profiles (25, 32 and 60 mm). Body heights use 36 mm or 45 mm for the Shrines. Weapon reach remains approximate. Use Special for named checks. Healing and standing effects are automated. Apply forced movement and exceptional weapon effects manually.
 
 ## Playing the board
-Use 2.5D for a raised view with stylized playing pieces. Top view is the measurement reference. The five 6 × 8 × 3 inch blocks have solid edges. A sight ray from the upper body determines visibility over an edge. Low cover must intervene and obscure the nearby target. Use Move → Waypoints to turn corners. Click to replace the preview, Shift-click or use Add point to extend it, then confirm. Reset clears the route. Dash has the same tools. Friendly bases allow transit but cannot be landing positions. Local detours spend distance around enemy bubbles. Tight formations may need extra waypoints.
+Use 2.5D for a raised view with stylized playing pieces. Top view is the measurement reference. The five 8 × 10 × 3 inch blocks have solid edges. A sight ray from the upper body determines visibility over an edge. Low cover must intervene and obscure the nearby target. Use Move → Waypoints to turn corners. Click to replace the preview, Shift-click or use Add point to extend it, then confirm. Reset clears the route. Dash has the same tools. Friendly bases allow transit but cannot be landing positions. Local detours spend distance around enemy bubbles. Tight formations may need extra waypoints.
 
 Use the VP summary to award objective, priority and diving points by agreement. Check each deed once per side to add a point automatically, except for campaign victory. The taller-objective deed requires different heights, so is unavailable on the default equal-height board.
 
@@ -65,7 +65,7 @@ Choose Warband A or Warband B in the header. The separate Shared / hotseat optio
 5. Undo: each action (including its marker decisions, rolls and any follow-up injury or Dash movement) has one checkpoint. In A/B mode one player requests a takeback and the other accepts or declines. Shared mode confirms locally. A successful undo restores positions, markers, status, action allowances, Tough usage, and previous rolls, with a new revision preventing stale commands. Up to 100 action checkpoints are retained in memory; no persistence or secure role enforcement yet. Undo may be requested from a pending dice prompt.
 
 ## Battlefield
-- 36×36 inch map, 1 inch grid. Movement and range are continuous, not grid-locked.
+- 48×48 inch map, 1 inch grid. Movement and range are continuous, not grid-locked.
 - Wall: opaque, blocks movement. Low cover: short traversable obstacle; blocks low sight rays. Difficult ground: movement across it costs twice the horizontal distance. Platform: raised level; nested platforms make stepped elevations/contour bands. Add rectangles in Battlefield editor.
 - Every model has an editable base radius, body height, base elevation, movement, ranged dice, max weapon reach, and armour. Manual place sets elevation to the terrain surface at the clicked point; Edit profile can set an explicit elevation for special situations.
 - The LOS engine samples height-aware rays (39 sample points) from a simplified eye position to the target's approximate body. It checks terrain prisms. Partial blockage by eligible terrain near the target suggests Cover. It is not an exact physical-model silhouette or official cover adjudication. Models are not LOS blockers, and window/door/overhang geometry is not supported.

@@ -20,7 +20,7 @@ test('Two seats deploy both full rosters and receive the same battle',async()=>{
   let state=await read();
   assert.equal(state.cap,1000);
   for(let i=1;i<=9;i++)for(const actor of ['A','B']){
-   const c={type:'deploy',id:actor.toLowerCase()+i,x:actor==='A'?3:33,y:i*4-2};
+   const c={type:'deploy',id:actor.toLowerCase()+i,x:actor==='A'?3:45,y:i*5-1};
    assert.equal(state.deploy,actor);
    assert.equal((await send(actor,c,state.rev-1)).status,409);
    const r=await send(actor,c);assert.equal(r.status,200);
