@@ -10,18 +10,18 @@ function game(second='hill3'){
  return {r,send};
 }
 const undo={type:'requestUndo',confirm:true};
-test('Reference layout, side strips, deployment limits and open steps',()=>{
+test('Wide layout, side strips, deployment limits and priced objectives',()=>{
  const r=R.newRoom('high'),send=c=>R.applyCommand(r,c);
  send({type:'scenario'});assert.ok(!r.state.high);
  send({type:'scenario'});
  assert.deepEqual(r.state.terrain.filter(t=>t.objective).map(t=>[t.x+t.w/2,t.y+t.h/2,t.z]),
- [[16,16,5],[32,16,5],[24,24,5.5],[16,32,5],[32,32,5]]);
- send({type:'deploy',id:'a1',x:12,y:10});send({type:'deploy',id:'b1',x:36,y:10});
+ [[16,10,6],[32,10,6],[24,18,6],[16,26,6],[32,26,6]]);
+ send({type:'deploy',id:'a1',x:10,y:10});send({type:'deploy',id:'b1',x:38,y:10});
  const [a,b]=r.state.models;
- assert.ok(Math.abs(b.x-b.r-a.x-a.r-24)<.02);
+ assert.ok(Math.abs(b.x-b.r-a.x-a.r-28)<.02);
  assert.throws(()=>send({type:'scenario'}));
- const p=G.planMove({...a,x:19,y:24},[{x:24,y:24}],6,r.state);
- assert.deepEqual([p.used,p.z,p.ledge],[5,5.5,null]);
+ const p=G.planMove({...a,x:24,y:14},[{x:24,y:18}],6,r.state);
+ assert.equal(p.z,0);assert.ok(p.used<2&&p.reason.includes('need 6'));
 });
 test('Priority locks are private, undoable and side specific',()=>{
  const {r,send}=game();
@@ -35,17 +35,17 @@ test('Priority locks are private, undoable and side specific',()=>{
 });
 test('Nearby majority, sole occupant, tie and Out exclusion',()=>{
  const {r}=game(),[a,b,c,d]=r.state.models,owner=()=>G.objectiveControl(r.state)[0].owner;
- Object.assign(b,{x:19.4,y:16});Object.assign(d,{x:19.4,y:14});
+ Object.assign(b,{x:19.4,y:10});Object.assign(d,{x:19.4,y:8});
  assert.equal(owner(),'B');
- Object.assign(a,{x:15,y:16,z:5});assert.equal(owner(),'A');
- Object.assign(b,{x:17,y:16,z:5});assert.equal(owner(),'B');
+ Object.assign(a,{x:15,y:10,z:6});assert.equal(owner(),'A');
+ Object.assign(b,{x:17,y:10,z:6});assert.equal(owner(),'B');
  d.status='Out';assert.equal(owner(),null);
  b.status='Out';assert.equal(owner(),'A');
 });
 test('Control scores each turn, both priorities and eligible deeds once at the end',()=>{
  const {r,send}=game();
- Object.assign(r.state.models[0],{x:16,y:16,z:5});
- Object.assign(r.state.models[2],{x:24,y:24,z:5.5});
+ Object.assign(r.state.models[0],{x:16,y:10,z:6});
+ Object.assign(r.state.models[2],{x:24,y:18,z:6});
  for(const deed of [0,5])send({type:'score',side:'A',deed});
  for(let i=1;i<=4;i++){send({type:'turn'});assert.equal(G.vp(r.state,'A'),4*i);}
  send({type:'turn'});assert.equal(G.vp(r.state,'A'),27);
@@ -56,7 +56,7 @@ test('Control scores each turn, both priorities and eligible deeds once at the e
 });
 test('Coincident priorities award both bonuses to the final holder',()=>{
  const {r,send}=game('hill1');
- Object.assign(r.state.models[1],{x:16,y:16,z:5});
+ Object.assign(r.state.models[1],{x:16,y:10,z:6});
  for(let i=0;i<5;i++)send({type:'turn'});
  assert.equal(G.vp(r.state,'B'),16);
 });
@@ -76,4 +76,85 @@ test('Diving melee kill scores immediately and records the deed, undo reverses b
  for(const type of ['resolveRoll','chooseInjurySpend','resolveRoll'])send({type,key:r.state.pending.key},6);
  assert.equal(G.vp(r.state,'A'),1);assert.ok(r.state.scores.A.deeds.includes(2));
  send(undo);assert.equal(G.vp(r.state,'A'),0);assert.deepEqual(r.state.scores.A.deeds,[]);
+});
+
+function atLedge(x,z){
+ const {r,send}=game(),m=r.state.models[0];
+ Object.assign(m,{x,y:10,z,r:.5,m:6});
+ r.state.active=m.id;
+ const act=(c,face)=>send({id:m.id,key:r.state.pending?.key,...c},face);
+ return {r,act};
+}
+test('Every objective has a priced adjoining terrace, with no free step in either direction',()=>{
+ const s=R.newRoom('high').state;
+ for(const t of s.terrain.filter(t=>t.objective)){
+   const y=t.y+2.5,top=t.x+2.5;
+   const terrace=s.terrain.find(v=>v.z===3&&y>v.y&&y<v.y+v.h&&(v.x+v.w===t.x||v.x===t.x+t.w));
+   assert.ok(terrace);
+   const sign=terrace.x<t.x?-1:1;
+   for(const up of [true,false]){
+     const start={...s.reserve[0],r:.5,x:top+sign*(up?3:2),y,z:up?3:6};
+     const goal={x:up?top:terrace.x+2,y};
+     const plan=G.planMove(start,[goal],6,s,'safe',true);
+     assert.equal(plan.ledge.up,up);
+     const safe=G.planMove(start,[goal],6,s,'safe');
+     assert.equal(safe.used,6);assert.equal(safe.z,up?6:3);
+     assert.ok(G.supported(safe,start,s));
+   }
+ }
+});
+test('Downward Climb costs 3 on a pass, fails above, and cancels without losing the jump option',()=>{
+ for(const face of [1,5]){
+   const {r,act}=atLedge(18,6);
+   act({type:'move',action:'Move',points:[{x:20,y:10}]});
+   const choice={type:'chooseClimb',choice:'climbDown'};
+   assert.throws(()=>act({...choice,actor:'B'}));
+   act(choice);act({type:'cancelRoll'});
+   assert.equal(r.state.pending.riskLeft,6);
+   act(choice);assert.equal(r.state.pending.kind,'climb');
+   act({type:'resolveRoll'},face);
+   assert.equal(r.state.models[0].z,face===5?3:6);
+   assert.equal(r.state.models[0].status,'Ready');
+   if(face===5)assert.equal(r.state.resume.remaining,3);
+   else assert.equal(r.state.active,null);
+   act(undo);assert.equal(r.state.models[0].z,6);assert.equal(r.state.pending,null);
+ }
+});
+test('Disengage can climb after reactions, stop, or fail a jump onto a terrace',()=>{
+ for(const choice of ['risk','stop','safe','climbDown']){
+   const up=choice==='safe';
+   const {r,act}=atLedge(up?19:18,up?3:6);
+   Object.assign(r.state.models[1],{x:up?20.25:16.75,y:10,z:up?3:6,r:.5});
+   act({type:'disengage',x:up?16:20,y:10});
+   assert.equal(r.state.pending.stage,'strikeChoice');
+   act({type:'freeStrike',skip:true});
+   assert.equal(r.state.pending.stage,'ledge');
+   act({type:'chooseClimb',choice});
+   if(r.state.pending)act({type:'resolveRoll'},choice==='risk'?1:5);
+   assert.equal(r.state.models[0].z,up||choice==='stop'?6:3);
+   assert.equal(r.state.models[0].status,choice==='risk'?'Down':'Ready');
+   if(choice==='climbDown')assert.equal(r.state.resume.remaining,3);
+   act(undo);assert.deepEqual(r.state.models[0].spent,[]);
+ }
+});
+test('Near-edge placement stays tangent on ground, top and rounded corner',()=>{
+ const s=R.newRoom('high').state;
+ for(const [x,y,z,dx,dy] of [[11,10,0,13.48,10],[16,10,6,13.52,10],[12,6,0,13.4,7.4]]){
+   const m={...s.reserve[0],x,y,z,r:.5};
+   const p=G.placement(m,[{x:dx,y:dy}],6,s);
+   assert.equal(p.z,z);assert.ok(!p.ledge&&G.supported(p,m,s));
+   assert.ok(Math.abs((z?p.x-13.5:G.rectDist(p,s.terrain[0]))-.5)<.003);
+ }
+});
+test('Mid-Dash terrace ascent and checked descent share one checkpoint',()=>{
+ const {r,act}=atLedge(19,3);
+ act({type:'dash'});act({type:'resolveRoll'},5);
+ act({type:'move',action:'Dash',points:[{x:16,y:10}]});
+ act({type:'chooseClimb',choice:'risk'});act({type:'resolveRoll'},5);
+ assert.equal(r.state.models[0].z,6);assert.equal(r.state.resume.remaining,3);
+ act({type:'continueMove',points:[{x:20,y:10}]});
+ assert.equal(r.state.pending.safeEnd,null);
+ act({type:'chooseClimb',choice:'climbDown'});act({type:'resolveRoll'},5);
+ assert.equal(r.state.models[0].z,3);assert.equal(r.state.resume,undefined);
+ act(undo);assert.deepEqual(r.state.models[0].spent,[]);
 });

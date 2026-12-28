@@ -296,11 +296,11 @@ test('Walk alongside, around, and along the top edge without a climb or drop',()
  const t=ledge(7.7,3)({type:'move',action:'Move',points:[{x:7.05,y:14}]});
  assert.equal(t.models[0].z,3);approx(t.models[0].y,14);
 });
-test('Quarter-inch contact tolerance only applies near wall',()=>{
- for(const gap of [.2,.4]){
+test('0.35-inch contact tolerance only applies near wall',()=>{
+ for(const gap of [.2,.34,.4]){
    const send=ledge(7-32/50.8-gap,0);
    const p=send({type:'move',action:'Move',points:[{x:10,y:10}]}).pending;
-   assert.equal(!!p.safeEnd,gap<.25);
+   assert.equal(!!p.safeEnd,gap<.35);
    if(p.safeEnd){const s=send({type:'chooseClimb',key:p.key,choice:'safe'});approx(s.models[0].x,7+32/50.8);assert.equal(s.resume,undefined);}
  }
 });
@@ -582,11 +582,13 @@ test('6″ retreat descent resolves strikes first, Down keeps Doom on top and un
    const r=doomAtWestEdge(),s=r.state,doom=s.models[0];
    const send=c=>ridgeRoom.applyCommand(r,c,rng(5));
    const p=E.previewMove(doom,{x:17,y:22.8},s,'Disengage');
-   assert.equal(p.plan.descent,'West');assert.equal(p.model.z,0);approx(p.plan.used,6);
+   assert.equal(p.plan.retreatEdge.up,false);assert.equal(p.model.z,0);approx(p.plan.retreatEdge.safeLeft,0);
    const ask=send({type:'disengage',id:doom.id,x:17,y:22.8}).pending;
    assert.equal(r.state.models[0].z,3);
    send({type:'freeStrike',key:ask.key,weapon:0,skip});
    if(skip){
+     assert.equal(r.state.pending.stage,'ledge');
+     send({type:'chooseClimb',key:r.state.pending.key,choice:'safe'});
      assert.equal(r.state.models[0].z,0);approx(r.state.models[0].x,20-doom.r);
      assert.deepEqual(r.state.models[0].spent,['Retreat']);
    }else{

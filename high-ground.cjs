@@ -3,17 +3,23 @@ const sides=['A','B'];
 const objectives=s=>s.terrain.filter(t=>t.objective);
 function setup(s){
  const terrain=[];
- const center=G.W/2;
+ s.high={locked:{},rounds:[],finished:null};
+ const middle=G.boardHeight(s)/2;
  for(const [name,dx,dy] of [['North spur',-8,-8],['East watch',8,-8],['Crown',0,0],['West watch',-8,8],['South spur',8,8]]){
    terrain.push({name,id:'hill'+(terrain.length+1),objective:terrain.length+1,kind:'platform',
-     x:center+dx-2.5,y:center+dy-2.5,w:5,h:5,z:dx?5:5.5,openSteps:true,opaque:true,cover:true});
+     x:G.W/2+dx-2.5,y:middle+dy-2.5,w:5,h:5,z:6,opaque:true,cover:true});
  }
- for(const [x,y,w,h] of [[12.5,20,1,5],[17,23,1,3],[19,13,4,1],[25,18,3,1],[6,15,3,1],[8,30,3,1]]){
-   for(const [a,b] of [[x,y],[G.W-x-w,G.H-y-h]])
+ // Paired staging terraces share a face with each objective. Leave the outer faces exposed.
+ for(const [x,y] of [[18.5,8],[25.5,8],[17.5,16],[26.5,16],[18.5,24],[25.5,24]]){
+   terrain.push({id:'terrace'+terrain.length,name:'Terrace',kind:'platform',x,y,w:4,h:4,z:3,opaque:true,cover:true});
+ }
+ // Rotational pairs of L-shaped barricades and scattered firing positions.
+ for(const [x,y,w,h] of [[11,4,4,1],[11,5,1,3],[12,16,1,4],[13,19,3,1],
+     [19,28.5,4,1],[22,29.5,1,2],[6,12,3,1],[5,24,1,4],[24,13,3,1],[16,22,3,1]]){
+   for(const [a,b] of [[x,y],[G.W-x-w,2*middle-y-h]])
      terrain.push({id:'bags'+terrain.length,name:'Sandbags',kind:'cover',x:a,y:b,w,h,z:.8,opaque:true,cover:true});
  }
  s.terrain=terrain;
- s.high={locked:{},rounds:[],finished:null};
  s.scores={};
  for(const side of sides)s.scores[side]={points:0,deeds:[],dives:0,control:0,priority:0};
  s.log=['The High Ground · A deploys first.'];

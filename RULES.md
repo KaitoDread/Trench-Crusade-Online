@@ -1,6 +1,6 @@
 # Implemented rules and adjudication
 
-Status as of v0.15.1 (rules unchanged from v0.15.0). This is a guide to the application's current behavior, including the user's chosen house rules. It is not a replacement for an official rulebook or a claim of complete rules compliance.
+Status as of v0.15.2. This is a guide to the application's current behavior, including the user's chosen house rules. It is not a replacement for an official rulebook or a claim of complete rules compliance.
 
 ## Sources and scope
 
@@ -47,13 +47,13 @@ Marker pools are bounded at six. Current Bloodbath costs are six against Ready o
 | Drag preview | Automatic | Update projected position, used/remaining movement, candidate target range, LOS and cover without modifying room state. Release to confirm, retry or cancel. |
 | 2.5D view | Visual | A separate projection of the same state as top-down view. Cyan outline and attribution indicate a model displayed through foreground terrain. Camera overlap alone cannot change LOS or actual altitude. |
 
-### User-approved Five Heights house rules
+### Shared ledge house rules
 
-These apply to the original sheer 3-inch platforms. The default objective scenario instead has open steps, so its stairs use ordinary horizontal movement.
+Both maps use these house rules for Move, Dash and Disengage. Stop at the edge or choose an affordable crossing. Prices apply per ledge, including an exposed 6″ face. Going via a terrace involves two separate crossings. Charge keeps its separate rules.
 
 - Safe ascent costs 6 inches; a successful risky climb costs 3 inches. A failed climb leaves the model at the approach below the ledge and ends activation.
-- Safe descent costs 6 inches. A successful risky jump down costs 0 inches vertically; failure places the model Down on the lower level and ends activation.
-- Horizontal approach and travel after landing consume the remaining budget. Approximately 0.25 inches of wall-contact tolerance accommodates placement precision.
+- Safe descent costs 6 inches. A downward Climb check costs 3 inches on success and leaves the model above the edge with activation ended on failure. A successful risky jump down costs 0 inches vertically; failure places the model Down on the lower level and ends activation.
+- Horizontal approach and travel after landing consume the remaining budget. An initial gap of up to 0.35″ counts as contact on a direct approach. Near misses snap toward a supported edge or tangent corner.
 - Move and Dash can both reach a ledge, offer an affordable crossing choice, and spend remaining distance afterward. They can also preview a proposed endpoint on top before committing to a climb. Avoid triggering climbs when the route merely skirts the wall.
 - One movement sequence, including the crossing, risk roll and continued movement, is grouped for Undo. Tight landing spaces may require a different destination.
 
@@ -64,7 +64,7 @@ These apply to the original sheer 3-inch platforms. The default objective scenar
 | Charge | Automatic / partial routing | Requires unused Move and a visible, reachable target. Candidate list uses the maximum charge roll and checks a route. Roll one distance die explicitly. A short roll advances toward the target without entering an illegal melee position. |
 | Elevated charge | Partial | Supported routes allow climbing, descending and the configured diving check. A successful dive gives an extra melee die this activation; failure lands Down in melee and ends activation. On successful vertical reach, choose a clear landing on the target's level within melee distance. |
 | Fight | Automatic | Separate from Charge; choose legal enemy and melee weapon. A supported second weapon uses an off-hand penalty. Defended-obstacle suggestion requires intervening terrain. |
-| Disengage | Automatic / partial routing | Spends Move; can choose a short exit beyond 1 inch of every enemy. Exit paths may cross starting opponents' engagement zones without crossing bases or new enemies' zones. Opponents get sequential Free Strike or pass decisions; Down/Out prevents the movement. Five Heights includes priced safe descent exits. |
+| Disengage | Automatic / partial routing | Spends Move; can choose a short exit beyond 1 inch of every enemy. Exit paths may cross starting opponents' engagement zones without crossing bases or new enemies' zones. Opponents get sequential Free Strike or pass decisions; Down/Out prevents the movement. Free Strikes resolve before the crossing decision. Stopping short spends the action and can leave the model engaged. |
 | Shoot | Partial | Suggest legal targets and ordinary long-range, elevation, cover and Down modifiers. Editable prompt and agreed override remain for exceptions. |
 | Automatic weapons | Partial | Supported profiles may make multiple shots, with a restricted target group. Resolve one shot and its injury at a time; the player can stop voluntarily without requiring an override. |
 | Equipment and abilities | Partial | Current profile fields cover range, shots, Assault, injury total bonus, Tough and a few named checks. The sample sacrificial blade has a +2 injury total modifier. The ability interface supports a small subset of direct effects. Other effects use manual checks, notes or edits. |
@@ -73,8 +73,8 @@ Known manual cases include point-blank substitutions, extra Cleave hits, unusual
 
 ## Scenario scoring as implemented
 
-Default objective scenario (v0.15):
-- 48-inch board, 12-inch deployment strips, five numbered raised objective pieces; open steps, centre taller than surrounding pieces. The entire marked piece is the objective. Objectives cannot be removed normally.
+High Ground house layout (v0.15.2)
+- 48″ × 36″ board, 10″ deployment strips, five numbered 6″ objectives and six adjoining 3″ terraces. Terraces do not count as being on the objective. The entire marked piece is the objective. Objectives cannot be removed normally.
 - Control estimate counts non-Out models occupying or within 1 inch of a piece, including Down models. Occupation takes precedence over proximity, higher occupied elevation takes precedence, then compare model counts. Ties earn neither side points. This is the current interpretation used by the geometry code.
 - End-of-turn score: +2 VP per owned objective. Each qualifying diving melee elimination adds +1 immediately.
 - Score after five turns: +1 per eligible recorded deed and +3 for each selected priority held at the end. Two coincident priorities can award six to the same holder. Campaign victory itself adds no VP.

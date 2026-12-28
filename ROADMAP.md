@@ -1,6 +1,6 @@
 # Development roadmap
 
-Last reviewed at v0.15.1. Milestones after this release are proposals and can be reordered by the user. Prioritize completing reliable, repeatable matches and the current playtest bug reports.
+Last reviewed at v0.15.2. Milestones after this release are proposals and can be reordered by the user. Prioritize completing reliable, repeatable matches and the current playtest bug reports.
 
 ## Baseline
 
@@ -12,15 +12,15 @@ Last reviewed at v0.15.1. Milestones after this release are proposals and can be
 - [x] Drag/confirm/retry movement and grouped takebacks.
 - [x] Local custom unit and weapon editor, with a few supported effects.
 - [x] Default objective scenario with secret choices and turn-end scoring.
-- [x] Automated suite at release: 101 passing tests.
+- [x] Automated suite at release: 106 passing tests.
 
 ## Before expanding: verify v0.15 in a real match
 
-v0.15.1 Chromium checks covered Fit in both views with both roster states at 1366×768, 1024×768, 900×600 and 390×844. Hotseat and separate A/B clients deployed both sample rosters, locked priorities, scored five turns without combat, revealed priorities and reversed final scoring. A tactical match and visual review remain open.
+v0.15.2 Chromium checks covered Fit in both views with both roster states at 1920×1080, 1366×768, 1024×768, 900×600 and 390×844. Hotseat and separate A/B clients deployed both sample rosters, locked priorities, scored five turns without combat, revealed priorities and reversed final scoring. The wide map, x-ray cue, safe climb and Undo were checked in Chromium. A full tactical match remains open.
 
-- [ ] Confirm that Fit shows the full 48-inch field at the user's screen size in both views, with the roster visible and hidden.
-- [ ] Verify deployment snaps on both sides and open steps support movement, Dash, Charge and Disengage.
-- [ ] Recheck the original Five Heights uphill/downhill and corner-reach cases. Ensure the default scenario exception did not alter its house rules.
+- [ ] Confirm that Fit shows the full 48″ × 36″ field at the user's screen size in both views, with the roster visible and hidden.
+- [ ] Verify deployment snaps on both sides and playtest routes via adjoining terraces during Move, Dash, Charge and Disengage.
+- [ ] Recheck the original Five Heights uphill/downhill and corner-reach cases. Review the shared climb and jump choices on both maps.
 - [ ] Verify secret selection on both seats and in hotseat, live control near contested terrain, all five scoring turns and Undo after scoring. Check immediate victory and final reveal. Check that pending rolls go to the intended player and unrevealed priority choices stay private.
 - [ ] Play a full game, record any action that requires an unnecessary override, and verify two clients remain synchronized.
 - [ ] Track screenshot-specific regressions as reproducible model coordinates, sizes, elevations, terrain, action and expected outcome. Convert them into tests when possible.

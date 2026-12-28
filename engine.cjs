@@ -1,6 +1,6 @@
 const {randomInt}=require('node:crypto');
 const G=require('./public/geometry.js');
-const {W,H,baseRange,visibility,valid,planMove,hitsRect,attackInfo,surface}=G;
+const {W,baseRange,visibility,valid,planMove,hitsRect,attackInfo,surface}=G;
 function roll(mod=0,mode='success',count=2,rng=randomInt){if(!Number.isInteger(mod)||!Number.isInteger(count)||Math.abs(mod)>12||count<1||count>30)throw Error('Invalid dice settings');const dice=Array.from({length:mode==='raw'?count:count+Math.abs(mod)},()=>rng(1,7));const ranked=dice.map((v,i)=>({v,i})).sort((a,b)=>a.v-b.v||a.i-b.i);const chosen=mode==='raw'?ranked:mod<0?ranked.slice(0,count):ranked.slice(-count);const keptIndices=chosen.map(x=>x.i),kept=chosen.map(x=>x.v);return {dice,kept,keptIndices,total:kept.reduce((a,b)=>a+b,0)};}
 const success=total=>total<7?'Failure':total>=12?'Critical success':'Success';
 const injury=total=>total<=1?'No effect':total<=6?'Minor hit':total<=8?'Down':'Out of action';
@@ -21,6 +21,7 @@ function initial(){return {rev:0,turn:1,active:null,pending:null,lastRoll:null,u
  ].map(u=>({z:0,bodyHeight:1.5,ranged:0,armour:0,blood:0,blessing:0,halfMove:false,tough:false,toughUsed:false,status:'Ready',activated:false,spent:[],dashReady:false,...u})),log:['Room created. Editable demo profiles; not official stats.']};}
 const High=require('./high-ground.cjs');
 function apply(s,c,rng=randomInt,secrets={}){
+ const H=G.boardHeight(s);
  const fail=m=>{throw Error(m)}, find=id=>s.models.find(m=>m.id===id),u=find(c.id);
  const need=()=>{if(!u)fail('Select a model');},live=()=>{need();if(u.status==='Out')fail('Model is out of action');},active=()=>{live();if(s.active!==u.id)fail('Activate this model first');requireSide(u.side);};
  const log=m=>{s.log.unshift(m);s.log=s.log.slice(0,100);};
@@ -62,6 +63,13 @@ function apply(s,c,rng=randomInt,secrets={}){
  if(s.resume&&!['continueMove','finishMove'].includes(c.type))fail('Choose where to use the remaining movement or stop.');
  function chooseCrossing(p,choice){
    const m=find(p.id);
+   if(choice==='climbDown'&&!p.up&&p.riskyEnd&&p.riskLeft>=3-1e-8){
+     pending({kind:'climb',mode:'success',risky:true,mod:0,id:m.id,action:p.action,
+       title:m.name+' · Climb down',destination:p.riskyEnd,failure:p.riskyBefore,
+       offer:p,descentCost:3,
+       details:['Pass: climb down for 3″. Fail: stay above and end activation.']});
+     return;
+   }
    if(choice==='risk'&&p.riskyEnd){
      pending({kind:p.up?'climb':'jump',mode:'success',risky:true,mod:0,id:m.id,action:p.action,
        title:m.name+(p.up?' · Climb':' · Jump down'),destination:p.riskyEnd,failure:p.up?p.riskyBefore:p.riskyEnd,
@@ -81,7 +89,7 @@ function apply(s,c,rng=randomInt,secrets={}){
    const advance=how=>planned?G.ascent(m,points,budget,s,how):null;
    const a=advance('risk'),b=advance('safe');
    const destination=t=>({x:t.x,y:t.y,z:t.z});
-   if(c.ascent&&!(c.ascent==='risk'?a:c.ascent==='safe'?b:null))fail('Climb unavailable at this destination');
+   if(c.ascent&&!(c.ascent==='risk'?a:c.ascent==='safe'?b:c.ascent==='stop'&&planned))fail('Climb unavailable at this destination');
    delete m.offhand;
    Object.assign(m,{x:r.x,y:r.y,z:r.z});
    s.pending={kind:'ledge',stage:'ledge',key:'ledge-'+(s.rev+1),id:m.id,rollerSide:m.side,
@@ -109,7 +117,15 @@ function apply(s,c,rng=randomInt,secrets={}){
        key:'reaction-'+(s.rev+1),title:striker.name+' · Free strike?'};
      return;
    }
-   Object.assign(m,r.destination);delete s.retreat;log(m.name+' disengages');
+   delete s.retreat;
+   if(r.edge){
+     Object.assign(m,r.edge.before);
+     s.pending={...r.edge,kind:'ledge',stage:'ledge',key:'ledge-'+(s.rev+1),id:m.id,
+       rollerSide:m.side,action:'Disengage',title:m.name+' · Disengage'};
+     log(m.name+' reaches the ledge after free strikes.');
+     return;
+   }
+   Object.assign(m,r.destination);log(m.name+' disengages');
  }
  if(!s.pending&&u?.volley&&['charge','move','disengage','fight','special','manualRisky','manualCheck','dash','jumpDown'].includes(c.type))delete u.volley;
  switch(c.type){
@@ -150,9 +166,9 @@ function apply(s,c,rng=randomInt,secrets={}){
    if(!exit)fail('Choose a marked exit');
    const plan=G.retreatPlan(u,exit,s);
    const destination={x:plan.x,y:plan.y,z:plan.z};
-   if(!plan.used||G.engagedWith({...u,...destination},s).length)fail('Choose a clear destination beyond melee range');
+   if((!plan.used&&!plan.retreatEdge)||G.engagedWith({...u,...destination},s).length)fail('Choose a clear destination beyond melee range');
    delete u.offhand;u.spent.push('Retreat');
-   s.retreat={id:u.id,destination,queue:foes.map(v=>v.id)};
+   s.retreat={id:u.id,destination,edge:plan.retreatEdge,queue:foes.map(v=>v.id)};
    advanceRetreat();
  }break;
  case 'freeStrike':{
@@ -317,12 +333,12 @@ function apply(s,c,rng=randomInt,secrets={}){
    if(total<7){
      if(p.kind==='jump')m.status='Down';
      end(m,'failed '+p.kind);
-     effect=p.kind==='jump'?'Landed Down. Activation ended.':'Stopped below. Activation ended.';
+     effect=p.kind==='jump'?'Landed Down. Activation ended.':'Stopped at the ledge. Activation ended.';
    }else if(p.jumpLeft!==undefined){
      landed(m,{action:p.action,remaining:p.jumpLeft},0);
      effect='Landed · descent cost 0″.'+(s.resume?' '+s.resume.remaining.toFixed(2)+'″ left.':'');
    }else if(p.offer){
-     landed(m,{...p.offer,remaining:p.offer.riskLeft},0);
+     landed(m,{...p.offer,remaining:p.offer.riskLeft},p.descentCost??0);
      effect=(p.kind==='jump'?'Landed · descent 0″. ':'Climbed. ')+(s.resume?'Choose where to spend '+s.resume.remaining.toFixed(2)+'″.':'Movement complete.');
    }else if(p.action==='Charge')effect=chargeResult(m,v);else effect='Movement completed at '+m.z+'″ elevation.';
  }

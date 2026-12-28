@@ -151,10 +151,11 @@ test('Hotseat Move menu offers a priced descent and lets the opponent pass befor
  receive();context.choose('b1');$('tabMove').onclick();
  assert.match($('options').innerHTML,/Disengage down · West · 6.00″/);
  $('withdrawDown0').onclick();
- assert.equal($('acceptMove').textContent,'Disengage down');assert.equal(calls.length,0);
+ assert.equal($('acceptMove').textContent,'Disengage to ledge');assert.equal(calls.length,0);
  await $('acceptMove').onclick();assert.equal(room.state.pending.stage,'strikeChoice');
  assert.equal(room.state.models[0].z,3);
- await $('declineStrike').onclick();assert.equal(room.state.models[0].z,0);
+ await $('declineStrike').onclick();receive();assert.equal(room.state.pending.stage,'ledge');
+ await $('safeUp').onclick();assert.equal(room.state.models[0].z,0);
 });
 
 test('48″ map renders deployment at 42″ and accepts far-corner drags in both views',async()=>{
@@ -198,10 +199,10 @@ test('High Ground hotseat locks priorities and scores five turns through the pag
  const {room,$,receive,context}=table();
  const models=room.state.models;
  room.state=R.newRoom('high').state;room.state.rev=2;receive();
- assert.match($('hint').textContent,/48″ × 48″ · 12″ zones · 24″ gap/);
+ assert.match($('hint').textContent,/48″ × 36″ · 10″ zones · 28″ gap/);
  for(let i=0;i<2;i++){
-   assert.match($('board').innerHTML,/x="36" width="12" height="48"/);
-   assert.equal(($('board').innerHTML.match(/data-surface="5(?:.5)?"/g)||[]).length,5);
+   assert.match($('board').innerHTML,/x="38" width="10" height="36"/);
+   assert.equal(($('board').innerHTML.match(/data-surface="6"/g)||[]).length,5);
    $('angle').onclick();
  }
  room.state.models=models;room.state.deploy=null;room.state.rev++;receive();

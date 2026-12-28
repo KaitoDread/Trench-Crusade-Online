@@ -1,13 +1,13 @@
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path');const R=require('./room.cjs');const rooms=new Map();const port=Number(process.env.PORT||3000);
 // Serve one matching page, geometry script and rules engine per server run.
 const run=require('node:crypto').randomUUID();
-const {W,H}=require('./public/geometry.js');
+const {W,boardHeight}=require('./public/geometry.js');
 const geometry=fs.readFileSync(path.join(__dirname,'public','geometry.js'));
 const page=fs.readFileSync(path.join(__dirname,'public','index.html'),'utf8').replaceAll('__SERVER_RUN__',run);
 function get(k){
  if(!rooms.has(k)){
    const room=R.newRoom(k.startsWith('sandbox-')?false:'high');
-   room.state.board={width:W,height:H,run};
+   room.state.board={width:W,height:boardHeight(room.state),run};
    rooms.set(k,room);
  }
  return rooms.get(k);

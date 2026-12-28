@@ -1,5 +1,8 @@
 (function(root,factory){const api=factory();if(typeof module==='object')module.exports=api;else root.Geometry=api;})(typeof globalThis!=='undefined'?globalThis:this,()=>{
  const W=48,H=48,EPS=1e-8,dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+ const boardHeight=s=>s.high?36:H,zone=s=>s.high?10:6;
+ const ledgePiece=t=>t.kind==='platform'&&(t.z===3||t.z===6);
+ const contact=.35;
  const inside=(p,t)=>p.x>=t.x-EPS&&p.x<=t.x+t.w+EPS&&p.y>=t.y-EPS&&p.y<=t.y+t.h+EPS;
  const rectDist=(p,t)=>Math.hypot(p.x-clamp(p.x,t.x,t.x+t.w),p.y-clamp(p.y,t.y,t.y+t.h));
  const circleRect=(p,r,t)=>rectDist(p,t)<r-EPS;
@@ -22,10 +25,10 @@
  const z=t.z??99;const hit=clip(a,b,t);return hit&&hit[0]<1-EPS&&hit[1]>EPS&&t.cover!==false&&z-level(b,s)>=.5-EPS&&Math.max(t.w,t.h)>=2*b.r-EPS&&rectDist(b,t)<=b.r+.10&&samples.some(p=>rayBlocked(eye,p,t));});
  return {visible:clear>0,clear,total:samples.length,cover};
  }
- function valid(p,u,s){let z=surface(p,s);return p.x>=u.r&&p.x<=W-u.r&&p.y>=u.r&&p.y<=H-u.r&&!s.terrain.some(t=>t.solid&&t.kind!=='platform'&&(t.z??99)>z+EPS&&(t.bottom||0)<z+height(u)&&circleRect(p,u.r,t))&&!s.models.some(v=>v.id!==u.id&&v.status!=='Out'&&Math.abs(z-level(v,s))<Math.max(height(v),height(u))&&dist(p,v)<u.r+v.r-EPS);}
+ function valid(p,u,s){let z=surface(p,s);return p.x>=u.r&&p.x<=W-u.r&&p.y>=u.r&&p.y<=boardHeight(s)-u.r&&!s.terrain.some(t=>t.solid&&t.kind!=='platform'&&(t.z??99)>z+EPS&&(t.bottom||0)<z+height(u)&&circleRect(p,u.r,t))&&!s.models.some(v=>v.id!==u.id&&v.status!=='Out'&&Math.abs(z-level(v,s))<Math.max(height(v),height(u))&&dist(p,v)<u.r+v.r-EPS);}
  const enemies=(u,s)=>s.models.filter(v=>v.side!==u.side&&v.status!=='Out');
  const engagedWith=(u,s)=>u.status==='Out'?[]:enemies(u,s).filter(v=>baseRange(u,v,s)<=1+EPS);
- const supported=(p,u,s)=>!s.terrain.some(t=>t.kind==='platform'&&(t.z===3||t.openSteps)&&
+ const supported=(p,u,s)=>!s.terrain.some(t=>ledgePiece(t)&&
     (inside(p,t)? Math.min(p.x-t.x,p.y-t.y,t.x+t.w-p.x,t.y+t.h-p.y)<u.r-EPS:circleRect(p,u.r,t)));
  const at=(a,b,f)=>({x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f});
  function detour(u,points,s){
@@ -51,7 +54,7 @@
              const t=start+sign*arc*i/n;
              pts.push({x:v.x+(r+.025)*Math.cos(t),y:v.y+(r+.025)*Math.sin(t)});
            }
-           if(pts.some(p=>p.x<u.r||p.y<u.r||p.x>W-u.r||p.y>H-u.r||!supported(p,u,s)||surface(p,s)!==level(u,s)||obstacles.some(o=>dist(o,p)<=o.r+u.r+1)))continue;
+           if(pts.some(p=>p.x<u.r||p.y<u.r||p.x>W-u.r||p.y>boardHeight(s)-u.r||!supported(p,u,s)||surface(p,s)!==level(u,s)||obstacles.some(o=>dist(o,p)<=o.r+u.r+1)))continue;
            choices.push({pts,len:dist(a,pts[0])+arc*r+dist(b,pts.at(-1))});
          }
          if(!choices.length)continue;
@@ -67,7 +70,7 @@
  // Clamp near misses to a walkable edge and route shallow corner cuts around it.
  function edgeRoute(u,points,s,mode){
    if(!s.cap||mode==='charge')return points;
-   const blocks=s.terrain.filter(t=>t.kind==='platform'&&t.z===3);
+   const blocks=s.terrain.filter(t=>ledgePiece(t));
    const out=[];let start=u;
    const r=u.r+.001,margin=.18;
    for(const point of points){
@@ -79,24 +82,30 @@
          // Preserve the snap for travel parallel to the rim and for waypoints.
          const towardRim=mode==='walk'&&point===points.at(-1)&&
            [[start.x-L,q.x-L],[R-start.x,R-q.x],[start.y-T,q.y-T],[B-start.y,B-q.y]]
-             .some(([from,to])=>to<=margin&&from-to>dist(start,q)*.4);
+             .some(([from,to])=>to<=EPS&&from-to>dist(start,q)*.4);
          if(!towardRim&&(rectDist(q,t)<=margin||mode==='retreat'))
            q={x:clamp(q.x,L+r,R-r),y:clamp(q.y,T+r,B-r)};
          continue;
        }
        const depth=Math.min(q.x-L,R-q.x,q.y-T,B-q.y);
        if(depth>margin&&mode!=='retreat')continue;
-       if(depth>=-r){
+       if(depth>=-r&&rectDist(q,t)>=u.r-EPS)continue;
+       if(depth>=-r&&rectDist(q,t)>EPS){
+         // Preserve the bearing around a corner instead of pushing onto a distant face.
+         const x=clamp(q.x,L,R),y=clamp(q.y,T,B),k=r/rectDist(q,t);
+         q={x:x+(q.x-x)*k,y:y+(q.y-y)*k};
+       }else if(depth>=-r){
          const sides=[[q.x-L,'x',L-r],[R-q.x,'x',R+r],[q.y-T,'y',T-r],[B-q.y,'y',B+r]];
          const [,axis,value]=sides.sort((a,b)=>a[0]-b[0])[0];
          q[axis]=value;
        }
        const hull={x:L-r+.002,y:T-r+.002,w:t.w+2*r-.004,h:t.h+2*r-.004};
        const segment=clip(start,q,hull);
+       if(depth>=-r&&q.x!==clamp(q.x,L,R)&&q.y!==clamp(q.y,T,B))continue;
        if(!segment||segment[1]*dist(start,q)<.025)continue;
        const corners=[{x:L-r,y:T-r},{x:R+r,y:T-r},{x:L-r,y:B+r},{x:R+r,y:B+r}];
        const clear=(a,b)=>{const hit=clip(a,b,hull);return !hit||hit[1]*dist(a,b)<.025;};
-       const corner=corners.filter(c=>clear(start,c)&&clear(c,q)&&c.x>=u.r&&c.x<=W-u.r&&c.y>=u.r&&c.y<=H-u.r)
+       const corner=corners.filter(c=>clear(start,c)&&clear(c,q)&&c.x>=u.r&&c.x<=W-u.r&&c.y>=u.r&&c.y<=boardHeight(s)-u.r)
          .sort((a,b)=>dist(start,a)+dist(a,q)-dist(start,b)-dist(b,q))[0];
        if(corner){out.push(corner);start=corner;}
      }
@@ -105,7 +114,7 @@
    return out;
  }
  function jumps(u,s){
-   const t=s.terrain.find(t=>t.kind==='platform'&&t.z===3&&inside(u,t)&&level(u,s)===t.z);
+   const t=s.terrain.find(t=>ledgePiece(t)&&inside(u,t)&&level(u,s)===t.z);
    if(!t||!s.cap||engagedWith(u,s).length)return [];
    const options=[],budget=reach(u);
    for(const [name,axis,edge,sign] of [['West','x',t.x,-1],['East','x',t.x+t.w,1],['North','y',t.y,-1],['South','y',t.y+t.h,1]]){
@@ -118,8 +127,9 @@
        const cost=Math.hypot(approach,shift);
        if(cost>budget+EPS||side<t[along]+u.r-EPS||side>t[along]+extent-u.r+EPS)continue;
        const lip={[axis]:edge-sign*u.r,[along]:side,z:t.z};
-       const landing={[axis]:edge+sign*u.r,[along]:side,z:0};
-       if(!valid(lip,u,s)||!valid(landing,u,s)||!supported(landing,u,s)||surface(landing,s)!==0)continue;
+       const landing={[axis]:edge+sign*u.r,[along]:side};
+       landing.z=surface(landing,s);
+       if(!valid(lip,u,s)||!valid(landing,u,s)||!supported(landing,u,s)||landing.z>=t.z)continue;
        if(enemies(u,s).some(v=>baseRange({...u,...landing},v,s)<=1+EPS))continue;
        const walk=planMove(u,[lip],budget,s,'safe',false,'retreat');
        if(dist(walk,lip)>.003)continue;
@@ -133,7 +143,7 @@
  function ascent(u,points,budget,s,method){
    const approach=planMove(u,points,budget,s,method),c=approach.crossing;
    if(!c?.up)return null;
-   const dest=points.at(-1),top=s.terrain.find(t=>t.kind==='platform'&&inside(c.landing,t)&&inside(dest,t)&&t.z===3);
+   const dest=points.at(-1),top=s.terrain.find(t=>t.kind==='platform'&&inside(c.landing,t)&&inside(dest,t)&&ledgePiece(t));
    if(!top)return null;
    const goal={x:clamp(dest.x,top.x+u.r,top.x+top.w-u.r),y:clamp(dest.y,top.y+u.r,top.y+top.h-u.r)};
    const walk=planMove({...u,...c.landing},[goal],c.remaining,s,'safe',true);
@@ -153,19 +163,20 @@
  // A Retreat may leave the zones it started in. A safe descent costs 6″
  // in addition to any travel to the lip. Both endpoints must fit.
  function retreatDrops(u,s){
-   const t=s.terrain.find(t=>t.kind==='platform'&&inside(u,t)&&u.z===t.z&&t.z===3);
+   const t=s.terrain.find(t=>t.kind==='platform'&&inside(u,t)&&u.z===t.z&&ledgePiece(t));
    const budget=reach(u),options=[];
    if(!t||budget<6||!engagedWith(u,s).length)return options;
    for(const [name,axis,edge,sign] of [['West','x',t.x,-1],['East','x',t.x+t.w,1],['North','y',t.y,-1],['South','y',t.y+t.h,1]]){
      const along=axis==='x'?'y':'x',extent=axis==='x'?t.h:t.w;
      const side=clamp(u[along],t[along]+u.r,t[along]+extent-u.r);
-     const lip={[axis]:edge-sign*u.r,[along]:side,z:3};
-     const landing={[axis]:edge+sign*u.r,[along]:side,z:0};
+     const lip={[axis]:edge-sign*u.r,[along]:side,z:t.z};
+     const landing={[axis]:edge+sign*u.r,[along]:side};
+     landing.z=surface(landing,s);
      const gap=Math.max(0,Math.abs(u[axis]-edge)-u.r);
-     if(gap>budget-6+.25+EPS||surface(landing,s)!==0||!supported(landing,u,s)||
+     if(gap>budget-6+contact+EPS||landing.z>=t.z||!supported(landing,u,s)||
         !valid(landing,u,s)||engagedWith({...u,...landing},s).length)continue;
      let approach={used:0,path:[u]};
-     if(gap>.25+EPS||Math.abs(u[along]-side)>.25){
+     if(gap>contact+EPS||Math.abs(u[along]-side)>.25){
        approach=planMove(u,[lip],budget-6,s,'safe',false,'retreat');
        if(dist(approach,lip)>.003||!valid(lip,u,s)||!supported(lip,u,s))continue;
      }
@@ -175,12 +186,16 @@
  }
  function retreatPlan(u,point,s){
    const budget=reach(u);
-   if(u.z===3&&surface(point,s)===0){
-     const drop=retreatDrops(u,s).filter(d=>(point[d.axis]-d.edge)*d.sign>EPS&&Math.abs(point[d.axis]-u[d.axis])>=.45*dist(point,u))
-       .sort((a,b)=>dist(a.landing,point)-dist(b.landing,point))[0];
-     if(drop){
-       const after=planMove({...u,...drop.landing},[point],Math.max(0,budget-drop.used),s,'safe',false,'retreat');
-       return {...after,used:drop.used+after.used,path:drop.path.concat(after.path),descent:drop.name};
+   // Resolve reactions before the owner commits to a crossing.
+   if(surface(point,s)!==level(u,s)){
+     const cross=method=>planMove(u,[point],budget,s,method,false,'retreatCross').crossing;
+     const risk=cross('risk');
+     if(risk&&!engagedWith({...u,...risk.landing},s).length){
+       const safe=cross('safe');
+       const {before,landing,up,remaining,price}=risk;
+       return {...landing,path:[u,before,landing],used:budget-remaining,
+         retreatEdge:{before,up,remaining:remaining+price,riskyBefore:before,riskyEnd:landing,
+           riskLeft:remaining,safeEnd:safe?.landing,safeLeft:safe?.remaining}};
      }
    }
    const direct=planMove(u,[point],budget,s,'safe',false,'retreat');
@@ -202,11 +217,11 @@
  }
  // The client and server use the same capped path. Only the server commits it.
  function previewMove(u,point,s,action){
-   const retreat=action==='Disengage',budget=s.resume?.remaining??reach(u);
+   const retreat=action==='Disengage'&&!s.resume,budget=s.resume?.remaining??reach(u);
    const plan=retreat?retreatPlan(u,point,s):placement(u,[point],budget,s);
    const model={...u,x:plan.x,y:plan.y,z:plan.z};
    const engaged=engagedWith(model,s);
-   const legal=retreat?plan.used>0&&!engaged.length:!!plan.ledge||plan.used>=.001;
+   const legal=retreat?(!!plan.retreatEdge||plan.used>0)&&!engaged.length:!!plan.ledge||plan.used>=.001;
    const targets=enemies(u,s).map(v=>{
      const a=attackInfo(model,v,s),before=visibility(u,v,s).visible;
      return {v,...a,lost:before&&!a.visible,gained:!before&&a.visible};
@@ -226,9 +241,9 @@
        return k+Math.sqrt(Math.max(0,k*k+r2-x*x-y*y));
      }));
      for(const distance of [Math.min(nearest,budget),budget]){
-       const point={x:clamp(u.x+distance*dx,u.r,W-u.r),y:clamp(u.y+distance*dy,u.r,H-u.r)};
+       const point={x:clamp(u.x+distance*dx,u.r,W-u.r),y:clamp(u.y+distance*dy,u.r,boardHeight(s)-u.r)};
        const end=retreatPlan(u,point,s);
-       if(end.descent)continue;
+       if(end.retreatEdge)continue;
        if(!end.used||engagedWith({...u,...end},s).length)continue;
        if(!moves.some(v=>dist(v,end)<.55))moves.push({x:end.x,y:end.y,z:end.z,point});
        break;
@@ -247,8 +262,8 @@
  }
  function planMove(u,points,budget,s,method='safe',askUp=false,mode='walk'){
    // Recover slightly overhanging placements before testing the first step.
-   if(s.cap&&u.z===3&&!supported(u,u,s)){
-     const t=s.terrain.find(t=>t.kind==='platform'&&inside(u,t)&&t.z===3);
+   if(s.cap&&u.z>0&&!supported(u,u,s)){
+     const t=s.terrain.find(t=>t.kind==='platform'&&inside(u,t)&&ledgePiece(t));
      if(t){
        const q={...u,x:clamp(u.x,t.x+u.r,t.x+t.w-u.r),y:clamp(u.y,t.y+u.r,t.y+t.h-u.r)};
        if(valid(q,q,s)&&supported(q,q,s))u=q;
@@ -257,14 +272,14 @@
    const engaged=engagedWith(u,s),other=enemies(u,s).filter(v=>!engaged.includes(v));
    // Legacy edge placements can be slightly overhung or overlapping.
    // Let the base slide parallel to the edge until it can sit fully on top.
-   const recovering=mode==='retreat'&&u.z===3&&!supported(u,u,s);
-   const touching=mode==='retreat'?engaged.filter(v=>dist(u,v)<u.r+v.r-EPS):[];
+   const recovering=mode==='retreat'&&u.z>0&&!supported(u,u,s);
+   const touching=mode.startsWith('retreat')?engaged.filter(v=>dist(u,v)<u.r+v.r-EPS):[];
    const transit={...s,models:enemies(u,s).filter(v=>!touching.includes(v))};
    let p={x:u.x,y:u.y,z:level(u,s)},used=0,path=[p],crossing=null,ledge=null;
    let last={p,used,length:1},reason='Destination reached';
    const clear=q=>valid(q,u,transit)&&
      touching.every(v=>dist(q,v)+EPS>=Math.min(dist(p,v),u.r+v.r))&&!other.some(v=>baseRange({...u,...q},v,s)<=1+EPS)&&
-     (mode==='retreat'||!engaged.some(v=>baseRange({...u,...q},v,s)>1+EPS));
+     (mode.startsWith('retreat')||!engaged.some(v=>baseRange({...u,...q},v,s)>1+EPS));
    const save=()=>{if(valid(p,u,s)&&(!s.cap||supported(p,u,s)))last={p,used,length:path.length};};
    const route=edgeRoute(u,mode==='walk'&&!engaged.length?detour(u,points,s):points.slice(),s,mode);
    if(recovering&&route.length){
@@ -280,14 +295,22 @@
      const origin=p,n=Math.ceil(d/.025);
      for(let i=1;i<=n;i++){
        let next=at(origin,target,i/n);next.z=surface(next,s);
-       const edge=s.cap&&s.terrain.find(t=>t.kind==='platform'&&t.z===3&&
+       const edge=s.cap&&s.terrain.find(t=>ledgePiece(t)&&
          (p.z===0?circleRect(next,u.r,t):inside(p,t)&&(!inside(next,t)||(!supported(next,u,s)&&!(recovering&&!supported(p,u,s))))));
        if(edge){
-         const up=p.z===0;
+         const t=edge,r=u.r;
+         let landing={x:clamp(next.x,t.x+r,t.x+t.w-r),y:clamp(next.y,t.y+r,t.y+t.h-r),z:t.z};
+         if(p.z>0){
+           const sides=[[next.x-t.x,'x',t.x-r],[t.x+t.w-next.x,'x',t.x+t.w+r],[next.y-t.y,'y',t.y-r],[t.y+t.h-next.y,'y',t.y+t.h+r]];
+           const [,axis,value]=sides.sort((a,b)=>a[0]-b[0])[0];landing[axis]=value;
+           landing.z=surface(landing,s);
+         }
+         const up=landing.z>p.z;
          if(crossing||mode==='retreat'){reason='Elevation boundary';break outer;}
-         if(!valid(p,u,s)){reason='Need clear space at the ledge';break outer;}
-         // A small visual gap between base and wall counts as contact for an ascent.
-         if(up&&mode==='walk'&&used<=.25+EPS)used=0;
+         if(!valid(p,u,s)&&!(mode==='retreatCross'&&used===0)){reason='Need clear space at the ledge';break outer;}
+         // Forgive a small initial gap, but never waive travel along a wall.
+         const gap=p.z>0?Math.min(u.x-t.x,t.x+t.w-u.x,u.y-t.y,t.y+t.h-u.y)-u.r:rectDist(u,t)-u.r;
+         if(mode!=='charge'&&gap<=contact+EPS&&used<=Math.max(0,gap)+.026)used=0;
          if(askUp&&(up||method!=='risk')){
            ledge={up,remaining:used<=.026?budget:Math.max(0,budget-used)};
            reason='Stop at ledge';break outer;
@@ -296,12 +319,7 @@
          // Edge snapping adds a 0.001″ clearance at waypoints.
          if(up&&mode==='walk'&&budget>=price&&Math.abs(used+price-budget)<.001)used=budget-price;
          if(used+price>budget+EPS&&!(used<=.026&&budget>=price)){reason='Stop at ledge · need '+price+'″';break outer;}
-         const t=edge,r=u.r;
-         let landing={x:clamp(next.x,t.x+r,t.x+t.w-r),y:clamp(next.y,t.y+r,t.y+t.h-r),z:up?3:0};
-         if(!up){
-           const sides=[[next.x-t.x,'x',t.x-r],[t.x+t.w-next.x,'x',t.x+t.w+r],[next.y-t.y,'y',t.y-r],[t.y+t.h-next.y,'y',t.y+t.h+r]];
-           const [,axis,value]=sides.sort((a,b)=>a[0]-b[0])[0];landing[axis]=value;
-         }
+
          const legal=q=>clear(q)&&valid(q,u,s)&&supported(q,u,s)&&surface(q,s)===q.z;
          if(!legal(landing)&&mode==='walk'){
            const axis=Math.min(Math.abs(next.x-t.x),Math.abs(next.x-t.x-t.w))<
@@ -333,7 +351,7 @@
          }
          continue outer;
        }
-       if(Math.abs(next.z-p.z)>1+EPS&&!s.terrain.some(t=>t.openSteps&&inside(p,t)!==inside(next,t))){reason='Elevation boundary';break outer;}
+       if(Math.abs(next.z-p.z)>1+EPS){reason='Elevation boundary';break outer;}
        const cost=dist(p,next)*(s.terrain.some(t=>t.kind==='difficult'&&inside(next,t))?2:1);
        if(used+cost>budget+EPS){next=at(p,next,(budget-used)/cost);next.z=surface(next,s);}
        if(!clear(next)){reason=other.some(v=>baseRange({...u,...next},v,s)<=1+EPS)?'Enemy engagement boundary':'Blocked by terrain or board edge';break outer;}
@@ -418,8 +436,7 @@
      }))||ranked[0]||point;
    }
    let plan=planMove(a,[point],budget,route,method,false,'charge');
-   if(s.high&&a.z>b.z&&plan.z===b.z&&baseRange({...a,...plan},b,s)<=1+EPS&&
-      !s.terrain.some(t=>t.openSteps&&inside(a,t)&&rectDist(b,t)<=b.r+.05)){
+   if(s.high&&a.z>b.z&&plan.z===b.z&&baseRange({...a,...plan},b,s)<=1+EPS){
      plan.crossing={up:false,risky:true,dive:true,before:{x:a.x,y:a.y,z:a.z},landing:{x:plan.x,y:plan.y,z:plan.z},price:0};
    }
    if(plan.crossing&&dist(plan,b)<a.r+b.r-EPS&&level(plan,s)===level(b,s)){
@@ -454,5 +471,5 @@
    const fight=common||(!close?'Beyond 1″':!options.length?(a.spent.includes('Fight')?'Fight used':'No melee weapon'):'');
    return {charge,fight,options,close,cover:los.cover};
  }
- return {objectiveControl,onObjective,highDeeds,vp,retreatPlan,retreatDrops,landingLegal,landingSpots,ascent,placement,previewMove,shots,canShoot,jumps,needed,exits,specials,deeds,engagedWith,supported,combat,reach,weapons,assault,chargePath,W,H,dist,inside,rectDist,surface,level,height,baseRange,hitsRect,rayBlocked,visibility,valid,planMove,attackInfo};
+ return {boardHeight,zone,objectiveControl,onObjective,highDeeds,vp,retreatPlan,retreatDrops,landingLegal,landingSpots,ascent,placement,previewMove,shots,canShoot,jumps,needed,exits,specials,deeds,engagedWith,supported,combat,reach,weapons,assault,chargePath,W,H,dist,inside,rectDist,surface,level,height,baseRange,hitsRect,rayBlocked,visibility,valid,planMove,attackInfo};
 });

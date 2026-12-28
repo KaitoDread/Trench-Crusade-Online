@@ -19,17 +19,17 @@ function setup(s) {
 // Project onto the legal centre rectangle. At the front, try tangent positions
 // along the line first, so a crowded rank fills sideways before moving back.
 function deploymentSpot(m,s,click){
-  const {x,y}=click,r=m.r,left=m.side==='A',zone=s.high?12:6;
-  if(!Number.isFinite(x)||!Number.isFinite(y)||x<0||x>G.W||y<0||y>G.H||
+  const {x,y}=click,r=m.r,left=m.side==='A',zone=G.zone(s);
+  if(!Number.isFinite(x)||!Number.isFinite(y)||x<0||x>G.W||y<0||y>G.boardHeight(s)||
     (left?x>zone+r:x<G.W-zone-r))throw Error('Choose your deployment zone or its front line.');
   const front=left?zone-r:G.W-zone+r;
   const preferred=left?Math.max(r,Math.min(front,x)):Math.min(G.W-r,Math.max(front,x));
-  const Y=Math.max(r,Math.min(G.H-r,y));
+  const Y=Math.max(r,Math.min(G.boardHeight(s)-r,y));
   let best=null,distance=Infinity;
   for(let i=0;i<=Math.ceil((zone-2*r)*100);i++){
     for(const X of i?[preferred-i/100,preferred+i/100]:[preferred]){
       if(X<(left?r:front)||X>(left?front:G.W-r))continue;
-      const ys=[Y,r,G.H-r];
+      const ys=[Y,r,G.boardHeight(s)-r];
       for(const t of s.terrain)if(t.kind==='platform')ys.push(t.y-r,t.y+t.h+r);
       for(const v of s.models){
         const h2=(r+v.r)**2-(X-v.x)**2;
@@ -87,6 +87,7 @@ function deploy(s,c,requireSide,log) {
       s.terrain=setup(require('./engine.cjs').initial()).terrain;
       log('Five Heights · 6″ deployment strips');
     }else require('./high-ground.cjs').setup(s);
+    if(s.board)s.board.height=G.boardHeight(s);
     return;
   }
   const spent=a=>s.models.filter(m=>m.side===a).reduce((n,m)=>n+m.cost,0);

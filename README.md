@@ -1,7 +1,7 @@
 # Trench-Crusade-Online
 An attempt to play online Trench Crusade with friends.
 
-## Trench Tabletop v0.15.1 · The High Ground
+## Trench Tabletop v0.15.2 · The High Ground
 Unofficial tabletop helper. No official art or rulebook is included.
 
 ## Project and development documents
@@ -11,13 +11,13 @@ Unofficial tabletop helper. No official art or rulebook is included.
 - [ROADMAP.md](ROADMAP.md) — playtest backlog and proposed development milestones.
 - [AGENTS.md](AGENTS.md) — instructions for Codex and other coding sessions.
 
-### Playing v0.15.1
+### Playing v0.15.2
 
-After updating, restart the Node server and hard-refresh any older tabs once. Check for **Live · v0.15.1** and **48″ × 48″** during deployment. On later server restarts the app reloads a reconnected tab with the same room link. Rooms are held in memory and restart empty.
+After updating, restart the Node server and hard-refresh any older tabs once. Check for **Live · v0.15.2** and **48″ × 36″** during deployment. On later server restarts the app reloads a reconnected tab with the same room link. Rooms are held in memory and restart empty.
 
 ### The High Ground
 
-1. Deploy in opposite 12″ strips with 24″ between them. The Crown sits at (24, 24). The other four markers sit 8″ away along each axis. The 5″ square platforms are 5″ high with a 5.5″ centre. Open steps use horizontal travel only. Switch to Five Heights before placing the first model for the previous 6″ corridors and house-rule climbs.
+1. Deploy in opposite 10″ strips with 28″ between them. The Crown sits at (24, 18). All five 5″ square objectives stand 6″ high. Approach from a 3″ terrace or climb an exposed face directly. Each ledge costs movement. Sandbag corners and scattered cover break up the lanes. Switch to Five Heights before deployment for the square field.
 2. After deployment, lock one priority per side. Pass the screen privately in hotseat. The server keeps the choices out of the shared board until the fifth turn ends. Undo after reveal cannot make players forget a choice.
 3. Read the live control estimate beside the VP total. Following [Controlling Objectives](https://trench-companion.com/compendium/scenarios/the-high-ground), count models on or within 1″ of the entire platform, including Down models. Occupation beats proximity, then higher elevation wins, then head count. Equal counts at equal height score nothing.
 4. End the last activation and select **Score turn** once both players finish. Each controlled platform adds 2 VP. A diving melee kill adds 1 VP immediately. Open **Objectives & scoring** to review ownership, earlier turns, deeds and manual corrections.
@@ -25,16 +25,16 @@ After updating, restart the Node server and hard-refresh any older tabs once. Ch
 
 Use the deed checkboxes for falls and exceptions. The helper tracks visits on completed placements and qualifying combat outcomes. Agree on morale and special deployment exceptions manually. Use **Declare fled** after resolving morale. The normal deployment interface enforces the two strips.
 
-### Movement and Five Heights house rules
+### Movement house rules on both maps
 
 - **Move → Disengage** allows a sideways exit through your starting opponents’ 1″ zones. Avoid their bases and new enemies’ zones. End more than 1″ from every enemy. The preview can bend around a touching base. Free Strikes still resolve before the final placement.
-- **Disengage down** uses the table’s 6″ safe-descent house rule plus any approach beyond the existing 0.25″ contact tolerance. The button appears for each reachable edge with a clear landing. A Down or Out result on a Free Strike prevents the descent. See the supplied v1.1 rules, pp. 17–20, for standard retreat, climbing and jumping rules.
+- Drag across an edge during **Move, Dash or Disengage**. Stop there, spend 6″ safely, or attempt a 3″ Climb in either direction. A failed Climb leaves you on the starting side and ends activation. A downward Jump costs 0″ vertically and risks landing Down. A straight approach within 0.35″ counts as contact. Free Strikes resolve before the Disengage crossing decision. Down or Out cancels the exit.
 - Five Heights uses a 48″ × 48″ board with five 8″ × 10″ × 3″ platforms. The Crown occupies x=20–28, y=19–29. Outer platforms occupy x=6–14 or 34–42 and y=3–13 or 35–45. The platforms leave 6″ corridors along both axes. The 6″ deployment strips stay clear, with 36″ between their front lines.
 
 - When an uphill or downhill charge reaches melee, confirm a landing before fighting. The gold ring marks the suggested base position. Click a green dot or any legal point on the target’s level to change it. Measure the 1″ gap between base edges. The full base must fit without overlap or engaging another enemy, with no blocking wall or platform between the combatants.
 - Charge distance determines whether you reach melee. Once there, choosing a spot within the target’s legal 1″ zone costs no extra distance. A failed dive still needs a landing and leaves the charger Down with activation ended. Undo covers the roll, crossing and placement together.
 
-- In 2.5D, a dashed cyan outline and a label mark a model seen through raised terrain. Select it to see which piece is in front and the model’s actual elevation. Camera overlap has no effect on LOS.
+- In 2.5D, a cyan x-ray silhouette, base outline and a label mark a model seen through raised terrain. Select it to see which piece is in front and the model’s actual elevation. Camera overlap has no effect on LOS.
 - Drag onto a platform to preview the position and LOS after a successful climb. The blue 6″ marker shows the safe finish if it differs. Choose the 3″ check or pay 6″ if available. A failed check stops at the foot of the wall and ends activation.
 - To slide along the wall before climbing, choose Waypoints. Click the approach point beside the wall, then Shift-click the destination on top and confirm. With 6″ available, sliding 3″ and climbing 3″ leaves no further travel on top.
 - Drag the selected active model to preview a Move, a successful Dash, or a Disengage when in melee. The path respects terrain, engagement and remaining distance. A ghost marks the proposed position. Release and choose Place here, Try again, or drag the original model again. Escape cancels the preview. Only confirmation sends the move to the room.
@@ -86,7 +86,7 @@ Choose Warband A or Warband B in the header. The separate Shared / hotseat optio
 5. Undo: each action (including its marker decisions, rolls and any follow-up injury or Dash movement) has one checkpoint. In A/B mode one player requests a takeback and the other accepts or declines. Shared mode confirms locally. A successful undo restores positions, markers, status, action allowances, Tough usage, and previous rolls, with a new revision preventing stale commands. Up to 100 action checkpoints are retained in memory; no persistence or secure role enforcement yet. Undo may be requested from a pending dice prompt.
 
 ## Battlefield
-- 48×48 inch map, 1 inch grid. Movement and range are continuous, not grid-locked.
+- High Ground is 48″ × 36″ and Five Heights is 48″ × 48″. Both use a 1″ grid and continuous measurements.
 - Wall: opaque, blocks movement. Low cover: short traversable obstacle; blocks low sight rays. Difficult ground: movement across it costs twice the horizontal distance. Platform: raised level; nested platforms make stepped elevations/contour bands. Add rectangles in Battlefield editor.
 - Every model has an editable base radius, body height, base elevation, movement, ranged dice, max weapon reach, and armour. Manual place sets elevation to the terrain surface at the clicked point; Edit profile can set an explicit elevation for special situations.
 - The LOS engine samples height-aware rays (39 sample points) from a simplified eye position to the target's approximate body. It checks terrain prisms. Partial blockage by eligible terrain near the target suggests Cover. It is not an exact physical-model silhouette or official cover adjudication. Models are not LOS blockers, and window/door/overhang geometry is not supported.
@@ -110,8 +110,8 @@ Run the included engine, HTTP/SSE, simulated interface and scenario tests; they 
 
 See [ROADMAP.md](ROADMAP.md) for the current playtest checklist, proposed warband library and combat improvements, multiplayer/persistence, and later campaign plans.
 
-### Fit and browser checks in v0.15.1
+### Fit and browser checks
 
 On narrow screens the controls sit below the battlefield. Tap Fit or the zoom percentage to reset magnification and bring the whole field back into view.
 
-Run `npm test` for the Node suite. For optional browser checks, install Python Playwright with `python -m pip install playwright` and Chromium with `python -m playwright install chromium`, then run `python browser_smoke.py` from the repository root. The script uses Chromium on PATH if available and starts a temporary Node server on an unused port. It checks deployment, priorities, five scoring turns, reveal and Undo in hotseat and two seats, plus Fit across four viewport sizes.
+Run `npm test` for the Node suite. For optional browser checks, install Python Playwright with `python -m pip install playwright` and Chromium with `python -m playwright install chromium`, then run `python browser_smoke.py` from the repository root. The script uses Chromium on PATH if available and starts a temporary Node server on an unused port. It checks deployment, priorities, five scoring turns, reveal and Undo in hotseat and two seats, plus Fit across five viewport sizes, an occluded model, a drag onto an objective and Undo.

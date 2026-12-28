@@ -20,6 +20,11 @@ This is an original, unofficial rules-assisted virtual tabletop. Keep all work f
 - Preserve hotseat testing as well as separate A/B client prompts. Keep unsupported effects manually adjudicable and clearly labeled. User-approved house rules belong in RULES.md, scoped to their applicable scenarios.
 - Use current relevant reference materials when checking an uncertain rule. Record assumptions and fidelity gaps. Never upload the user's private references or distribute proprietary source content.
 
+## Project memory for both maps
+
+- Preserve the shared ledge house rule in RULES.md. Move, Dash and Disengage offer a stop, a 6″ safe crossing or a 3″ Climb check in either direction. Downward movement also offers a 0″ Jump check. Failed Climb stays at the starting ledge. Failed Jump lands Down. Both failures end activation.
+- Keep High Ground objectives at 6″ with adjacent 3″ terraces. The open-step exception was retired. Keep edge assistance, full-base support and the 2.5D x-ray cue consistent with the shared geometry.
+
 ## Verify and publish
 
 - Run `npm test` before each commit. Add regression tests when changing behavior: engine/geometry, marker limits, invalid actor or stage, stale requests, undo, and preview or HTTP integration as relevant.

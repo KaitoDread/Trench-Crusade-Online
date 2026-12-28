@@ -20,7 +20,7 @@ test('Two seats deploy both full rosters and receive the same battle',async()=>{
   let state=await read();
   assert.equal(state.cap,1000);
   for(let i=1;i<=9;i++)for(const actor of ['A','B']){
-   const c={type:'deploy',id:actor.toLowerCase()+i,x:actor==='A'?3:45,y:i*5-1};
+   const c={type:'deploy',id:actor.toLowerCase()+i,x:actor==='A'?3:45,y:i*4-2};
    assert.equal(state.deploy,actor);
    assert.equal((await send(actor,c,state.rev-1)).status,409);
    const r=await send(actor,c);assert.equal(r.status,200);
@@ -46,7 +46,7 @@ test('HTTP page, geometry asset and 48-inch room share a fresh server version',a
    const address=await new Promise((resolve,reject)=>{child.stdout.once('data',resolve);child.once('error',reject)});
    const host='http://127.0.0.1:'+String(address).match(/localhost:(\d+)/)[1];
    const state=await (await fetch(host+'/state')).json();
-   assert.equal(state.board.width,48);assert.equal(state.board.height,48);
+   assert.equal(state.board.width,48);assert.equal(state.board.height,36);
    const page=await fetch(host+'/');assert.equal(page.headers.get('cache-control'),'no-store');
    const html=await page.text();
    assert.ok(!html.includes('__SERVER_RUN__'));
@@ -57,7 +57,7 @@ test('HTTP page, geometry asset and 48-inch room share a fresh server version',a
    assert.equal(js.headers.get('cache-control'),'no-store');
    const context={};require('node:vm').runInNewContext(await js.text(),context);
    assert.equal(context.Geometry.W,state.board.width);
-   assert.equal(context.Geometry.H,state.board.height);
+   assert.equal(context.Geometry.boardHeight(state),state.board.height);
    assert.ok(state.terrain.every(t=>t.x+t.w<=state.board.width&&t.y+t.h<=state.board.height));
  }finally{child.kill();}
 });
