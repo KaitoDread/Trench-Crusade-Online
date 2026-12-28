@@ -7,25 +7,21 @@ function setup(s){
  const middle=G.boardHeight(s)/2;
  for(const [name,dx,dy] of [['North spur',-8,-8],['East watch',8,-8],['Crown',0,0],['West watch',-8,8],['South spur',8,8]]){
    terrain.push({name,id:'hill'+(terrain.length+1),objective:terrain.length+1,kind:'platform',
-     x:G.W/2+dx-2.5,y:middle+dy-2.5,w:5,h:5,z:6,opaque:true,cover:true});
+     x:G.W/2+dx-2.5,y:middle+dy-2.5,w:5,h:5,z:3,opaque:true,cover:true});
  }
- // Paired staging terraces share a face with each objective. Leave the outer faces exposed.
- for(const [x,y] of [[18.5,8],[25.5,8],[17.5,16],[26.5,16],[18.5,24],[25.5,24]]){
-   terrain.push({id:'terrace'+terrain.length,name:'Terrace',kind:'platform',x,y,w:4,h:4,z:3,opaque:true,cover:true});
+ // The five objective footprints are unchanged; no staging terraces.
+ // Short north-south barricades face the opposing west/east deployment strips.
+ // Stagger firing positions along the outside and central approaches. Rotate
+ // the six placements to give both sides equivalent coverage, keeping at
+ // least 3 inches between pieces and 2.75 inches from the north/south edges.
+ for(const [x,y,w,h] of [
+   [10,2.75,1,3],[10,30.25,1,3],[10.5,16,1,4],
+   [16,16,1,4],[22,3,1,4],[25,9.5,1,3]
+ ]){
+   for(const [a,b] of [[x,y],[G.W-x-w,2*middle-y-h]])
+     terrain.push({id:'bags'+terrain.length,name:'Sandbags',kind:'cover',
+       x:a,y:b,w,h,z:.8,opaque:true,cover:true});
  }
- // Separate low barricades in the north/south approach bands. The old
- // L-shaped clusters left misleading slivers between platforms and sandbags:
- // visually open, but too tight for a full miniature base. Keep all five
- // objectives and their six staging terraces exactly where they are.
- // These low obstacles are traversable, but the spaces between them and the
- // raised platforms are deliberately generous even for large bases.
- const sandbags=[
-   [11,2,3,1],[21,2,3,1],[31,2,3,1],
-   [11,33,3,1],[21,33,3,1],[31,33,3,1]
- ];
- for(const [x,y,w,h] of sandbags)
-   terrain.push({id:'bags'+terrain.length,name:'Sandbags',kind:'cover',
-     x,y,w,h,z:.8,opaque:true,cover:true});
  s.terrain=terrain;
  s.scores={};
  for(const side of sides)s.scores[side]={points:0,deeds:[],dives:0,control:0,priority:0};

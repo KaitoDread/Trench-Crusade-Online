@@ -1,7 +1,7 @@
 # Trench-Crusade-Online
 An attempt to play online Trench Crusade with friends.
 
-## Trench Tabletop v0.15.4 · The High Ground
+## Trench Tabletop v0.15.5 · The High Ground
 Unofficial tabletop helper. No official art or rulebook is included.
 
 ## Project and development documents
@@ -11,9 +11,9 @@ Unofficial tabletop helper. No official art or rulebook is included.
 - [ROADMAP.md](ROADMAP.md) — playtest backlog and proposed development milestones.
 - [AGENTS.md](AGENTS.md) — instructions for Codex and other coding sessions.
 
-### Playing v0.15.4
+### Playing v0.15.5
 
-After updating, restart the Node server and hard-refresh any older tabs once. Check for **Live · v0.15.4** and **48″ × 36″** during deployment. On later server restarts the app reloads a reconnected tab with the same room link. Rooms are held in memory and restart empty.
+After updating, restart the Node server and hard-refresh any older tabs once. Check for **Live · v0.15.5** and **48″ × 36″** during deployment. On later server restarts the app reloads a reconnected tab with the same room link. Rooms are held in memory and restart empty.
 
 ### Camera controls
 
@@ -23,7 +23,7 @@ Ledge and Free Strike choices appear in a compact bar over the board. With 6″ 
 
 ### The High Ground
 
-1. Deploy in opposite 10″ strips with 28″ between them. The Crown sits at (24, 18). All five 5″ square objectives stand 6″ high. Approach from a 3″ terrace or climb an exposed face directly. Each ledge costs movement. Sandbag corners and scattered cover break up the lanes. Switch to Five Heights before deployment for the square field.
+1. Deploy in opposite 10″ strips with 28″ between them. The Crown sits at (24, 18). All five 5″ square objectives stand 3″ high at the original positions, with no staging terraces. Climb an exposed face directly; each ledge costs movement. Twelve short north–south sandbag sections offer cover against east–west fire, leaving at least 3″ between separate terrain pieces and two open cross-board lanes for 60 mm bases. Switch to Five Heights before deployment for the square field.
 2. After deployment, lock one priority per side. Pass the screen privately in hotseat. The server keeps the choices out of the shared board until the fifth turn ends. Undo after reveal cannot make players forget a choice.
 3. Read the live control estimate beside the VP total. Following [Controlling Objectives](https://trench-companion.com/compendium/scenarios/the-high-ground), count models on or within 1″ of the entire platform, including Down models. Occupation beats proximity, then higher elevation wins, then head count. Equal counts at equal height score nothing.
 4. End the last activation and select **Score turn** once both players finish. Each controlled platform adds 2 VP. A diving melee kill adds 1 VP immediately. Open **Objectives & scoring** to review ownership, earlier turns, deeds and manual corrections.

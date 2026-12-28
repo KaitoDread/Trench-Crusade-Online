@@ -29,7 +29,7 @@ This is an original, unofficial rules-assisted virtual tabletop. Keep all work f
 - Keep camera controls local to each client. Use fixed horizontal and vertical views with 90° Q/E turns. Recalculate x-ray outlines on every turn. Top down exits 3D. A small terrain-only alignment on descent within 0.35″ must still allow the full 6″ safe option. Never waive collision or engagement checks.
 
 - Preserve the shared ledge house rule in RULES.md. Move, Dash and Disengage offer a stop, a 6″ safe crossing or a 3″ Climb check in either direction. Downward movement also offers a 0″ Jump check. Failed Climb stays at the starting ledge. Failed Jump lands Down. Both failures end activation.
-- Keep High Ground objectives at 6″ with adjacent 3″ terraces. The open-step exception was retired. Keep edge assistance, full-base support and the camera-specific x-ray cue consistent with the shared geometry.
+- Keep the five High Ground objective positions and footprints unchanged at 3″ height, without staging terraces. Sandbag sections face east–west opposition and leave at least 3″ between separate terrain pieces. Custom stepped terrain remains supported. The open-step exception was retired. Keep edge assistance, full-base support and the camera-specific x-ray cue consistent with the shared geometry.
 
 ## Verify and publish
 

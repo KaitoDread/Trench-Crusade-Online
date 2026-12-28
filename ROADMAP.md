@@ -1,6 +1,6 @@
 # Development roadmap
 
-Last reviewed at v0.15.4. Milestones after this release are proposals and can be reordered by the user. Prioritize completing reliable, repeatable matches and the current playtest bug reports.
+Last reviewed at v0.15.5. Milestones after this release are proposals and can be reordered by the user. Prioritize completing reliable, repeatable matches and the current playtest bug reports.
 
 ## Baseline
 
@@ -12,16 +12,18 @@ Last reviewed at v0.15.4. Milestones after this release are proposals and can be
 - [x] Drag/confirm/retry movement and grouped takebacks.
 - [x] Local custom unit and weapon editor, with a few supported effects.
 - [x] Default objective scenario with secret choices and turn-end scoring.
-- [x] Automated suite at release: 112 passing tests.
+- [x] Automated suite at release: 116 passing tests.
 
 ## Before expanding: verify v0.15 in a real match
+
+v0.15.5 lowers the five default objectives to 3″, removes staging terraces and places twelve short north–south sandbag sections. Automated checks cover objective preservation, 3″ separation, left/right infantry cover and two direct 60 mm cross-board routes.
 
 v0.15.4 replaces free camera rotation with fixed views and 90° turns. Chromium checks cover Fit, x-ray changes, rotated drag placement and a Vanga charge past a terrace corner. The charge uses a reconstructed position. Playtest crowded lanes, longer detours and model selection around the taller Anchorites.
 
 v0.15.2 Chromium checks covered Fit in both views with both roster states at 1920×1080, 1366×768, 1024×768, 900×600 and 390×844. Hotseat and separate A/B clients deployed both sample rosters, locked priorities, scored five turns without combat, revealed priorities and reversed final scoring. The wide map, x-ray cue, safe climb and Undo were checked in Chromium. A full tactical match remains open.
 
 - [ ] Confirm that Fit shows the full 48″ × 36″ field at the user's screen size in all three views, with the roster visible and hidden.
-- [ ] Verify deployment snaps on both sides and playtest routes via adjoining terraces during Move, Dash, Charge and Disengage.
+- [ ] Verify deployment snaps on both sides and playtest direct routes to the lower objectives during Move, Dash, Charge and Disengage.
 - [ ] Recheck the original Five Heights uphill/downhill and corner-reach cases. Review the shared climb and jump choices on both maps.
 - [ ] Verify secret selection on both seats and in hotseat, live control near contested terrain, all five scoring turns and Undo after scoring. Check immediate victory and final reveal. Check that pending rolls go to the intended player and unrevealed priority choices stay private.
 - [ ] Play a full game, record any action that requires an unnecessary override, and verify two clients remain synchronized.
