@@ -1,0 +1,93 @@
+# Implemented rules and adjudication
+
+Status as of v0.15.0 (December 28, 2026). This is a guide to the application's current behavior, including the user's chosen house rules. It is not a replacement for an official rulebook or a claim of complete rules compliance.
+
+## Sources and scope
+
+The project uses the user's supplied version 1.1 reference privately. Relevant comparison sources are the [scenario page](https://trench-companion.com/compendium/scenarios/the-high-ground) and [battlekit reference](https://trench-companion.com/compendium/battlekit). Check the user's materials or current primary sources when working on a specific rule. Do not assume that an existing prototype value is canonical. Do not copy a rulebook or a full proprietary unit/weapon catalogue into the public repository.
+
+**Automatic** means the existing code handles the ordinary case. **Partial** means simplified behavior or manual exceptions remain. **Manual** means the players adjudicate it with existing controls.
+
+## Setup, models and turns
+
+| Feature | Status | Current implementation |
+| --- | --- | --- |
+| Alternating deployment | Automatic | A deploys first; validated base footprints must fit in the assigned deployment zone. Near-front-line clicks snap inside; occupied front ranks slide sideways to the nearest available position. |
+| Recruitment cap | Partial | 1,000D by default; optional 700D before any placement. Costs are checked; faction composition and kit legality are manual. |
+| Unit profiles | Partial | Each model instance carries its own cost, movement, dice, armour, base dimensions, kit and abilities. Inspect kit on selection. Custom profiles can be loaded before the first deployment. |
+| Secret objective choice | Automatic | In the default scenario, both seats lock a priority after deployment before activating models. Public state exposes lock flags only until the final turn. Hotseat requires passing the screen privately. |
+| Activation | Partial | One active model at a time; spent actions and activated flags prevent ordinary repetition; end activation explicitly. Actual initiative and activation order between the two sides are agreed manually. |
+| Turn advancement | Partial | End the active model before advancing the turn. Players decide when all required activations have finished. Ordinary action flags and half-movement state reset with the next turn. |
+| Down and Out | Partial | Down models have reduced visual height; activating one stands it up with half movement for that turn. Out models cannot act and are ignored by occupancy and scoring checks. |
+
+## Dice and injury
+
+The authoritative roll happens on the server only when the relevant player presses Roll. The prototype uses a two-kept-dice success pool with signed extra dice (keep the high or low faces according to the net modifier). Its usual success threshold is 7, with critical success starting at 12.
+
+1. Declare an action. If the acting model has Blood, the other side chooses how many to spend as a penalty before the owner rolls.
+2. The acting side may choose Blessing to modify a success roll. Click Roll to commit the random result. The interface shows dice and the retained faces.
+3. Failed risky actions end the activation. An ordinary miss/failure does not automatically end it.
+4. An eligible successful attack opens injury spending. The attacker chooses ordinary Blood spending or Bloodbath when affordable, with editable dice/total modifiers and the supported Deadly option. The defender may spend available Blessing before the injury roll.
+5. A separate explicit roll resolves the injury. Ordinary injury, Blood and status changes apply automatically; Tough can convert the first otherwise-Out result to Down. More complicated effects can be resolved manually with agreed edits.
+
+Marker pools are bounded at six. Current Bloodbath costs are six against Ready or three against Down. Keep the staged reservation, validation and refund behavior intact when modifying the workflow. Raw dice and detached success rolls are available for manual effects; use the model-specific normal/risky buttons for marker-aware actions.
+
+## Movement, terrain and sight
+
+| Feature | Status | Current implementation |
+| --- | --- | --- |
+| Move | Automatic / partial routing | A confirmed drag or waypoint path uses the model's remaining allowance and stops at the furthest reachable legal point if needed. Choosing a nearer spot does not force full movement. |
+| Dash | Automatic | A successful risky check enables a separate movement allowance. Side B's supplied roster has +1 die on Dash; custom models have a configurable Dash bonus. Move stays available. |
+| Waypoints | Automatic | New click replaces a destination; Shift-click appends a point. Cancel/reset or retry without committing. Complex routes may need explicit waypoints. |
+| Friendly models | Automatic | Transit through friendly bases is permitted; final overlap is rejected. |
+| Enemy engagement | Partial | Ordinary Move or Dash avoids the enemy 1-inch zone; detours consume distance. No general exhaustive pathfinding guarantee. Disengage and Charge use their own entry/exit rules. |
+| Sandbags/cover | Partial | Low obstacles permit transit. Blocking terrain must intervene in the attack line and obscure the nearby target for suggested cover; mere contact is insufficient. |
+| Walls and elevation | Partial | Raised rectangles have a discrete surface height. The engine checks blocked rays near edges, supported bases and terrain prisms. Difficult ground costs double horizontal travel. |
+| LOS and range | Partial | Use base-edge distance with elevation and simplified body/eye samples. Suggested cover, elevation and range modifiers are shown. Models do not block sight rays; complex silhouettes, doors, windows and overhangs are unsupported. |
+| Drag preview | Automatic | Update projected position, used/remaining movement, candidate target range, LOS and cover without modifying room state. Release to confirm, retry or cancel. |
+| 2.5D view | Visual | A separate projection of the same state as top-down view. Cyan outline and attribution indicate a model displayed through foreground terrain. Camera overlap alone cannot change LOS or actual altitude. |
+
+### User-approved Five Heights house rules
+
+These apply to the original sheer 3-inch platforms. The default objective scenario instead has open steps, so its stairs use ordinary horizontal movement.
+
+- Safe ascent costs 6 inches; a successful risky climb costs 3 inches. A failed climb leaves the model at the approach below the ledge and ends activation.
+- Safe descent costs 6 inches. A successful risky jump down costs 0 inches vertically; failure places the model Down on the lower level and ends activation.
+- Horizontal approach and travel after landing consume the remaining budget. Approximately 0.25 inches of wall-contact tolerance accommodates placement precision.
+- Move and Dash can both reach a ledge, offer an affordable crossing choice, and spend remaining distance afterward. They can also preview a proposed endpoint on top before committing to a climb. Avoid triggering climbs when the route merely skirts the wall.
+- One movement sequence, including the crossing, risk roll and continued movement, is grouped for Undo. Tight landing spaces may require a different destination.
+
+## Combat
+
+| Feature | Status | Current implementation |
+| --- | --- | --- |
+| Charge | Automatic / partial routing | Requires unused Move and a visible, reachable target. Candidate list uses the maximum charge roll and checks a route. Roll one distance die explicitly. A short roll advances toward the target without entering an illegal melee position. |
+| Elevated charge | Partial | Supported routes allow climbing, descending and the configured diving check. A successful dive gives an extra melee die this activation; failure lands Down in melee and ends activation. On successful vertical reach, choose a clear landing on the target's level within melee distance. |
+| Fight | Automatic | Separate from Charge; choose legal enemy and melee weapon. A supported second weapon uses an off-hand penalty. Defended-obstacle suggestion requires intervening terrain. |
+| Disengage | Automatic / partial routing | Spends Move; can choose a short exit beyond 1 inch of every enemy. Exit paths may cross starting opponents' engagement zones without crossing bases or new enemies' zones. Opponents get sequential Free Strike or pass decisions; Down/Out prevents the movement. Five Heights includes priced safe descent exits. |
+| Shoot | Partial | Suggest legal targets and ordinary long-range, elevation, cover and Down modifiers. Editable prompt and agreed override remain for exceptions. |
+| Automatic weapons | Partial | Supported profiles may make multiple shots, with a restricted target group. Resolve one shot and its injury at a time; the player can stop voluntarily without requiring an override. |
+| Equipment and abilities | Partial | Current profile fields cover range, shots, Assault, injury total bonus, Tough and a few named checks. The sample sacrificial blade has a +2 injury total modifier. The ability interface supports a small subset of direct effects. Other effects use manual checks, notes or edits. |
+
+Known manual cases include point-blank substitutions, extra Cleave hits, unusual armour interactions, special Bloodbath discounts, forced movement, area attacks, terrain damage, fall injury, special faction effects and exceptions to action/weapon limits. The app is still a rules-assisted tabletop.
+
+## Scenario scoring as implemented
+
+Default objective scenario (v0.15):
+- 48-inch board, 12-inch deployment strips, five numbered raised objective pieces; open steps, centre taller than surrounding pieces. The entire marked piece is the objective. Objectives cannot be removed normally.
+- Control estimate counts non-Out models occupying or within 1 inch of a piece, including Down models. Occupation takes precedence over proximity, higher occupied elevation takes precedence, then compare model counts. Ties earn neither side points. This is the current interpretation used by the geometry code.
+- End-of-turn score: +2 VP per owned objective. Each qualifying diving melee elimination adds +1 immediately.
+- Score after five turns: +1 per eligible recorded deed and +3 for each selected priority held at the end. Two coincident priorities can award six to the same holder. Campaign victory itself adds no VP.
+- Owner markers and projected VP are visible throughout play. Actual accumulated VP changes on scoring the turn or other qualifying events. Elimination or agreed declaration of flight ends play immediately. A tied normal final total is a draw.
+- Deed checkboxes let players record exceptional outcomes; qualifying combat and completed-placement visits have automatic tracking. The visit tracker does not inspect every intermediate path point. Manual corrections are available and included in Undo.
+- Infiltrator exceptions, initiative, morale checks and fall-caused deed resolution remain manual.
+
+Five Heights retains its manual scoring panel and the sheer-wall house rules.
+
+## Synchronization and takebacks
+
+A/B opponents accept or decline an Undo request. Shared/hotseat can confirm locally. One checkpoint covers a full logical action, including intervening dice and decisions. Undo restores the prior game state and private selections while increasing the room revision. Up to 100 checkpoints are held per live room. Takebacks after a secret reveal cannot erase what players already saw.
+
+## Change discipline
+
+When implementing a new mechanic, distinguish the user's house rule, default scenario exception, general engine behavior and any manual fallback. Add deterministic tests for the ordinary case, failure, relevant modifiers and undo. Update this document to describe the verified new behavior. Open fidelity questions should be recorded in [ROADMAP.md](ROADMAP.md); this document should not silently turn guesses into rules.

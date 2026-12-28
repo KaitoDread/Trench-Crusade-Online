@@ -1,0 +1,85 @@
+# Development roadmap
+
+Last reviewed December 28, 2026, at v0.15.0. Milestones after this release are proposals and can be reordered by the user. Prioritize completing reliable, repeatable matches and the current playtest bug reports.
+
+## Baseline
+
+- [x] Shared room and two-seat/hotseat play.
+- [x] Alternating deployment and editable sample rosters.
+- [x] Staged player-initiated dice, Blood/Blessing decisions and basic injury.
+- [x] Move, Dash, waypoints, climb/jump, charge, melee and disengage workflows.
+- [x] Continuous base measurements, approximate elevation-aware LOS and 2.5D view.
+- [x] Drag/confirm/retry movement and grouped takebacks.
+- [x] Local custom unit and weapon editor, with a few supported effects.
+- [x] Default objective scenario with secret choices and turn-end scoring.
+- [x] Automated suite at release: 100 passing tests.
+
+## Before expanding: verify v0.15 in a real match
+
+Automated coverage is substantial but the latest interface has not been visually verified in an actual browser. Run a hotseat battle using both sample rosters and one two-seat smoke test.
+
+- [ ] Confirm that Fit shows the full 48-inch field at the user's screen size in both views, with the roster visible and hidden.
+- [ ] Verify deployment snaps on both sides and open steps support movement, Dash, Charge and Disengage.
+- [ ] Recheck the original Five Heights uphill/downhill and corner-reach cases. Ensure the default scenario exception did not alter its house rules.
+- [ ] Verify secret selection on both seats and in hotseat, live control near contested terrain, all five scoring turns and Undo after scoring. Check immediate victory and final reveal. Check that pending rolls go to the intended player and unrevealed priority choices stay private.
+- [ ] Play a full game, record any action that requires an unnecessary override, and verify two clients remain synchronized.
+- [ ] Track screenshot-specific regressions as reproducible model coordinates, sizes, elevations, terrain, action and expected outcome. Convert them into tests when possible.
+
+## Proposed v0.16: Warband Builder and weapon library
+
+Goal: load another player's roster without editing source code. The existing local editor is the starting point.
+
+- Structured model, weapon and equipment records with stable IDs; model instance retains its unique loadout and overrides.
+- Import/export user-supplied warband data (including compatible JSON exports when available), with preview, field mapping and validation. Preserve ability names and unsupported notes.
+- Reusable, searchable custom equipment profiles with editable cost and supported effect fields. Link to external references where appropriate. Avoid copying proprietary catalogue contents.
+- Validate input size, numeric fields, duplicate IDs and invalid imports server-side. Preserve existing local library data through schema migrations.
+- Keep one-click Copy model and separate instance editing. Show cost, remaining cap, model size, weapons and abilities.
+- Acceptance: create a roster from scratch or import an equivalent one; save, reopen and edit; load either side before deployment; two clients receive identical profiles; no automated effects are claimed for unsupported fields. Existing demo rosters and saved drafts still work.
+
+## Proposed v0.17: Advanced combat and effects
+
+Goal: support common combat choices without repetitive overrides.
+
+- Establish a small extensible effect/keyword model and an explicit manual-only fallback. Start from the sample warbands and the user's most frequent combat situations.
+- Audit and extend attack allowances, automatic weapons, off-hand attacks, charge/assault interactions, special ranged/melee effects and injury modifiers against the relevant reference.
+- Verify shared modifier breakdown, Blood/Blessing reservation and explicit roll ownership for new actions.
+- Add model-specific special actions, forced-movement workflows and optional manual effect resolution.
+- Add tests for positive/negative modifiers, no hit, critical hit, failed risky action, interrupted reaction, marker bounds, repeated action, undo and two-seat stages.
+- Acceptance: complete a representative activation using supported weapons and effects entirely through normal prompts; unsupported effects are clearly labeled with an agreed manual path.
+
+## Proposed v0.18: Match management and multiplayer foundations
+
+Goal: play a full match reliably across computers and return to it later.
+
+- Add optional initiative, ready-to-end-turn and activation sequencing support, with hotseat retained.
+- Add portable match save/restore and local persistence. Version the schema and preserve appropriate private state and history without exposing secrets in public exports.
+- Add a configurable scenario definition, objective control options, score breakdown, deed tracking and optional morale workflows.
+- Support a validated map editor and original configurable terrain pieces (open steps, sheer surfaces, walls, low cover and different footprints).
+- Before public internet deployment, implement appropriate seat/session authorization, secrets isolation, request limits and safe hosting configuration. Current role selection is not an identity system.
+- Acceptance: restore a match during a multi-step action and continue; two authenticated seats cannot act as each other or inspect unrevealed private choices; existing offline/hotseat workflow remains straightforward.
+
+## Proposed later milestones
+
+**Campaign and progression.** After reliable single-match play and persistence, add user-managed warband progression, experience, injuries, promotions, currencies and match history. Use structured editable records and import/export. Confirm the user's desired campaign workflow before committing to a large system.
+
+**Visual and terrain improvements.** Maintain the compact interface and top-down measurement accuracy. Improve original miniature visuals and 2.5D terrain readability where helpful, make path/LOS diagnostics easier to inspect, and add accessible mouse/keyboard control. Do not depend on protected assets.
+
+**Potential future features.** More configurable scenario templates, spectator/read-only role, lobby, additional players, reusable maps and optional advanced geometry. Assess demand and complexity when each is proposed.
+
+## Working backlog
+
+| Priority | Issue or limitation | Next verification/change |
+| --- | --- | --- |
+| High | Latest default map has only simulated interface tests | Real-browser view at Fit, screenshots, and a complete hotseat match |
+| High | Movement routing uses local detours and simplified shapes | Reproduce tight allied formations, corner turns, landing footprints and elevation transitions |
+| High | LOS and cover are approximations | Compare selected edge cases with tabletop measurements; add geometry regressions and inspectable ray diagnostics |
+| High | Current scenario control is one interpretation of the reference | Confirm on/near counts, height precedence, Down treatment and tie cases with playtest feedback |
+| High | No secure identities or durable matches | Keep current testing with trusted players; address before internet hosting |
+| Medium | Advanced weapon/ability effects incomplete | Prioritize by sample games, user requests and effect reuse; keep manual resolution |
+| Medium | Browser-local warband editor has limited weapon slots and no general robust import/export | Extend and migrate in v0.16 |
+| Medium | Deed visits track completed placements; fall and morale outcomes are manual | Review scoring in real matches; add explicit events only where useful |
+| Medium | Many UI and library concerns share one large HTML file | Extract modules incrementally when changing relevant code; avoid wholesale rewrite without a concrete benefit |
+
+## Release and maintenance
+
+For each implementation, follow [AGENTS.md](AGENTS.md), work in small verifiable changes, run the full test suite, record coverage limitations and update the relevant documentation. Keep the user informed about decisions that affect play. Update the roadmap when priorities change; version labels describe planned scope and are not promises.

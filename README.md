@@ -4,6 +4,13 @@ An attempt to play online Trench Crusade with friends.
 ## Trench Tabletop v0.15 · The High Ground
 Unofficial tabletop helper. No official art or rulebook is included.
 
+## Project and development documents
+
+- [PROJECT.md](PROJECT.md) — project scope, setup and code map.
+- [RULES.md](RULES.md) — current implemented behavior, house rules and manual exceptions.
+- [ROADMAP.md](ROADMAP.md) — playtest backlog and proposed development milestones.
+- [AGENTS.md](AGENTS.md) — instructions for Codex and other coding sessions.
+
 ### Playing v0.15
 
 After updating, restart the Node server and hard-refresh any older tabs once. Check for **Live · v0.15** and **48″ × 48″** during deployment. On later server restarts the app reloads a reconnected tab with the same room link. Rooms are held in memory and restart empty.
@@ -67,7 +74,7 @@ Requires Node.js 18+ and no npm dependencies. Clone the repository once, open a 
 npm start
 ```
 
-Open http://localhost:3000/?room=demo . Two tabs at that address share state. Use New room to create a separate room. On a trusted LAN, friends can use the host computer's LAN address rather than localhost if a firewall permits TCP port 3000. Internet hosting is not configured. For updates, stop the server, use `git pull`, and start again. Run `npm test` to execute the engine and HTTP/SSE tests.
+Open http://localhost:3000/?room=demo . Two tabs at that address share state. Use New room to create a separate room. On a trusted LAN, friends can use the host computer's LAN address rather than localhost if a firewall permits TCP port 3000. Internet hosting is not configured. For updates, stop the server, use `git pull`, and start again. Run `npm test` to execute the full automated test suite.
 
 ## Activation and dice
 Choose Warband A or Warband B in the header. The separate Shared / hotseat option can act for either side so one person can test the workflow. Roles are a coordination convenience, not authenticated identities; opponents must agree on them. In particular each player can still switch roles and adjust manual game state. Alternate activations by agreement.
@@ -83,7 +90,7 @@ Choose Warband A or Warband B in the header. The separate Shared / hotseat optio
 - Wall: opaque, blocks movement. Low cover: short traversable obstacle; blocks low sight rays. Difficult ground: movement across it costs twice the horizontal distance. Platform: raised level; nested platforms make stepped elevations/contour bands. Add rectangles in Battlefield editor.
 - Every model has an editable base radius, body height, base elevation, movement, ranged dice, max weapon reach, and armour. Manual place sets elevation to the terrain surface at the clicked point; Edit profile can set an explicit elevation for special situations.
 - The LOS engine samples height-aware rays (39 sample points) from a simplified eye position to the target's approximate body. It checks terrain prisms. Partial blockage by eligible terrain near the target suggests Cover. It is not an exact physical-model silhouette or official cover adjudication. Models are not LOS blockers, and window/door/overhang geometry is not supported.
-- Shooting suggests long range, cover and elevated modifiers; the editable prompt is the final authority. Target list includes visible and blocked/out-of-range enemies; override by agreement. Shooting into melee and other exceptions require manual adjudication before override. A normal Move/Dash stops near enemy engagement boundaries. Charge, free strikes and retreat are manual.
+- Shooting suggests long range, cover and elevated modifiers; the editable prompt is the final authority. Target list includes visible and blocked/out-of-range enemies; override by agreement. Shooting into melee and other exceptions require manual adjudication before override. A normal Move/Dash stops near enemy engagement boundaries. Charge, free strikes and retreat have supported automatic workflows; complex routes and exceptional rules remain manual.
 - Choose Move or a successful Dash, then click a destination and confirm. Route move/dash allows intermediate waypoints, with reachable endpoint preview. Movement cost stops at the limit and detectable obstacles. See Five Heights above for ledge movement.
 - Use the roster for blood/blessing, status and editable stats. Use the battle log for manual rulings, and Next turn to reset activations. Initiative, compulsory actions, morale, wounds from ledges, repeat/action exceptions, terrain danger, and faction rules are not automatically enforced.
 
@@ -93,13 +100,12 @@ Choose Warband A or Warband B in the header. The separate Shared / hotseat optio
 - `room.cjs`: grouped action checkpoints and agreed takebacks.
 - `server.cjs`: synchronized rooms via JSON commands and server-sent events; revision checks prevent duplicate stale actions.
 - `public/index.html`: browser interface.
-- `engine.test.cjs` and `integration.test.cjs`: test suite.
+- `ridge.cjs` and `high-ground.cjs`: map, deployment and scenario scoring.
+- `engine.test.cjs`, `integration.test.cjs`, `preview.test.cjs` and `high-ground.test.cjs`: test suite.
 
 ## Tested and limitations
-Run the included engine and HTTP/SSE tests; they exercise movement, dice, marker decisions, automatic injury, grouped undo and shared synchronization. The graphic interface still needs a real-browser playtest. This is an original tabletop aid informed by the user-supplied version 1.1 rules; the rulebook itself is not distributed here. The model and weapon editor only supports a narrow subset of effects. No authentication, saved games or comprehensive rules enforcement yet.
+Run the included engine, HTTP/SSE, simulated interface and scenario tests; they exercise movement, dice, marker decisions, automatic injury, grouped undo and shared synchronization. The graphic interface still needs a real-browser playtest. This is an original tabletop aid informed by the user-supplied version 1.1 rules; the rulebook itself is not distributed here. The model and weapon editor only supports a narrow subset of effects. No authentication, saved games or comprehensive rules enforcement yet.
 
 ## Recommended next milestones
-1. Combat basics: configurable weapon list, retreats and free strikes, initiative and alternating activation, tracked action limitations, single/multiple attacks and common weapon tags.
-2. User-provided warband JSON import, model abilities visible in a reference panel, named weapon profiles; keep unsupported rule effects manual.
-3. Gameplay improvements: role/turn ownership, undo by agreement, save/load/export, map builder with ramps/trenches, automatic routing and stronger LOS test cases.
-4. Scenario scoring and private internet hosting, then campaign management after a complete 700D battle is playable.
+
+See [ROADMAP.md](ROADMAP.md) for the current playtest checklist, proposed warband library and combat improvements, multiplayer/persistence, and later campaign plans.

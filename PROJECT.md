@@ -1,0 +1,85 @@
+# Project overview
+
+## Purpose
+
+An independent, unofficial virtual tabletop for playing miniature wargames with friends. The project grew out of a Trench Crusade playtesting workflow. It provides a shared battlefield, measurable movement, line of sight (LOS), player-controlled dice, editable unit profiles and scenario scoring. Keep the presentation original and the rules assistance configurable.
+
+The player should be able to complete the ordinary sequence of an activation without doing arithmetic or repeatedly opening the rulebook. Where a special rule or unusual terrain arrangement is difficult to automate, give players a clear way to adjudicate it together, record the outcome and undo mistakes.
+
+## Current baseline
+
+- Release: v0.15.0, December 28, 2026.
+- Default: a 48-inch square board with five raised objectives, two sample warbands (Tanz and Say It With Me) and a 1,000-ducat cap. Players can switch to the original Five Heights test map or choose the 700-ducat cap before deployment.
+- Two seats (A and B) and Shared / hotseat. Hotseat is the main manual testing workflow.
+- Top-down and 2.5D board views, alternating deployment, drag previews, LOS, staged dice, basic combat, undo, editable warbands and automatic scoring for the default scenario.
+- 100 automated tests passed at the release baseline. The latest layout still needs a visual browser playtest.
+- Live rooms currently reside in the server's memory. Local warband and weapon drafts reside in browser local storage. There is no authenticated multiplayer identity, durable match storage or public hosting.
+
+## Run and update
+
+Requires Node.js 18 or later and Git. From the repository folder in Git Bash:
+
+```sh
+npm start
+```
+
+Open http://localhost:3000/?room=demo . Two tabs with the same room ID share the battle. Select Shared / hotseat for solo testing, or A and B on separate tabs for a two-seat test.
+
+To fetch a new release, stop the existing server with Ctrl+C, then run:
+
+```sh
+git pull
+npm start
+```
+
+Use Ctrl+Shift+R once in the browser if a stale page persists. Confirm the Live version badge. Restarting clears live matches, so update between games. If port 3000 is already occupied, shut down the specific old server or start on another port (for example, `PORT=3001 npm start` in Git Bash).
+
+For development:
+
+```sh
+npm test
+```
+
+There are no runtime npm dependencies.
+
+## Code map
+
+| File | Responsibility |
+| --- | --- |
+| `server.cjs` | Node HTTP server, room identifiers, revision checks, JSON commands, server-sent events (SSE). Serves a matched page and geometry script for each run. |
+| `room.cjs` | Room creation, atomic command application, private scenario selections, grouped action history and agreed undo. |
+| `engine.cjs` | Authoritative model/action state, stage validation, dice generation, marker spending, movement and combat resolution. Supports injected random number generation for tests. |
+| `ridge.cjs` | Five Heights terrain, deployment, roster loading and validation, recruitment cap. |
+| `high-ground.cjs` | Default objective scenario, secret priorities, round scoring, deed events and victory determination. |
+| `public/geometry.js` | Shared inch-based geometry for client previews and engine decisions. Also holds several rules-assistance helpers. |
+| `public/index.html` | Current browser interface, SVG board, pointer and keyboard handling, role-specific prompts, dice animation, roster and local library editor. |
+| `bands.json` | Sample roster instances and their individual kit. |
+| `engine.test.cjs` | Deterministic rules, geometry and undo regressions. |
+| `integration.test.cjs` | Real HTTP/SSE room isolation, stale requests and two-seat synchronization. |
+| `preview.test.cjs` | Page-script and pointer workflow tests using a simulated DOM and room transport. |
+| `high-ground.test.cjs` | Default scenario geometry, priority privacy, scoring, victory and undo. |
+
+## State and command flow
+
+The client renders a public room state and proposes actions. The server validates each command against its revision and pending decision. A successful command replaces the committed state and broadcasts it. A stale command is rejected with the current state. Previewing or dragging does not itself move a model.
+
+Actions with several steps share an undo checkpoint. Keep private priority choices outside the public state until the appropriate reveal. Side selection provides coordination between friends; clients can switch sides, so it must never be treated as authentication.
+
+The board stores real horizontal coordinates and elevation. Camera projection is a visual transform only. The client and engine use the same geometry functions. When changing board dimensions, check deployment, terrain, boundary enforcement, SVG viewBox, zoom, projected coordinates, pointers and both views.
+
+## Design decisions to preserve
+
+- Map size and units matter. The grid is a reference, while movement and range use continuous inches and measured bases.
+- Use true base size and an approximate physical body height. Keep labels compact and reveal full kit on selection. The visible marker may be smaller than its measured base.
+- Maintain live LOS during movement previews, a cancel/retry path, and confirmation before committing placement.
+- Keep the entire board visible at Fit without scrolling. Keep the side panel and action controls compact; support hiding the roster.
+- Move and successful Dash share planning logic. Charge and Disengage spend the Move allowance. Retain staged decisions when movement crosses terrain.
+- Players explicitly click to roll dice. Use opponent and owner prompts in the correct order. Keep the roll and outcome visible briefly, then proceed automatically when there is no further decision.
+- Provide manual corrections and agreed takebacks. Never require an override for a supported ordinary action.
+- Validate rules against a supplied reference when exact fidelity matters. Existing code behavior, house rules and approximations are documented in [RULES.md](RULES.md).
+
+## Project handoff
+
+Read [AGENTS.md](AGENTS.md), this overview, [RULES.md](RULES.md) and [ROADMAP.md](ROADMAP.md) when starting a new implementation session. The current branch and tests are the source of truth for what the application does. [README.md](README.md) is the player-facing usage guide.
+
+Treat later user playtest feedback as a new requirement. Keep the status documents in sync when a feature changes. Do not publish uploaded reference books, copied artwork, credentials or other private materials with the repository.
