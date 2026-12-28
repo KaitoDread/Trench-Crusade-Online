@@ -1,0 +1,35 @@
+const E=require('./engine.cjs');
+const opposite=s=>s==='A'?'B':'A';
+const LABEL={activate:'Activate model',end:'End activation',turn:'Next turn',dash:'Dash',move:'Move',shoot:'Shoot',manualCheck:'Success action',manualRisky:'Risky action',roll:'Dice roll',place:'Manual placement',status:'Change status',blood:'Adjust blood',blessing:'Adjust blessing',edit:'Edit model',add:'Deploy model',remove:'Remove model',terrain:'Add terrain',removeTerrain:'Remove terrain',note:'Battle note'};
+const newRoom=()=>({state:E.initial(),clients:new Set(),history:[]});
+function meta(r,s){s.undoDepth=r.history.length;s.undoLabel=r.history.at(-1)?.label??null;}
+function applyCommand(r,c,rng){
+ let s=r.state,actor=c.actor??'shared';
+ if(!['A','B','shared'].includes(actor))throw Error('Choose a player side.');
+ const next=structuredClone(s);
+ if(c.type==='requestUndo'){
+   if(!r.history.length)throw Error('Nothing to undo.');
+   if(s.undoRequest)throw Error('Undo already requested.');
+   if(actor==='shared'&&c.confirm===true)return restore(r);
+   next.undoRequest={by:actor,label:r.history.at(-1).label};next.rev++;
+ }else if(c.type==='confirmUndo'||c.type==='declineUndo'){
+   if(!s.undoRequest)throw Error('No undo request.');
+   if(actor!=='shared'&&actor!==opposite(s.undoRequest.by))throw Error('Waiting for the other player.');
+   if(c.type==='confirmUndo')return restore(r);
+   next.undoRequest=null;next.rev++;
+ }else if(c.type==='cancelUndo'){
+   if(!s.undoRequest)throw Error('No undo request.');
+   if(actor!=='shared'&&actor!==s.undoRequest.by)throw Error('Only requester can cancel.');
+   next.undoRequest=null;next.rev++;
+ }else{
+   if(s.undoRequest)throw Error('Resolve the undo request first.');
+   const inAction=!!s.pending||s.models.some(m=>m.id===s.active&&m.dashReady);
+   if(inAction&&!s.pending&&!(c.type==='move'&&c.action==='Dash')&&!['skipDash','end','status'].includes(c.type))throw Error('Finish or skip Dash movement first.');
+   E.apply(next,c,rng);
+   if(!inAction){r.history.push({label:LABEL[c.type]||c.type,state:structuredClone(s)});if(r.history.length>100)r.history.shift();}
+   if(c.type==='cancelRoll'&&inAction)r.history.pop(); // no roll occurred, reserved markers refunded
+ }
+ meta(r,next);r.state=next;return next;
+}
+function restore(r){const last=r.history.pop(),before=r.state,next=structuredClone(last.state);next.rev=before.rev+1;next.undoSerial=(before.undoSerial||0)+1;next.undoRequest=null;next.log.unshift('UNDO: '+last.label+' — agreed takeback');next.log=next.log.slice(0,100);meta(r,next);r.state=next;return next;}
+module.exports={newRoom,applyCommand};
