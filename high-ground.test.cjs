@@ -205,3 +205,22 @@ test('Vanga skirts the terrace corner when charging Doom without paying for a cl
  assert.equal(end.z,0);assert.equal(G.combat(end,b,r.state).fight,'');
  send(undo);assert.equal(r.state.models.find(m=>m.id===a.id).x,a.x);
 });
+
+test('High Ground sandbags leave broad, unambiguous routes around raised terrain',()=>{
+ const s=R.newRoom('high').state;
+ const platforms=s.terrain.filter(t=>t.kind==='platform');
+ const bags=s.terrain.filter(t=>t.kind==='cover');
+ const gap=(a,b)=>Math.hypot(
+   Math.max(0,a.x-(b.x+b.w),b.x-(a.x+a.w)),
+   Math.max(0,a.y-(b.y+b.h),b.y-(a.y+a.h)));
+ assert.equal(bags.length,6);
+ assert.deepEqual(platforms.filter(t=>t.objective).map(t=>[t.x+t.w/2,t.y+t.h/2,t.z]),
+   [[16,10,6],[32,10,6],[24,18,6],[16,26,6],[32,26,6]]);
+ for(const bag of bags){
+   assert.ok(bag.x>=10&&bag.x+bag.w<=38,'sandbag stays outside deployment strips');
+   assert.ok(platforms.every(t=>gap(bag,t)>=3),'sandbag leaves 3-inch platform clearance');
+ }
+ for(let i=0;i<bags.length;i++)
+   for(let j=i+1;j<bags.length;j++)
+     assert.ok(gap(bags[i],bags[j])>=3,'separate barricades leave wide lanes');
+});
