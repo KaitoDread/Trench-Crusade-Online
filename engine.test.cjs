@@ -62,7 +62,8 @@ function ledge(x,z){
  return c=>ridgeRoom.applyCommand(r,{actor:'B',id:m.id,...c},()=>c.face||4);
 }
 test('safe ascent from lip, movement through sandbags',()=>{
- const s=ledge(6.99,0)({type:'move',action:'Move',points:[{x:10,y:10}]});
+ const send=ledge(6.99,0),offer=send({type:'move',action:'Move',points:[{x:10,y:10}]}).pending;
+ const s=send({type:'chooseClimb',key:offer.key,choice:'safe'});
  assert.equal(s.models[0].z,3);assert.ok(s.models[0].x<7.05);
  const t=ledge(6,0)({type:'move',action:'Move',points:[{x:6,y:4}]});
  assert.equal(t.models[0].y,4);
@@ -70,7 +71,8 @@ test('safe ascent from lip, movement through sandbags',()=>{
 test('climb and jump outcomes, including failure landing',()=>{
  for(const up of [true,false])for(const face of [1,5]){
   const send=ledge(up?6:8,up?0:3);
-  const p=send({type:'move',method:'risk',action:'Move',points:[{x:up?11:3,y:10}]}).pending;
+  let p=send({type:'move',method:'risk',action:'Move',points:[{x:up?11:3,y:10}]}).pending;
+  if(up)p=send({type:'chooseClimb',key:p.key,choice:'risk'}).pending;
   assert.equal(p.kind,up?'climb':'jump');
   const s=send({type:'resolveRoll',key:p.key,face}),m=s.models[0];
   assert.equal(m.z,up&&face===5?3:0);assert.equal(m.status,!up&&face===1?'Down':'Ready');
@@ -84,8 +86,10 @@ test('Dash bonus, opposing blood, nested climb and grouped undo',()=>{
  send({type:'chooseBlood',actor:'A',key:d.key,blood:0});
  send({type:'resolveRoll',key:d.key});
  const move={type:'move',action:'Dash',points:[{x:10,y:10}],method:'risk'};
- const first=send(move).pending;send({type:'cancelRoll',key:first.key});
- const p=send(move).pending;assert.equal(p.stage,'opponentBlood');
+ const choice=send(move).pending;
+ const first=send({type:'chooseClimb',key:choice.key,choice:'risk'}).pending;
+ const again=send({type:'cancelRoll',key:first.key}).pending;
+ const p=send({type:'chooseClimb',key:again.key,choice:'risk'}).pending;assert.equal(p.stage,'opponentBlood');
  send({type:'chooseBlood',actor:'A',key:p.key,blood:1});
  const s=send({type:'resolveRoll',key:p.key});assert.equal(s.models[0].z,3);
  send({type:'requestUndo'});const t=send({type:'confirmUndo',actor:'A'});
@@ -151,4 +155,35 @@ test('Charge across a ledge: roll distance before climb, no free reroll',()=>{
  dispatch(s,{...charge,method:'risk'});resolve(s,6);
  assert.equal(s.pending.kind,'climb');assert.throws(()=>dispatch(s,{type:'cancelRoll',key:s.pending.key}));
  resolve(s,4);assert.equal(s.models[0].z,3);dispatch(s,fight);
+});
+test('Move pauses at ledge, checks actor and remaining allowance, then resumes route',()=>{
+ const send=ledge(6,0);
+ const s=send({type:'move',action:'Move',points:[{x:8,y:10},{x:8,y:12}]});
+ const p=s.pending,choice={type:'chooseClimb',key:p.key,choice:'risk'};
+ assert.equal(p.stage,'ledge');assert.equal(s.lastRoll,null);
+ assert.ok(s.models[0].x<7&&s.models[0].x>=6.95);
+ assert.throws(()=>send({...choice,actor:'A'}));assert.throws(()=>send({...choice,choice:'safe'}));
+ assert.throws(()=>send({type:'resolveRoll',key:p.key}));
+ const roll=send(choice).pending;assert.throws(()=>send(choice));
+ const t=send({type:'resolveRoll',key:roll.key});
+ approx(t.models[0].x,8);assert.ok(Math.abs(t.models[0].y-11)<.05);
+ assert.deepEqual(t.models[0].spent,['Move']);
+});
+test('Insufficient climb allowance leaves only Stop and Undo',()=>{
+ const send=ledge(2,0),s=send({type:'move',action:'Move',points:[{x:10,y:10}]});
+ const key=s.pending.key;assert.equal(s.pending.riskyEnd,null);
+ assert.throws(()=>send({type:'chooseClimb',key,choice:'risk'}));
+ const t=send({type:'chooseClimb',key,choice:'stop'});
+ assert.equal(t.active,'b1');assert.equal(t.pending,null);assert.deepEqual(t.models[0].spent,['Move']);
+ approx(t.models[0].x,s.models[0].x);
+});
+test('Failed Dash climb stays at approach point, grouped undo restores original position',()=>{
+ const send=ledge(6,0),d=send({type:'dash'}).pending;
+ send({type:'resolveRoll',key:d.key});
+ const s=send({type:'move',action:'Dash',points:[{x:10,y:10}]});
+ const p=send({type:'chooseClimb',key:s.pending.key,choice:'risk'}).pending;
+ const t=send({type:'resolveRoll',key:p.key,face:1});
+ approx(t.models[0].x,s.models[0].x);assert.equal(t.models[0].z,0);assert.equal(t.active,null);
+ send({type:'requestUndo'});const original=send({type:'confirmUndo',actor:'A'});
+ approx(original.models[0].x,6);assert.equal(original.active,'b1');assert.equal(original.undoDepth,0);
 });

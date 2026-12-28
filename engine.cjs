@@ -45,7 +45,7 @@ function apply(s,c,rng=randomInt){
    return applied+detail;
  };
  if(s.deploy){require('./ridge.cjs').deploy(s,c,requireSide,log);s.rev++;return s;}
- if(s.pending&&!['resolveRoll','cancelRoll','manualInjury','chooseBlood','chooseInjurySpend','chooseInjuryBlessing'].includes(c.type))fail('Resolve the pending dice prompt first.');
+ if(s.pending&&!['chooseClimb','resolveRoll','cancelRoll','manualInjury','chooseBlood','chooseInjurySpend','chooseInjuryBlessing'].includes(c.type))fail('Resolve the pending dice prompt first.');
  const rolling=()=>{if(!s.pending||s.pending.key!==c.key)fail('No matching pending roll');return s.pending;};
  if(!s.pending&&u?.dashReady&&s.active===u.id&&!['move','end','skipDash','status'].includes(c.type))fail('Finish or skip the successful Dash first.');
 
@@ -75,7 +75,36 @@ function apply(s,c,rng=randomInt){
  case 'dash':active();if(u.spent.includes('Dash'))fail('Dash already attempted');if(u.status==='Down')fail('Resolve standing up manually first');pending({kind:'dash',id:u.id,title:u.name+' · Dash',mode:'success',risky:true,mod:int(c.mod??0,-12,12)+(u.dashBonus||0),details:[...(u.dashBonus?['Say It With Me · +1 Dash die']:[]),'Risky roll: failure ends activation.']});break;
  case 'manualCheck':case 'manualRisky':active();{const risky=c.type==='manualRisky';pending({kind:c.type,id:u.id,title:u.name+' · '+string(c.label||(risky?'Risky action':'Success action')),mode:'success',risky,mod:int(c.mod??0,-12,12),details:[risky?'Resolve special effects by agreement. Failure ends activation.':'Resolve special effects by agreement.']});}break;
  case 'skipDash':active();if(!u.dashReady)fail('No pending Dash');u.dashReady=false;log(u.name+' skips Dash movement');break;
- case 'move':active();if(u.status==='Down')fail('Resolve standing up manually first');if(!['Move','Dash'].includes(c.action))fail('Invalid action');if(u.dashReady&&c.action!=='Dash')fail('Finish Dash first');if(c.action==='Move'&&(u.spent.includes('Move')||u.spent.includes('Charge')))fail('Move already used');if(c.action==='Dash'&&!u.dashReady)fail('Pass Dash roll first');if(!Array.isArray(c.points)||!c.points.length||c.points.length>20)fail('Invalid route');{let r=planMove(u,c.points.map(pos),u.halfMove?u.m/2:u.m,s,c.method);
+ case 'chooseClimb':{
+   const p=rolling();requireStage(p,'ledge');requireSide(p.rollerSide);
+   const m=find(p.id);
+   if(c.choice==='risk'&&p.riskyEnd){
+     pending({kind:'climb',mode:'success',risky:true,mod:0,id:m.id,action:p.action,
+       title:m.name+' · Climb',destination:p.riskyEnd,failure:{x:m.x,y:m.y,z:m.z},
+       offer:p,details:['Pass: climb for 3″ and continue. Fail: remain here and end activation.']});
+     break;
+   }
+   if(c.choice==='safe'&&p.safeEnd)Object.assign(m,p.safeEnd);
+   else if(c.choice!=='stop')fail('Choose an affordable climb or stop here.');
+   if(p.action==='Move')m.spent.push('Move');else m.dashReady=false;
+   s.pending=null;
+   log(m.name+(c.choice==='stop'?' stops below the ledge.':' climbs for 6″ without rolling.'));
+ }break;
+ case 'move':active();if(u.status==='Down')fail('Resolve standing up manually first');if(!['Move','Dash'].includes(c.action))fail('Invalid action');if(u.dashReady&&c.action!=='Dash')fail('Finish Dash first');if(c.action==='Move'&&(u.spent.includes('Move')||u.spent.includes('Charge')))fail('Move already used');if(c.action==='Dash'&&!u.dashReady)fail('Pass Dash roll first');if(!Array.isArray(c.points)||!c.points.length||c.points.length>20)fail('Invalid route');{const points=c.points.map(pos),budget=G.reach(u);
+ const r=planMove(u,points,budget,s,c.method,true);
+ if(r.ledge){
+   const endpoint=method=>{
+     const plan=planMove(u,points,budget,s,method);
+     return plan.crossing?{x:plan.x,y:plan.y,z:plan.z}:null;
+   };
+   const riskyEnd=endpoint('risk'),safeEnd=endpoint('safe');
+   delete u.offhand;
+   Object.assign(u,{x:r.x,y:r.y,z:r.z});
+   s.pending={kind:'ledge',stage:'ledge',key:'ledge-'+(s.rev+1),id:u.id,rollerSide:u.side,
+     action:c.action,title:u.name+' · '+c.action,remaining:r.ledge.remaining,riskyEnd,safeEnd};
+   log(u.name+' reaches the ledge · '+r.ledge.remaining.toFixed(2)+'″ remaining.');
+   break;
+ }
  if(r.used<.001&&!r.crossing)fail(r.reason);
  const destination={x:r.x,y:r.y,z:r.z};
  if(r.crossing?.risky){
@@ -96,7 +125,7 @@ function apply(s,c,rng=randomInt){
  v.blood-=bathCost+blood;Object.assign(p,{bloodbath:bath,bathCost,blood,deadly,mod,adjust,stage:v.blessing>0?'injuryBlessing':'roll'});
  log(p.title+' — '+(bath?'Bloodbath ('+bathCost+' blood)':'Normal injury')+(blood?' + '+blood+' extra blood':'')+(deadly?' · Deadly':''));}break;
  case 'chooseInjuryBlessing':{let p=rolling();requireStage(p,'injuryBlessing');let v=find(p.target);requireSide(v.side);let blessing=int(c.blessing??0,0,v.blessing);if(Math.abs(p.mod+p.blood-blessing)>12)fail('Final injury modifier exceeds prototype limit.');v.blessing-=blessing;p.blessing=blessing;p.stage='roll';log('Warband '+v.side+' '+(blessing?'spends '+blessing+' blessing on '+v.name:'declines injury blessing for '+v.name));}break;
- case 'cancelRoll':{let p=rolling();if(p.action==='Charge')fail('Undo the charge instead');if(p.kind==='injury')fail('Resolve or choose manual injury');requireSide(p.rollerSide);refund(p);s.pending=null;log('Cancelled unrolled prompt: '+p.title);}break;
+ case 'cancelRoll':{let p=rolling();if(p.stage==='ledge')fail('Choose a ledge option');if(p.action==='Charge')fail('Undo the charge instead');if(p.kind==='injury')fail('Resolve or choose manual injury');requireSide(p.rollerSide);refund(p);s.pending=p.offer?{...p.offer,key:'ledge-'+(s.rev+1)}:null;log('Cancelled unrolled prompt: '+p.title);}break;
  case 'manualInjury':{let p=rolling();if(p.kind!=='injury')fail('Not an injury prompt');requireSide(p.rollerSide);refund(p);s.pending=null;log('MANUAL injury: '+p.title+' — use dice tray and adjust markers/status by agreement.');}break;
  case 'resolveRoll':{let p=rolling();requireStage(p,'roll');requireSide(p.rollerSide);let m=find(p.id),v=find(p.target);
  if(c.blood!==undefined&&c.blood!==0)fail('Blood spending must be decided in its own step.');
