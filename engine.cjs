@@ -32,7 +32,7 @@ function apply(s,c,rng=randomInt){
  if(!['A','B','shared'].includes(actor))fail('Choose Warband A, B or Shared.');
  const requireSide=side=>{if(side&&actor!=='shared'&&actor!==side)fail('Waiting for Warband '+side+'.');};
  const pending=(p)=>{const m=find(p.id),v=find(p.target);
-   const stage=p.kind==='injury'?'injurySpend':m&&m.blood>0?'opponentBlood':'roll';
+   const stage=p.kind==='injury'?'injurySpend':p.mode!=='raw'&&m&&m.blood>0?'opponentBlood':'roll';
    s.pending={...p,key:'roll-'+(s.rev+1),rollerSide:m?.side??null,stage,blood:0,blessing:0,bloodbath:false,deadly:false};
  };
  const requireStage=(p,stage)=>{if(p.stage!==stage)fail('Resolve the current '+p.stage+' step first.');};
@@ -48,14 +48,34 @@ function apply(s,c,rng=randomInt){
  if(s.pending&&!['resolveRoll','cancelRoll','manualInjury','chooseBlood','chooseInjurySpend','chooseInjuryBlessing'].includes(c.type))fail('Resolve the pending dice prompt first.');
  const rolling=()=>{if(!s.pending||s.pending.key!==c.key)fail('No matching pending roll');return s.pending;};
  if(!s.pending&&u?.dashReady&&s.active===u.id&&!['move','end','skipDash','status'].includes(c.type))fail('Finish or skip the successful Dash first.');
+
  switch(c.type){
  case 'activate': live();requireSide(u.side);if(s.active)fail('End current activation first');if(u.activated)fail('Already activated');s.active=u.id;if(u.status==='Down'){u.status='Ready';u.halfMove=true;log(u.name+' stands up — half movement this turn');}log(u.name+' activates');break;
  case 'end': active();end(u);break;
- case 'turn':if(s.active)fail('End activation first');s.turn++;for(const m of s.models){m.activated=false;m.spent=[];m.dashReady=false;m.halfMove=false;}log('Turn '+s.turn);break;
+ case 'turn':if(s.active)fail('End activation first');s.turn++;for(const m of s.models){m.activated=false;m.spent=[];delete m.offhand;m.dashReady=false;m.halfMove=false;}log('Turn '+s.turn);break;
+ case 'charge':case 'fight':{
+   active();
+   const v=find(c.target);
+   if(!v)fail('Choose an enemy');
+   const info=G.combat(u,v,s);
+   if(info[c.type])fail(info[c.type]);
+   if(c.type==='charge'){
+     pending({kind:'charge',mode:'raw',count:1,id:u.id,target:v.id,mod:0,method:c.method==='risk'?'risk':'safe',
+       title:u.name+' · Charge → '+v.name,details:['Move '+G.reach(u)+'″ + 1D6, maximum 12″.','Direct route · '+baseRange(u,v,s).toFixed(2)+'″ to contact. Fight separately within 1″.']});
+   }else{
+     const w=info.options.find(x=>x.i===(c.weapon??info.options[0].i));
+     if(!w)fail('Choose an unused melee weapon');
+     const off=u.spent.includes('Fight');
+     pending({kind:'fight',id:u.id,target:v.id,mode:'success',weapon:w.i,
+       title:u.name+' · '+w.name+' → '+v.name,
+       mod:(u.melee||0)-Number(info.cover)-Number(off)+int(c.mod??0,-6,6),
+       details:['Melee '+(u.melee||0),info.cover?'Defended obstacle −1':'',off?'Off hand −1':'','Adjust special weapon effects manually.'].filter(Boolean)});
+   }
+ }break;
  case 'dash':active();if(u.spent.includes('Dash'))fail('Dash already attempted');if(u.status==='Down')fail('Resolve standing up manually first');pending({kind:'dash',id:u.id,title:u.name+' · Dash',mode:'success',risky:true,mod:int(c.mod??0,-12,12)+(u.dashBonus||0),details:[...(u.dashBonus?['Say It With Me · +1 Dash die']:[]),'Risky roll: failure ends activation.']});break;
  case 'manualCheck':case 'manualRisky':active();{const risky=c.type==='manualRisky';pending({kind:c.type,id:u.id,title:u.name+' · '+string(c.label||(risky?'Risky action':'Success action')),mode:'success',risky,mod:int(c.mod??0,-12,12),details:[risky?'Resolve special effects by agreement. Failure ends activation.':'Resolve special effects by agreement.']});}break;
  case 'skipDash':active();if(!u.dashReady)fail('No pending Dash');u.dashReady=false;log(u.name+' skips Dash movement');break;
- case 'move':active();if(u.status==='Down')fail('Resolve standing up manually first');if(!['Move','Dash'].includes(c.action))fail('Invalid action');if(u.dashReady&&c.action!=='Dash')fail('Finish Dash first');if(c.action==='Move'&&u.spent.includes('Move'))fail('Move already used');if(c.action==='Dash'&&!u.dashReady)fail('Pass Dash roll first');if(!Array.isArray(c.points)||!c.points.length||c.points.length>20)fail('Invalid route');{let r=planMove(u,c.points.map(pos),u.halfMove?u.m/2:u.m,s,c.method);
+ case 'move':active();if(u.status==='Down')fail('Resolve standing up manually first');if(!['Move','Dash'].includes(c.action))fail('Invalid action');if(u.dashReady&&c.action!=='Dash')fail('Finish Dash first');if(c.action==='Move'&&(u.spent.includes('Move')||u.spent.includes('Charge')))fail('Move already used');if(c.action==='Dash'&&!u.dashReady)fail('Pass Dash roll first');if(!Array.isArray(c.points)||!c.points.length||c.points.length>20)fail('Invalid route');{let r=planMove(u,c.points.map(pos),u.halfMove?u.m/2:u.m,s,c.method);
  if(r.used<.001&&!r.crossing)fail(r.reason);
  const destination={x:r.x,y:r.y,z:r.z};
  if(r.crossing?.risky){
@@ -65,10 +85,10 @@ function apply(s,c,rng=randomInt){
      failure:up?before:landing,details:[up?'Pass: climb for 3″. Fail: stop below and end activation.':'Pass: descend for 0″. Fail: land Down and end activation.']});
    break;
  }
- Object.assign(u,destination);if(c.action==='Move')u.spent.push('Move');else u.dashReady=false;
+ delete u.offhand;Object.assign(u,destination);if(c.action==='Move')u.spent.push('Move');else u.dashReady=false;
  log(u.name+' '+c.action+': '+r.used.toFixed(2)+'″ allowance used — '+r.reason);}break;
  case 'place':live();{let p=pos(c);if(p.x<u.r||p.x>W-u.r||p.y<u.r||p.y>H-u.r)fail('Base must stay on board');Object.assign(u,p,{z:c.z==null?surface(p,s):num(c.z,0,24)});log('MANUAL: '+u.name+' placed at '+u.x.toFixed(1)+', '+u.y.toFixed(1)+' · elevation '+u.z+'″');}break;
- case 'shoot':active();{if(u.spent.includes('Shoot')&&!c.override)fail('Shoot already used; use override for exceptions');const v=find(c.target);if(!v||v.id===u.id||v.status==='Out'||v.side===u.side)fail('Invalid target');const info=attackInfo(u,v,s),manual=!!c.override;const engaged=s.models.some(x=>x.side!==u.side&&x.status!=='Out'&&baseRange(u,x,s)<=1);const friendly=s.models.some(x=>x.side===u.side&&x.id!==u.id&&x.status!=='Out'&&baseRange(x,v,s)<=1);if(!manual&&(!info.visible||!info.inRange||engaged||friendly))fail('Target restricted; adjudicate melee or LOS and use override if appropriate.');const details=['Ranged '+(u.ranged||0),info.long?'Long range −1':'Short range',info.high?'Elevation +1':'No elevation bonus',info.cover?'Suggested cover −1':'No suggested cover',u.status==='Down'?'Down −1':'',manual?'Manual exception — check target and modifiers':''].filter(Boolean);pending({kind:'shoot',id:u.id,target:v.id,title:u.name+' → '+v.name,mode:'success',risky:!!c.risky,mod:int(c.mod??0,-6,6)+info.mod,details,manual});}break;
+ case 'shoot':active();{if(!c.override&&!G.assault(u)&&u.spent.some(x=>['Charge','Fight'].includes(x)))fail('Requires Assault');if(u.spent.includes('Shoot')&&!c.override)fail('Shoot already used; use override for exceptions');const v=find(c.target);if(!v||v.id===u.id||v.status==='Out'||v.side===u.side)fail('Invalid target');const info=attackInfo(u,v,s),manual=!!c.override;const engaged=s.models.some(x=>x.side!==u.side&&x.status!=='Out'&&baseRange(u,x,s)<=1);const friendly=s.models.some(x=>x.side===u.side&&x.id!==u.id&&x.status!=='Out'&&baseRange(x,v,s)<=1);if(!manual&&(!info.visible||!info.inRange||engaged||friendly))fail('Target restricted; adjudicate melee or LOS and use override if appropriate.');const details=['Ranged '+(u.ranged||0),info.long?'Long range −1':'Short range',info.high?'Elevation +1':'No elevation bonus',info.cover?'Suggested cover −1':'No suggested cover',u.status==='Down'?'Down −1':'',manual?'Manual exception — check target and modifiers':''].filter(Boolean);pending({kind:'shoot',id:u.id,target:v.id,title:u.name+' → '+v.name,mode:'success',risky:!!c.risky,mod:int(c.mod??0,-6,6)+info.mod,details,manual});}break;
  case 'roll':{const mode=c.mode==='raw'?'raw':'success';pending({kind:'free',mode,title:mode==='raw'?'Raw dice':'Success check',mod:mode==='raw'?0:int(c.mod??0,-12,12),count:mode==='raw'?int(c.count,1,30):2,details:['Independent shared roll.']});}break;
  case 'chooseBlood':{let p=rolling();requireStage(p,'opponentBlood');const m=find(p.id);requireSide(opponent(m.side));const blood=int(c.blood??0,0,m.blood);m.blood-=blood;p.blood=blood;p.stage='roll';log('Warband '+opponent(m.side)+' '+(blood?'spends '+blood+' blood to penalize '+m.name:'declines to spend blood on '+m.name));}break;
  case 'chooseInjurySpend':{let p=rolling();requireStage(p,'injurySpend');requireSide(p.rollerSide);let v=find(p.target);const bath=!!c.bloodbath,deadly=!!c.deadly,bathCost=bath?(v.status==='Down'?3:6):0;int(bathCost,0,v.blood);const blood=int(c.blood??0,0,v.blood-bathCost);const mod=int(c.mod??p.mod,-12,12),adjust=int(c.adjust??p.adjust,-3,12);
@@ -76,16 +96,36 @@ function apply(s,c,rng=randomInt){
  v.blood-=bathCost+blood;Object.assign(p,{bloodbath:bath,bathCost,blood,deadly,mod,adjust,stage:v.blessing>0?'injuryBlessing':'roll'});
  log(p.title+' — '+(bath?'Bloodbath ('+bathCost+' blood)':'Normal injury')+(blood?' + '+blood+' extra blood':'')+(deadly?' · Deadly':''));}break;
  case 'chooseInjuryBlessing':{let p=rolling();requireStage(p,'injuryBlessing');let v=find(p.target);requireSide(v.side);let blessing=int(c.blessing??0,0,v.blessing);if(Math.abs(p.mod+p.blood-blessing)>12)fail('Final injury modifier exceeds prototype limit.');v.blessing-=blessing;p.blessing=blessing;p.stage='roll';log('Warband '+v.side+' '+(blessing?'spends '+blessing+' blessing on '+v.name:'declines injury blessing for '+v.name));}break;
- case 'cancelRoll':{let p=rolling();if(p.kind==='injury')fail('Resolve or choose manual injury');requireSide(p.rollerSide);refund(p);s.pending=null;log('Cancelled unrolled prompt: '+p.title);}break;
+ case 'cancelRoll':{let p=rolling();if(p.action==='Charge')fail('Undo the charge instead');if(p.kind==='injury')fail('Resolve or choose manual injury');requireSide(p.rollerSide);refund(p);s.pending=null;log('Cancelled unrolled prompt: '+p.title);}break;
  case 'manualInjury':{let p=rolling();if(p.kind!=='injury')fail('Not an injury prompt');requireSide(p.rollerSide);refund(p);s.pending=null;log('MANUAL injury: '+p.title+' — use dice tray and adjust markers/status by agreement.');}break;
  case 'resolveRoll':{let p=rolling();requireStage(p,'roll');requireSide(p.rollerSide);let m=find(p.id),v=find(p.target);
  if(c.blood!==undefined&&c.blood!==0)fail('Blood spending must be decided in its own step.');
  if(p.kind==='injury'&&(c.mod!==undefined||c.adjust!==undefined||c.blessing!==undefined&&c.blessing!==0))fail('Injury settings are locked; use the spending steps first.');
  let mod=p.mode==='raw'?0:p.kind==='injury'?p.mod+p.blood-p.blessing:int(c.mod??p.mod,-12,12)-p.blood;
  let count=p.mode==='raw'?p.count:p.kind==='injury'?(2+(p.deadly?1:0)+(p.bloodbath?1:0)):2,adjust=p.kind==='injury'?p.adjust:0;
+ if(p.kind==='charge'&&(c.mod||c.blessing))fail('Charge uses one unmodified die');
  let blessing=m&&p.kind!=='injury'?int(c.blessing??0,0,m.blessing):0;mod+=blessing;if(Math.abs(mod)>12)fail('Final modifier exceeds prototype dice limit');
  let r=roll(mod,p.mode,count,rng),total=r.total+adjust,result=p.mode==='raw'?'Total':p.kind==='injury'?injury(total):success(total);if(blessing){m.blessing-=blessing;log(m.name+' spends '+blessing+' blessing');}s.pending=null;
+ if(m&&!['fight','injury'].includes(p.kind))delete m.offhand;
  let effect='';if(p.kind==='dash'){m.spent.push('Dash');if(total>=7){m.dashReady=true;effect='Choose Dash move next.';}else{end(m,'failed risky Dash');effect='Activation ended.';}}
+ const chargeResult=(a,b)=>baseRange(a,b,s)<=1+1e-8?'Reached '+b.name+'. Choose Fight.':'Charge fell short.';
+ if(p.kind==='charge'){
+   const budget=Math.min(12,G.reach(m)+total);
+   const path=G.chargePath(m,v,s,budget,p.method);
+   const destination={x:path.x,y:path.y,z:path.z};
+   m.spent.push('Charge');
+   result=budget+'″ charge';
+   if(path.crossing?.risky){
+     const {up,before,landing}=path.crossing;
+     pending({kind:up?'climb':'jump',action:'Charge',mode:'success',risky:true,id:m.id,target:v.id,mod:0,
+       title:m.name+(up?' · Charge climb':' · Charge jump'),destination,failure:up?before:landing,
+       details:[up?'Climb for 3″ or stop below.':'Jump for 0″ or land Down.','Undo to take back the entire charge.']});
+     effect='Resolve the ledge roll.';
+   }else{
+     Object.assign(m,destination);
+     effect=chargeResult(m,v);
+   }
+ }
  if(['climb','jump'].includes(p.kind)){
    Object.assign(m,total>=7?p.destination:p.failure);
    if(p.action==='Move')m.spent.push('Move');else m.dashReady=false;
@@ -93,10 +133,16 @@ function apply(s,c,rng=randomInt){
      if(p.kind==='jump')m.status='Down';
      end(m,'failed '+p.kind);
      effect=p.kind==='jump'?'Landed Down. Activation ended.':'Stopped below. Activation ended.';
-   }else effect='Movement completed at '+m.z+'″ elevation.';
+   }else if(p.action==='Charge')effect=chargeResult(m,v);else effect='Movement completed at '+m.z+'″ elevation.';
  }
  if(p.kind==='manualRisky'&&total<7){end(m,'failed risky action');effect='Activation ended.';}
- if(p.kind==='shoot'){if(!m.spent.includes('Shoot'))m.spent.push('Shoot');if(total<7){effect='Miss.';if(p.risky){end(m,'failed risky attack');effect='Miss; activation ended.';}}else{effect='Hit. Choose injury spending next.';pending({kind:'injury',id:m.id,target:v.id,title:'Injury · '+v.name,mode:'success',mod:total===12?1:0,adjust:-(v.armour||0),details:[total===12?'Critical hit +1 injury die':'Normal hit','Armour '+(-(v.armour||0)),'Review weapon effects before committing injury spending.']});}}
+ if(p.kind==='shoot'||p.kind==='fight'){
+   const melee=p.kind==='fight',down=melee&&v.status==='Down';
+   if(melee){
+     m.offhand=!m.spent.includes('Fight')&&G.weapons(m).length===2?1-p.weapon:null;
+     if(!m.spent.includes('Fight'))m.spent.push('Fight');
+   }else if(!m.spent.includes('Shoot'))m.spent.push('Shoot');
+   if(total<7){effect='Miss.';if(p.risky){end(m,'failed risky attack');effect='Miss; activation ended.';}}else{effect='Hit. Choose injury spending next.';pending({kind:'injury',id:m.id,target:v.id,title:'Injury · '+v.name,mode:'success',mod:Number(total===12)+Number(down),adjust:-(v.armour||0),details:[...(down?['Down in melee +1 injury die']:[]),total===12?'Critical hit +1 injury die':'Normal hit','Armour '+(-(v.armour||0)),'Review weapon effects before committing injury spending.']});}}
  if(p.kind==='injury'){const applied=ordinaryInjury(v,result);effect=v.name+': '+applied+' · '+v.blood+' blood remaining';}
  s.lastRoll={...r,key:p.key,title:p.title,kind:p.kind,mod,adjust,modifiedTotal:total,result,effect,target:p.target,blood:p.blood,bloodbath:p.bloodbath,deadly:p.deadly,keptCount:count};log(p.title+': ['+r.dice.join(', ')+'] → '+total+' · '+result+(effect?' — '+effect:''));}break;
  case 'status':need();if(!['Ready','Down','Out'].includes(c.status))fail('Invalid status');u.status=c.status;if(['Out','Down'].includes(u.status)&&s.active===u.id)end(u,'model '+u.status.toLowerCase());log(u.name+': '+u.status);break;

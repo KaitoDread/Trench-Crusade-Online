@@ -21,7 +21,7 @@
  outer:for(const target of points){const d=dist(p,target);if(d<EPS)continue;const origin=p,n=Math.max(1,Math.ceil(d/.04));for(let i=1;i<=n;i++){let f=i/n,next={x:origin.x+(target.x-origin.x)*f,y:origin.y+(target.y-origin.y)*f};next.z=surface(next,s);
  const edge=Math.abs(next.z-p.z)>1+EPS;
  if(!valid(next,u,s)){reason='Blocked by terrain, model or board edge';path.push(p);break outer;}
- const probe={...u,...next};if(other.some(v=>baseRange(probe,v,s)<=1+EPS)||engaged.some(v=>baseRange(probe,v,s)>1+EPS)){reason='Enemy engagement boundary; use manual charge or retreat';path.push(p);break outer;}
+ const probe={...u,...next};if(other.some(v=>baseRange(probe,v,s)<=1+EPS)||engaged.some(v=>baseRange(probe,v,s)>1+EPS)){reason='Enemy engagement boundary; use Charge or manual retreat';path.push(p);break outer;}
  if(edge){
    const up=next.z>p.z, risky=method==='risk', price=risky?(up?3:0):6;
    if(!s.cap||crossing||Math.abs(next.z-p.z)!==3){reason='Elevation boundary';path.push(p);break outer;}
@@ -36,5 +36,32 @@
  }path.push(p);}
  return {x:p.x,y:p.y,z:p.z,used,path,reason,crossing};}
  function attackInfo(a,b,s){const los=visibility(a,b,s),d=baseRange(a,b,s),long=d>a.range/2,high=level(a,s)-level(b,s)>=3-EPS;return {...los,d,long,high,inRange:d<=a.range+EPS,mod:(a.ranged||0)+(high?1:0)-(long?1:0)-(los.cover?1:0)-(a.status==='Down'?1:0)};}
- return {W,H,dist,inside,rectDist,surface,level,height,baseRange,hitsRect,rayBlocked,visibility,valid,planMove,attackInfo};
+ const assault=u=>u.kit?.some(k=>['Submachine Gun','Automatic Pistol','War-Cross'].includes(k));
+ const weapons=u=>u.kit?u.kit.filter(k=>['Polearm','Bonebreaker Mace','Catherine Wheel','Flail / Scourge','Trench Club','Sacrificial Blade','Bayonet','Boarding Axe'].includes(k)):['Melee weapon'];
+ const reach=u=>u.halfMove?u.m/2:u.m;
+ function chargePath(a,b,s,budget,method){
+   const d=dist(a,b),f=d?Math.max(0,1-(a.r+b.r)/d):0;
+   const point={x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f};
+   const route={...s,models:s.models.filter(m=>m.side!==a.side&&m.id!==b.id)};
+   let plan=planMove(a,[point],budget,route,method);
+   // Cross friendly bases only when the whole base can clear them.
+   if(!valid(plan,a,s)||plan.crossing&&(!valid(plan.crossing.before,a,s)||!valid(plan.crossing.landing,a,s)))
+     plan=planMove(a,[point],budget,{...s,models:s.models.filter(m=>m.id!==b.id)},method);
+   return plan;
+ }
+ function combat(a,b,s){
+   const d=baseRange(a,b,s),los=visibility(a,b,s),close=d<=1+EPS;
+   const common=a.status!=='Ready'||b.status==='Out'||a.side===b.side?'Invalid combatant':
+     a.spent.includes('Shoot')&&!assault(a)?'Shot without Assault':!los.visible?'No LOS':'';
+   let charge=common||(['Move','Charge','Retreat'].some(x=>a.spent.includes(x))?'Movement used':
+      d>12+EPS?'Beyond 12″':s.models.some(v=>v.status!=='Out'&&v.side!==a.side&&baseRange(a,v,s)<=1+EPS)?'Already engaged':'');
+   if(!charge){
+     const plan=chargePath(a,b,s,100,'safe');
+     if(plan.reason.startsWith('Enemy engagement')&&baseRange({...a,x:plan.x,y:plan.y,z:plan.z},b,s)>1+EPS)charge='Enemy screens target';
+   }
+   const options=weapons(a).map((name,i)=>({name,i})).filter(w=>!a.spent.includes('Fight')||w.i===a.offhand);
+   const fight=common||(!close?'Beyond 1″':!options.length?(a.spent.includes('Fight')?'Fight used':'No melee weapon'):'');
+   return {charge,fight,options,close,cover:los.cover};
+ }
+ return {combat,reach,weapons,assault,chargePath,W,H,dist,inside,rectDist,surface,level,height,baseRange,hitsRect,rayBlocked,visibility,valid,planMove,attackInfo};
 });

@@ -91,3 +91,64 @@ test('Dash bonus, opposing blood, nested climb and grouped undo',()=>{
  send({type:'requestUndo'});const t=send({type:'confirmUndo',actor:'A'});
  assert.equal(t.models[0].blood,1);assert.deepEqual(t.models[0].spent,[]);
 });
+
+function duel(gap,kit=['Boarding Axe','Boarding Axe']){
+ const s=E.initial();
+ s.terrain=[];s.active='a';
+ s.models=[unit('a',2,5,{kit,melee:2}),unit('b',3+gap,5)];
+ return s;
+}
+const charge={type:'charge',id:'a',actor:'A',target:'b'};
+const fight={...charge,type:'fight',weapon:0};
+test('Charge is one explicit unmodified d6, then Fight is separate; undo restores charge',()=>{
+ const r=ridgeRoom.newRoom();r.state=duel(8);
+ r.state.models[0].blood=2;
+ const p=ridgeRoom.applyCommand(r,charge,()=>assert.fail()).pending;
+ assert.equal(p.stage,'roll');
+ const roll={type:'resolveRoll',actor:'A',key:p.key};
+ assert.throws(()=>ridgeRoom.applyCommand(r,{...roll,actor:'B'}));
+ assert.throws(()=>ridgeRoom.applyCommand(r,{...roll,blessing:1}));
+ const s=ridgeRoom.applyCommand(r,roll,rng(1));
+ assert.deepEqual(s.lastRoll.dice,[1]);approx(s.models[0].x,9);
+ assert.equal(s.pending,null);assert.deepEqual(s.models[0].spent,['Charge']);
+ assert.throws(()=>ridgeRoom.applyCommand(r,{type:'move',id:'a',action:'Move',points:[{x:10,y:5}]}));
+ const restored=ridgeRoom.applyCommand(r,{type:'requestUndo',confirm:true});
+ approx(restored.models[0].x,2);assert.equal(restored.lastRoll,null);
+});
+test('Short charge moves full distance, consumes movement and leaves activation open',()=>{
+ const s=duel(10);dispatch(s,charge);resolve(s,1);
+ approx(s.models[0].x,9);assert.equal(s.active,'a');
+ assert.throws(()=>dispatch(s,fight));assert.throws(()=>dispatch(s,charge));
+ const capped=duel(12);capped.models[0].m=8;
+ dispatch(capped,charge);resolve(capped,6);
+ assert.equal(capped.lastRoll.result,'12″ charge');approx(capped.models[0].x,14);
+});
+test('Charge checks engagement, range, intervening enemy, sight, Move and Assault',()=>{
+ for(const d of [1,12.1])assert.throws(()=>dispatch(duel(d),charge));
+ const s=duel(8);s.models.push(unit('c',5,5));assert.throws(()=>dispatch(s,charge),/screens/);
+ s.models.pop();s.terrain.push({x:4,y:4,w:1,h:3,z:4,opaque:true,kind:'wall'});
+ assert.throws(()=>dispatch(s,charge),/LOS/);s.terrain=[];
+ s.models[0].spent=['Move'];assert.throws(()=>dispatch(s,charge));
+ s.models[0].spent=['Shoot'];assert.throws(()=>dispatch(s,charge));
+ s.models[0].kit.push('Submachine Gun');dispatch(s,charge);assert.equal(s.pending.count,1);
+});
+test('Already engaged: blood, critical vs Down, injury and second weapon',()=>{
+ const s=duel(.5);s.models[0].blood=1;s.models[1].status='Down';
+ dispatch(s,fight);assert.equal(s.pending.stage,'opponentBlood');
+ const spend={type:'chooseBlood',actor:'B',key:s.pending.key,blood:1};
+ assert.throws(()=>dispatch(s,{...spend,actor:'A'}));dispatch(s,spend);
+ resolve(s,6);assert.equal(s.lastRoll.mod,1);assert.equal(s.pending.mod,2);
+ assert.equal(s.pending.stage,'injurySpend');
+ dispatch(s,{type:'chooseInjurySpend',key:s.pending.key,blood:0});resolve(s,1);
+ assert.throws(()=>dispatch(s,fight));
+ dispatch(s,{...fight,weapon:1});assert.equal(s.pending.mod,1);
+ resolve(s,1);assert.throws(()=>dispatch(s,{...fight,weapon:1}));
+ assert.throws(()=>dispatch(duel(.5,['Blunderbuss']),fight));
+});
+test('Charge across a ledge: roll distance before climb, no free reroll',()=>{
+ const s=duel(7);s.cap=1000;s.models[1].z=3;
+ s.terrain=[{kind:'platform',x:9,y:3,w:6,h:5,z:3,opaque:true}];
+ dispatch(s,{...charge,method:'risk'});resolve(s,6);
+ assert.equal(s.pending.kind,'climb');assert.throws(()=>dispatch(s,{type:'cancelRoll',key:s.pending.key}));
+ resolve(s,4);assert.equal(s.models[0].z,3);dispatch(s,fight);
+});

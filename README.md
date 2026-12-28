@@ -1,7 +1,7 @@
 # Trench-Crusade-Online
 An attempt to play online Trench Crusade with friends.
 
-## Trench Tabletop v0.4 · Five Heights
+## Trench Tabletop v0.5 · Five Heights
 Unofficial tabletop helper. No official art or rulebook is included.
 
 Both players open the same room link. Choose A (Tanz, left) and B (Say It With Me, right) or use Shared for hotseat. A starts. Select an unplaced model to see its kit, then click in your shaded 6-inch strip. Alternate until neither side can afford another model or both have finished. Finish deployment leaves the rest off the board. Undo works during setup.
@@ -11,6 +11,13 @@ The default cap is 1,000 ducats per side. The supplied lists total 1,000 and 995
 Five raised objectives are 3 inches high. Sandbags can be crossed without penalty. Agree on control and scoring manually. After activation, select a ledge method before Move or Dash. Routes support one crossing per movement and use the base centre. Safe ascent and descent cost 6 inches. Approach the edge first if needed. Risky ascent costs 3 on success, otherwise stop below and end activation. Jump down costs zero on success, otherwise land Down and end activation. Horizontal travel still counts. The opponent can spend blood before each check. B gets one extra Dash die automatically.
 
 The supplied profiles and individual equipment names are in bands.json. Weapon reach, base radii and body heights are editable estimates. Resolve special weapon effects and abilities manually.
+
+## Close combat
+Activate a model and choose a Charge target under Close combat. Select the ledge method first if needed. Roll one distance die when prompted. Movement plus the roll is capped at 12 inches. Move and Charge share an action slot. Dash remains separate. An unsuccessful charge uses that slot but does not end activation.
+
+Choose Fight separately for a visible enemy within 1 inch. A model starting in melee can Fight immediately. Each weapon button names the target above it. An available second weapon can attack with an off-hand penalty. Resolve blood, the hit and the injury with the shared prompts. Undo treats the charge and each attack as separate decisions.
+
+The prototype uses direct paths, one ledge, approximate LOS and equipped weapon names for Assault. Resolve complex detours, special weapon rules, pistol substitutions, diving attacks, retreats and free strikes manually. The faint circle marks the measured base, while the smaller filled token identifies the model.
 
 ## Run
 Requires Node.js 18+ and no npm dependencies. Clone the repository once, open a terminal in it, and run:
@@ -51,7 +58,7 @@ Choose Warband A or Warband B in the header. The separate Shared / hotseat optio
 Run the included engine and HTTP/SSE tests; they exercise movement, dice, marker decisions, automatic injury, grouped undo and shared synchronization. The graphic interface still needs a real-browser playtest. This is an original tabletop aid informed by the user-supplied version 1.1 rules; the rulebook itself is not distributed here. The model and weapon editor only supports a narrow subset of effects. No authentication, save game, scenario scoring or comprehensive rules enforcement yet.
 
 ## Recommended next milestones
-1. Combat basics: configurable weapon list, charge selection/explicit d6, melee and retreats, initiative and alternating activation, tracked action limitations, single/multiple attacks and common weapon tags.
+1. Combat basics: configurable weapon list, retreats and free strikes, initiative and alternating activation, tracked action limitations, single/multiple attacks and common weapon tags.
 2. User-provided warband JSON import, model abilities visible in a reference panel, named weapon profiles; keep unsupported rule effects manual.
 3. Gameplay improvements: role/turn ownership, undo by agreement, save/load/export, map builder with ramps/trenches, automatic routing and stronger LOS test cases.
 4. Scenario scoring and private internet hosting, then campaign management after a complete 700D battle is playable.

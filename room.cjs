@@ -1,6 +1,6 @@
 const E=require('./engine.cjs');
 const opposite=s=>s==='A'?'B':'A';
-const LABEL={deploy:'Deployment',finishDeployment:'Finish deployment',limit:'Change limit',activate:'Activate model',end:'End activation',turn:'Next turn',dash:'Dash',move:'Move',shoot:'Shoot',manualCheck:'Success action',manualRisky:'Risky action',roll:'Dice roll',place:'Manual placement',status:'Change status',blood:'Adjust blood',blessing:'Adjust blessing',edit:'Edit model',add:'Deploy model',remove:'Remove model',terrain:'Add terrain',removeTerrain:'Remove terrain',note:'Battle note'};
+const LABEL={charge:'Charge',fight:'Melee attack',deploy:'Deployment',finishDeployment:'Finish deployment',limit:'Change limit',activate:'Activate model',end:'End activation',turn:'Next turn',dash:'Dash',move:'Move',shoot:'Shoot',manualCheck:'Success action',manualRisky:'Risky action',roll:'Dice roll',place:'Manual placement',status:'Change status',blood:'Adjust blood',blessing:'Adjust blessing',edit:'Edit model',add:'Deploy model',remove:'Remove model',terrain:'Add terrain',removeTerrain:'Remove terrain',note:'Battle note'};
 const newRoom=(ridge=false)=>({state:ridge?require('./ridge.cjs').setup(E.initial()):E.initial(),clients:new Set(),history:[]});
 function meta(r,s){s.undoDepth=r.history.length;s.undoLabel=r.history.at(-1)?.label??null;}
 function applyCommand(r,c,rng){
