@@ -3,35 +3,53 @@
 <style>
 :root{color-scheme:dark;--bg:#171916;--panel:#222620;--border:#434a40;--ink:#eee9da;--muted:#a9afa0;--accent:#d9bc79;--green:#9bd2a3;--red:#e29a8b}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px system-ui,sans-serif}header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 22px;border-bottom:1px solid var(--border);flex-wrap:wrap}h1{font:600 25px Georgia,serif;margin:0;letter-spacing:.035em}small,.muted{color:var(--muted)}.tag{font-size:10px;letter-spacing:.13em;color:var(--accent)}main{max-width:1700px;margin:auto;display:grid;grid-template-columns:210px minmax(340px,1fr) 320px;gap:12px;padding:12px;align-items:start}.panel{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:13px;min-width:0}.panel h2,.eyebrow{font-size:11px;color:var(--accent);text-transform:uppercase;letter-spacing:.13em;margin:0 0 9px}.panel h3{font-size:13px;margin:12px 0 6px}button,input,select{font:inherit;color:var(--ink);background:#30372e;border:1px solid #555e4e;border-radius:6px;padding:8px}button{cursor:pointer;transition:border-color .15s}button:hover{border-color:var(--accent)}button:disabled{opacity:.43;cursor:default}button.primary{background:var(--accent);color:#171b15;border-color:var(--accent);font-weight:700}button.on{border-color:var(--accent)}input,select{min-width:0;width:100%}input[type=checkbox]{width:auto}button.danger{color:var(--red)}.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.row>*{flex:1 1 auto}.stack{display:grid;gap:8px}.unit{display:block;width:100%;text-align:left;margin:4px 0;background:#292d27}.unit.selected{border-color:var(--accent);box-shadow:inset 3px 0 var(--accent)}.unit.done{opacity:.65}.unit .u-name{display:flex;justify-content:space-between;font-weight:600}.unit small{display:block;font-size:11px;margin-top:3px}.sideA{color:#9dc6a1}.sideB{color:#e49b8c}.boardpanel{padding:8px}.boardhead{display:flex;justify-content:space-between;align-items:center;padding:7px 4px 10px;gap:7px;flex-wrap:wrap}.boardwrap{background:#262921;border-radius:6px;overflow:hidden;aspect-ratio:1;width:100%;margin:auto}svg{width:100%;height:100%;display:block;touch-action:manipulation;user-select:none}.boardfoot{font-size:12px;min-height:39px;line-height:1.5;padding:8px 4px 0}.legend{font-size:11px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap;padding:6px 4px}.section{border-top:1px solid var(--border);margin-top:13px;padding-top:12px}.target{display:flex;align-items:center;justify-content:space-between;gap:5px;border-bottom:1px solid var(--border);padding:7px 0;font-size:12px}.target button{font-size:11px;padding:6px}.log{max-height:210px;overflow:auto;font-size:12px;line-height:1.5}.log div{border-bottom:1px solid #383e34;padding:5px 0}.error{min-height:18px;color:var(--red);font-size:12px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.formgrid label{font-size:11px;color:var(--muted)}.formgrid input,.formgrid select{margin-top:3px}.metric{font-size:12px;color:var(--muted);line-height:1.65}.metric b{color:var(--ink)}details summary{cursor:pointer;color:var(--accent);font-size:12px;margin-bottom:8px}.wide{width:100%}.modal{position:fixed;inset:0;background:#080a08bd;display:grid;place-items:center;padding:18px;z-index:10;backdrop-filter:blur(3px)}.modal[hidden]{display:none}.dice-card{width:min(100%,520px);background:#272d24;border:1px solid #667259;border-radius:15px;padding:23px;box-shadow:0 18px 70px #0008;max-height:90vh;overflow:auto}.dice-card h2{font:600 26px Georgia,serif;margin:4px 0 10px}.dice{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:17px 0}.die{width:57px;height:57px;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);gap:4px;padding:10px;border:1px solid #d7c6a2;border-radius:10px;background:#e9dfc5;box-shadow:0 4px 0 #978b70;color:#333d30}.die.discard{opacity:.38;background:#7c8274;border-color:#788273;box-shadow:0 3px 0 #4c5549}.die.rolling{animation:shake .48s infinite}.pip{border-radius:50%;background:currentColor;align-self:center;justify-self:center;width:9px;height:9px}.result{text-align:center;padding:12px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);margin-bottom:14px}.result strong{display:block;font-size:42px;line-height:1.1}.result span{font-size:17px;color:var(--accent)}.warning{color:var(--red);padding:8px 10px;border:1px solid #775248;border-radius:6px;background:#49372f}.checks{margin:10px 0;display:grid;gap:4px;color:var(--muted);font-size:13px}.checks div{padding:4px 0;border-bottom:1px solid #394136}.dialog-error{color:var(--red);min-height:17px;margin-top:7px;font-size:12px}.busy{color:var(--muted);text-align:center}@keyframes shake{0%,100%{transform:rotate(-7deg) translateY(0)}50%{transform:rotate(8deg) translateY(-5px)}}@media(prefers-reduced-motion:reduce){.die.rolling{animation:none}}@media(max-width:1050px){main{grid-template-columns:170px minmax(260px,1fr)}.right{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.right>.section{border-top:0;margin-top:0;padding-top:0}}@media(max-width:600px){header{padding:10px}main{display:flex;flex-direction:column;padding:6px}.panel{width:100%}.boardpanel{order:-1}.right{display:block}.right>.section{border-top:1px solid var(--border);margin-top:12px;padding-top:12px}.boardwrap{width:100%}.roster{display:grid;grid-template-columns:1fr 1fr;gap:5px}.roster h2,.roster .full{grid-column:1/-1}.unit{margin:2px 0}.boardfoot{min-height:0}}
 .kit{margin:10px 0;padding:10px;background:#10150f66;border-left:2px solid #bdab74;line-height:1.6}.kit span{display:inline-block;background:#414638;padding:2px 6px;margin:2px;font-size:13px}.unit small{display:block}.unit{overflow-wrap:anywhere}body.deploying .right>.section:not(#targets){display:none}
-main{max-width:none;gap:8px;padding:8px}
-header{padding:8px 14px}
-.boardpanel{padding:5px}
-.boardhead{padding:2px 2px 6px}
-.boardhead button{font-size:13px;padding:6px 9px}
-.boardwrap{overflow:auto;max-height:calc(100dvh - 125px);scrollbar-color:#777f65 #21261f}
-#board{width:var(--size,100%);height:auto;aspect-ratio:1}
-.boardwrap.fit{width:min(100%,calc(100dvh - 130px))}
-.unit{padding:6px;font-size:13px}
-.unit small{line-height:1.25}
-.roster,.right{padding:10px}
+
+body{font-size:12px}
+button,input,select{padding:5px 6px;font-size:12px}
+main{display:grid;max-width:none;padding:4px;gap:5px;grid-template-columns:clamp(134px,11vw,175px) minmax(0,1fr) clamp(244px,20vw,300px);height:100dvh;grid-template-rows:minmax(0,1fr);align-items:stretch}
+.panel{padding:7px;border-radius:6px;min-height:0}
+.roster,.right{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.unit{padding:5px;margin:3px 0;font-size:12px}
+.unit small{font-size:10px;line-height:1.25}
 body.collapsed .roster{display:none}
-@media(min-width:1051px){
- main{grid-template-columns:165px minmax(0,1fr) 282px}
- body.collapsed main{grid-template-columns:minmax(0,1fr) 282px}
- .right,.roster{max-height:calc(100dvh - 86px);overflow:auto;position:sticky;top:6px}
+body.collapsed main{grid-template-columns:minmax(0,1fr) clamp(244px,20vw,300px)}
+.boardpanel{display:grid;place-items:center;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);padding:0;border:0;background:none}
+.boardwrap{width:min(100%,calc(100dvh - 8px));aspect-ratio:1;overflow:hidden;scrollbar-color:#777f65 #21261f}
+.boardwrap.zoomed{overflow:auto;touch-action:pan-x pan-y}
+#board{width:var(--size,100%);height:auto;aspect-ratio:1}
+.dock{display:flex;flex-direction:column;gap:5px;min-height:0;min-width:0;overflow:auto}
+.controls{flex:none}
+header{display:block;padding:0 0 6px}
+header>div:first-child{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
+h1{font-size:16px}
+header label{display:flex;align-items:center;gap:5px;white-space:nowrap}
+header select{width:auto;flex:1}
+.row,.stack{gap:4px}
+.boardhead{display:block;padding:5px 0 0}
+.boardhead>div:first-child{margin-bottom:5px;overflow-wrap:anywhere}
+.boardhead .row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.boardhead button{font-size:11px;padding:5px 1px}
+.boardfoot,.error{min-height:0;padding:4px 0 0;font-size:11px;line-height:1.3}
+.error:empty{display:none}
+.legend{gap:5px;font-size:10px;padding:5px 0 0}
+.right{flex:1;min-height:100px;display:block}
+.section{margin-top:8px;padding-top:8px}
+@media(max-width:900px){
+ main,body.collapsed main{height:auto;grid-template-columns:1fr;grid-template-rows:auto;display:flex;flex-direction:column}
+ .boardpanel{order:-2;width:100%;display:block}
+ .dock{order:-1;width:100%;overflow:visible}
+ .roster{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:5px;max-height:50dvh}
+ .roster h2,.roster .full{grid-column:1/-1}
+ .right{max-height:52dvh;flex:auto}
+ .boardwrap{width:min(100%,calc(100dvh - 8px))}
+ .boardhead .row{grid-template-columns:repeat(4,1fr)}
 }
-@media(max-width:1050px){
- main{grid-template-columns:148px minmax(0,1fr)}
- body.collapsed main{grid-template-columns:minmax(0,1fr)}
- .right{order:1}
-}
-@media(max-width:600px){.boardwrap{max-height:75dvh}.boardhead button{padding:6px}.boardhead .row{width:100%}}
 </style></head><body>
-<header><div><div class="tag">UNOFFICIAL TABLETOP TOOLS / V0.4</div><h1>Trench Tabletop</h1></div><div class="row"><span id="connection" class="muted">Connecting…</span><label>Play as <select id="playerSide" aria-label="Player side"><option value="shared">Shared / hotseat</option><option value="A">A · Tanz</option><option value="B">B · Say It With Me</option></select></label><button id="newRoom">New room</button><button id="share">Copy room link</button></div></header>
-<main><aside class="panel roster" id="roster"></aside><section class="panel boardpanel"><div class="boardhead"><div><b id="turn">Turn 1</b> <span id="room" class="muted"></span></div><div class="row"><button id="toggleRoster" aria-controls="roster" aria-expanded="true">Hide roster</button><button id="less" aria-label="Zoom out">−</button><button id="zoom" title="Reset to board width">100%</button><button id="more" aria-label="Zoom in">+</button><button id="fit">Fit</button><button id="undo" title="Undo the last complete action">Undo</button><button id="ruler">Ruler</button><button id="cancel">Cancel tool</button></div></div><div class="boardwrap" id="viewport"><svg id="board" viewBox="0 0 36 36" aria-label="36 inch square battlefield"></svg></div><div class="legend"><span class="sideA">● A</span><span class="sideB">● B</span><span style="color:#dac18c">▰ Sandbags</span><span style="color:#a7c099">◎ Raised ground</span><span>□ 1″ grid</span></div><div id="hint" class="boardfoot"></div><div id="error" class="error"></div></section>
-<aside class="panel right"><div id="profile"></div><div class="section" id="targets"></div><div class="section"><h2>Shared dice tray</h2><div class="row"><label>Extra dice modifier <input id="modifier" type="number" min="-6" max="6" value="0"></label><button id="rollSuccess">Success check</button></div><div class="row" style="margin-top:7px"><label>Raw d6 <input id="count" type="number" min="1" max="30" value="3"></label><button id="rollRaw">Raw dice</button></div><button id="lastRoll" class="wide" style="margin-top:7px">View last roll</button><small>For a shot, the extra modifier is added to the suggested ranged modifiers. Review before rolling.</small></div>
+<main><aside class="panel roster" id="roster"></aside><section class="panel boardpanel"><div class="boardwrap" id="viewport"><svg id="board" viewBox="0 0 36 36" aria-label="36 inch square battlefield"></svg></div></section>
+<div class="dock"><section class="panel controls"><header><div><h1>Trench Tabletop</h1><span id="connection" class="muted">Connecting…</span></div><div class="row"><label>Play as <select id="playerSide" aria-label="Player side"><option value="shared">Shared / hotseat</option><option value="A">A · Tanz</option><option value="B">B · Say It With Me</option></select></label><button id="newRoom">New room</button><button id="share">Copy room link</button></div></header>
+<div class="boardhead"><div><b id="turn">Turn 1</b> <span id="room" class="muted"></span></div><div class="row"><button id="toggleRoster" aria-controls="roster" aria-expanded="true">Hide list</button><button id="less" aria-label="Zoom out">−</button><button id="zoom" title="Fit entire board">100%</button><button id="more" aria-label="Zoom in">+</button><button id="fit" class="on">Fit</button><button id="undo" title="Undo the last complete action">Undo</button><button id="ruler">Ruler</button><button id="cancel">Cancel</button></div></div><div class="legend"><span class="sideA">● A</span><span class="sideB">● B</span><span style="color:#dac18c">▰ Sandbags</span><span style="color:#a7c099">◎ Raised ground</span><span>□ 1″ grid</span></div><div id="hint" class="boardfoot"></div><div id="error" class="error"></div></section><aside class="panel right"><div id="profile"></div><div class="section" id="targets"></div><div class="section"><h2>Shared dice tray</h2><div class="row"><label>Extra dice modifier <input id="modifier" type="number" min="-6" max="6" value="0"></label><button id="rollSuccess">Success check</button></div><div class="row" style="margin-top:7px"><label>Raw d6 <input id="count" type="number" min="1" max="30" value="3"></label><button id="rollRaw">Raw dice</button></div><button id="lastRoll" class="wide" style="margin-top:7px">View last roll</button><small>For a shot, the extra modifier is added to the suggested ranged modifiers. Review before rolling.</small></div>
 <div class="section"><h2>Battle log</h2><div class="log" id="log"></div><div class="row" style="margin-top:8px"><input id="note" placeholder="Record a manual ruling"><button id="noteButton">Add</button></div></div>
-<div class="section"><details><summary>Battlefield editor</summary><div class="stack"><input id="modelName" placeholder="Model name"><select id="modelSide"><option value="A">A · Tanz</option><option value="B">B · Say It With Me</option></select><button id="addModel">Deploy model (click map)</button><h3>Terrain rectangle (inches)</h3><input id="terrainName" placeholder="Terrain name" value="Wall"><select id="terrainKind"><option value="wall">Wall / impassable</option><option value="cover">Low cover / traversable</option><option value="platform">Raised platform</option><option value="difficult">Difficult ground</option><option value="open">Open / decoration</option></select><div class="formgrid"><label>X<input id="tx" type="number" value="10" step=".5"></label><label>Y<input id="ty" type="number" value="10" step=".5"></label><label>Width<input id="tw" type="number" value="2" step=".5"></label><label>Length<input id="th" type="number" value="4" step=".5"></label><label>Height / elevation<input id="tz" type="number" value="3" min="0" step=".5"></label></div><button id="addTerrain">Add terrain</button><select id="terrainList"></select><button id="removeTerrain">Remove selected terrain</button><small>Nested raised platforms provide stepped contours. Use manual place for climbs, drops and special movement.</small></div></details></div></aside></main>
+<div class="section"><details><summary>Battlefield editor</summary><div class="stack"><input id="modelName" placeholder="Model name"><select id="modelSide"><option value="A">A · Tanz</option><option value="B">B · Say It With Me</option></select><button id="addModel">Deploy model (click map)</button><h3>Terrain rectangle (inches)</h3><input id="terrainName" placeholder="Terrain name" value="Wall"><select id="terrainKind"><option value="wall">Wall / impassable</option><option value="cover">Low cover / traversable</option><option value="platform">Raised platform</option><option value="difficult">Difficult ground</option><option value="open">Open / decoration</option></select><div class="formgrid"><label>X<input id="tx" type="number" value="10" step=".5"></label><label>Y<input id="ty" type="number" value="10" step=".5"></label><label>Width<input id="tw" type="number" value="2" step=".5"></label><label>Length<input id="th" type="number" value="4" step=".5"></label><label>Height / elevation<input id="tz" type="number" value="3" min="0" step=".5"></label></div><button id="addTerrain">Add terrain</button><select id="terrainList"></select><button id="removeTerrain">Remove selected terrain</button><small>Nested raised platforms provide stepped contours. Use manual place for climbs, drops and special movement.</small></div></details></div></aside></div></main>
 <div id="modal" class="modal" hidden><section class="dice-card" role="dialog" aria-modal="true" aria-labelledby="dialogTitle" id="dialog"></section></div>
 <script src="/geometry.js"></script><script>
 'use strict';
@@ -48,16 +66,17 @@ function receive(s){if(state&&s.rev<state.rev)return;const newer=!state||s.rev>s
  if(newer&&tool&&!['ruler','deploy','place'].includes(tool)&&me()&&state.active!==selected){tool=null;points=[];}render();renderDialog();}
 const event=new EventSource('/events'+q);event.onopen=()=>{$('connection').textContent='Live';};event.onerror=()=>{$('connection').textContent='Reconnecting…';};event.onmessage=e=>receive(JSON.parse(e.data));
 let scale=1;
-function resizeBoard(value,fit=false){
+function resizeBoard(value){
  const view=$('viewport'),board=$('board');
  const cx=(view.scrollLeft+view.clientWidth/2)/board.clientWidth;
  const cy=(view.scrollTop+view.clientHeight/2)/board.clientHeight;
  scale=Math.max(1,Math.min(3,value));
- view.classList.toggle('fit',fit);
+ const fit=scale===1;
+ view.classList.toggle('zoomed',!fit);
  board.style.setProperty('--size',scale*100+'%');
  view.scrollLeft=fit?0:cx*board.clientWidth-view.clientWidth/2;
  view.scrollTop=fit?0:cy*board.clientHeight-view.clientHeight/2;
- $('zoom').textContent=fit?'Auto':scale*100+'%';
+ $('zoom').textContent=scale*100+'%';
  $('less').disabled=scale===1;
  $('more').disabled=scale===3;
  $('fit').classList.toggle('on',fit);
@@ -66,10 +85,10 @@ $('less').disabled=true;
 $('less').onclick=()=>resizeBoard(scale-.25);
 $('more').onclick=()=>resizeBoard(scale+.25);
 $('zoom').onclick=()=>resizeBoard(1);
-$('fit').onclick=()=>resizeBoard(1,true);
+$('fit').onclick=()=>resizeBoard(1);
 $('toggleRoster').onclick=()=>{
  const hidden=document.body.classList.toggle('collapsed');
- $('toggleRoster').textContent=hidden?'Roster':'Hide roster';
+ $('toggleRoster').textContent=hidden?'Roster':'Hide list';
  $('toggleRoster').setAttribute('aria-expanded',String(!hidden));
 };
 function choose(id){$('profile').parentElement.scrollTop=0;method="safe";selected=id;tool=null;points=[];rulerStart=rulerEnd=null;render();}
