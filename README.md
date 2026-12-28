@@ -6,7 +6,7 @@ Unofficial tabletop helper. No official art or rulebook is included.
 
 Both players open the same room link. Choose A (Tanz, left) and B (Say It With Me, right) or use Shared for hotseat. A starts. Select an unplaced model to see its kit, then click in your shaded 6-inch strip. Alternate until neither side can afford another model or both have finished. Finish deployment leaves the rest off the board. Undo works during setup.
 
-The default cap is 700 ducats per side. The supplied lists total 1,000 and 995. A can choose full rosters before placing anything. Only cost is checked, so agree on roster legality. Use ?room=sandbox-practice for the previous sandbox.
+The default cap is 1,000 ducats per side. The supplied lists total 1,000 and 995. A can choose a 700-ducat cap before placing anything. Only cost is checked, so agree on roster legality. Use ?room=sandbox-practice for the previous sandbox.
 
 Five raised objectives are 3 inches high. Sandbags can be crossed without penalty. Agree on control and scoring manually. After activation, select a ledge method before Move or Dash. Routes support one crossing per movement and use the base centre. Safe ascent and descent cost 6 inches. Approach the edge first if needed. Risky ascent costs 3 on success, otherwise stop below and end activation. Jump down costs zero on success, otherwise land Down and end activation. Horizontal travel still counts. The opponent can spend blood before each check. B gets one extra Dash die automatically.
 

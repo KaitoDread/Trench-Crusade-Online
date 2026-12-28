@@ -18,8 +18,7 @@ test('Two seats deploy both full rosters and receive the same battle',async()=>{
   const read=async()=> (await fetch(host+'/state')).json();
   const send=async(actor,c,rev=state.rev)=>fetch(host+'/command',{method:'POST',body:JSON.stringify({actor,rev,...c})});
   let state=await read();
-  assert.equal((await send('A',{type:'limit',cap:1000})).status,200);
-  state=await read();
+  assert.equal(state.cap,1000);
   for(let i=1;i<=9;i++)for(const actor of ['A','B']){
    const c={type:'deploy',id:actor.toLowerCase()+i,x:actor==='A'?3:33,y:i*4-2};
    assert.equal(state.deploy,actor);

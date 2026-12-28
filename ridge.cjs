@@ -12,7 +12,7 @@ function setup(s) {
   for(const [x,y,w,h] of [[8,15,1,4],[16,7,4,1],[14,24,1,4],[5,4,4,1]])
     for(const [a,b] of [[x,y],[36-x-w,36-y-h]]) patch('Sandbags',a,b,w,h,.8,'cover');
   return Object.assign(s,{terrain,models:[],reserve:bands.map(m=>({...s.models[0],...m,spent:[],
-    dashBonus:m.side==='B'?1:0})),deploy:'A',done:[],cap:700,log:['Five Heights · Tanz deploys first.']});
+    dashBonus:m.side==='B'?1:0})),deploy:'A',done:[],cap:1000,log:['Five Heights · Tanz deploys first.']});
 }
 function deploy(s,c,requireSide,log) {
   const side=s.deploy, other=side==='A'?'B':'A';

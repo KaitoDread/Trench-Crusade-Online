@@ -41,6 +41,7 @@ test('zone, whole base, seat, cost, kit, undo and early finish',()=>{
  const r=ridgeRoom.newRoom(true),send=c=>ridgeRoom.applyCommand(r,c);
  const put=(id,x,y,actor=id[0].toUpperCase())=>send({type:'deploy',actor,id,x,y});
  assert.equal(r.state.reserve.length,18);
+ send({type:'limit',actor:'A',cap:700});
  assert.ok(r.state.reserve.find(m=>m.id==='a2').kit.includes('Auto Cannon'));
  assert.ok(!r.state.reserve.find(m=>m.id==='a3').kit.includes('Auto Cannon'));
  assert.throws(()=>put('a1',2,3,'B'));assert.throws(()=>put('a1',5.9,3));
