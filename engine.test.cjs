@@ -11,7 +11,7 @@ test('low cover is partial near target, not distant obstruction',()=>{let u=unit
 test('elevation and range modifiers',()=>{let u=unit('a',2,5,{z:3,ranged:2}),v=unit('b',20,5),s=room([],[u,v]);let r=E.attackInfo(u,v,s);assert.equal(r.high,true);assert.equal(r.long,true);assert.equal(r.mod,2);});
 test('movement clipped to allowance',()=>{let u=unit('a',2,2),r=E.planMove(u,[{x:20,y:2}],6,room([],[u]));approx(r.x,8);approx(r.used,6);});
 test('waypoints consume full budget, difficult ground halves distance',()=>{let u=unit('a',2,2);let r=E.planMove(u,[{x:5,y:2},{x:5,y:10}],6,room([],[u]));approx(r.x,5);approx(r.y,5);r=E.planMove(u,[{x:20,y:2}],6,room([{x:0,y:0,w:36,h:36,kind:'difficult'}],[u]));approx(r.x,5);approx(r.used,6);});
-test('wall collision and enemy engagement stop normal movement',()=>{let u=unit('a',2,2),r=E.planMove(u,[{x:12,y:2}],10,room([{x:5,y:0,w:1,h:10,z:3,kind:'wall',solid:true}],[u]));assert.ok(r.x<=4.5&&r.x>4.4);let v=unit('b',8,2);r=E.planMove(u,[{x:12,y:2}],10,room([],[u,v]));assert.ok(r.x<=6&&r.x>5.9);});
+test('walls stop movement and enemy detours consume extra distance',()=>{let u=unit('a',2,2),r=E.planMove(u,[{x:12,y:2}],10,room([{x:5,y:0,w:1,h:10,z:3,kind:'wall',solid:true}],[u]));assert.ok(r.x<=4.5&&r.x>4.4);let v=unit('b',8,2);r=E.planMove(u,[{x:12,y:2}],10,room([],[u,v]));assert.ok(r.x>10&&r.x<12);approx(r.used,10);assert.ok(r.path.every(p=>E.dist(p,v)>2));});
 test('platform elevation: step onto 1 inch; steep change halts for manual climb',()=>{let u=unit('a',2,2);let s=room([{x:4,y:0,w:8,h:10,z:1,kind:'platform'},{x:6,y:0,w:5,h:10,z:3,kind:'platform'}],[u]);let r=E.planMove(u,[{x:10,y:2}],8,s);assert.equal(r.z,1);assert.match(r.reason,/Elevation/);assert.ok(r.x<6&&r.x>5.9);});
 test('dice keep indices identify actual selected faces',()=>{let rolls=[1,6,3,6];let r=E.roll(2,'success',2,()=>rolls.shift());assert.deepEqual(r.kept,[6,6]);assert.deepEqual(r.keptIndices,[1,3]);rolls=[1,6,3,6];r=E.roll(-2,'success',2,()=>rolls.shift());assert.deepEqual(r.kept,[1,3]);});
 test('declaring dash consumes no dice; cancel consumes no action',()=>{let s=E.initial();dispatch(s,{type:'activate',id:'a1'});dispatch(s,{type:'dash',id:'a1',mod:0},()=>{throw Error('Should not roll')});assert.ok(s.pending);assert.equal(s.lastRoll,null);assert.deepEqual(s.models[0].spent,[]);dispatch(s,{type:'cancelRoll',key:s.pending.key});assert.equal(s.pending,null);assert.deepEqual(s.models[0].spent,[]);});
@@ -57,14 +57,15 @@ test('zone, whole base, seat, cost, kit, undo and early finish',()=>{
 });
 function ledge(x,z){
  const r=ridgeRoom.newRoom(true);
+ r.state.terrain=[{kind:'platform',x:7,y:7,w:8,h:12,z:3,opaque:true},{kind:'cover',x:5,y:6,w:2,h:1,z:.8,opaque:true}];
  const m=r.state.reserve.find(m=>m.id==='b1');
  Object.assign(r.state,{models:[{...m,x,y:10,z}],deploy:null,active:m.id});
  return c=>ridgeRoom.applyCommand(r,{actor:'B',id:m.id,...c},()=>c.face||4);
 }
 test('safe ascent from lip, movement through sandbags',()=>{
- const send=ledge(6.99,0),offer=send({type:'move',action:'Move',points:[{x:10,y:10}]}).pending;
+ const send=ledge(7-32/50.8,0),offer=send({type:'move',action:'Move',points:[{x:10,y:10}]}).pending;
  const s=send({type:'chooseClimb',key:offer.key,choice:'safe'});
- assert.equal(s.models[0].z,3);assert.ok(s.models[0].x<7.05);
+ assert.equal(s.models[0].z,3);approx(s.models[0].x,7+32/50.8);
  const t=ledge(6,0)({type:'move',action:'Move',points:[{x:6,y:4}]});
  assert.equal(t.models[0].y,4);
 });
@@ -77,7 +78,7 @@ test('climb and jump outcomes, including failure landing',()=>{
   const s=send({type:'resolveRoll',key:p.key,face}),m=s.models[0];
   assert.equal(m.z,up&&face===5?3:0);assert.equal(m.status,!up&&face===1?'Down':'Ready');
   assert.equal(s.active,face===1?null:'b1');
-  if(face===5)assert.ok(Math.abs(m.x-(up?9:3))<.05);
+  if(face===5)assert.ok(Math.abs(m.x-(up?9+64/50.8:3))<.05);
  }
 });
 test('Dash bonus, opposing blood, nested climb and grouped undo',()=>{
@@ -161,12 +162,12 @@ test('Move pauses at ledge, checks actor and remaining allowance, then resumes r
  const s=send({type:'move',action:'Move',points:[{x:8,y:10},{x:8,y:12}]});
  const p=s.pending,choice={type:'chooseClimb',key:p.key,choice:'risk'};
  assert.equal(p.stage,'ledge');assert.equal(s.lastRoll,null);
- assert.ok(s.models[0].x<7&&s.models[0].x>=6.95);
+ assert.ok(s.models[0].x<=7-32/50.8&&s.models[0].x>6.34);
  assert.throws(()=>send({...choice,actor:'A'}));assert.throws(()=>send({...choice,choice:'safe'}));
  assert.throws(()=>send({type:'resolveRoll',key:p.key}));
  const roll=send(choice).pending;assert.throws(()=>send(choice));
  const t=send({type:'resolveRoll',key:roll.key});
- approx(t.models[0].x,8);assert.ok(Math.abs(t.models[0].y-11)<.05);
+ approx(t.models[0].x,8);approx(t.models[0].y,12);
  assert.deepEqual(t.models[0].spent,['Move']);
 });
 test('Insufficient climb allowance leaves only Stop and Undo',()=>{
@@ -186,4 +187,79 @@ test('Failed Dash climb stays at approach point, grouped undo restores original 
  approx(t.models[0].x,s.models[0].x);assert.equal(t.models[0].z,0);assert.equal(t.active,null);
  send({type:'requestUndo'});const original=send({type:'confirmUndo',actor:'A'});
  approx(original.models[0].x,6);assert.equal(original.active,'b1');assert.equal(original.undoDepth,0);
+});
+
+test('Pass through an ally, never stop on one, including a corner route',()=>{
+ const a=unit('a',2,4),friend=unit('x',4,4,{side:'A'}),s=room([],[a,friend]);
+ const walk=(x,y)=>E.planMove(a,[{x,y}],6,s);
+ approx(walk(9,4).x,8);approx(walk(5,4).x,5);
+ assert.ok(walk(4,4).x<=3.001);
+ const r=E.planMove(a,[{x:4,y:4},{x:4,y:15}],6,s);
+ approx(r.y,8);approx(r.used,6);
+});
+test('Sheer ground blocks the blind spot and does not grant partial cover',()=>{
+ const a=unit('a',7,5,{z:3}),b=unit('b',10.5,5),t={x:1,y:1,w:9,h:9,kind:'platform',opaque:true,z:3},s=room([t],[a,b]);
+ assert.equal(E.visibility(a,b,s).visible,false);a.x=9.5;
+ assert.equal(E.visibility(a,b,s).visible,true);assert.equal(E.visibility(a,b,s).cover,false);
+});
+test('Defended obstacle requires an intervening obstacle, including melee',()=>{
+ const a=unit('a',5,5),b=unit('b',6.9,5),t={x:6,y:4,w:.4,h:2,z:.9,kind:'cover',opaque:true},s=room([t],[a,b]);
+ assert.equal(E.combat(a,b,s).cover,true);t.x=7.4;
+ assert.equal(E.combat(a,b,s).cover,false);t.x=6;t.y=5.5;
+ assert.equal(E.combat(a,b,s).cover,false);
+});
+const leave={type:'disengage',id:'a',actor:'A',x:2,y:11};
+test('Free strike controlled by opponent, Down interrupts retreat and Undo returns both',()=>{
+ const r=ridgeRoom.newRoom();r.state=duel(.5);
+ const send=(c,n=4)=>ridgeRoom.applyCommand(r,c,rng(n));
+ const key=send(leave).pending.key;
+ assert.throws(()=>send({type:'freeStrike',actor:'A',key,weapon:0}));
+ const hit=send({type:'freeStrike',actor:'B',key,weapon:0}).pending;
+ const injury=send({type:'resolveRoll',key:hit.key,actor:'B'}).pending;
+ send({type:'chooseInjurySpend',key:injury.key,actor:'B'});
+ const s=send({type:'resolveRoll',key:injury.key,actor:'B'});
+ assert.equal(s.active,null);assert.equal(s.models[0].status,'Down');approx(s.models[0].y,5);
+ assert.equal(s.retreat,undefined);assert.equal(s.undoDepth,1);
+ const before=send({type:'requestUndo',confirm:true});assert.equal(before.active,'a');assert.equal(before.models[0].status,'Ready');
+});
+test('Two enemies each decide, miss and pass let retreat finish, Move consumed',()=>{
+ const s=duel(.5);s.models.push(unit('c',2,3.5));
+ dispatch(s,leave);dispatch(s,{type:'freeStrike',actor:'B',weapon:0,key:s.pending.key});resolve(s,1);
+ assert.equal(s.pending.id,'c');dispatch(s,{type:'freeStrike',key:s.pending.key,skip:true});
+ approx(s.models[0].y,11);assert.equal(s.pending,null);assert.throws(()=>dispatch(s,{type:'move',id:'a',action:'Move',points:[{x:4,y:11}]}));
+});
+test('A charge into existing melee ends by target, outside the other enemy bubble',()=>{
+ const s=duel(5);s.models.push(unit('c',9.5,5));
+ dispatch(s,charge);resolve(s);assert.deepEqual(E.engagedWith(s.models[0],s).map(x=>x.id),['b']);
+});
+test('Wall contact permits descent, dive lands in melee on both outcomes with sustained bonus',()=>{
+ for(const gap of [0,2])for(const face of [1,4]){
+   const s=duel(gap);s.cap=1000;s.models[0].z=3;
+   s.terrain=[{x:0,y:0,w:2.5,h:10,z:3,kind:'platform',opaque:true}];
+   dispatch(s,charge);resolve(s);
+   if(gap){assert.equal(s.pending.kind,'dive');resolve(s,face);}
+   assert.equal(s.pending,null);assert.equal(E.engagedWith(s.models[0],s).length,1);
+   assert.ok(E.valid(s.models[0],s.models[0],s));
+   if(gap&&face===1){assert.equal(s.models[0].status,'Down');assert.equal(s.active,null);}
+   else {dispatch(s,fight);assert.equal(s.pending.mod,gap?3:2);resolve(s,1);
+     dispatch(s,{...fight,weapon:1});assert.equal(s.pending.mod,gap?2:1);}
+ }
+});
+test('Special actions validate model, apply healing and cannot be repeated',()=>{
+ const s=duel(4),a=s.models[0];a.abilities=['Laying On Hands'];a.blood=3;
+ const c={type:'special',name:'Laying On Hands',id:'a',target:'a'};
+ assert.throws(()=>dispatch(s,{...c,name:'Puppet Master'}));dispatch(s,c);
+ dispatch(s,{type:'chooseBlood',key:s.pending.key,blood:0});resolve(s,6);
+ assert.equal(a.blood,0);assert.throws(()=>dispatch(s,c));
+});
+test('Scenario sizes and synchronized deed toggle with VP undo',()=>{
+ const r=ridgeRoom.newRoom(true);
+ assert.equal(r.state.terrain.filter(t=>t.kind==='platform'&&t.w===8&&t.h===12&&t.z===3).length,5);
+ const mm=id=>Math.round(r.state.reserve.find(m=>m.id===id).r*50.8);
+ assert.deepEqual(['a1','a2','a4','b4'].map(mm),[32,60,25,25]);
+ r.state.deploy=null;const send=c=>ridgeRoom.applyCommand(r,c);
+ const c={type:'score',side:'B',actor:'B',deed:2};
+ assert.throws(()=>send({...c,actor:'A'}));send(c);send(c);
+ assert.deepEqual(r.state.scores.B.deeds,[]);
+ assert.deepEqual(send({type:'requestUndo',confirm:true}).scores.B.deeds,[2]);
 });

@@ -1,23 +1,30 @@
 # Trench-Crusade-Online
 An attempt to play online Trench Crusade with friends.
 
-## Trench Tabletop v0.5 · Five Heights
+## Trench Tabletop v0.6 · Five Heights
 Unofficial tabletop helper. No official art or rulebook is included.
 
 Both players open the same room link. Choose A (Tanz, left) and B (Say It With Me, right) or use Shared for hotseat. A starts. Select an unplaced model to see its kit, then click in your shaded 6-inch strip. Alternate until neither side can afford another model or both have finished. Finish deployment leaves the rest off the board. Undo works during setup.
 
 The default cap is 1,000 ducats per side. The supplied lists total 1,000 and 995. A can choose a 700-ducat cap before placing anything. Only cost is checked, so agree on roster legality. Use ?room=sandbox-practice for the previous sandbox.
 
-Five raised objectives are 3 inches high. Sandbags can be crossed without penalty. Agree on control and scoring manually. Move and Dash pause at an uphill edge. Stop there, attempt the 3-inch climb or pay 6 inches without rolling. The original route resumes with the remaining allowance. Select the descent method before moving downhill. Routes support one crossing per movement and use the base centre. Safe ascent and descent cost 6 inches. Approach the edge first if needed. Risky ascent costs 3 on success, otherwise stop below and end activation. Jump down costs zero on success, otherwise land Down and end activation. Horizontal travel still counts. The opponent can spend blood before each check. B gets one extra Dash die automatically.
+Five raised objectives are 3 inches high. Sandbags can be crossed without penalty. Agree on control and scoring manually. Move and Dash pause at an uphill edge. Stop there, attempt the 3-inch climb or pay 6 inches without rolling. The original route resumes with the remaining allowance. Choose Jump for risky descent. Routes support one crossing per movement with full-base landings. Safe ascent and descent cost 6 inches. Approach the edge first if needed. Risky ascent costs 3 on success, otherwise stop below and end activation. Jump down costs zero on success, otherwise land Down and end activation. Horizontal travel still counts. The opponent can spend blood before each check. B gets one extra Dash die automatically.
 
-The supplied profiles and individual equipment names are in bands.json. Weapon reach, base radii and body heights are editable estimates. Resolve special weapon effects and abilities manually.
+The supplied profiles and individual equipment names are in bands.json. Base diameters use Trench Companion profiles (25, 32 and 60 mm). Body heights use 36 mm or 45 mm for the Shrines. Weapon reach remains approximate. Use Special for named checks. Healing and standing effects are automated. Apply forced movement and exceptional weapon effects manually.
+
+## Playing the board
+Use 2.5D for a raised view with stylized playing pieces. Top view is the measurement reference. The five 8 × 12 × 3 inch blocks have solid edges. A sight ray from the upper body determines visibility over an edge. Low cover must intervene and obscure the nearby target. Use Move → Waypoints to turn corners. Friendly bases allow transit but cannot be landing positions. Local detours spend distance around enemy bubbles. Tight formations may need extra waypoints.
+
+Use the VP summary to award objective, priority and diving points by agreement. Check each deed once per side to add a point automatically, except for campaign victory. The taller-objective deed requires different heights, so is unavailable on the default equal-height board.
 
 ## Close combat
-Activate a model and choose a Charge target under Close combat. Select the ledge method first if needed. Roll one distance die when prompted. Movement plus the roll is capped at 12 inches. Move and Charge share an action slot. Dash remains separate. An unsuccessful charge uses that slot but does not end activation.
+Activate a model and open Move to select a Charge target. Choose a safe or risky climb for elevated targets. Roll one distance die when prompted. Movement plus the roll is capped at 12 inches. Move and Charge share an action slot. Dash remains separate. An unsuccessful charge uses that slot but does not end activation.
 
 Choose Fight separately for a visible enemy within 1 inch. A model starting in melee can Fight immediately. Each weapon button names the target above it. An available second weapon can attack with an off-hand penalty. Resolve blood, the hit and the injury with the shared prompts. Undo treats the charge and each attack as separate decisions.
 
-The prototype uses direct paths, one ledge, approximate LOS and equipped weapon names for Assault. Resolve complex detours, special weapon rules, pistol substitutions, diving attacks, retreats and free strikes manually. The faint circle marks the measured base, while the smaller filled token identifies the model.
+Under the diving house rule a target touching the wall allows a normal downward charge. Otherwise a reachable dive ends in melee with +1 melee die for this activation on success or Down on failure. Use Move → Disengage for a same-level withdrawal. Eligible enemies choose one weapon or pass in sequence. A Down result cancels withdrawal. Undo groups the reactions and move.
+
+Charge paths are direct with alternate contact points. Resolve complex detours, pistol substitutions, extra Cleave hits and other exceptional weapon rules manually. The faint circle marks the measured base, while the smaller filled token identifies the model.
 
 ## Run
 Requires Node.js 18+ and no npm dependencies. Clone the repository once, open a terminal in it, and run:
@@ -55,7 +62,7 @@ Choose Warband A or Warband B in the header. The separate Shared / hotseat optio
 - `engine.test.cjs` and `integration.test.cjs`: test suite.
 
 ## Tested and limitations
-Run the included engine and HTTP/SSE tests; they exercise movement, dice, marker decisions, automatic injury, grouped undo and shared synchronization. The graphic interface still needs a real-browser playtest. This is an original tabletop aid informed by the user-supplied version 1.1 rules; the rulebook itself is not distributed here. The model and weapon editor only supports a narrow subset of effects. No authentication, save game, scenario scoring or comprehensive rules enforcement yet.
+Run the included engine and HTTP/SSE tests; they exercise movement, dice, marker decisions, automatic injury, grouped undo and shared synchronization. The graphic interface still needs a real-browser playtest. This is an original tabletop aid informed by the user-supplied version 1.1 rules; the rulebook itself is not distributed here. The model and weapon editor only supports a narrow subset of effects. No authentication, saved games or comprehensive rules enforcement yet.
 
 ## Recommended next milestones
 1. Combat basics: configurable weapon list, retreats and free strikes, initiative and alternating activation, tracked action limitations, single/multiple attacks and common weapon tags.

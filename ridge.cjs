@@ -6,10 +6,10 @@ function setup(s) {
     terrain.push({id:'ridge'+terrain.length,name,x,y,w,h,z,kind,opaque:true,cover:true,solid:false});
   }
   for(const [name,x,y,w,h] of [
-    ['North spur',10,10,6,5],['East watch',26,10,5,6],
-    ['Crown',18,18,7,7],['West watch',10,26,5,6],['South spur',26,26,6,5]
+    ['North spur',10,6,8,12],['East watch',26,6,8,12],
+    ['Crown',18,18,8,12],['West watch',10,30,8,12],['South spur',26,30,8,12]
   ]) patch(name,x-w/2,y-h/2,w,h,3,'platform');
-  for(const [x,y,w,h] of [[8,15,1,4],[16,7,4,1],[14,24,1,4],[5,4,4,1]])
+  for(const [x,y,w,h] of [[8,15,1,4],[16,7,4,1],[11,20,1,3],[3,12,2,1]])
     for(const [a,b] of [[x,y],[36-x-w,36-y-h]]) patch('Sandbags',a,b,w,h,.8,'cover');
   return Object.assign(s,{terrain,models:[],reserve:bands.map(m=>({...s.models[0],...m,spent:[],
     dashBonus:m.side==='B'?1:0})),deploy:'A',done:[],cap:1000,log:['Five Heights · Tanz deploys first.']});
