@@ -1,0 +1,88 @@
+// Exercise the real page's pointer handlers with a minimal SVG and room transport.
+const test=require('node:test'),assert=require('node:assert/strict');
+const vm=require('node:vm'),fs=require('node:fs'),R=require('./room.cjs');
+const script=fs.readFileSync(__dirname+'/public/index.html','utf8').split('<script>').at(-1).split('</script>')[0];
+
+function table(gap=18){
+ const room=R.newRoom(),s=room.state;
+ s.active='a1';s.models=s.models.filter(m=>['a1','b1'].includes(m.id));
+ Object.assign(s.models[0],{x:5,y:5,r:.5});
+ Object.assign(s.models[1],{x:6+gap,y:5,r:.5});
+ s.terrain=[{kind:'platform',x:13,y:6,w:3,h:5,z:3,opaque:true}];
+ const elements={},events={},calls=[];
+ let next;
+ const blank={closest:()=>null};
+ const $=id=>elements[id]??={...blank,parentElement:{},classList:{toggle(){}},style:{setProperty(){}},
+   clientWidth:720,clientHeight:720,scrollTop:0,scrollLeft:0,value:'',querySelectorAll:()=>[],
+   after(){},appendChild(){},insertAdjacentHTML(){}};
+ const board=$('board');
+ Object.assign(board,{setPointerCapture(){},getBoundingClientRect:()=>({left:0,top:0,right:720,bottom:720}),
+   getScreenCTM:()=>({inverse(){}}),createSVGPoint:()=>({matrixTransform(){return {x:this.x/20,y:this.y/20};}})});
+ const context=vm.createContext({clearTimeout,Geometry:require('./public/geometry'),URLSearchParams,location:{search:''},
+   sessionStorage:{getItem(){}},EventSource:class{},document:{body:$('body'),querySelectorAll:()=>[],getElementById:$,
+     addEventListener:(key,fn)=>events[key]=fn,elementFromPoint:()=>blank},
+   requestAnimationFrame:fn=>{next=fn;return 1;},cancelAnimationFrame:()=>{next=null;},
+   fetch:async(_,opts)=>{const c=JSON.parse(opts.body);calls.push(c);return {ok:true,json:async()=>R.applyCommand(room,c)};}});
+ vm.runInContext(script,context);
+ const receive=()=>context.receive(structuredClone(room.state));
+ receive();context.choose('a1');
+ const pointer=(x,y)=>({button:0,pointerId:3,clientX:x*20,clientY:y*20,target:blank});
+ const start=()=>board.onpointerdown({...pointer(5,5),target:{closest:()=>({dataset:{model:'a1'}})}});
+ const move=(x,y)=>{board.onpointermove(pointer(x,y));next();};
+ const release=(x,y)=>{board.onpointerup(pointer(x,y));board.onlostpointercapture(pointer(x,y));return board.onclick(pointer(x,y));};
+ return {room,$,start,move,release,events,calls,receive,context};
+}
+test('Drag updates LOS live, survives synthetic click, retries and commits only the capped endpoint',async()=>{
+ const {room,$,start,move,release,calls}=table();
+ start();move(8,5);assert.match($('sightPreview').innerHTML,/Long/);
+ move(5,14);assert.match($('sightPreview').innerHTML,/Lost LOS/);
+ assert.match($('moveSummary').textContent,/6.00″/);
+ await release(5,14);assert.equal($('moveChoices').hidden,false);
+ assert.equal(room.state.models[0].y,5);assert.equal(calls.length,0);
+ $('retryMove').onclick();assert.equal($('movementCard').hidden,true);
+ start();move(20,5);await release(20,5);await $('acceptMove').onclick();
+ assert.equal(calls.length,1);assert.equal(room.state.models[0].x,11);
+ assert.equal(room.history.length,1);
+});
+test('Disengage previews reject melee and preserve a short custom exit through the Free Strike decision',async()=>{
+ const {room,$,start,move,release,context}=table(.5);
+ context.setTool('Disengage');
+ start();move(4.5,5);await release(4.5,5);
+ assert.equal($('acceptMove').disabled,true);
+ start();move(4.45,5);await release(4.45,5);
+ assert.equal($('acceptMove').disabled,false);
+ await $('acceptMove').onclick();
+ const p=room.state.pending;assert.equal(p.stage,'strikeChoice');assert.equal(room.state.models[0].x,5);
+ R.applyCommand(room,{type:'freeStrike',key:p.key,skip:true});
+ assert.ok(Math.abs(room.state.models[0].x-4.45)<1e-6);
+ assert.deepEqual(room.state.models[0].spent,['Retreat']);
+});
+test('Escape, pointer cancellation and newer room state invalidate proposals without sending a move',async()=>{
+ const {room,$,start,move,release,calls,events,receive}=table();
+ start();move(6,5);$('board').onpointercancel({pointerId:3});assert.equal($('movementCard').hidden,true);
+ start();move(6,5);await release(6,5);events.keydown({key:'Escape'});assert.equal($('movementCard').hidden,true);
+ start();move(7,5);await release(7,5);room.state.rev++;receive();
+ await $('acceptMove').onclick();assert.equal(calls.length,0);
+});
+test('Dash and its remaining distance are capped independently and leave Move unused',async()=>{
+ for(const resume of [false,true]){
+   const {room,$,start,move,release,receive,calls}=table();
+   room.state.models[0].spent=['Dash'];
+   if(resume)room.state.resume={id:'a1',action:'Dash',remaining:1.25};
+   else room.state.models[0].dashReady=true;
+   room.state.rev++;receive();
+   start();move(21,5);await release(21,5);
+   assert.equal(calls.length,0);
+   await $('acceptMove').onclick();
+   assert.equal(calls[0].type,resume?'continueMove':'move');
+   assert.equal(room.state.models[0].x,resume?6.25:11);
+   assert.deepEqual(room.state.models[0].spent,['Dash']);
+ }
+});
+test('Suggested exits include a short retreat that clears all enemies',()=>{
+ const G=require('./public/geometry'),{room}=table(.5),s=room.state;
+ s.models.push({...s.models[1],id:'b2',x:5,y:6.5});
+ const u=s.models[0],exits=G.exits(u,s);
+ assert.ok(exits.some(q=>G.dist(u,q)<1));
+ for(const q of exits)assert.equal(G.engagedWith({...u,...q},s).length,0);
+});

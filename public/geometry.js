@@ -128,14 +128,38 @@
    }
    return options.sort((a,b)=>a.cost-b.cost);
  }
+ // The client and server use the same capped path. Only the server commits it.
+ function previewMove(u,point,s,action){
+   const retreat=action==='Disengage',budget=s.resume?.remaining??reach(u);
+   const plan=planMove(u,[point],budget,s,'safe',!retreat,retreat?'retreat':'walk');
+   const model={...u,x:plan.x,y:plan.y,z:plan.z};
+   const engaged=engagedWith(model,s);
+   const legal=retreat?plan.used>0&&!engaged.length:!!plan.ledge||plan.used>=.001;
+   const targets=enemies(u,s).map(v=>{
+     const a=attackInfo(model,v,s),before=visibility(u,v,s).visible;
+     return {v,...a,lost:before&&!a.visible,gained:!before&&a.visible};
+   });
+   return {model,plan,budget,legal,targets};
+ }
  function exits(u,s){
-   const moves=[],budget=reach(u);
+   const moves=[],budget=reach(u),foes=engagedWith(u,s);
+   if(!foes.length)return moves;
+   // Intersect each direction with the far side of every engagement circle.
+   // A small margin keeps the suggested base strictly beyond 1 inch.
    for(let i=0;i<24;i++){
-     const t=i*Math.PI/12;
-     const point={x:clamp(u.x+budget*Math.cos(t),u.r,W-u.r),y:clamp(u.y+budget*Math.sin(t),u.r,H-u.r)};
-     const end=planMove(u,[point],budget,s,'safe',false,'retreat');
-     if(end.used>0&&!engagedWith({...u,...end},s).length&&!moves.some(v=>dist(v,end)<.65))
-       moves.push({x:end.x,y:end.y,z:end.z,point});
+     const dx=Math.cos(i*Math.PI/12),dy=Math.sin(i*Math.PI/12);
+     const nearest=Math.max(...foes.map(v=>{
+       const x=v.x-u.x,y=v.y-u.y,k=x*dx+y*dy;
+       const r2=(u.r+v.r+1.04)**2-(level(v,s)-level(u,s))**2;
+       return k+Math.sqrt(Math.max(0,k*k+r2-x*x-y*y));
+     }));
+     for(const distance of [Math.min(nearest,budget),budget]){
+       const point={x:clamp(u.x+distance*dx,u.r,W-u.r),y:clamp(u.y+distance*dy,u.r,H-u.r)};
+       const end=planMove(u,[point],budget,s,'safe',false,'retreat');
+       if(!end.used||engagedWith({...u,...end},s).length)continue;
+       if(!moves.some(v=>dist(v,end)<.55))moves.push({x:end.x,y:end.y,z:end.z,point});
+       break;
+     }
    }
    return moves;
  }
@@ -295,5 +319,5 @@
    const fight=common||(!close?'Beyond 1″':!options.length?(a.spent.includes('Fight')?'Fight used':'No melee weapon'):'');
    return {charge,fight,options,close,cover:los.cover};
  }
- return {shots,canShoot,jumps,needed,exits,specials,deeds,engagedWith,supported,combat,reach,weapons,assault,chargePath,W,H,dist,inside,rectDist,surface,level,height,baseRange,hitsRect,rayBlocked,visibility,valid,planMove,attackInfo};
+ return {previewMove,shots,canShoot,jumps,needed,exits,specials,deeds,engagedWith,supported,combat,reach,weapons,assault,chargePath,W,H,dist,inside,rectDist,surface,level,height,baseRange,hitsRect,rayBlocked,visibility,valid,planMove,attackInfo};
 });

@@ -1,10 +1,13 @@
 # Trench-Crusade-Online
 An attempt to play online Trench Crusade with friends.
 
-## Trench Tabletop v0.9 · Five Heights
+## Trench Tabletop v0.10 · Five Heights
 Unofficial tabletop helper. No official art or rulebook is included.
 
-### Playing v0.9
+### Playing v0.10
+- Drag the selected active model to preview a Move, a successful Dash, or a Disengage when in melee. The path respects terrain, engagement and remaining distance. A ghost marks the proposed position. Release and choose Place here, Try again, or drag the original model again. Escape cancels the preview. Only confirmation sends the move to the room.
+- Live LOS shows range and cover from the preview. Green means visible in range, gold indicates cover in range, blue indicates visible beyond range, and red indicates blocked. Dashed red lines show newly lost LOS. This is a sight check. Other action and target restrictions still apply.
+- The weapon editor links to the [Battlekit glossary](https://trench-companion.com/compendium/battlekit) for reference.
 - Click beyond an edge during Move or Dash. A risky jump costs 0″ vertically. Failure lands the model Down below and ends activation. A risky climb costs 3″, or pay 6″ without rolling. A clear landing may require extra travel along the edge. Spend any remaining distance or stop, then charge if Move is still available.
 - Automatic Pistol allows two shots. Resolve each separately. Choose the same target or another within 6″ of every earlier target, or stop shooting. Sacrificial Blade adds 2 to the injury result.
 - Open Warbands to build or duplicate a roster, save a weapon and equip it, or copy a selected model. Save each unit before switching. Load a side before the first placement. Saved rosters live in this browser on this site. Only loaded units are shared with the room.
@@ -28,7 +31,7 @@ Activate a model and open Move to select a Charge target. Choose a safe or risky
 
 Choose Fight separately for a visible enemy within 1 inch. A model starting in melee can Fight immediately. Each weapon button names the target above it. An available second weapon can attack with an off-hand penalty. Resolve blood, the hit and the injury with the shared prompts. Undo treats the charge and each attack as separate decisions.
 
-Under the diving house rule a target touching the wall allows a normal downward charge. Otherwise a reachable dive ends in melee with +1 melee die for this activation on success or Down on failure. Use Move → Disengage for a same-level withdrawal. Pick a green exit marker or a legal custom destination, including in Shared / hotseat. Eligible enemies choose one weapon or pass in sequence. A Down result cancels withdrawal. Undo groups the reactions and move.
+Under the diving house rule a target touching the wall allows a normal downward charge. Otherwise a reachable dive ends in melee with +1 melee die for this activation on success or Down on failure. Use Move → Disengage for a same-level withdrawal. Green marks suggest short exits. Drag or click any legal distance, ending strictly more than 1 inch from all enemies. Confirm to spend Move and start reactions. Eligible enemies choose one weapon or pass in sequence. A Down result cancels withdrawal. Undo groups the reactions and move.
 
 Charge paths are direct with alternate contact points. Resolve complex detours, pistol substitutions, extra Cleave hits and other exceptional weapon rules manually. The faint circle marks the measured base, while the smaller filled token identifies the model.
 
@@ -56,7 +59,7 @@ Choose Warband A or Warband B in the header. The separate Shared / hotseat optio
 - Every model has an editable base radius, body height, base elevation, movement, ranged dice, max weapon reach, and armour. Manual place sets elevation to the terrain surface at the clicked point; Edit profile can set an explicit elevation for special situations.
 - The LOS engine samples height-aware rays (39 sample points) from a simplified eye position to the target's approximate body. It checks terrain prisms. Partial blockage by eligible terrain near the target suggests Cover. It is not an exact physical-model silhouette or official cover adjudication. Models are not LOS blockers, and window/door/overhang geometry is not supported.
 - Shooting suggests long range, cover and elevated modifiers; the editable prompt is the final authority. Target list includes visible and blocked/out-of-range enemies; override by agreement. Shooting into melee and other exceptions require manual adjudication before override. A normal Move/Dash stops near enemy engagement boundaries. Charge, free strikes and retreat are manual.
-- Click Move or successful Dash, then a destination. Route move/dash allows intermediate waypoints, with reachable endpoint preview. Movement cost stops at the limit and detectable obstacles. See Five Heights above for ledge movement.
+- Choose Move or a successful Dash, then click a destination and confirm. Route move/dash allows intermediate waypoints, with reachable endpoint preview. Movement cost stops at the limit and detectable obstacles. See Five Heights above for ledge movement.
 - Use the roster for blood/blessing, status and editable stats. Use the battle log for manual rulings, and Next turn to reset activations. Initiative, compulsory actions, morale, wounds from ledges, repeat/action exceptions, terrain danger, and faction rules are not automatically enforced.
 
 ## Architecture
