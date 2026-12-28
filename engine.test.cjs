@@ -35,3 +35,58 @@ test('Tough transforms first Out result into Down, tracks usage',()=>{let s=E.in
 test('undo completed attack restores both models, markers, action allowance, and revisions',()=>{let r=R.newRoom(),C=(c,n=4)=>R.applyCommand(r,c,rng(n));r.state.models[0].blood=2;r.state.models[3].blood=6;C({type:'activate',id:'a1',actor:'A'});C({type:'shoot',id:'a1',target:'b1',actor:'A',override:true});C({type:'chooseBlood',key:r.state.pending.key,blood:1,actor:'B'});C({type:'resolveRoll',key:r.state.pending.key,actor:'A'});C({type:'chooseInjurySpend',key:r.state.pending.key,bloodbath:true,blood:0,actor:'A'});C({type:'resolveRoll',key:r.state.pending.key,actor:'A'});assert.equal(r.state.models[3].status,'Out');assert.equal(r.state.undoLabel,'Shoot');let rev=r.state.rev;C({type:'requestUndo',actor:'A'});assert.throws(()=>C({type:'confirmUndo',actor:'A'}));C({type:'confirmUndo',actor:'B'});assert.ok(r.state.rev>rev);assert.equal(r.state.undoSerial,1);assert.equal(r.state.active,'a1');assert.equal(r.state.models[0].blood,2);assert.deepEqual(r.state.models[0].spent,[]);assert.equal(r.state.models[3].blood,6);assert.equal(r.state.models[3].status,'Ready');assert.equal(r.state.pending,null);assert.equal(r.state.lastRoll,null);assert.equal(r.state.undoLabel,'Activate model');});
 test('undo movement and Dash restores whole action; decline does not alter state',()=>{let r=R.newRoom(),C=c=>R.applyCommand(r,c,rng(4));C({type:'activate',id:'a1'});C({type:'dash',id:'a1'});C({type:'resolveRoll',key:r.state.pending.key});C({type:'move',id:'a1',action:'Dash',points:[{x:6,y:7}]});assert.equal(r.state.undoLabel,'Dash');C({type:'requestUndo',actor:'A'});C({type:'declineUndo',actor:'B'});assert.equal(r.state.models[0].x,6);C({type:'requestUndo',actor:'shared',confirm:true});assert.equal(r.state.models[0].x,5);assert.equal(r.state.models[0].dashReady,false);assert.deepEqual(r.state.models[0].spent,[]);});
 test('undo in opponent decision restores pre-action, stale prompt cannot replay',()=>{let r=R.newRoom(),C=c=>R.applyCommand(r,c,rng(4));r.state.models[0].blood=1;C({type:'activate',id:'a1'});C({type:'dash',id:'a1'});const key=r.state.pending.key;C({type:'requestUndo',actor:'shared',confirm:true});assert.equal(r.state.pending,null);assert.throws(()=>C({type:'chooseBlood',key,blood:1}));C({type:'dash',id:'a1'});assert.notEqual(r.state.pending.key,key);});
+
+const ridgeRoom=require('./room.cjs');
+test('zone, whole base, seat, cost, kit, undo and early finish',()=>{
+ const r=ridgeRoom.newRoom(true),send=c=>ridgeRoom.applyCommand(r,c);
+ const put=(id,x,y,actor=id[0].toUpperCase())=>send({type:'deploy',actor,id,x,y});
+ assert.equal(r.state.reserve.length,18);
+ assert.ok(r.state.reserve.find(m=>m.id==='a2').kit.includes('Auto Cannon'));
+ assert.ok(!r.state.reserve.find(m=>m.id==='a3').kit.includes('Auto Cannon'));
+ assert.throws(()=>put('a1',2,3,'B'));assert.throws(()=>put('a1',5.9,3));
+ assert.throws(()=>send({type:'turn'}));
+ put('a1',3,3);assert.throws(()=>put('a2',3,6));assert.throws(()=>put('b1',30.1,3));
+ put('b1',33,3);assert.throws(()=>put('a2',3,3));
+ put('a2',3,6);put('b2',33,6);put('a3',3,10);put('b3',33,10);
+ put('a4',3,13);put('b4',33,13);
+ assert.throws(()=>put('a5',3,17),/limit/);
+ send({type:'finishDeployment',actor:'A'});send({type:'finishDeployment',actor:'B'});
+ assert.equal(r.state.deploy,null);send({type:'requestUndo',confirm:true});
+ assert.equal(r.state.deploy,'B');
+});
+function ledge(x,z){
+ const r=ridgeRoom.newRoom(true);
+ const m=r.state.reserve.find(m=>m.id==='b1');
+ Object.assign(r.state,{models:[{...m,x,y:10,z}],deploy:null,active:m.id});
+ return c=>ridgeRoom.applyCommand(r,{actor:'B',id:m.id,...c},()=>c.face||4);
+}
+test('safe ascent from lip, movement through sandbags',()=>{
+ const s=ledge(6.99,0)({type:'move',action:'Move',points:[{x:10,y:10}]});
+ assert.equal(s.models[0].z,3);assert.ok(s.models[0].x<7.05);
+ const t=ledge(6,0)({type:'move',action:'Move',points:[{x:6,y:4}]});
+ assert.equal(t.models[0].y,4);
+});
+test('climb and jump outcomes, including failure landing',()=>{
+ for(const up of [true,false])for(const face of [1,5]){
+  const send=ledge(up?6:8,up?0:3);
+  const p=send({type:'move',method:'risk',action:'Move',points:[{x:up?11:3,y:10}]}).pending;
+  assert.equal(p.kind,up?'climb':'jump');
+  const s=send({type:'resolveRoll',key:p.key,face}),m=s.models[0];
+  assert.equal(m.z,up&&face===5?3:0);assert.equal(m.status,!up&&face===1?'Down':'Ready');
+  assert.equal(s.active,face===1?null:'b1');
+  if(face===5)assert.ok(Math.abs(m.x-(up?9:3))<.05);
+ }
+});
+test('Dash bonus, opposing blood, nested climb and grouped undo',()=>{
+ const send=ledge(6,0);send({type:'blood',delta:1});
+ const d=send({type:'dash'}).pending;assert.equal(d.mod,1);
+ send({type:'chooseBlood',actor:'A',key:d.key,blood:0});
+ send({type:'resolveRoll',key:d.key});
+ const move={type:'move',action:'Dash',points:[{x:10,y:10}],method:'risk'};
+ const first=send(move).pending;send({type:'cancelRoll',key:first.key});
+ const p=send(move).pending;assert.equal(p.stage,'opponentBlood');
+ send({type:'chooseBlood',actor:'A',key:p.key,blood:1});
+ const s=send({type:'resolveRoll',key:p.key});assert.equal(s.models[0].z,3);
+ send({type:'requestUndo'});const t=send({type:'confirmUndo',actor:'A'});
+ assert.equal(t.models[0].blood,1);assert.deepEqual(t.models[0].spent,[]);
+});

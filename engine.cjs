@@ -44,17 +44,29 @@ function apply(s,c,rng=randomInt){
    if(applied==='Out of action'){v.status='Out';if(s.active===v.id)end(v,'model out');}
    return applied+detail;
  };
+ if(s.deploy){require('./ridge.cjs').deploy(s,c,requireSide,log);s.rev++;return s;}
  if(s.pending&&!['resolveRoll','cancelRoll','manualInjury','chooseBlood','chooseInjurySpend','chooseInjuryBlessing'].includes(c.type))fail('Resolve the pending dice prompt first.');
  const rolling=()=>{if(!s.pending||s.pending.key!==c.key)fail('No matching pending roll');return s.pending;};
- if(u?.dashReady&&s.active===u.id&&!['move','end','skipDash','status'].includes(c.type))fail('Finish or skip the successful Dash first.');
+ if(!s.pending&&u?.dashReady&&s.active===u.id&&!['move','end','skipDash','status'].includes(c.type))fail('Finish or skip the successful Dash first.');
  switch(c.type){
  case 'activate': live();requireSide(u.side);if(s.active)fail('End current activation first');if(u.activated)fail('Already activated');s.active=u.id;if(u.status==='Down'){u.status='Ready';u.halfMove=true;log(u.name+' stands up — half movement this turn');}log(u.name+' activates');break;
  case 'end': active();end(u);break;
  case 'turn':if(s.active)fail('End activation first');s.turn++;for(const m of s.models){m.activated=false;m.spent=[];m.dashReady=false;m.halfMove=false;}log('Turn '+s.turn);break;
- case 'dash':active();if(u.spent.includes('Dash'))fail('Dash already attempted');if(u.status==='Down')fail('Resolve standing up manually first');pending({kind:'dash',id:u.id,title:u.name+' · Dash',mode:'success',risky:true,mod:int(c.mod??0,-12,12),details:['Risky roll: failure ends activation.']});break;
+ case 'dash':active();if(u.spent.includes('Dash'))fail('Dash already attempted');if(u.status==='Down')fail('Resolve standing up manually first');pending({kind:'dash',id:u.id,title:u.name+' · Dash',mode:'success',risky:true,mod:int(c.mod??0,-12,12)+(u.dashBonus||0),details:[...(u.dashBonus?['Say It With Me · +1 Dash die']:[]),'Risky roll: failure ends activation.']});break;
  case 'manualCheck':case 'manualRisky':active();{const risky=c.type==='manualRisky';pending({kind:c.type,id:u.id,title:u.name+' · '+string(c.label||(risky?'Risky action':'Success action')),mode:'success',risky,mod:int(c.mod??0,-12,12),details:[risky?'Resolve special effects by agreement. Failure ends activation.':'Resolve special effects by agreement.']});}break;
  case 'skipDash':active();if(!u.dashReady)fail('No pending Dash');u.dashReady=false;log(u.name+' skips Dash movement');break;
- case 'move':active();if(u.status==='Down')fail('Resolve standing up manually first');if(!['Move','Dash'].includes(c.action))fail('Invalid action');if(u.dashReady&&c.action!=='Dash')fail('Finish Dash first');if(c.action==='Move'&&u.spent.includes('Move'))fail('Move already used');if(c.action==='Dash'&&!u.dashReady)fail('Pass Dash roll first');if(!Array.isArray(c.points)||!c.points.length||c.points.length>20)fail('Invalid route');{let r=planMove(u,c.points.map(pos),u.halfMove?u.m/2:u.m,s);if(r.used<.001)fail(r.reason);Object.assign(u,{x:r.x,y:r.y,z:r.z});if(c.action==='Move')u.spent.push('Move');else u.dashReady=false;log(u.name+' '+c.action+': '+r.used.toFixed(2)+'″ allowance used — '+r.reason);}break;
+ case 'move':active();if(u.status==='Down')fail('Resolve standing up manually first');if(!['Move','Dash'].includes(c.action))fail('Invalid action');if(u.dashReady&&c.action!=='Dash')fail('Finish Dash first');if(c.action==='Move'&&u.spent.includes('Move'))fail('Move already used');if(c.action==='Dash'&&!u.dashReady)fail('Pass Dash roll first');if(!Array.isArray(c.points)||!c.points.length||c.points.length>20)fail('Invalid route');{let r=planMove(u,c.points.map(pos),u.halfMove?u.m/2:u.m,s,c.method);
+ if(r.used<.001&&!r.crossing)fail(r.reason);
+ const destination={x:r.x,y:r.y,z:r.z};
+ if(r.crossing?.risky){
+   const {up,before,landing}=r.crossing;
+   pending({kind:up?'climb':'jump',id:u.id,mode:'success',risky:true,mod:0,
+     title:u.name+(up?' · Climb':' · Jump down'),action:c.action,destination,
+     failure:up?before:landing,details:[up?'Pass: climb for 3″. Fail: stop below and end activation.':'Pass: descend for 0″. Fail: land Down and end activation.']});
+   break;
+ }
+ Object.assign(u,destination);if(c.action==='Move')u.spent.push('Move');else u.dashReady=false;
+ log(u.name+' '+c.action+': '+r.used.toFixed(2)+'″ allowance used — '+r.reason);}break;
  case 'place':live();{let p=pos(c);if(p.x<u.r||p.x>W-u.r||p.y<u.r||p.y>H-u.r)fail('Base must stay on board');Object.assign(u,p,{z:c.z==null?surface(p,s):num(c.z,0,24)});log('MANUAL: '+u.name+' placed at '+u.x.toFixed(1)+', '+u.y.toFixed(1)+' · elevation '+u.z+'″');}break;
  case 'shoot':active();{if(u.spent.includes('Shoot')&&!c.override)fail('Shoot already used; use override for exceptions');const v=find(c.target);if(!v||v.id===u.id||v.status==='Out'||v.side===u.side)fail('Invalid target');const info=attackInfo(u,v,s),manual=!!c.override;const engaged=s.models.some(x=>x.side!==u.side&&x.status!=='Out'&&baseRange(u,x,s)<=1);const friendly=s.models.some(x=>x.side===u.side&&x.id!==u.id&&x.status!=='Out'&&baseRange(x,v,s)<=1);if(!manual&&(!info.visible||!info.inRange||engaged||friendly))fail('Target restricted; adjudicate melee or LOS and use override if appropriate.');const details=['Ranged '+(u.ranged||0),info.long?'Long range −1':'Short range',info.high?'Elevation +1':'No elevation bonus',info.cover?'Suggested cover −1':'No suggested cover',u.status==='Down'?'Down −1':'',manual?'Manual exception — check target and modifiers':''].filter(Boolean);pending({kind:'shoot',id:u.id,target:v.id,title:u.name+' → '+v.name,mode:'success',risky:!!c.risky,mod:int(c.mod??0,-6,6)+info.mod,details,manual});}break;
  case 'roll':{const mode=c.mode==='raw'?'raw':'success';pending({kind:'free',mode,title:mode==='raw'?'Raw dice':'Success check',mod:mode==='raw'?0:int(c.mod??0,-12,12),count:mode==='raw'?int(c.count,1,30):2,details:['Independent shared roll.']});}break;
@@ -74,6 +86,15 @@ function apply(s,c,rng=randomInt){
  let blessing=m&&p.kind!=='injury'?int(c.blessing??0,0,m.blessing):0;mod+=blessing;if(Math.abs(mod)>12)fail('Final modifier exceeds prototype dice limit');
  let r=roll(mod,p.mode,count,rng),total=r.total+adjust,result=p.mode==='raw'?'Total':p.kind==='injury'?injury(total):success(total);if(blessing){m.blessing-=blessing;log(m.name+' spends '+blessing+' blessing');}s.pending=null;
  let effect='';if(p.kind==='dash'){m.spent.push('Dash');if(total>=7){m.dashReady=true;effect='Choose Dash move next.';}else{end(m,'failed risky Dash');effect='Activation ended.';}}
+ if(['climb','jump'].includes(p.kind)){
+   Object.assign(m,total>=7?p.destination:p.failure);
+   if(p.action==='Move')m.spent.push('Move');else m.dashReady=false;
+   if(total<7){
+     if(p.kind==='jump')m.status='Down';
+     end(m,'failed '+p.kind);
+     effect=p.kind==='jump'?'Landed Down. Activation ended.':'Stopped below. Activation ended.';
+   }else effect='Movement completed at '+m.z+'″ elevation.';
+ }
  if(p.kind==='manualRisky'&&total<7){end(m,'failed risky action');effect='Activation ended.';}
  if(p.kind==='shoot'){if(!m.spent.includes('Shoot'))m.spent.push('Shoot');if(total<7){effect='Miss.';if(p.risky){end(m,'failed risky attack');effect='Miss; activation ended.';}}else{effect='Hit. Choose injury spending next.';pending({kind:'injury',id:m.id,target:v.id,title:'Injury · '+v.name,mode:'success',mod:total===12?1:0,adjust:-(v.armour||0),details:[total===12?'Critical hit +1 injury die':'Normal hit','Armour '+(-(v.armour||0)),'Review weapon effects before committing injury spending.']});}}
  if(p.kind==='injury'){const applied=ordinaryInjury(v,result);effect=v.name+': '+applied+' · '+v.blood+' blood remaining';}

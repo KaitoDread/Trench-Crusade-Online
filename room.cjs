@@ -1,7 +1,7 @@
 const E=require('./engine.cjs');
 const opposite=s=>s==='A'?'B':'A';
-const LABEL={activate:'Activate model',end:'End activation',turn:'Next turn',dash:'Dash',move:'Move',shoot:'Shoot',manualCheck:'Success action',manualRisky:'Risky action',roll:'Dice roll',place:'Manual placement',status:'Change status',blood:'Adjust blood',blessing:'Adjust blessing',edit:'Edit model',add:'Deploy model',remove:'Remove model',terrain:'Add terrain',removeTerrain:'Remove terrain',note:'Battle note'};
-const newRoom=()=>({state:E.initial(),clients:new Set(),history:[]});
+const LABEL={deploy:'Deployment',finishDeployment:'Finish deployment',limit:'Change limit',activate:'Activate model',end:'End activation',turn:'Next turn',dash:'Dash',move:'Move',shoot:'Shoot',manualCheck:'Success action',manualRisky:'Risky action',roll:'Dice roll',place:'Manual placement',status:'Change status',blood:'Adjust blood',blessing:'Adjust blessing',edit:'Edit model',add:'Deploy model',remove:'Remove model',terrain:'Add terrain',removeTerrain:'Remove terrain',note:'Battle note'};
+const newRoom=(ridge=false)=>({state:ridge?require('./ridge.cjs').setup(E.initial()):E.initial(),clients:new Set(),history:[]});
 function meta(r,s){s.undoDepth=r.history.length;s.undoLabel=r.history.at(-1)?.label??null;}
 function applyCommand(r,c,rng){
  let s=r.state,actor=c.actor??'shared';
@@ -27,7 +27,7 @@ function applyCommand(r,c,rng){
    if(inAction&&!s.pending&&!(c.type==='move'&&c.action==='Dash')&&!['skipDash','end','status'].includes(c.type))throw Error('Finish or skip Dash movement first.');
    E.apply(next,c,rng);
    if(!inAction){r.history.push({label:LABEL[c.type]||c.type,state:structuredClone(s)});if(r.history.length>100)r.history.shift();}
-   if(c.type==='cancelRoll'&&inAction)r.history.pop(); // no roll occurred, reserved markers refunded
+   if(c.type==='cancelRoll'&&inAction&&s.pending?.action!=='Dash')r.history.pop(); // no roll occurred, reserved markers refunded
  }
  meta(r,next);r.state=next;return next;
 }

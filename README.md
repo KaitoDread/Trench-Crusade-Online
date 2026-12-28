@@ -1,8 +1,16 @@
 # Trench-Crusade-Online
 An attempt to play online Trench Crusade with friends.
 
-## Trench Tabletop v0.3
-An unofficial, rules-light, configurable virtual tabletop for private games. Original code and placeholder models only. No official artwork, rulebook text, or roster database is included. Demo profiles are illustrative.
+## Trench Tabletop v0.4 · Five Heights
+Unofficial tabletop helper. No official art or rulebook is included.
+
+Both players open the same room link. Choose A (Tanz, left) and B (Say It With Me, right) or use Shared for hotseat. A starts. Select an unplaced model to see its kit, then click in your shaded 6-inch strip. Alternate until neither side can afford another model or both have finished. Finish deployment leaves the rest off the board. Undo works during setup.
+
+The default cap is 700 ducats per side. The supplied lists total 1,000 and 995. A can choose full rosters before placing anything. Only cost is checked, so agree on roster legality. Use ?room=sandbox-practice for the previous sandbox.
+
+Five raised objectives are 3 inches high. Sandbags can be crossed without penalty. Agree on control and scoring manually. After activation, select a ledge method before Move or Dash. Routes support one crossing per movement and use the base centre. Safe ascent and descent cost 6 inches. Approach the edge first if needed. Risky ascent costs 3 on success, otherwise stop below and end activation. Jump down costs zero on success, otherwise land Down and end activation. Horizontal travel still counts. The opponent can spend blood before each check. B gets one extra Dash die automatically.
+
+The supplied profiles and individual equipment names are in bands.json. Weapon reach, base radii and body heights are editable estimates. Resolve special weapon effects and abilities manually.
 
 ## Run
 Requires Node.js 18+ and no npm dependencies. Clone the repository once, open a terminal in it, and run:
@@ -28,7 +36,7 @@ Choose Warband A or Warband B in the header. The separate Shared / hotseat optio
 - Every model has an editable base radius, body height, base elevation, movement, ranged dice, max weapon reach, and armour. Manual place sets elevation to the terrain surface at the clicked point; Edit profile can set an explicit elevation for special situations.
 - The LOS engine samples height-aware rays (39 sample points) from a simplified eye position to the target's approximate body. It checks terrain prisms. Partial blockage by eligible terrain near the target suggests Cover. It is not an exact physical-model silhouette or official cover adjudication. Models are not LOS blockers, and window/door/overhang geometry is not supported.
 - Shooting suggests long range, cover and elevated modifiers; the editable prompt is the final authority. Target list includes visible and blocked/out-of-range enemies; override by agreement. Shooting into melee and other exceptions require manual adjudication before override. A normal Move/Dash stops near enemy engagement boundaries. Charge, free strikes and retreat are manual.
-- Click Move or successful Dash, then a destination. Route move/dash allows intermediate waypoints, with reachable endpoint preview. Movement cost stops at the limit and detectable obstacles. Steps of no more than 1 inch can be traversed, while steeper elevation changes stop movement for manual resolution. Terrain contact/coverage, surface transitions, vertical cost, collision and narrow gaps are approximate. Manual place can override them for climbing, flight, forced movement and other agreed exceptions. The ruler measures horizontal point-to-point distance, while target range incorporates height difference.
+- Click Move or successful Dash, then a destination. Route move/dash allows intermediate waypoints, with reachable endpoint preview. Movement cost stops at the limit and detectable obstacles. See Five Heights above for ledge movement.
 - Use the roster for blood/blessing, status and editable stats. Use the battle log for manual rulings, and Next turn to reset activations. Initiative, compulsory actions, morale, wounds from ledges, repeat/action exceptions, terrain danger, and faction rules are not automatically enforced.
 
 ## Architecture
@@ -40,7 +48,7 @@ Choose Warband A or Warband B in the header. The separate Shared / hotseat optio
 - `engine.test.cjs` and `integration.test.cjs`: test suite.
 
 ## Tested and limitations
-Run the included engine and HTTP/SSE tests; they exercise movement, dice, marker decisions, automatic injury, grouped undo and shared synchronization. The graphic interface still needs a real-browser playtest. This is an original tabletop aid informed by the user-supplied version 1.1 rules; the rulebook itself is not distributed here. The model and weapon editor only supports a narrow subset of effects. No authentication, deployment, save game, scenario scoring or comprehensive rules enforcement yet.
+Run the included engine and HTTP/SSE tests; they exercise movement, dice, marker decisions, automatic injury, grouped undo and shared synchronization. The graphic interface still needs a real-browser playtest. This is an original tabletop aid informed by the user-supplied version 1.1 rules; the rulebook itself is not distributed here. The model and weapon editor only supports a narrow subset of effects. No authentication, save game, scenario scoring or comprehensive rules enforcement yet.
 
 ## Recommended next milestones
 1. Combat basics: configurable weapon list, charge selection/explicit d6, melee and retreats, initiative and alternating activation, tracked action limitations, single/multiple attacks and common weapon tags.

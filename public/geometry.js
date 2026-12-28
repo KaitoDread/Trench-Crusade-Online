@@ -17,14 +17,24 @@
  return {visible:clear>0,clear,total:samples.length,cover};
  }
  function valid(p,u,s){let z=surface(p,s);return p.x>=u.r&&p.x<=W-u.r&&p.y>=u.r&&p.y<=H-u.r&&!s.terrain.some(t=>t.solid&&t.kind!=='platform'&&(t.z??99)>z+EPS&&(t.bottom||0)<z+height(u)&&circleRect(p,u.r,t))&&!s.models.some(v=>v.id!==u.id&&v.status!=='Out'&&Math.abs(z-level(v,s))<Math.max(height(v),height(u))&&dist(p,v)<u.r+v.r-EPS);}
- function planMove(u,points,budget,s){let p={x:u.x,y:u.y,z:level(u,s)},used=0,path=[p],reason='Destination reached';const engaged=s.models.filter(v=>v.id!==u.id&&v.side!==u.side&&v.status!=='Out'&&baseRange(u,v,s)<=1+EPS);const other=s.models.filter(v=>v.id!==u.id&&v.side!==u.side&&v.status!=='Out'&&!engaged.includes(v));
+ function planMove(u,points,budget,s,method="safe"){let crossing=null,p={x:u.x,y:u.y,z:level(u,s)},used=0,path=[p],reason='Destination reached';const engaged=s.models.filter(v=>v.id!==u.id&&v.side!==u.side&&v.status!=='Out'&&baseRange(u,v,s)<=1+EPS);const other=s.models.filter(v=>v.id!==u.id&&v.side!==u.side&&v.status!=='Out'&&!engaged.includes(v));
  outer:for(const target of points){const d=dist(p,target);if(d<EPS)continue;const origin=p,n=Math.max(1,Math.ceil(d/.04));for(let i=1;i<=n;i++){let f=i/n,next={x:origin.x+(target.x-origin.x)*f,y:origin.y+(target.y-origin.y)*f};next.z=surface(next,s);
- if(Math.abs(next.z-p.z)>1+EPS){reason='Elevation change: use manual climb or placement';path.push(p);break outer;}
+ const edge=Math.abs(next.z-p.z)>1+EPS;
  if(!valid(next,u,s)){reason='Blocked by terrain, model or board edge';path.push(p);break outer;}
  const probe={...u,...next};if(other.some(v=>baseRange(probe,v,s)<=1+EPS)||engaged.some(v=>baseRange(probe,v,s)>1+EPS)){reason='Enemy engagement boundary; use manual charge or retreat';path.push(p);break outer;}
+ if(edge){
+   const up=next.z>p.z, risky=method==='risk', price=risky?(up?3:0):6;
+   if(!s.cap||crossing||Math.abs(next.z-p.z)!==3){reason='Elevation boundary';path.push(p);break outer;}
+   // Absorb the final sampling step at the lip, so a 6-inch model can ascend.
+   if(used+price>budget+EPS&&!(used<=.041&&budget>=price)){
+     reason='Stop at ledge · need '+price+'″';path.push(p);break outer;
+   }
+   crossing={up,risky,before:p,landing:next,price};
+   used=Math.min(budget,used+price);p=next;path.push(p);continue;
+ }
  let cost=dist(p,next)*(s.terrain.some(t=>t.kind==='difficult'&&inside(next,t))?2:1);if(used+cost>budget+EPS){const rest=budget-used,f=rest/cost;const end={x:p.x+(next.x-p.x)*f,y:p.y+(next.y-p.y)*f,z:p.z};end.z=surface(end,s);if(rest>EPS&&valid(end,u,s)&&Math.abs(end.z-p.z)<=1+EPS){p=end;used=budget;}reason='Movement allowance reached';path.push(p);break outer;}used+=cost;p=next;
  }path.push(p);}
- return {x:p.x,y:p.y,z:p.z,used,path,reason};}
+ return {x:p.x,y:p.y,z:p.z,used,path,reason,crossing};}
  function attackInfo(a,b,s){const los=visibility(a,b,s),d=baseRange(a,b,s),long=d>a.range/2,high=level(a,s)-level(b,s)>=3-EPS;return {...los,d,long,high,inRange:d<=a.range+EPS,mod:(a.ranged||0)+(high?1:0)-(long?1:0)-(los.cover?1:0)-(a.status==='Down'?1:0)};}
  return {W,H,dist,inside,rectDist,surface,level,height,baseRange,hitsRect,rayBlocked,visibility,valid,planMove,attackInfo};
 });
