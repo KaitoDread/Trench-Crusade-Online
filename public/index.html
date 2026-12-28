@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Trench Tabletop — v0.7</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Trench Tabletop — v0.8</title>
 <style>
 :root{color-scheme:dark;--bg:#171916;--panel:#222620;--border:#434a40;--ink:#eee9da;--muted:#a9afa0;--accent:#d9bc79;--green:#9bd2a3;--red:#e29a8b}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px system-ui,sans-serif}header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 22px;border-bottom:1px solid var(--border);flex-wrap:wrap}h1{font:600 25px Georgia,serif;margin:0;letter-spacing:.035em}small,.muted{color:var(--muted)}.tag{font-size:10px;letter-spacing:.13em;color:var(--accent)}main{max-width:1700px;margin:auto;display:grid;grid-template-columns:210px minmax(340px,1fr) 320px;gap:12px;padding:12px;align-items:start}.panel{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:13px;min-width:0}.panel h2,.eyebrow{font-size:11px;color:var(--accent);text-transform:uppercase;letter-spacing:.13em;margin:0 0 9px}.panel h3{font-size:13px;margin:12px 0 6px}button,input,select{font:inherit;color:var(--ink);background:#30372e;border:1px solid #555e4e;border-radius:6px;padding:8px}button{cursor:pointer;transition:border-color .15s}button:hover{border-color:var(--accent)}button:disabled{opacity:.43;cursor:default}button.primary{background:var(--accent);color:#171b15;border-color:var(--accent);font-weight:700}button.on{border-color:var(--accent)}input,select{min-width:0;width:100%}input[type=checkbox]{width:auto}button.danger{color:var(--red)}.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.row>*{flex:1 1 auto}.stack{display:grid;gap:8px}.unit{display:block;width:100%;text-align:left;margin:4px 0;background:#292d27}.unit.selected{border-color:var(--accent);box-shadow:inset 3px 0 var(--accent)}.unit.done{opacity:.65}.unit .u-name{display:flex;justify-content:space-between;font-weight:600}.unit small{display:block;font-size:11px;margin-top:3px}.sideA{color:#9dc6a1}.sideB{color:#e49b8c}.boardpanel{padding:8px}.boardhead{display:flex;justify-content:space-between;align-items:center;padding:7px 4px 10px;gap:7px;flex-wrap:wrap}.boardwrap{background:#262921;border-radius:6px;overflow:hidden;aspect-ratio:1;width:100%;margin:auto}svg{width:100%;height:100%;display:block;touch-action:manipulation;user-select:none}.boardfoot{font-size:12px;min-height:39px;line-height:1.5;padding:8px 4px 0}.legend{font-size:11px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap;padding:6px 4px}.section{border-top:1px solid var(--border);margin-top:13px;padding-top:12px}.target{display:flex;align-items:center;justify-content:space-between;gap:5px;border-bottom:1px solid var(--border);padding:7px 0;font-size:12px}.target button{font-size:11px;padding:6px}.log{max-height:210px;overflow:auto;font-size:12px;line-height:1.5}.log div{border-bottom:1px solid #383e34;padding:5px 0}.error{min-height:18px;color:var(--red);font-size:12px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.formgrid label{font-size:11px;color:var(--muted)}.formgrid input,.formgrid select{margin-top:3px}.metric{font-size:12px;color:var(--muted);line-height:1.65}.metric b{color:var(--ink)}details summary{cursor:pointer;color:var(--accent);font-size:12px;margin-bottom:8px}.wide{width:100%}.modal{position:fixed;inset:0;background:#080a08bd;display:grid;place-items:center;padding:18px;z-index:10;backdrop-filter:blur(3px)}.modal[hidden]{display:none}.dice-card{width:min(100%,520px);background:#272d24;border:1px solid #667259;border-radius:15px;padding:23px;box-shadow:0 18px 70px #0008;max-height:90vh;overflow:auto}.dice-card h2{font:600 26px Georgia,serif;margin:4px 0 10px}.dice{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:17px 0}.die{width:57px;height:57px;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);gap:4px;padding:10px;border:1px solid #d7c6a2;border-radius:10px;background:#e9dfc5;box-shadow:0 4px 0 #978b70;color:#333d30}.die.discard{opacity:.38;background:#7c8274;border-color:#788273;box-shadow:0 3px 0 #4c5549}.die.rolling{animation:shake .48s infinite}.pip{border-radius:50%;background:currentColor;align-self:center;justify-self:center;width:9px;height:9px}.result{text-align:center;padding:12px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);margin-bottom:14px}.result strong{display:block;font-size:42px;line-height:1.1}.result span{font-size:17px;color:var(--accent)}.warning{color:var(--red);padding:8px 10px;border:1px solid #775248;border-radius:6px;background:#49372f}.checks{margin:10px 0;display:grid;gap:4px;color:var(--muted);font-size:13px}.checks div{padding:4px 0;border-bottom:1px solid #394136}.dialog-error{color:var(--red);min-height:17px;margin-top:7px;font-size:12px}.busy{color:var(--muted);text-align:center}@keyframes shake{0%,100%{transform:rotate(-7deg) translateY(0)}50%{transform:rotate(8deg) translateY(-5px)}}@media(prefers-reduced-motion:reduce){.die.rolling{animation:none}}@media(max-width:1050px){main{grid-template-columns:170px minmax(260px,1fr)}.right{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.right>.section{border-top:0;margin-top:0;padding-top:0}}@media(max-width:600px){header{padding:10px}main{display:flex;flex-direction:column;padding:6px}.panel{width:100%}.boardpanel{order:-1}.right{display:block}.right>.section{border-top:1px solid var(--border);margin-top:12px;padding-top:12px}.boardwrap{width:100%}.roster{display:grid;grid-template-columns:1fr 1fr;gap:5px}.roster h2,.roster .full{grid-column:1/-1}.unit{margin:2px 0}.boardfoot{min-height:0}}
 .kit{margin:10px 0;padding:10px;background:#10150f66;border-left:2px solid #bdab74;line-height:1.6}.kit span{display:inline-block;background:#414638;padding:2px 6px;margin:2px;font-size:13px}.unit small{display:block}.unit{overflow-wrap:anywhere}body.deploying .right>.section:not(#targets){display:none}
@@ -157,7 +157,7 @@ function hint(){
  if(resume){
    const own=canAct(u?.side);
    $('hint').innerHTML='<b>'+esc(u.name)+' · '+resume.remaining.toFixed(2)+'″ of '+resume.action+' left</b><br>'+
-    (own?'Click a new destination on top, or <button id="stopMove">Stop here</button>':'Waiting for the active player.');
+    (own?'Click a destination on this level, or <button id="stopMove">Stop here</button>':'Waiting for the active player.');
    if(own)$('stopMove').onclick=()=>cmd({type:'finishMove',id:resume.id});
    return;
  }
@@ -192,7 +192,7 @@ function deployment(u){
  }).join('');
  document.querySelectorAll('.unit').forEach(b=>b.onclick=()=>choose(b.dataset.id));
  $('profile').innerHTML='<h2 class="side'+a+'">'+band(a)+' · '+(a==='A'?'Left':'Right')+' zone</h2>'+
- (chooser?'Select a model, then click inside the shaded strip. Keep the entire base inside.':'Waiting for '+band(a)+' to deploy.')+
+ (chooser?'Select a model and click the front line to deploy flush against it. Occupied spots snap to open space.':'Waiting for '+band(a)+' to deploy.')+
  (!state.models.length&&chooser?'<p><button id="limit">'+(state.cap===700?'Use full rosters (1,000D)':'Use 700D cap')+'</button></p>':'')+
  (u?'<h3>'+esc(u.name)+'</h3>'+card(u):'')+
  (chooser&&spent(a)?'<button id="finish" class="wide">Finish deploying '+band(a)+'</button>':'');
@@ -205,7 +205,7 @@ function deployment(u){
 function render(){if(!state)return;if($('targets').parentElement!==$('profile').parentElement)$('profile').after($('targets'));renderScore();$('targets').hidden=false;let u=me();$('undo').disabled=!state.undoDepth||!!state.undoRequest;$('undo').title=state.undoLabel?'Undo '+state.undoLabel:'Nothing to undo';$('turn').textContent='Turn '+state.turn;$('lastRoll').disabled=!state.lastRoll;document.body.classList.toggle('deploying',!!state.deploy);
  if(state.deploy)return deployment(u);
  if(state.resume){
-   $('profile').innerHTML='<h2>Climb complete</h2><b>'+esc(u.name)+'</b><p>'+state.resume.remaining.toFixed(2)+'″ left. Choose a new point on this platform or stop.</p>';
+   $('profile').innerHTML='<h2>'+(u.z?'Climb complete':'Jump complete')+'</h2><b>'+esc(u.name)+'</b><p>'+state.resume.remaining.toFixed(2)+'″ left. Choose a new point on this level or stop.</p>';
    $('targets').hidden=true;if($('nextTurn'))$('nextTurn').disabled=true;
    $('log').innerHTML=state.log.map(s=>'<div>'+esc(s)+'</div>').join('');
    draw();hint();return;
@@ -231,9 +231,11 @@ function render(){if(!state)return;if($('targets').parentElement!==$('profile').
    const options=$('options');
    if(menu==='Move'||u.dashReady){
      const kind=u.dashReady?'Dash':'Move',ok=u.dashReady?owns:moving;
-     let rows=button('walk',kind+' to point',ok)+button('bend','Waypoints',ok)+button('climb','Climb',ok)+button('jump','Jump down',ok);
+     const jumps=G.jumps(u,state);
+     let rows=button('walk',kind+' to point',ok)+button('bend','Waypoints',ok)+button('climb','Climb',ok);
      if(canExit)rows+=button('leave','Disengage');
-     options.innerHTML='<div class="row">'+rows+'</div><small>Climb prompts at the wall. Jump uses a risky descent. Waypoints let you turn corners.</small>';
+     const descent=jumps.length?'<label>Jump edge<select id="jumpEdge">'+jumps.map(j=>'<option value="'+j.name+'">'+j.name+' · '+j.cost.toFixed(2)+'″ approach</option>').join('')+'</select></label>'+button('jump','Jump down · Risky',ok):u.z>0?'<small>No clear jump available within this movement.</small>':'';
+     options.innerHTML='<div class="row">'+rows+'</div>'+descent+'<small>Climb prompts at the wall. Waypoints let you turn corners.</small>';
      if(!u.dashReady&&moving&&!engaged){
        options.innerHTML+='<strong>Charge</strong>'+ (combat.filter(a=>!a.charge).map(a=>{
          const up=a.v.z>u.z,down=a.v.z<u.z;
@@ -252,7 +254,7 @@ function render(){if(!state)return;if($('targets').parentElement!==$('profile').
      bind('walk',()=>{method='safe';setTool(kind);});
      bind('bend',()=>{method='safe';setTool('Route '+kind);});
      bind('climb',()=>{method='safe';setTool(kind);});
-     bind('jump',()=>{method='risk';setTool(kind);});
+     bind('jump',()=>{setTool(null);action('jumpDown',{action:kind,edge:$('jumpEdge').value});});
      bind('leave',()=>setTool('Disengage'));
      options.querySelectorAll('[data-enemy]').forEach(b=>b.onclick=()=>action('charge',{target:b.dataset.enemy,method:b.dataset.how}));
    }else if(menu==='Fight'){
@@ -345,7 +347,7 @@ $('board').onclick=async e=>{if(!state||state.pending||state.undoRequest||shownR
  let p=boardPoint(e);
  if(state.resume){if(canAct(me().side))await cmd({type:'continueMove',id:state.resume.id,points:[p]});return;}if(tool==='ruler'){if(!rulerStart||rulerEnd){rulerStart=p;rulerEnd=null;}else rulerEnd=p;draw();return;}if(state.deploy){
  const token=e.target.closest('[data-model]');
- if(token)return choose(token.dataset.model);
+ if(token&&!state.reserve.some(m=>m.id===selected&&m.side===state.deploy&&canAct(m.side)))return choose(token.dataset.model);
  if(!canAct(state.deploy))return report('Waiting for '+band(state.deploy));
  if(!state.reserve.some(m=>m.id===selected&&m.side===state.deploy))return report('Pick an unplaced model for '+band(state.deploy));
  return cmd({type:'deploy',id:selected,...p});

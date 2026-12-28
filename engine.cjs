@@ -48,7 +48,7 @@ function apply(s,c,rng=randomInt){
  if(s.deploy){require('./ridge.cjs').deploy(s,c,requireSide,log);s.rev++;return s;}
  if(s.pending&&!['freeStrike','chooseClimb','resolveRoll','cancelRoll','manualInjury','chooseBlood','chooseInjurySpend','chooseInjuryBlessing'].includes(c.type))fail('Resolve the pending dice prompt first.');
  const rolling=()=>{if(!s.pending||s.pending.key!==c.key)fail('No matching pending roll');return s.pending;};
- if(!s.pending&&u?.dashReady&&s.active===u.id&&!['move','end','skipDash','status'].includes(c.type))fail('Finish or skip the successful Dash first.');
+ if(!s.pending&&u?.dashReady&&s.active===u.id&&!['move','jumpDown','end','skipDash','status'].includes(c.type))fail('Finish or skip the successful Dash first.');
 
  if(s.resume&&!['continueMove','finishMove'].includes(c.type))fail('Choose where to use the remaining movement or stop.');
  function landed(m,offer,cost){
@@ -146,13 +146,25 @@ function apply(s,c,rng=randomInt){
  case 'dash':active();if(u.spent.includes('Dash'))fail('Dash already attempted');if(u.status==='Down')fail('Resolve standing up manually first');pending({kind:'dash',id:u.id,title:u.name+' · Dash',mode:'success',risky:true,mod:int(c.mod??0,-12,12)+(u.dashBonus||0),details:[...(u.dashBonus?['Say It With Me · +1 Dash die']:[]),'Risky roll: failure ends activation.']});break;
  case 'manualCheck':case 'manualRisky':active();{const risky=c.type==='manualRisky';pending({kind:c.type,id:u.id,title:u.name+' · '+string(c.label||(risky?'Risky action':'Success action')),mode:'success',risky,mod:int(c.mod??0,-12,12),details:[risky?'Resolve special effects by agreement. Failure ends activation.':'Resolve special effects by agreement.']});}break;
  case 'skipDash':active();if(!u.dashReady)fail('No pending Dash');u.dashReady=false;log(u.name+' skips Dash movement');break;
+ case 'jumpDown':{
+   active();
+   if(c.action!==(u.dashReady?'Dash':'Move'))fail('Choose the current movement action');
+   if(!u.dashReady&&u.spent.some(x=>['Move','Retreat','Charge'].includes(x)))fail('Movement used');
+   const routes=G.jumps(u,s),route=c.edge===undefined?routes[0]:routes.find(x=>x.name===c.edge);
+   if(!route)fail('No clear reachable landing. Check the edge or disengage first.');
+   const left=Math.max(0,G.reach(u)-route.cost);
+   pending({kind:'jump',id:u.id,mode:'success',risky:true,mod:0,action:c.action,jumpLeft:left,
+     title:u.name+' · Jump down · '+route.name,destination:route.landing,failure:route.landing,
+     details:['Approach '+route.cost.toFixed(2)+'″ · Descent 0″ on success.',
+       'Pass: land and spend up to '+left.toFixed(2)+'″. Fail: land Down and end activation.']});
+ }break;
  case 'continueMove':case 'finishMove':{
    active();
    if(!s.resume||s.resume.id!==u.id)fail('No remaining movement');
    if(c.type==='continueMove'){
      if(!Array.isArray(c.points)||!c.points.length||c.points.length>20)fail('Invalid route');
      const r=planMove(u,c.points.map(pos),s.resume.remaining,s,'safe',false,'continue');
-     if(r.used<.001)fail('Choose a clear point on this platform or stop.');
+     if(r.used<.001)fail('Choose a clear point on this level or stop.');
      Object.assign(u,{x:r.x,y:r.y,z:r.z});
      log(u.name+' continues '+s.resume.action+' for '+r.used.toFixed(2)+'″.');
    }else log(u.name+' stops on the platform.');
@@ -174,6 +186,7 @@ function apply(s,c,rng=randomInt){
    log(m.name+(c.choice==='stop'?' stops below the ledge.':' climbs for 6″ without rolling.'));
  }break;
  case 'move':active();if(u.status==='Down')fail('Resolve standing up manually first');if(!['Move','Dash'].includes(c.action))fail('Invalid action');if(u.dashReady&&c.action!=='Dash')fail('Finish Dash first');if(c.action==='Move'&&(u.spent.includes('Move')||u.spent.includes('Retreat')||u.spent.includes('Charge')))fail('Move already used');if(c.action==='Dash'&&!u.dashReady)fail('Pass Dash roll first');if(!Array.isArray(c.points)||!c.points.length||c.points.length>20)fail('Invalid route');{const points=c.points.map(pos),budget=G.reach(u);
+ if(!['safe','risk',undefined].includes(c.method))fail('Invalid movement method');
  const r=planMove(u,points,budget,s,c.method,true);
  if(r.ledge){
    const endpoint=method=>{
@@ -259,6 +272,9 @@ function apply(s,c,rng=randomInt){
      if(p.kind==='jump')m.status='Down';
      end(m,'failed '+p.kind);
      effect=p.kind==='jump'?'Landed Down. Activation ended.':'Stopped below. Activation ended.';
+   }else if(p.jumpLeft!==undefined){
+     landed(m,{action:p.action,remaining:p.jumpLeft},0);
+     effect='Landed · descent cost 0″.'+(s.resume?' '+s.resume.remaining.toFixed(2)+'″ left.':'');
    }else if(p.offer){
      landed(m,p.offer,3);
      effect=s.resume?'Climbed. Choose where to spend '+s.resume.remaining.toFixed(2)+'″.':'Climbed. Movement complete.';

@@ -14,6 +14,34 @@ function setup(s) {
   return Object.assign(s,{terrain,models:[],reserve:bands.map(m=>({...s.models[0],...m,spent:[],
     dashBonus:m.side==='B'?1:0})),deploy:'A',done:[],cap:1000,log:['Five Heights · Tanz deploys first.']});
 }
+// Project onto the legal centre rectangle. At the front, try tangent positions
+// along the line first, so a crowded rank fills sideways before moving back.
+function deploymentSpot(m,s,click){
+  const {x,y}=click,r=m.r,left=m.side==='A';
+  if(!Number.isFinite(x)||!Number.isFinite(y)||x<0||x>G.W||y<0||y>G.H||
+    (left?x>6+r:x<30-r))throw Error('Choose your deployment zone or its front line.');
+  const front=left?6-r:30+r;
+  const preferred=left?Math.max(r,Math.min(front,x)):Math.min(G.W-r,Math.max(front,x));
+  const Y=Math.max(r,Math.min(G.H-r,y));
+  let best=null,distance=Infinity;
+  for(let i=0;i<=Math.ceil((6-2*r)*100);i++){
+    for(const X of i?[preferred-i/100,preferred+i/100]:[preferred]){
+      if(X<(left?r:front)||X>(left?front:G.W-r))continue;
+      const ys=[Y,r,G.H-r];
+      for(const v of s.models){
+        const h2=(r+v.r)**2-(X-v.x)**2;
+        if(h2>0)ys.push(v.y-Math.sqrt(h2),v.y+Math.sqrt(h2));
+      }
+      for(const cy of ys){
+        const p={x:X,y:cy},d=G.dist(p,click);
+        if(d<distance&&G.valid(p,m,s)){distance=d;best=p;}
+      }
+    }
+    if(best&&(preferred===front||i/100>distance))break;
+  }
+  if(!best)throw Error('No open space in this deployment zone.');
+  return best;
+}
 function deploy(s,c,requireSide,log) {
   const side=s.deploy, other=side==='A'?'B':'A';
   requireSide(side);
@@ -30,9 +58,7 @@ function deploy(s,c,requireSide,log) {
     const m=s.reserve.find(m=>m.id===c.id&&m.side===side);
     if(!m)throw Error('Select an unplaced model from '+side+'.');
     if(spent(side)+m.cost>s.cap)throw Error('Over the ducat limit.');
-    const {x,y}=c;
-    if(!Number.isFinite(x)||!Number.isFinite(y)||(side==='A'?x+m.r>6:x-m.r<30)||!G.valid({x,y},m,s))
-      throw Error('Fit the whole base inside your zone, clear of other bases.');
+    const {x,y}=deploymentSpot(m,s,c);
     s.reserve=s.reserve.filter(v=>v.id!==m.id);
     s.models.push({...m,x,y,z:0});
     log(side+' deployed '+m.name+' · '+spent(side)+'D');

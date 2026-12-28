@@ -1,6 +1,6 @@
 const E=require('./engine.cjs');
 const opposite=s=>s==='A'?'B':'A';
-const LABEL={disengage:'Disengage and reactions',score:'Adjust VP or deed',special:'Special action',charge:'Charge',fight:'Melee attack',deploy:'Deployment',finishDeployment:'Finish deployment',limit:'Change limit',activate:'Activate model',end:'End activation',turn:'Next turn',dash:'Dash',move:'Move',shoot:'Shoot',manualCheck:'Success action',manualRisky:'Risky action',roll:'Dice roll',place:'Manual placement',status:'Change status',blood:'Adjust blood',blessing:'Adjust blessing',edit:'Edit model',add:'Deploy model',remove:'Remove model',terrain:'Add terrain',removeTerrain:'Remove terrain',note:'Battle note'};
+const LABEL={jumpDown:'Jump down',disengage:'Disengage and reactions',score:'Adjust VP or deed',special:'Special action',charge:'Charge',fight:'Melee attack',deploy:'Deployment',finishDeployment:'Finish deployment',limit:'Change limit',activate:'Activate model',end:'End activation',turn:'Next turn',dash:'Dash',move:'Move',shoot:'Shoot',manualCheck:'Success action',manualRisky:'Risky action',roll:'Dice roll',place:'Manual placement',status:'Change status',blood:'Adjust blood',blessing:'Adjust blessing',edit:'Edit model',add:'Deploy model',remove:'Remove model',terrain:'Add terrain',removeTerrain:'Remove terrain',note:'Battle note'};
 const newRoom=(ridge=false)=>({state:ridge?require('./ridge.cjs').setup(E.initial()):E.initial(),clients:new Set(),history:[]});
 function meta(r,s){s.undoDepth=r.history.length;s.undoLabel=r.history.at(-1)?.label??null;}
 function applyCommand(r,c,rng){
@@ -24,7 +24,7 @@ function applyCommand(r,c,rng){
  }else{
    if(s.undoRequest)throw Error('Resolve the undo request first.');
    const inAction=!!s.resume||!!s.pending||s.models.some(m=>m.id===s.active&&m.dashReady);
-   if(inAction&&!s.resume&&!s.pending&&!(c.type==='move'&&c.action==='Dash')&&!['skipDash','end','status'].includes(c.type))throw Error('Finish or skip Dash movement first.');
+   if(inAction&&!s.resume&&!s.pending&&!(['move','jumpDown'].includes(c.type)&&c.action==='Dash')&&!['skipDash','end','status'].includes(c.type))throw Error('Finish or skip Dash movement first.');
    E.apply(next,c,rng);
    if(!inAction){r.history.push({label:LABEL[c.type]||c.type,state:structuredClone(s)});if(r.history.length>100)r.history.shift();}
    if(c.type==='cancelRoll'&&inAction&&!s.pending?.offer&&s.pending?.action!=='Dash')r.history.pop(); // no roll occurred, reserved markers refunded

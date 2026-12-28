@@ -44,10 +44,10 @@ test('zone, whole base, seat, cost, kit, undo and early finish',()=>{
  send({type:'limit',actor:'A',cap:700});
  assert.ok(r.state.reserve.find(m=>m.id==='a2').kit.includes('Auto Cannon'));
  assert.ok(!r.state.reserve.find(m=>m.id==='a3').kit.includes('Auto Cannon'));
- assert.throws(()=>put('a1',2,3,'B'));assert.throws(()=>put('a1',5.9,3));
+ assert.throws(()=>put('a1',2,3,'B'));assert.throws(()=>put('a1',12,3));
  assert.throws(()=>send({type:'turn'}));
- put('a1',3,3);assert.throws(()=>put('a2',3,6));assert.throws(()=>put('b1',30.1,3));
- put('b1',33,3);assert.throws(()=>put('a2',3,3));
+ put('a1',3,3);assert.throws(()=>put('a2',3,6));assert.throws(()=>put('b1',24,3));
+ put('b1',33,3);assert.throws(()=>put('a2',NaN,3));
  put('a2',3,6);put('b2',33,6);put('a3',3,10);put('b3',33,10);
  put('a4',3,13);put('b4',33,13);
  assert.throws(()=>put('a5',3,17),/limit/);
@@ -319,4 +319,51 @@ test('Charge threshold uses actual melee reach, including half movement and uphi
  up.terrain=[{x:9,y:3,w:6,h:5,z:3,kind:'platform',opaque:true}];
  assert.throws(()=>dispatch(up,charge),/cannot reach/);
  dispatch(up,{...charge,method:'risk'});assert.equal(up.pending.kind,'charge');
+});
+
+test('Front rank snaps flush on both sides and slides along occupied lines',()=>{
+ const r=ridgeRoom.newRoom(true);
+ for(const [id,x] of [['a1',6],['b1',30],['a2',6.1],['b4',29.95],['a4',6],['b2',30]]){
+   const s=ridgeRoom.applyCommand(r,{type:'deploy',actor:'shared',id,x,y:17});
+   const m=s.models.at(-1);
+   approx(m.side==='A'?m.x+m.r:m.x-m.r,m.side==='A'?6:30);
+   assert.ok(E.valid(m,m,s));
+ }
+ const before=ridgeRoom.applyCommand(r,{type:'requestUndo',confirm:true});
+ assert.equal(before.models.length,5);assert.equal(before.deploy,'B');
+});
+test('Jump Down immediately asks for blood and a risky roll, then preserves horizontal distance',()=>{
+ const send=ledge(8,3);
+ send({type:'blood',delta:1});
+ const ask=send({type:'jumpDown',action:'Move',edge:'West'}).pending;
+ assert.equal(ask.stage,'opponentBlood');assert.equal(ask.kind,'jump');
+ assert.throws(()=>send({type:'chooseBlood',key:ask.key,blood:1}));
+ send({type:'chooseBlood',actor:'A',key:ask.key,blood:1});
+ const s=send({type:'resolveRoll',key:ask.key,face:4});
+ const m=s.models[0];assert.equal(m.z,0);approx(m.x,7-m.r);
+ approx(s.resume.remaining,6-(1-m.r));assert.equal(s.lastRoll.mod,-1);
+ const t=send({type:'continueMove',points:[{x:0,y:10}]});
+ approx(m.x-t.models[0].x,s.resume.remaining);assert.deepEqual(t.models[0].spent,['Move']);
+});
+test('Jump Down during Dash costs zero at the edge, failure lands Down and ends activation',()=>{
+ for(const face of [1,5]){
+   const send=ledge(7+32/50.8,3),dash=send({type:'dash'}).pending;
+   send({type:'resolveRoll',key:dash.key});
+   const jump=send({type:'jumpDown',action:'Dash'}).pending;
+   assert.equal(jump.stage,'roll');assert.equal(jump.kind,'jump');
+   const s=send({type:'resolveRoll',key:jump.key,face});
+   assert.equal(s.models[0].z,0);assert.equal(s.models[0].dashReady,false);
+   if(face===1){assert.equal(s.active,null);assert.equal(s.models[0].status,'Down');}
+   else{approx(s.resume.remaining,6);send({type:'finishMove'});}
+   send({type:'requestUndo'});const t=send({type:'confirmUndo',actor:'A'});
+   assert.equal(t.models[0].z,3);assert.deepEqual(t.models[0].spent,[]);
+ }
+});
+test('Jump Down rejects flat ground, invalid seats and stale edges',()=>{
+ assert.throws(()=>ledge(6,0)({type:'jumpDown',action:'Move'}));
+ const send=ledge(8,3);
+ assert.throws(()=>send({type:'jumpDown',action:'Move',actor:'A'}));
+ assert.throws(()=>send({type:'jumpDown',action:'Move',edge:'East'}));
+ const jump=send({type:'jumpDown',action:'Move'}).pending;
+ send({type:'cancelRoll',key:jump.key});assert.throws(()=>send({type:'resolveRoll',key:jump.key}));
 });

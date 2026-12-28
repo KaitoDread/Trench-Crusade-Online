@@ -99,6 +99,30 @@
    }
    return out;
  }
+ function jumps(u,s){
+   const t=s.terrain.find(t=>t.kind==='platform'&&t.z===3&&inside(u,t)&&level(u,s)===t.z);
+   if(!t||!s.cap||engagedWith(u,s).length)return [];
+   const options=[],budget=reach(u);
+   for(const [name,axis,edge,sign] of [['West','x',t.x,-1],['East','x',t.x+t.w,1],['North','y',t.y,-1],['South','y',t.y+t.h,1]]){
+     const along=axis==='x'?'y':'x',extent=axis==='x'?t.h:t.w;
+     const approach=Math.max(0,Math.abs(u[axis]-edge)-u.r);
+     if(approach>budget+EPS||edge+sign*u.r<u.r-EPS||edge+sign*u.r>W-u.r+EPS)continue;
+     // Look for the nearest clear landing along this face if the normal is occupied.
+     for(let step=0;step<=Math.ceil(budget*8);step++){
+       const shift=Math.ceil(step/2)*.25*(step%2?1:-1),side=u[along]+shift;
+       const cost=Math.hypot(approach,shift);
+       if(cost>budget+EPS||side<t[along]+u.r-EPS||side>t[along]+extent-u.r+EPS)continue;
+       const lip={[axis]:edge-sign*u.r,[along]:side,z:t.z};
+       const landing={[axis]:edge+sign*u.r,[along]:side,z:0};
+       if(!valid(lip,u,s)||!valid(landing,u,s)||!supported(landing,u,s)||surface(landing,s)!==0)continue;
+       if(enemies(u,s).some(v=>baseRange({...u,...landing},v,s)<=1+EPS))continue;
+       const walk=planMove(u,[lip],budget,s,'safe',false,'retreat');
+       if(dist(walk,lip)>.003)continue;
+       options.push({name,landing,cost});break;
+     }
+   }
+   return options.sort((a,b)=>a.cost-b.cost);
+ }
  function exits(u,s){
    const moves=[],budget=reach(u);
    for(let i=0;i<24;i++){
@@ -235,5 +259,5 @@
    const fight=common||(!close?'Beyond 1″':!options.length?(a.spent.includes('Fight')?'Fight used':'No melee weapon'):'');
    return {charge,fight,options,close,cover:los.cover};
  }
- return {needed,exits,specials,deeds,engagedWith,supported,combat,reach,weapons,assault,chargePath,W,H,dist,inside,rectDist,surface,level,height,baseRange,hitsRect,rayBlocked,visibility,valid,planMove,attackInfo};
+ return {jumps,needed,exits,specials,deeds,engagedWith,supported,combat,reach,weapons,assault,chargePath,W,H,dist,inside,rectDist,surface,level,height,baseRange,hitsRect,rayBlocked,visibility,valid,planMove,attackInfo};
 });
