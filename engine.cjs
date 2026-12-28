@@ -203,7 +203,7 @@ function apply(s,c,rng=randomInt,secrets={}){
      const need=G.needed(u,v,s,c.method==='risk'?'risk':'safe');
      if(!need)fail('This route cannot reach melee even on a 6.');
      pending({kind:'charge',mode:'raw',count:1,id:u.id,target:v.id,mod:0,method:c.method==='risk'?'risk':'safe',
-       title:u.name+' · Charge → '+v.name,details:['Need '+need+'+ to reach melee.','Move '+G.reach(u)+'″ + 1D6, maximum 12″.','Direct route · '+baseRange(u,v,s).toFixed(2)+'″ to contact. Fight separately within 1″.']});
+       title:u.name+' · Charge → '+v.name,details:['Need '+need+'+ to reach melee.','Move '+G.reach(u)+'″ + 1D6, maximum 12″.','Measured route · '+baseRange(u,v,s).toFixed(2)+'″ to contact. Fight separately within 1″.']});
    }else{
      const w=info.options.find(x=>x.i===(c.weapon??info.options[0].i));
      if(!w)fail('Choose an unused melee weapon');

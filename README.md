@@ -1,7 +1,7 @@
 # Trench-Crusade-Online
 An attempt to play online Trench Crusade with friends.
 
-## Trench Tabletop v0.15.3 · The High Ground
+## Trench Tabletop v0.15.4 · The High Ground
 Unofficial tabletop helper. No official art or rulebook is included.
 
 ## Project and development documents
@@ -11,13 +11,13 @@ Unofficial tabletop helper. No official art or rulebook is included.
 - [ROADMAP.md](ROADMAP.md) — playtest backlog and proposed development milestones.
 - [AGENTS.md](AGENTS.md) — instructions for Codex and other coding sessions.
 
-### Playing v0.15.3
+### Playing v0.15.4
 
-After updating, restart the Node server and hard-refresh any older tabs once. Check for **Live · v0.15.3** and **48″ × 36″** during deployment. On later server restarts the app reloads a reconnected tab with the same room link. Rooms are held in memory and restart empty.
+After updating, restart the Node server and hard-refresh any older tabs once. Check for **Live · v0.15.4** and **48″ × 36″** during deployment. On later server restarts the app reloads a reconnected tab with the same room link. Rooms are held in memory and restart empty.
 
 ### Camera controls
 
-Select **3D** for a rotating orthographic view. **Q / E** rotate left and right. Hold the right mouse button on the board and drag sideways to rotate or vertically to tilt. Click the angle in the 3D button to reset the camera, or **Top view** to return to the flat map. **2.5D** remains available. Each player controls their own view.
+Select **Horizontal** or **Vertical** for two fixed 3D views at right angles. Tap **Q** or **E** to turn 90° in either direction. **Top down** immediately exits 3D. Cameras are local. Turning updates cyan outlines without changing gameplay LOS.
 
 Ledge and Free Strike choices appear in a compact bar over the board. With 6″ left in Move or Dash, choose **Safe descent · 6″** to avoid a roll. A small shift of up to 0.35″ to fit the lower terrain is included. Longer approaches and detours around models still consume movement.
 
@@ -40,10 +40,11 @@ Use the deed checkboxes for falls and exceptions. The helper tracks visits on co
 - When an uphill or downhill charge reaches melee, confirm a landing before fighting. The gold ring marks the suggested base position. Click a green dot or any legal point on the target’s level to change it. Measure the 1″ gap between base edges. The full base must fit without overlap or engaging another enemy, with no blocking wall or platform between the combatants.
 - Charge distance determines whether you reach melee. Once there, choosing a spot within the target’s legal 1″ zone costs no extra distance. A failed dive still needs a landing and leaves the charger Down with activation ended. Undo covers the roll, crossing and placement together.
 
-- In 2.5D and 3D, a cyan x-ray silhouette, base outline and a label mark a model seen through raised terrain. Select it to see which piece is in front and the model’s actual elevation. Camera overlap has no effect on LOS.
+- In either 3D view, a cyan x-ray silhouette, base outline and a label mark a model seen through raised terrain. Select it to see which piece is in front and the model’s actual elevation. Camera overlap has no effect on LOS.
 - Drag onto a platform to preview the position and LOS after a successful climb. The blue 6″ marker shows the safe finish if it differs. Choose the 3″ check or pay 6″ if available. A failed check stops at the foot of the wall and ends activation.
 - To slide along the wall before climbing, choose Waypoints. Click the approach point beside the wall, then Shift-click the destination on top and confirm. With 6″ available, sliding 3″ and climbing 3″ leaves no further travel on top.
-- Drag the selected active model to preview a Move, a successful Dash, or a Disengage when in melee. The path respects terrain, engagement and remaining distance. A ghost marks the proposed position. Release and choose Place here, Try again, or drag the original model again. Escape cancels the preview. Only confirmation sends the move to the room.
+- Drag the selected active model to measure straight-line distance, movement cost and live LOS. Release to complete an exact legal same-level Move or Dash. Hold Shift on release to review, or press Escape to cancel. A short, blocked or snapped route still offers a preview. Disengage and ledges retain their decisions.
+- Drop onto a same-level enemy during an unused Move to see the charge route and minimum roll. Choose **Declare charge** to proceed or **Try again** to cancel. The distance die and Fight are separate.
 - Live LOS shows range and cover from the preview. Green means visible in range, gold indicates cover in range, blue indicates visible beyond range, and red indicates blocked. Dashed red lines show newly lost LOS. This is a sight check. Other action and target restrictions still apply.
 - The weapon editor links to the [Battlekit glossary](https://trench-companion.com/compendium/battlekit) for reference.
 - Click beyond an edge during Move or Dash. A risky jump costs 0″ vertically. Failure lands the model Down below and ends activation. A risky climb costs 3″, or pay 6″ without rolling. A clear landing may require extra travel along the edge. Spend any remaining distance or stop, then charge if Move is still available.
@@ -57,21 +58,21 @@ The default cap is 1,000 ducats per side. The supplied lists total 1,000 and 995
 
 On Five Heights, five raised objectives are 3 inches high. Sandbags can be crossed without penalty. Agree on control and scoring manually. Move and Dash include travel toward the ledge, the climb and movement on top. Spend any remaining movement after landing or choose Stop here. The remaining distance stays part of the same Move or Dash for Undo. A gap of up to 0.25 inches at the start counts as touching for ascent. Aim inside the block to climb. Click alongside it to skirt the edge. Under Move or after passing Dash, choose a reachable edge and click Jump down to open the risky check immediately. The nearest clear edge is selected by default. On success only the approach costs movement. Pick a fresh destination after landing or stop there. Routes support one crossing per movement with full-base landings. Safe ascent and descent cost 6 inches. Approach the edge first if needed. Risky ascent costs 3 on success, otherwise stop below and end activation. Jump down costs zero on success, otherwise land Down and end activation. Horizontal travel still counts. The opponent can spend blood before each check. B gets one extra Dash die automatically.
 
-The supplied profiles and individual equipment names are in bands.json. Base diameters use Trench Companion profiles (25, 32 and 60 mm). Body heights use 36 mm or 45 mm for the Shrines. Weapon reach remains approximate. Use Special for named checks. Healing and standing effects are automated. Apply forced movement and exceptional weapon effects manually.
+The supplied profiles and individual equipment names are in bands.json. Base diameters use Trench Companion profiles (25, 32 and 60 mm). Models on 25 mm bases are 36 mm tall. Models on 32 mm bases are 40 mm tall. Both Anchorites on 60 mm bases are 100 mm tall. Weapon reach remains approximate. Use Special for named checks. Healing and standing effects are automated. Apply forced movement and exceptional weapon effects manually.
 
 ## Playing the board
-Use 2.5D for a raised view with stylized playing pieces. Top view is the measurement reference. On Five Heights the five 8 × 10 × 3 inch blocks have solid edges. A sight ray from the upper body determines visibility over an edge. Low cover must intervene and obscure the nearby target. Use Move → Waypoints to turn corners. Click to replace the preview, Shift-click or use Add point to extend it, then confirm. Reset clears the route. Dash has the same tools. Friendly bases allow transit but cannot be landing positions. Local detours spend distance around enemy bubbles. Tight formations may need extra waypoints.
+Select Horizontal or Vertical for a raised view. Top down is the measurement reference. On Five Heights the five 8 × 10 × 3 inch blocks have solid edges. A sight ray from the upper body determines visibility over an edge. Low cover must intervene and obscure the nearby target. Use Move → Waypoints to turn corners. Click to replace the preview, Shift-click or use Add point to extend it, then confirm. Reset clears the route. Dash has the same tools. Friendly bases allow transit but cannot be landing positions. Local detours spend distance around enemy bubbles. Tight formations may need extra waypoints.
 
 On Five Heights, use the VP summary to award objective, priority and diving points by agreement. Check each deed once per side to add a point automatically, except for campaign victory. The taller-objective deed requires different heights, so is unavailable on the Five Heights board.
 
 ## Close combat
-Activate a model and open Move to select a Charge target. On Five Heights choose a safe or risky climb for elevated targets. Roll one distance die when prompted. Movement plus the roll is capped at 12 inches. A visible, unscreened charge target is offered if a six can reach the 1-inch melee zone. Each route shows its minimum die result. A lower roll advances as far as possible. Move and Charge share an action slot. Dash remains separate. An unsuccessful charge uses that slot but does not end activation.
+Activate a model and open Move to select a Charge target. On either map choose a safe or risky climb for elevated targets. Roll one distance die when prompted. Movement plus the roll is capped at 12 inches. A visible, unscreened charge target is offered if a six can reach the 1-inch melee zone. Each route shows its minimum die result. A lower roll advances as far as possible. Move and Charge share an action slot. Dash remains separate. An unsuccessful charge uses that slot but does not end activation.
 
 Choose Fight separately for a visible enemy within 1 inch. A model starting in melee can Fight immediately. Each weapon button names the target above it. An available second weapon can attack with an off-hand penalty. Resolve blood, the hit and the injury with the shared prompts. Undo treats the charge and each attack as separate decisions.
 
 Under the diving house rule a target touching the wall allows a normal downward charge. Otherwise a reachable dive ends in melee with +1 melee die for this activation on success or Down on failure. Use Move → Disengage for a withdrawal. Green marks suggest short exits. Drag or click any legal distance, ending strictly more than 1 inch from all enemies. Confirm to spend Move and start reactions. Eligible enemies choose one weapon or pass in sequence. A Down result cancels withdrawal. Undo groups the reactions and move.
 
-Charge paths are direct with alternate contact points. Resolve complex detours, pistol substitutions, extra Cleave hits and other exceptional weapon rules manually. The faint circle marks the measured base, while the smaller filled token identifies the model.
+Ground charges can bend around a raised corner when a straight path would clip the platform. The detour uses charge distance. Complex routes may still require manual adjudication. Resolve complex detours, pistol substitutions, extra Cleave hits and other exceptional weapon rules manually. The faint circle marks the measured base, while the smaller filled token identifies the model.
 
 ## Run
 Requires Node.js 18+ and no npm dependencies. Clone the repository once, open a terminal in it, and run:

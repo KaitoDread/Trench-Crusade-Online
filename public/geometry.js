@@ -69,7 +69,7 @@
  }
  // Clamp near misses to a walkable edge and route shallow corner cuts around it.
  function edgeRoute(u,points,s,mode){
-   if(!s.cap||mode==='charge')return points;
+   if(!s.cap||mode==='charge'||mode==='flatCharge')return points;
    const blocks=s.terrain.filter(t=>ledgePiece(t));
    const out=[];let start=u;
    const r=u.r+.001,margin=.18;
@@ -306,7 +306,7 @@
            landing.z=surface(landing,s);
          }
          const up=landing.z>p.z;
-         if(crossing||mode==='retreat'){reason='Elevation boundary';break outer;}
+         if(crossing||mode==='retreat'||mode==='flatCharge'){reason='Elevation boundary';break outer;}
          if(!valid(p,u,s)&&!(mode==='retreatCross'&&used===0)){reason='Need clear space at the ledge';break outer;}
          // Forgive a small initial gap, but never waive travel along a wall.
          const gap=p.z>0?Math.min(u.x-t.x,t.x+t.w-u.x,u.y-t.y,t.y+t.h-u.y)-u.r:rectDist(u,t)-u.r;
@@ -418,6 +418,29 @@
    }
    return spots;
  }
+ // A clear sight line can still graze a platform with the edge of a base.
+ // Try supported bends around that corner before considering a vertical step.
+ function groundCharge(a,b,point,route,budget){
+   const walk=(points,limit)=>planMove(a,points,limit,route,'safe',false,'flatCharge');
+   const direct=walk([point],budget);
+   if(direct.reason!=='Elevation boundary'||baseRange({...a,...direct},b,route)<=1+EPS)return direct;
+   const bends=[],r=a.r+.002;
+   for(const t of route.terrain.filter(ledgePiece)){
+     if(!hitsRect(a,point,{x:t.x-r,y:t.y-r,w:t.w+2*r,h:t.h+2*r}))continue;
+     for(const x of [t.x-r,t.x+t.w+r])for(const y of [t.y-r,t.y+t.h+r]){
+       const q={x,y},length=dist(a,q)+dist(q,point);
+       // Never approach the target through its own base.
+       if((q.x-point.x)*(point.x-b.x)+(q.y-point.y)*(point.y-b.y)<-EPS)continue;
+       if(length<=13+EPS&&supported(q,a,route)&&valid(q,a,route))
+         bends.push({q,length});
+     }
+   }
+   for(const {q,length} of bends.sort((l,r)=>l.length-r.length)){
+     const points=[q,point],trial=walk(points,length+.01);
+     if(dist(trial,point)<.001)return walk(points,budget);
+   }
+   return direct;
+ }
  function chargePath(a,b,s,budget,method){
    const d=dist(a,b),f=d?Math.max(0,1-(a.r+b.r)/d):0;
    let point={x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f};
@@ -439,6 +462,7 @@
        return dist(at(a,q,t),e)<=a.r+e.r+1+EPS;
      }))||ranked[0]||point;
    }
+   if(s.cap&&level(a,s)===0&&level(b,s)===0)return groundCharge(a,b,point,route,budget);
    let plan=planMove(a,[point],budget,route,method,false,'charge');
    if(s.high&&a.z>b.z&&plan.z===b.z&&baseRange({...a,...plan},b,s)<=1+EPS){
      plan.crossing={up:false,risky:true,dive:true,before:{x:a.x,y:a.y,z:a.z},landing:{x:plan.x,y:plan.y,z:plan.z},price:0};

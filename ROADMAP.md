@@ -1,6 +1,6 @@
 # Development roadmap
 
-Last reviewed at v0.15.3. Milestones after this release are proposals and can be reordered by the user. Prioritize completing reliable, repeatable matches and the current playtest bug reports.
+Last reviewed at v0.15.4. Milestones after this release are proposals and can be reordered by the user. Prioritize completing reliable, repeatable matches and the current playtest bug reports.
 
 ## Baseline
 
@@ -8,19 +8,19 @@ Last reviewed at v0.15.3. Milestones after this release are proposals and can be
 - [x] Alternating deployment and editable sample rosters.
 - [x] Staged player-initiated dice, Blood/Blessing decisions and basic injury.
 - [x] Move, Dash, waypoints, climb/jump, charge, melee and disengage workflows.
-- [x] Continuous base measurements, approximate elevation-aware LOS and 2.5D view.
+- [x] Continuous base measurements, approximate elevation-aware LOS and fixed cameras.
 - [x] Drag/confirm/retry movement and grouped takebacks.
 - [x] Local custom unit and weapon editor, with a few supported effects.
 - [x] Default objective scenario with secret choices and turn-end scoring.
-- [x] Automated suite at release: 108 passing tests.
+- [x] Automated suite at release: 112 passing tests.
 
 ## Before expanding: verify v0.15 in a real match
 
-v0.15.3 adds compact mid-action decisions, terrain alignment for full-budget descents and a rotating orthographic camera. Chromium checks cover Q/E, right-drag rotation and tilt, rotated rooftop dragging, preview rotation, Undo and safe descent. Test crowded model selection at shallow viewing angles in a tactical game.
+v0.15.4 replaces free camera rotation with fixed views and 90° turns. Chromium checks cover Fit, x-ray changes, rotated drag placement and a Vanga charge past a terrace corner. The charge uses a reconstructed position. Playtest crowded lanes, longer detours and model selection around the taller Anchorites.
 
 v0.15.2 Chromium checks covered Fit in both views with both roster states at 1920×1080, 1366×768, 1024×768, 900×600 and 390×844. Hotseat and separate A/B clients deployed both sample rosters, locked priorities, scored five turns without combat, revealed priorities and reversed final scoring. The wide map, x-ray cue, safe climb and Undo were checked in Chromium. A full tactical match remains open.
 
-- [ ] Confirm that Fit shows the full 48″ × 36″ field at the user's screen size in both views, with the roster visible and hidden.
+- [ ] Confirm that Fit shows the full 48″ × 36″ field at the user's screen size in all three views, with the roster visible and hidden.
 - [ ] Verify deployment snaps on both sides and playtest routes via adjoining terraces during Move, Dash, Charge and Disengage.
 - [ ] Recheck the original Five Heights uphill/downhill and corner-reach cases. Review the shared climb and jump choices on both maps.
 - [ ] Verify secret selection on both seats and in hotseat, live control near contested terrain, all five scoring turns and Undo after scoring. Check immediate victory and final reveal. Check that pending rolls go to the intended player and unrevealed priority choices stay private.
@@ -64,7 +64,7 @@ Goal: play a full match reliably across computers and return to it later.
 
 **Campaign and progression.** After reliable single-match play and persistence, add user-managed warband progression, experience, injuries, promotions, currencies and match history. Use structured editable records and import/export. Confirm the user's desired campaign workflow before committing to a large system.
 
-**Visual and terrain improvements.** Maintain the compact interface and top-down measurement accuracy. Improve original miniature visuals and 2.5D terrain readability where helpful, make path/LOS diagnostics easier to inspect, and add accessible mouse/keyboard control. Do not depend on protected assets.
+**Visual and terrain improvements.** Maintain the compact interface and top-down measurement accuracy. Improve original miniature visuals and 3D terrain readability where helpful, make path/LOS diagnostics easier to inspect, and add accessible mouse/keyboard control. Do not depend on protected assets.
 
 **Potential future features.** More configurable scenario templates, spectator/read-only role, lobby, additional players, reusable maps and optional advanced geometry. Assess demand and complexity when each is proposed.
 

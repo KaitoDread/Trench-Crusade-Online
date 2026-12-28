@@ -1,6 +1,6 @@
 # Implemented rules and adjudication
 
-Status as of v0.15.3. This is a guide to the application's current behavior, including the user's chosen house rules. It is not a replacement for an official rulebook or a claim of complete rules compliance.
+Status as of v0.15.4. This is a guide to the application's current behavior, including the user's chosen house rules. It is not a replacement for an official rulebook or a claim of complete rules compliance.
 
 ## Sources and scope
 
@@ -20,6 +20,8 @@ The project uses the user's supplied version 1.1 reference privately. Relevant c
 | Turn advancement | Partial | End the active model before advancing the turn. Players decide when all required activations have finished. Ordinary action flags and half-movement state reset with the next turn. |
 | Down and Out | Partial | Down models have reduced visual height; activating one stands it up with half movement for that turn. Out models cannot act and are ignored by occupancy and scoring checks. |
 
+Sample heights are 40 mm for 32 mm bases and 100 mm for the two 60 mm Anchorites. The 25 mm models remain 36 mm tall. Neither roster currently uses a 50 mm base. A 50 mm sample would use 70 mm. Custom profiles retain their own heights.
+
 ## Dice and injury
 
 The authoritative roll happens on the server only when the relevant player presses Roll. The prototype uses a two-kept-dice success pool with signed extra dice (keep the high or low faces according to the net modifier). Its usual success threshold is 7, with critical success starting at 12.
@@ -36,7 +38,7 @@ Marker pools are bounded at six. Current Bloodbath costs are six against Ready o
 
 | Feature | Status | Current implementation |
 | --- | --- | --- |
-| Move | Automatic / partial routing | A confirmed drag or waypoint path uses the model's remaining allowance and stops at the furthest reachable legal point if needed. Choosing a nearer spot does not force full movement. |
+| Move | Automatic / partial routing | A drag or confirmed waypoint path uses the model's remaining allowance and stops at the furthest reachable legal point if needed. Choosing a nearer spot does not force full movement. |
 | Dash | Automatic | A successful risky check enables a separate movement allowance. Side B's supplied roster has +1 die on Dash; custom models have a configurable Dash bonus. Move stays available. |
 | Waypoints | Automatic | New click replaces a destination; Shift-click appends a point. Cancel/reset or retry without committing. Complex routes may need explicit waypoints. |
 | Friendly models | Automatic | Transit through friendly bases is permitted; final overlap is rejected. |
@@ -44,8 +46,8 @@ Marker pools are bounded at six. Current Bloodbath costs are six against Ready o
 | Sandbags/cover | Partial | Low obstacles permit transit. Blocking terrain must intervene in the attack line and obscure the nearby target for suggested cover; mere contact is insufficient. |
 | Walls and elevation | Partial | Raised rectangles have a discrete surface height. The engine checks blocked rays near edges, supported bases and terrain prisms. Difficult ground costs double horizontal travel. |
 | LOS and range | Partial | Use base-edge distance with elevation and simplified body/eye samples. Suggested cover, elevation and range modifiers are shown. Models do not block sight rays; complex silhouettes, doors, windows and overhangs are unsupported. |
-| Drag preview | Automatic | Update projected position, used/remaining movement, candidate target range, LOS and cover without modifying room state. Release to confirm, retry or cancel. |
-| 2.5D and 3D orbit | Visual | Each camera shows a projection of the same state as top-down view. Cyan outline and attribution indicate a model displayed through foreground terrain. Camera overlap alone cannot change LOS or actual altitude. |
+| Drag preview | Automatic | Update projected position, used/remaining movement, candidate target range, LOS and cover without modifying room state. Release a clear same-level Move or Dash to commit. Shift retains the preview. Shortened routes require confirmation. |
+| Fixed 3D views | Visual | Each camera shows a projection of the same state as top-down view. Cyan outline and attribution indicate a model displayed through foreground terrain. Camera overlap alone cannot change LOS or actual altitude. |
 
 ### Shared ledge house rules
 
@@ -61,7 +63,7 @@ Both maps use these house rules for Move, Dash and Disengage. Stop at the edge o
 
 | Feature | Status | Current implementation |
 | --- | --- | --- |
-| Charge | Automatic / partial routing | Requires unused Move and a visible, reachable target. Candidate list uses the maximum charge roll and checks a route. Roll one distance die explicitly. A short roll advances toward the target without entering an illegal melee position. |
+| Charge | Automatic / partial routing | Requires unused Move and a visible, reachable target. Candidate list uses the maximum charge roll and checks a route. Ground charges can use a measured corner bend to avoid climbing a platform. LOS and enemy engagement checks still apply. Roll one distance die explicitly. A short roll advances toward the target without entering an illegal melee position. |
 | Elevated charge | Partial | Supported routes allow climbing, descending and the configured diving check. A successful dive gives an extra melee die this activation; failure lands Down in melee and ends activation. On successful vertical reach, choose a clear landing on the target's level within melee distance. |
 | Fight | Automatic | Separate from Charge; choose legal enemy and melee weapon. A supported second weapon uses an off-hand penalty. Defended-obstacle suggestion requires intervening terrain. |
 | Disengage | Automatic / partial routing | Spends Move; can choose a short exit beyond 1 inch of every enemy. Exit paths may cross starting opponents' engagement zones without crossing bases or new enemies' zones. Opponents get sequential Free Strike or pass decisions; Down/Out prevents the movement. Free Strikes resolve before the crossing decision. Stopping short spends the action and can leave the model engaged. |

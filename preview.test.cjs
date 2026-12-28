@@ -29,7 +29,7 @@ function table(gap=18){
  const pointer=(x,y)=>({button:0,pointerId:3,clientX:x*20,clientY:y*20,target:blank});
  const start=()=>board.onpointerdown({...pointer(5,5),target:{closest:()=>({dataset:{model:'a1'}})}});
  const move=(x,y)=>{board.onpointermove(pointer(x,y));next();};
- const release=(x,y)=>{board.onpointerup(pointer(x,y));board.onlostpointercapture(pointer(x,y));return board.onclick(pointer(x,y));};
+ const release=(x,y,shiftKey=false)=>{board.onpointerup({...pointer(x,y),shiftKey});board.onlostpointercapture(pointer(x,y));return board.onclick(pointer(x,y));};
  return {room,$,start,move,release,events,calls,receive,context};
 }
 test('Drag updates LOS live, survives synthetic click, retries and commits only the capped endpoint',async()=>{
@@ -60,8 +60,8 @@ test('Disengage previews reject melee and preserve a short custom exit through t
 test('Escape, pointer cancellation and newer room state invalidate proposals without sending a move',async()=>{
  const {room,$,start,move,release,calls,events,receive}=table();
  start();move(6,5);$('board').onpointercancel({pointerId:3});assert.equal($('movementCard').hidden,true);
- start();move(6,5);await release(6,5);events.keydown({key:'Escape'});assert.equal($('movementCard').hidden,true);
- start();move(7,5);await release(7,5);room.state.rev++;receive();
+ start();move(6,5);await release(6,5,true);events.keydown({key:'Escape'});assert.equal($('movementCard').hidden,true);
+ start();move(7,5);await release(7,5,true);room.state.rev++;receive();
  await $('acceptMove').onclick();assert.equal(calls.length,0);
 });
 test('Dash and its remaining distance are capped independently and leave Move unused',async()=>{
@@ -168,13 +168,14 @@ test('48″ map renders deployment at 42″ and accepts far-corner drags in both
    s.deploy=null;s.active='a1';s.rev++;
    s.models=[{...s.reserve[0],x:44,y:43,z:0}];receive();context.choose('a1');
    if(angled)$('angle').onclick();
-   const event=(x,y)=>({button:0,pointerId:1,clientX:x*20,clientY:(angled?4+.875*y:y)*20,target:{closest:()=>({dataset:{model:'a1'}})}});
+   const camera=vm.runInContext('cam',context);
+   const event=(x,y)=>({button:0,pointerId:1,clientX:(angled?camera.tx+camera.a*x:x)*20,clientY:(angled?camera.ty+camera.d*y:y)*20,target:{closest:()=>({dataset:{model:'a1'}})}});
    $('board').onpointerdown(event(44,43));
    $('board').onpointermove(event(47,47));
    $('board').onpointerup(event(47,47));
    await $('acceptMove').onclick();
    assert.equal(calls.length,1);
-   assert.equal(room.state.models[0].x,47);assert.equal(room.state.models[0].y,47);
+   assert.ok(Math.abs(room.state.models[0].x-47)<.001);assert.ok(Math.abs(room.state.models[0].y-47)<.001);
  }
 });
 
@@ -230,15 +231,15 @@ test('Fit and percentage controls reset the pan and bring the field back into vi
  assert.deepEqual(calls,['nearest','nearest']);
 });
 
-test('Orbit rotates both maps without touching state and reverses elevated coordinates',()=>{
+test('Quarter turns rotate both maps without touching state and reverses elevated coordinates',()=>{
  const {context,$,events}=table();
  for(const mode of [true,'high']){
    const s=R.newRoom(mode).state;s.rev=mode===true?3:4;
    context.receive(s);
    const before=structuredClone(s);
    $('orbit').onclick();
-   for(const degrees of [0,45,90,180,270,335]){
-     vm.runInContext('rotateView('+degrees+'-yaw)',context);
+   for(const degrees of [0,90,180,270]){
+     vm.runInContext('setCamera('+degrees+')',context);
      assert.match($('board').innerHTML,/data-face=/);
      const pos=vm.runInContext(`(()=>{
        const t=state.terrain.find(t=>t.kind==='platform');
@@ -250,8 +251,32 @@ test('Orbit rotates both maps without touching state and reverses elevated coord
      assert.ok(pos<1e-7);
    }
    events.keydown({key:'q',target:{closest:()=>true}});
-   assert.equal(vm.runInContext('yaw',context),335);
+   assert.equal(vm.runInContext('yaw',context),270);
    assert.deepEqual(s,before);
    $('angle').onclick();
  }
+});
+test('Clear drag commits once, Shift keeps the preview and Escape cancels',async()=>{
+ const {room,$,start,move,release,events,calls}=table();
+ start();move(7,5);await release(7,5,true);
+ assert.equal(calls.length,0);assert.equal($('moveChoices').hidden,false);
+ events.keydown({key:'Escape'});
+ start();move(8,5);
+ assert.match($('moveSummary').textContent,/3.00″ from start/);
+ await release(8,5);
+ assert.equal(calls.length,1);assert.equal(room.state.models[0].x,8);
+ assert.equal(room.history.length,1);
+});
+test('Quarter turns update x-ray and top down clears all projection',()=>{
+ const {room,$,context,events,receive}=table();
+ Object.assign(room.state.models[0],{x:14,y:5,z:0});
+ room.state.rev++;receive();
+ $('angle').onclick();
+ assert.match($('board').innerHTML,/behind-terrain/);
+ const key=(key,repeat=false)=>events.keydown({key,repeat,preventDefault(){}});
+ key('e');assert.equal(vm.runInContext('yaw',context),90);
+ assert.doesNotMatch($('board').innerHTML,/behind-terrain/);
+ key('e',true);assert.equal(vm.runInContext('yaw',context),90);
+ key('q');assert.match($('board').innerHTML,/behind-terrain/);
+ $('topView').onclick();assert.doesNotMatch($('board').innerHTML,/behind-terrain|id="world"/);
 });

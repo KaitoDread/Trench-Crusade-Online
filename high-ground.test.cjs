@@ -179,3 +179,29 @@ test('Doom can spend a full Dash descending onto a terrace needing 0.25″ of al
  Object.assign(s.models[0],{x:20.85,y:16.64,z:3});
  assert.equal(G.planMove(u,[{x:19,y:16.39}],6,s,'safe').crossing,null);
 });
+test('Sample heights preserve base sizes and apply to both maps',()=>{
+ for(const map of [true,'high']){
+   const s=R.newRoom(map).state;
+   for(const m of s.reserve){
+     const base=Math.round(m.r*50.8);
+     if(['a2','a3'].includes(m.id))assert.equal(base,60);
+     assert.equal(Math.round(m.bodyHeight*25.4),({25:36,32:40,50:70,60:100})[base]);
+   }
+ }
+});
+test('Vanga skirts the terrace corner when charging Doom without paying for a climb',()=>{
+ const {r,send}=game(),s=r.state;
+ const a=s.models.find(m=>m.id==='a1'),b=s.models.find(m=>m.id==='b1');
+ Object.assign(a,{x:24.8,y:12.5,z:0});Object.assign(b,{x:30,y:13.5,z:0});s.active=a.id;
+ assert.ok(G.visibility(a,b,s).visible);
+ const plan=G.chargePath(a,b,s,7,'safe');
+ assert.equal(plan.crossing,null);
+ assert.ok(plan.used>G.dist(a,plan));
+ assert.ok(plan.path.every(q=>q.z===0&&G.supported(q,a,s)));
+ send({type:'charge',id:a.id,target:b.id});
+ send({type:'resolveRoll',key:r.state.pending.key},1);
+ assert.equal(r.state.pending,null);
+ const end=r.state.models.find(m=>m.id===a.id);
+ assert.equal(end.z,0);assert.equal(G.combat(end,b,r.state).fight,'');
+ send(undo);assert.equal(r.state.models.find(m=>m.id===a.id).x,a.x);
+});

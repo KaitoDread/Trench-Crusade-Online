@@ -8,11 +8,11 @@ The player should be able to complete the ordinary sequence of an activation wit
 
 ## Current baseline
 
-- Release: v0.15.3.
+- Release: v0.15.4.
 - Default: a 48″ × 36″ board with five 6″ objectives and six 3″ terraces, two sample warbands (Tanz and Say It With Me) and a 1,000-ducat cap. Players can switch to the original Five Heights test map or choose the 700-ducat cap before deployment.
 - Two seats (A and B) and Shared / hotseat. Hotseat is the main manual testing workflow.
-- Top-down, 2.5D and rotating 3D board views, alternating deployment, drag previews, LOS, staged dice, basic combat, undo, editable warbands and automatic scoring for the default scenario.
-- 108 Node tests plus optional Chromium checks. A full tactical playtest remains open.
+- Top-down and fixed quarter-turn 3D views, alternating deployment, drag previews, LOS, staged dice, basic combat, undo, editable warbands and automatic scoring for the default scenario.
+- 112 Node tests plus optional Chromium checks. A full tactical playtest remains open.
 - Live rooms currently reside in the server's memory. Local warband and weapon drafts reside in browser local storage. There is no authenticated multiplayer identity, durable match storage or public hosting.
 
 ## Run and update
@@ -61,7 +61,7 @@ There are no runtime npm dependencies.
 
 ## State and command flow
 
-The client renders a public room state and proposes actions. The server validates each command against its revision and pending decision. A successful command replaces the committed state and broadcasts it. A stale command is rejected with the current state. Previewing or dragging does not itself move a model.
+The client renders a public room state and proposes actions. The server validates each command against its revision and pending decision. A successful command replaces the committed state and broadcasts it. A stale command is rejected with the current state. Dragging previews locally. An exact same-level Move or Dash sends the command on release unless Shift is held.
 
 Actions with several steps share an undo checkpoint. Keep private priority choices outside the public state until the appropriate reveal. Side selection provides coordination between friends; clients can switch sides, so it must never be treated as authentication.
 
@@ -71,7 +71,7 @@ The board stores real horizontal coordinates and elevation. Camera projection is
 
 - Map size and units matter. The grid is a reference, while movement and range use continuous inches and measured bases.
 - Use true base size and an approximate physical body height. Keep labels compact and reveal full kit on selection. The visible marker may be smaller than its measured base.
-- Maintain live LOS during movement previews, a cancel/retry path, and confirmation before committing placement.
+- Maintain live LOS during movement previews, a cancel/retry path, and explicit decisions for shortened routes, reactions and ledges.
 - Keep the entire board visible at Fit without scrolling. Keep the side panel and action controls compact; support hiding the roster.
 - Move and successful Dash share planning logic. Charge and Disengage spend the Move allowance. Retain staged decisions when movement crosses terrain.
 - Players explicitly click to roll dice. Use opponent and owner prompts in the correct order. Keep the roll and outcome visible briefly, then proceed automatically when there is no further decision.

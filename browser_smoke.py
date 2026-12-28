@@ -9,14 +9,14 @@ def check_fit(page):
     for width, height in [(1920, 1080), (1366, 768), (1024, 768), (900, 600), (390, 844)]:
         page.set_viewport_size(dict(width=width, height=height))
         for roster in range(2):
-            for camera in range(2):
+            for camera in ('#angle', '#orbit', '#topView'):
+                page.click(camera)
                 page.click('#more')
                 page.click('#fit')
                 box = page.locator('#board').bounding_box()
                 assert 0 <= box['x'] <= width - box['width'], box
                 assert 0 <= box['y'] <= height - box['height'], box
                 assert abs(box['width'] * .75 - box['height']) < .1 and box['width'] > 300
-                page.click('#angle')
             page.click('#toggleRoster')
 
 
@@ -29,7 +29,12 @@ def check_ledge(page):
     page.wait_for_function("state.active === 'a1'")
     page.click('#angle')
     expect(page.locator('[data-model="a1"] .xray')).to_be_visible()
-    page.click('#angle')
+    page.keyboard.press('e')
+    expect(page.locator('[data-model="a1"] .xray')).to_have_count(0)
+    page.keyboard.press('q')
+    expect(page.locator('[data-model="a1"] .xray')).to_be_visible()
+    page.click('#topView')
+    expect(page.locator('.xray')).to_have_count(0)
     board = page.locator('#board').bounding_box()
     unit = board['width'] / 48
     x = board['x'] + 16 * unit
@@ -49,14 +54,14 @@ def check_orbit(page):
     page.evaluate("cmd({type:'place',id:'a1',x:18,y:10,z:6})")
     page.click('#orbit')
     page.keyboard.press('q')
-    assert page.evaluate('yaw') == 10
+    assert page.evaluate('yaw') == 0
     page.keyboard.press('e')
-    assert page.evaluate('yaw') == 25
+    assert page.evaluate('yaw') == 90
     page.mouse.move(600, 400)
     page.mouse.down(button='right')
     page.mouse.move(750, 375, steps=6)
     page.mouse.up(button='right')
-    assert abs(page.evaluate('yaw') - 85) < .01 and page.evaluate('pitch') > 52
+    assert page.evaluate('yaw') == 90 and page.evaluate('pitch') == 52
     assert page.evaluate('state.models[0].z') == 6
 
     def roof(x):
@@ -70,15 +75,13 @@ def check_orbit(page):
     page.mouse.down()
     page.mouse.move(*roof(16), steps=8)
     page.mouse.up()
-    expect(page.locator('#acceptMove')).to_be_visible()
-    page.keyboard.press('e')
-    page.click('#acceptMove')
+    expect(page.locator('#movementCard')).to_be_hidden()
     page.wait_for_function("state.models[0].spent.includes('Move')")
     m = page.evaluate('state.models[0]')
     assert abs(m['x']-16) < .12 and abs(m['y']-10) < .12 and m['z'] == 6, m
     page.click('#undo')
     page.wait_for_function("!state.models[0].spent.includes('Move')")
-    page.click('#angle')
+    page.click('#topView')
     # Exercise the same ledge alignment as Doom's Dash with a full Move.
     page.evaluate("cmd({type:'place',id:'a1',x:22.13,y:16.39,z:6})")
     page.evaluate("cmd({type:'move',id:'a1',action:'Move',points:[{x:19,y:16.39}]})")
@@ -89,6 +92,25 @@ def check_orbit(page):
     page.click('#safeUp')
     page.wait_for_function('state.models[0].z === 3')
     expect(page.locator('#decisionBar')).to_be_hidden()
+    page.click('#undo')
+    page.wait_for_function("!state.models[0].spent.includes('Move')")
+    page.click('#topView')
+    page.evaluate("cmd({type:'place',id:'a1',x:24.8,y:12.5,z:0})")
+    page.evaluate("cmd({type:'place',id:'b1',x:30,y:13.5,z:0})")
+    box = page.locator('#board').bounding_box()
+    scale = box['width'] / 48
+    page.mouse.move(box['x'] + 24.8*scale, box['y'] + 12.5*scale)
+    page.mouse.down()
+    page.mouse.move(box['x'] + 30*scale, box['y'] + 13.5*scale, steps=8)
+    page.mouse.up()
+    expect(page.locator('#acceptMove')).to_have_text('Declare charge')
+    assert page.evaluate('state.models[0].x') == 24.8
+    page.click('#acceptMove')
+    page.wait_for_function("state.pending?.kind === 'charge'")
+    page.click('#doRoll')
+    page.wait_for_function("state.models[0].spent.includes('Charge')")
+    assert page.evaluate('state.pending === null && state.models[0].z === 0')
+
 
 
 def match(browser, url, shared):

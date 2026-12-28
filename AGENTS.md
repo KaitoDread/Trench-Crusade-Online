@@ -16,17 +16,20 @@ This is an original, unofficial rules-assisted virtual tabletop. Keep all work f
 - Keep room revisions strictly increasing, including on Undo. Preserve grouped checkpoints for complete actions. Validate input, roles, stages and stale commands server-side.
 - For every new dice-requiring action, keep the existing staged process: applicable opponent marker decision before the model's Success Roll, then the owner's explicit roll. Use the staged injury sequence after eligible attacks.
 - Do not treat side selection as authentication. Keep secret scenario choices outside the public room state until reveal. Public internet hosting requires actual access controls.
-- Preserve top-down, 2.5D and 3D orbit agreement, fit-to-view, live drag LOS and confirm/cancel/retry. Use inch-based base geometry and keep camera projection separate. Keep full kit visible when a model is selected, with compact map labels.
+- Preserve top-down and fixed 3D view agreement, fit-to-view, live drag LOS and confirm/cancel/retry. Use inch-based base geometry and keep camera projection separate. Keep full kit visible when a model is selected, with compact map labels.
 - Preserve hotseat testing as well as separate A/B client prompts. Keep unsupported effects manually adjudicable and clearly labeled. User-approved house rules belong in RULES.md, scoped to their applicable scenarios.
 - Use current relevant reference materials when checking an uncertain rule. Record assumptions and fidelity gaps. Never upload the user's private references or distribute proprietary source content.
 
 ## Project memory for both maps
 
+- Clear same-level Move and Dash drags commit on release. Shift keeps a preview. Keep choices for crossings, capped moves and reactions. Dropping onto an enemy proposes a charge and never rolls automatically.
+- Sample heights in millimetres by base diameter are 25 → 36, 32 → 40, 50 → 70 if used, and 60 → 100 for both Anchorites. Keep custom heights editable.
+
 - For future mid-action choices, use the compact on-board decision bar from Move previews, ledges and Free Strikes. Keep the map visible, show remaining allowance and consequences, and offer relevant alternatives and Undo. Preserve opponent ownership and explicit dice rolls.
-- Keep camera controls local to each client. Test elevated picking after Q/E rotation and right-drag tilt. A small terrain-only alignment on descent within 0.35″ must still allow the full 6″ safe option. Never waive collision or engagement checks.
+- Keep camera controls local to each client. Use fixed horizontal and vertical views with 90° Q/E turns. Recalculate x-ray outlines on every turn. Top down exits 3D. A small terrain-only alignment on descent within 0.35″ must still allow the full 6″ safe option. Never waive collision or engagement checks.
 
 - Preserve the shared ledge house rule in RULES.md. Move, Dash and Disengage offer a stop, a 6″ safe crossing or a 3″ Climb check in either direction. Downward movement also offers a 0″ Jump check. Failed Climb stays at the starting ledge. Failed Jump lands Down. Both failures end activation.
-- Keep High Ground objectives at 6″ with adjacent 3″ terraces. The open-step exception was retired. Keep edge assistance, full-base support and the 2.5D x-ray cue consistent with the shared geometry.
+- Keep High Ground objectives at 6″ with adjacent 3″ terraces. The open-step exception was retired. Keep edge assistance, full-base support and the camera-specific x-ray cue consistent with the shared geometry.
 
 ## Verify and publish
 
