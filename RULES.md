@@ -1,6 +1,6 @@
 # Implemented rules and adjudication
 
-Status as of v0.15.4. This is a guide to the application's current behavior, including the user's chosen house rules. It is not a replacement for an official rulebook or a claim of complete rules compliance.
+Status as of v0.15.5. This is a guide to the application's current behavior, including the user's chosen house rules. It is not a replacement for an official rulebook or a claim of complete rules compliance.
 
 ## Sources and scope
 
@@ -20,7 +20,7 @@ The project uses the user's supplied version 1.1 reference privately. Relevant c
 | Turn advancement | Partial | End the active model before advancing the turn. Players decide when all required activations have finished. Ordinary action flags and half-movement state reset with the next turn. |
 | Down and Out | Partial | Down models have reduced visual height; activating one stands it up with half movement for that turn. Out models cannot act and are ignored by occupancy and scoring checks. |
 
-Sample heights are 40 mm for 32 mm bases and 100 mm for the two 60 mm Anchorites. The 25 mm models remain 36 mm tall. Neither roster currently uses a 50 mm base. A 50 mm sample would use 70 mm. Custom profiles retain their own heights.
+Standee shapes and equipment illustrations are visual aids. The measured base and profile height determine movement and sight. Sample heights are 40 mm for 32 mm bases and 100 mm for the two 60 mm Anchorites. The 25 mm models remain 36 mm tall. Neither roster currently uses a 50 mm base. A 50 mm sample would use 70 mm. Custom profiles retain their own heights.
 
 ## Dice and injury
 
@@ -75,8 +75,8 @@ Known manual cases include point-blank substitutions, extra Cleave hits, unusual
 
 ## Scenario scoring as implemented
 
-High Ground house layout (v0.15.2)
-- 48″ × 36″ board, 10″ deployment strips, five numbered 6″ objectives and six adjoining 3″ terraces. Terraces do not count as being on the objective. The entire marked piece is the objective. Objectives cannot be removed normally.
+High Ground house layout (v0.15.5)
+- 48″ × 36″ board, 10″ deployment strips, five numbered 6″ objectives and six adjoining 3″ terraces. Two 3″ lookouts block sight and use normal climb rules. Neither lookouts nor terraces count as being on an objective. Low sandbags are traversable and only grant cover when they obscure a nearby target. The entire marked piece is the objective. Objectives cannot be removed normally.
 - Control estimate counts non-Out models occupying or within 1 inch of a piece, including Down models. Occupation takes precedence over proximity, higher occupied elevation takes precedence, then compare model counts. Ties earn neither side points. This is the current interpretation used by the geometry code.
 - End-of-turn score: +2 VP per owned objective. Each qualifying diving melee elimination adds +1 immediately.
 - Score after five turns: +1 per eligible recorded deed and +3 for each selected priority held at the end. Two coincident priorities can award six to the same holder. Campaign victory itself adds no VP.

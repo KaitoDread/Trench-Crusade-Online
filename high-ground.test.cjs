@@ -224,3 +224,52 @@ test('High Ground sandbags leave broad, unambiguous routes around raised terrain
    for(let j=i+1;j<bags.length;j++)
      assert.ok(gap(bags[i],bags[j])>=3,'separate barricades leave wide lanes');
 });
+
+test('High Ground keeps 3″ between separate pieces and mirrors each position',()=>{
+ const {terrain}=R.newRoom('high').state;
+ for(const [i,t] of terrain.entries()){
+   assert.ok(terrain.some(v=>v.x===48-t.x-t.w&&v.y===36-t.y-t.h&&
+     v.w===t.w&&v.h===t.h&&v.kind===t.kind&&v.z===t.z));
+   assert.ok(Math.min(t.x,48-t.x-t.w,t.y,36-t.y-t.h)>=3);
+   for(const v of terrain.slice(0,i)){
+     const dx=Math.max(t.x-v.x-v.w,v.x-t.x-t.w),dy=Math.max(t.y-v.y-v.h,v.y-t.y-t.h);
+     const gap=Math.hypot(Math.max(0,dx),Math.max(0,dy));
+     // Only joined sandbag corners and objective/terrace seams can touch.
+     const joined=(dx===0&&dy<0||dy===0&&dx<0)&&
+       (t.kind==='cover'&&v.kind==='cover'||t.name==='Terrace'&&v.objective);
+     assert.ok(joined||gap>=3,t.id+' / '+v.id+' gap '+gap);
+   }
+ }
+});
+
+test('25, 32 and 60 mm bases can traverse both cross lanes, terrace slots and lookout flanks',()=>{
+ const s=R.newRoom('high').state;
+ for(const profile of [s.reserve[3],s.reserve[0],s.reserve[1]]){
+   for(const [x,y,X,Y] of [[8,14,40,14],[8,22,40,22],[24,6,24,14],[24,22,24,30],
+     [15.25,14,15.25,22],[32.75,14,32.75,22]]){
+     const m={...profile,x,y,z:0},goal={x:X,y:Y},distance=G.dist(m,goal);
+     const plan=G.planMove(m,[goal],distance,s,'safe',true);
+     assert.ok(G.dist(plan,goal)<.001&&plan.z===0&&!plan.ledge&&!plan.crossing);
+     assert.ok(Math.abs(plan.used-distance)<.001);
+     assert.ok(s.terrain.filter(t=>t.kind==='cover').every(t=>!G.hitsRect(m,goal,t)));
+   }
+ }
+});
+
+test('Flank banks protect nearby infantry, lookouts block incoming fire and open lanes retain LOS',()=>{
+ const s=R.newRoom('high').state;
+ for(const flip of [false,true]){
+   const model=(x,y,side)=>({...s.reserve[0],id:side,side,x:flip?48-x:x,y:flip?36-y:y,z:0});
+   const sight=(x,y,X,Y)=>G.visibility(model(x,y,'B'),model(X,Y,'A'),s);
+   for(const [x,y] of [[12,2.87],[36,2.87],[24,3.37]]){
+     const shot=sight(x,14,x,y);
+     assert.ok(shot.visible&&shot.cover);
+   }
+   for(const y of [14,22]){
+     const open=sight(20,y,9,y);
+     assert.ok(open.visible&&!open.cover);
+   }
+   assert.equal(sight(16,17,8,17).visible,false);
+   assert.ok(sight(16,14,8,14).visible);
+ }
+});

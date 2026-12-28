@@ -20,6 +20,10 @@ This is an original, unofficial rules-assisted virtual tabletop. Keep all work f
 - Preserve hotseat testing as well as separate A/B client prompts. Keep unsupported effects manually adjudicable and clearly labeled. User-approved house rules belong in RULES.md, scoped to their applicable scenarios.
 - Use current relevant reference materials when checking an uncertain rule. Record assumptions and fidelity gaps. Never upload the user's private references or distribute proprietary source content.
 
+## High Ground terrain
+
+- Keep at least 3″ of ground between independent terrain pieces and at the board edge. Keep objective terraces flush and the six separated sandbag banks outside deployment. Leave both cross lanes usable by 60 mm bases. Verify shelter with actual sight lines and keep equivalent options for both sides.
+
 ## Project memory for both maps
 
 - Clear same-level Move and Dash drags commit on release. Shift keeps a preview. Keep choices for crossings, capped moves and reactions. Dropping onto an enemy proposes a charge and never rolls automatically.

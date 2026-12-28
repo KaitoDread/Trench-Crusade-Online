@@ -18,7 +18,7 @@ function table(gap=18){
  const board=$('board');
  Object.assign(board,{setPointerCapture(){},getBoundingClientRect:()=>({left:0,top:0,right:960,bottom:960}),
    getScreenCTM:()=>({inverse(){}}),createSVGPoint:()=>({matrixTransform(){return {x:this.x/20,y:this.y/20};}})});
- const context=vm.createContext({setTimeout,clearTimeout,Geometry:require('./public/geometry'),URLSearchParams,location:{search:''},
+ const context=vm.createContext({miniature:require('./public/miniatures.js'),setTimeout,clearTimeout,Geometry:require('./public/geometry'),URLSearchParams,location:{search:''},
    sessionStorage:{getItem(){}},EventSource:class{},document:{body:$('body'),querySelectorAll:()=>[],getElementById:$,
      addEventListener:(key,fn)=>events[key]=fn,elementFromPoint:()=>blank},
    requestAnimationFrame:fn=>{next=fn;return 1;},cancelAnimationFrame:()=>{next=null;},
@@ -279,4 +279,15 @@ test('Quarter turns update x-ray and top down clears all projection',()=>{
  key('e',true);assert.equal(vm.runInContext('yaw',context),90);
  key('q');assert.match($('board').innerHTML,/behind-terrain/);
  $('topView').onclick();assert.doesNotMatch($('board').innerHTML,/behind-terrain|id="world"/);
+});
+
+test('All 18 sample standees have distinct SVGs, with no player text or network references',()=>{
+ const miniature=require('./public/miniatures.js'),models=R.newRoom('high').state.reserve;
+ const drawings=models.map(m=>miniature(m));
+ assert.equal(new Set(drawings).size,18);
+ for(const m of models){
+   const svg=miniature({...m,name:'<script>',role:'<invalid>',kit:['<invalid>']});
+   assert.doesNotMatch(svg,/script|invalid|href|https?:|NaN|undefined/);
+   assert.match(svg,/<path/);
+ }
 });

@@ -29,6 +29,8 @@ def check_ledge(page):
     page.wait_for_function("state.active === 'a1'")
     page.click('#angle')
     expect(page.locator('[data-model="a1"] .xray')).to_be_visible()
+    expect(page.locator('#board .standee')).to_have_count(18)
+    expect(page.locator('#profile .portrait')).to_be_visible()
     page.keyboard.press('e')
     expect(page.locator('[data-model="a1"] .xray')).to_have_count(0)
     page.keyboard.press('q')

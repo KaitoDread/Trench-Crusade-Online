@@ -13,19 +13,19 @@ function setup(s){
  for(const [x,y] of [[18.5,8],[25.5,8],[17.5,16],[26.5,16],[18.5,24],[25.5,24]]){
    terrain.push({id:'terrace'+terrain.length,name:'Terrace',kind:'platform',x,y,w:4,h:4,z:3,opaque:true,cover:true});
  }
- // Separate low barricades in the north/south approach bands. The old
- // L-shaped clusters left misleading slivers between platforms and sandbags:
- // visually open, but too tight for a full miniature base. Keep all five
- // objectives and their six staging terraces exactly where they are.
- // These low obstacles are traversable, but the spaces between them and the
- // raised platforms are deliberately generous even for large bases.
- const sandbags=[
-   [11,2,3,1],[21,2,3,1],[31,2,3,1],
-   [11,33,3,1],[21,33,3,1],[31,33,3,1]
- ];
- for(const [x,y,w,h] of sandbags)
-   terrain.push({id:'bags'+terrain.length,name:'Sandbags',kind:'cover',
-     x,y,w,h,z:.8,opaque:true,cover:true});
+ // Keep the two cross-board lanes and the central 3″ slots open.
+ // Rotate each position 180° for the opposite deployment.
+ function pair(name,kind,x,y,w,h){
+   for(const [a,b] of [[x,y],[G.W-x-w,2*middle-y-h]])
+     terrain.push({id:(kind==='cover'?'bags':'post')+terrain.length,name,kind,
+       x:a,y:b,w,h,z:kind==='cover'?.8:3,opaque:true,cover:true});
+ }
+ // Block oblique shots into a staging area while leaving a route on either side.
+ pair('Lookout','platform',10,15.5,3,3);
+ // Six separate flank positions outside the deployment strips.
+ pair('Sandbags','cover',11,3.5,4,1);
+ pair('Sandbags','cover',33,3.5,4,1);
+ pair('Sandbags','cover',22,4,4,1);
  s.terrain=terrain;
  s.scores={};
  for(const side of sides)s.scores[side]={points:0,deeds:[],dives:0,control:0,priority:0};
