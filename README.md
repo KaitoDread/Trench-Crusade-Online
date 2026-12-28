@@ -1,10 +1,12 @@
 # Trench-Crusade-Online
 An attempt to play online Trench Crusade with friends.
 
-## Trench Tabletop v0.14 · Five Heights
+## Trench Tabletop v0.14.1 · Five Heights
 Unofficial tabletop helper. No official art or rulebook is included.
 
-### Playing v0.14
+### Playing v0.14.1
+
+After updating, restart the Node server and hard-refresh any older tabs once. Check for **Live · v0.14.1** and **48″ × 48″** during deployment. On later server restarts the app reloads a reconnected tab with the same room link. Rooms are held in memory and restart empty.
 
 - **Move → Disengage** allows a sideways exit through your starting opponents’ 1″ zones. Avoid their bases and new enemies’ zones. End more than 1″ from every enemy. The preview can bend around a touching base. Free Strikes still resolve before the final placement.
 - **Disengage down** uses the table’s 6″ safe-descent house rule plus any approach beyond the existing 0.25″ contact tolerance. The button appears for each reachable edge with a clear landing. A Down or Out result on a Free Strike prevents the descent. See the supplied v1.1 rules, pp. 17–20, for standard retreat, climbing and jumping rules.

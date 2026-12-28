@@ -175,3 +175,22 @@ test('48″ map renders deployment at 42″ and accepts far-corner drags in both
    assert.equal(room.state.models[0].x,47);assert.equal(room.state.models[0].y,47);
  }
 });
+
+test('Room dimensions replace an old viewport, and a server change reloads even at a lower revision',()=>{
+ const {room,$,receive,context}=table();
+ const attrs={viewBox:'0 0 36 36'};
+ $('board').setAttribute=(k,v)=>{attrs[k]=v};
+ room.state.board={width:48,height:48,run:'__SERVER_RUN__'};
+ room.state.rev=12;
+ receive();
+ assert.equal(attrs.viewBox,'0 0 48 48');
+ let next,closed=false;
+ context.URL=URL;
+ context.location={href:'http://localhost:3000/?room=friends',replace:url=>{next=new URL(url);}};
+ context.EventSource.prototype.close=()=>{closed=true;};
+ room.state.rev=0;room.state.board.run='new-run';
+ receive();
+ assert.ok(closed);
+ assert.equal(next.searchParams.get('refresh'),'new-run');
+ assert.equal(next.searchParams.get('room'),'friends');
+});

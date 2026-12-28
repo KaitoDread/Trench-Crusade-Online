@@ -33,3 +33,24 @@ test('Two seats deploy both full rosters and receive the same battle',async()=>{
   assert.equal((await read()).pending.mod,1);
  }finally{child.kill();}
 });
+test('HTTP page, geometry asset and 48-inch room share a fresh server version',async()=>{
+ const child=spawn(process.execPath,['server.cjs'],{env:{...process.env,PORT:'0'}});
+ try{
+   const address=await new Promise((resolve,reject)=>{child.stdout.once('data',resolve);child.once('error',reject)});
+   const host='http://127.0.0.1:'+String(address).match(/localhost:(\d+)/)[1];
+   const state=await (await fetch(host+'/state')).json();
+   assert.equal(state.board.width,48);assert.equal(state.board.height,48);
+   const page=await fetch(host+'/');assert.equal(page.headers.get('cache-control'),'no-store');
+   const html=await page.text();
+   assert.ok(!html.includes('__SERVER_RUN__'));
+   const src=html.match(/src="(\/geometry.js[^"]*)"/)[1];
+   assert.equal(src,'/geometry.js?v='+state.board.run);
+   assert.ok(html.includes("const serverRun='"+state.board.run+"'"));
+   const js=await fetch(host+src);
+   assert.equal(js.headers.get('cache-control'),'no-store');
+   const context={};require('node:vm').runInNewContext(await js.text(),context);
+   assert.equal(context.Geometry.W,state.board.width);
+   assert.equal(context.Geometry.H,state.board.height);
+   assert.ok(state.terrain.every(t=>t.x+t.w<=state.board.width&&t.y+t.h<=state.board.height));
+ }finally{child.kill();}
+});
