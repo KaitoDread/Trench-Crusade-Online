@@ -1,7 +1,7 @@
 # Trench-Crusade-Online
 An attempt to play online Trench Crusade with friends.
 
-## Trench Tabletop v0.15.5 · The High Ground
+## Trench Tabletop v0.15.6 · The High Ground
 Unofficial tabletop helper. No official art or rulebook is included.
 
 ## Project and development documents
@@ -11,15 +11,15 @@ Unofficial tabletop helper. No official art or rulebook is included.
 - [ROADMAP.md](ROADMAP.md) — playtest backlog and proposed development milestones.
 - [AGENTS.md](AGENTS.md) — instructions for Codex and other coding sessions.
 
-### Playing v0.15.5
+### Playing v0.15.6
 
-After updating, restart the Node server and hard-refresh any older tabs once. Check for **Live · v0.15.5** and **48″ × 36″** during deployment. On later server restarts the app reloads a reconnected tab with the same room link. Rooms are held in memory and restart empty.
+After updating, restart the Node server and hard-refresh any older tabs once. Check for **Live · v0.15.6** and **48″ × 36″** during deployment. On later server restarts the app reloads a reconnected tab with the same room link. Rooms are held in memory and restart empty.
 
 ### Camera controls
 
 Select **Horizontal** or **Vertical** for two fixed 3D views at right angles. Tap **Q** or **E** to turn 90° in either direction. **Top down** immediately exits 3D. Cameras are local. Turning updates cyan outlines without changing gameplay LOS.
 
-Ledge and Free Strike choices appear in a compact bar over the board. With 6″ left in Move or Dash, choose **Safe descent · 6″** to avoid a roll. A small shift of up to 0.35″ to fit the lower terrain is included. Longer approaches and detours around models still consume movement.
+Ledge and Free Strike choices appear in a compact bar over the board. At ordinary ledges with 6″ left in Move or Dash, choose **Safe descent · 6″** to avoid a roll. A small shift of up to 0.35″ to fit the lower terrain is included. Longer approaches and detours around models still consume movement.
 
 ### Miniatures
 
@@ -29,7 +29,7 @@ Historical visual references include a [Brodie helmet](https://commons.wikimedia
 
 ### The High Ground
 
-1. Deploy in opposite 10″ strips with 28″ between them. The Crown sits at (24, 18). All five 5″ square objectives stand 6″ high. Approach from a 3″ terrace or climb an exposed face directly. Each ledge costs movement. Two cross-board lanes run at y=14″ and y=22″. The 3″ lookouts shelter approaches to the Crown and can be climbed. They score no VP. Six sandbag banks protect the outer approaches and remain traversable. Switch to Five Heights before deployment for the square field.
+1. Deploy in opposite 10″ strips with 28″ between them. The Crown sits at (24, 18). All five 5″ square objectives stand 6″ high. Approach from a 3″ terrace or climb an exposed face directly. Each ledge costs movement. Two cross-board lanes run at y=14″ and y=22″. The 3″ lookouts shelter approaches to the Crown and have a gold eye on the deck. Use the ladder from any clear side for 3″ up or down without a check, or risk a 0″ jump down. Walking to the edge costs movement as usual. They score no VP. Six sandbag banks face incoming fire from the opposite deployment zone and remain traversable. Switch to Five Heights before deployment for the square field.
 2. After deployment, lock one priority per side. Pass the screen privately in hotseat. The server keeps the choices out of the shared board until the fifth turn ends. Undo after reveal cannot make players forget a choice.
 3. Read the live control estimate beside the VP total. Following [Controlling Objectives](https://trench-companion.com/compendium/scenarios/the-high-ground), count models on or within 1″ of the entire platform, including Down models. Occupation beats proximity, then higher elevation wins, then head count. Equal counts at equal height score nothing.
 4. End the last activation and select **Score turn** once both players finish. Each controlled platform adds 2 VP. A diving melee kill adds 1 VP immediately. Open **Objectives & scoring** to review ownership, earlier turns, deeds and manual corrections.

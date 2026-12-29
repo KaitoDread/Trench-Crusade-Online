@@ -1,6 +1,6 @@
 # Implemented rules and adjudication
 
-Status as of v0.15.5. This is a guide to the application's current behavior, including the user's chosen house rules. It is not a replacement for an official rulebook or a claim of complete rules compliance.
+Status as of v0.15.6. This is a guide to the application's current behavior, including the user's chosen house rules. It is not a replacement for an official rulebook or a claim of complete rules compliance.
 
 ## Sources and scope
 
@@ -51,6 +51,8 @@ Marker pools are bounded at six. Current Bloodbath costs are six against Ready o
 
 ### Shared ledge house rules
 
+**Lookout exception on High Ground** — Use any clear face of either eye-marked tower. Pay 3″ up or down without a Climb check during Move, Dash, Disengage or Charge. Travel to the edge and across the deck costs movement as usual. Jumping down for 0″ remains optional, with the usual risk of landing Down and ending activation. A diving charge uses its usual check.
+
 Both maps use these house rules for Move, Dash and Disengage. Stop at the edge or choose an affordable crossing. Prices apply per ledge, including an exposed 6″ face. Going via a terrace involves two separate crossings. Charge keeps its separate rules.
 
 - Safe ascent costs 6 inches; a successful risky climb costs 3 inches. A failed climb leaves the model at the approach below the ledge and ends activation.
@@ -75,8 +77,8 @@ Known manual cases include point-blank substitutions, extra Cleave hits, unusual
 
 ## Scenario scoring as implemented
 
-High Ground house layout (v0.15.5)
-- 48″ × 36″ board, 10″ deployment strips, five numbered 6″ objectives and six adjoining 3″ terraces. Two 3″ lookouts block sight and use normal climb rules. Neither lookouts nor terraces count as being on an objective. Low sandbags are traversable and only grant cover when they obscure a nearby target. The entire marked piece is the objective. Objectives cannot be removed normally.
+High Ground house layout (v0.15.6)
+- 48″ × 36″ board, 10″ deployment strips, five numbered 6″ objectives and six adjoining 3″ terraces. Two 3″ lookouts block sight and have ladders. Neither lookouts nor terraces count as being on an objective. Low sandbags are traversable and only grant cover when they obscure a nearby target. The entire marked piece is the objective. Objectives cannot be removed normally.
 - Control estimate counts non-Out models occupying or within 1 inch of a piece, including Down models. Occupation takes precedence over proximity, higher occupied elevation takes precedence, then compare model counts. Ties earn neither side points. This is the current interpretation used by the geometry code.
 - End-of-turn score: +2 VP per owned objective. Each qualifying diving melee elimination adds +1 immediately.
 - Score after five turns: +1 per eligible recorded deed and +3 for each selected priority held at the end. Two coincident priorities can award six to the same holder. Campaign victory itself adds no VP.

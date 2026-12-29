@@ -84,6 +84,13 @@ def check_orbit(page):
     page.click('#undo')
     page.wait_for_function("!state.models[0].spent.includes('Move')")
     page.click('#topView')
+    page.evaluate("cmd({type:'place',id:'a1',x:9.37,y:16.3,z:0})")
+    page.evaluate("previewPosition({x:11.5,y:16.3},'Move',true)")
+    expect(page.locator('#acceptMove')).to_have_text('Use ladder · 3″')
+    page.click('#acceptMove')
+    page.wait_for_function("state.models[0].z===3 && !state.pending")
+    page.click('#undo')
+    page.wait_for_function("state.models[0].z===0")
     # Exercise the same ledge alignment as Doom's Dash with a full Move.
     page.evaluate("cmd({type:'place',id:'a1',x:22.13,y:16.39,z:6})")
     page.evaluate("cmd({type:'move',id:'a1',action:'Move',points:[{x:19,y:16.39}]})")

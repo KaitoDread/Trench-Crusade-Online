@@ -32,6 +32,7 @@ This is an original, unofficial rules-assisted virtual tabletop. Keep all work f
 - For future mid-action choices, use the compact on-board decision bar from Move previews, ledges and Free Strikes. Keep the map visible, show remaining allowance and consequences, and offer relevant alternatives and Undo. Preserve opponent ownership and explicit dice rolls.
 - Keep camera controls local to each client. Use fixed horizontal and vertical views with 90° Q/E turns. Recalculate x-ray outlines on every turn. Top down exits 3D. A small terrain-only alignment on descent within 0.35″ must still allow the full 6″ safe option. Never waive collision or engagement checks.
 
+- High Ground lookout towers alone have 3″ ladders in both directions with no Climb check. Keep the optional 0″ risky jump down. Orient sandbags to shelter models from left-to-right and right-to-left fire.
 - Preserve the shared ledge house rule in RULES.md. Move, Dash and Disengage offer a stop, a 6″ safe crossing or a 3″ Climb check in either direction. Downward movement also offers a 0″ Jump check. Failed Climb stays at the starting ledge. Failed Jump lands Down. Both failures end activation.
 - Keep High Ground objectives at 6″ with adjacent 3″ terraces. The open-step exception was retired. Keep edge assistance, full-base support and the camera-specific x-ray cue consistent with the shared geometry.
 

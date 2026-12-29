@@ -63,6 +63,7 @@ function apply(s,c,rng=randomInt,secrets={}){
  if(s.resume&&!['continueMove','finishMove'].includes(c.type))fail('Choose where to use the remaining movement or stop.');
  function chooseCrossing(p,choice){
    const m=find(p.id);
+   if(p.lookout&&(choice==='climbDown'||p.up&&choice==='risk'))fail('Use the 3″ lookout ladder.');
    if(choice==='climbDown'&&!p.up&&p.riskyEnd&&p.riskLeft>=3-1e-8){
      pending({kind:'climb',mode:'success',risky:true,mod:0,id:m.id,action:p.action,
        title:m.name+' · Climb down',destination:p.riskyEnd,failure:p.riskyBefore,
@@ -80,7 +81,7 @@ function apply(s,c,rng=randomInt,secrets={}){
    else if(choice!=='stop')fail('Choose an affordable crossing or stop here.');
    if(p.action==='Move'){if(!m.spent.includes('Move'))m.spent.push('Move');}else m.dashReady=false;
    s.pending=null;
-   log(m.name+(choice==='stop'?' stops at the ledge.':' crosses for 6″ without rolling.'));
+   log(m.name+(choice==='stop'?' stops at the ledge.':' crosses for '+(p.lookout?3:6)+'″ without rolling.'));
  }
  function offerLedge(m,points,budget,r,action,continuing=false){
    const risk=planMove(m,points,budget,s,'risk').crossing;
@@ -93,7 +94,7 @@ function apply(s,c,rng=randomInt,secrets={}){
    delete m.offhand;
    Object.assign(m,{x:r.x,y:r.y,z:r.z});
    s.pending={kind:'ledge',stage:'ledge',key:'ledge-'+(s.rev+1),id:m.id,rollerSide:m.side,
-     action,title:m.name+' · '+action,remaining:r.ledge.remaining,up:r.ledge.up,continuing,
+     action,title:m.name+' · '+action,remaining:r.ledge.remaining,up:r.ledge.up,lookout:r.ledge.lookout,continuing,
      riskyEnd:a?destination(a):risk?.landing??null,riskyBefore:risk?.before,riskLeft:a?.remaining??risk?.remaining,riskWalk:a?.walk,
      safeEnd:b?destination(b):safe?.landing??null,safeLeft:b?.remaining??safe?.remaining,safeWalk:b?.walk};
    log(m.name+' reaches the ledge · '+r.ledge.remaining.toFixed(2)+'″ remaining.');

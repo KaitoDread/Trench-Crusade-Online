@@ -18,14 +18,14 @@ function setup(s){
  function pair(name,kind,x,y,w,h){
    for(const [a,b] of [[x,y],[G.W-x-w,2*middle-y-h]])
      terrain.push({id:(kind==='cover'?'bags':'post')+terrain.length,name,kind,
-       x:a,y:b,w,h,z:kind==='cover'?.8:3,opaque:true,cover:true});
+       x:a,y:b,w,h,lookout:kind==='platform',z:kind==='cover'?.8:3,opaque:true,cover:true});
  }
  // Block oblique shots into a staging area while leaving a route on either side.
  pair('Lookout','platform',10,15.5,3,3);
- // Six separate flank positions outside the deployment strips.
- pair('Sandbags','cover',11,3.5,4,1);
- pair('Sandbags','cover',33,3.5,4,1);
- pair('Sandbags','cover',22,4,4,1);
+ // Face incoming east/west fire. Thin front-line banks leave 3″ to the hills.
+ pair('Sandbags','cover',10,3,.5,3);
+ pair('Sandbags','cover',10,22.25,.5,3);
+ pair('Sandbags','cover',19,3,.75,1.5);
  s.terrain=terrain;
  s.scores={};
  for(const side of sides)s.scores[side]={points:0,deeds:[],dives:0,control:0,priority:0};

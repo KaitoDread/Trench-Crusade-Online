@@ -217,6 +217,7 @@ test('High Ground sandbags leave broad, unambiguous routes around raised terrain
  assert.deepEqual(platforms.filter(t=>t.objective).map(t=>[t.x+t.w/2,t.y+t.h/2,t.z]),
    [[16,10,6],[32,10,6],[24,18,6],[16,26,6],[32,26,6]]);
  for(const bag of bags){
+   assert.ok(bag.h>bag.w);
    assert.ok(bag.x>=10&&bag.x+bag.w<=38,'sandbag stays outside deployment strips');
    assert.ok(platforms.every(t=>gap(bag,t)>=3),'sandbag leaves 3-inch platform clearance');
  }
@@ -261,8 +262,8 @@ test('Flank banks protect nearby infantry, lookouts block incoming fire and open
  for(const flip of [false,true]){
    const model=(x,y,side)=>({...s.reserve[0],id:side,side,x:flip?48-x:x,y:flip?36-y:y,z:0});
    const sight=(x,y,X,Y)=>G.visibility(model(x,y,'B'),model(X,Y,'A'),s);
-   for(const [x,y] of [[12,2.87],[36,2.87],[24,3.37]]){
-     const shot=sight(x,14,x,y);
+   for(const [x,y] of [[9.37,4.5],[9.37,22.75],[18.37,3.75]]){
+     const shot=sight(x+12,y,x,y);
      assert.ok(shot.visible&&shot.cover);
    }
    for(const y of [14,22]){
@@ -271,5 +272,58 @@ test('Flank banks protect nearby infantry, lookouts block incoming fire and open
    }
    assert.equal(sight(16,17,8,17).visible,false);
    assert.ok(sight(16,14,8,14).visible);
+ }
+});
+
+test('Lookout ladder round trip uses exactly one 6″ Move without rolls',()=>{
+ const {r,act}=atLedge(9.5,0),m=r.state.models[0];
+ m.y=17;
+ act({type:'move',action:'Move',points:[{x:11.5,y:17}]});
+ assert.ok(r.state.pending.lookout);
+ act({type:'chooseClimb',choice:'safe'});
+ assert.equal(r.state.models[0].z,3);
+ assert.equal(r.state.resume.remaining,3);
+ act({type:'continueMove',points:[{x:8,y:17}]});
+ act({type:'chooseClimb',choice:'safe'});
+ assert.equal(r.state.models[0].z,0);
+ assert.ok(!r.state.resume&&!r.state.pending);
+});
+
+test('A lookout Dash can still jump for free and land Down on failure',()=>{
+ for(const face of [1,5]){
+   const {r,act}=atLedge(10.5,3);
+   r.state.models[0].y=17;
+   act({type:'dash'});act({type:'resolveRoll'},5);
+   act({type:'move',action:'Dash',points:[{x:8,y:17}]});
+   act({type:'chooseClimb',choice:'risk'});
+   assert.equal(r.state.pending.kind,'jump');
+   act({type:'resolveRoll'},face);
+   assert.equal(r.state.models[0].z,0);
+   assert.equal(r.state.models[0].status,face===1?'Down':'Ready');
+   if(face===5)assert.equal(r.state.resume.remaining,6);
+ }
+});
+
+test('Lookout disengagement offers the ladder after free strikes',()=>{
+ const {r,act}=atLedge(10.5,3);
+ r.state.models[0].y=17;
+ Object.assign(r.state.models[1],{x:11.75,y:17,z:3,r:.5});
+ act({type:'disengage',x:8,y:17});
+ act({type:'freeStrike',skip:true});
+ assert.ok(r.state.pending.lookout);
+ act({type:'chooseClimb',choice:'safe'});
+ assert.equal(r.state.resume.remaining,3);
+ assert.equal(r.state.models[0].z,0);
+});
+
+test('Lookout charges can use the ladder either way or dive down',()=>{
+ for(const up of [true,false]){
+   const {r}=atLedge(up?9.5:10.5,up?0:3),[a,b]=r.state.models;
+   a.y=17;
+   Object.assign(b,{x:up?12:8,y:17,z:up?3:0,r:.5});
+   const route=method=>G.chargePath(a,b,r.state,6,method).crossing;
+   assert.equal(route('safe').price,3);
+   assert.equal(route('safe').risky,false);
+   if(!up)assert.ok(route('risk').dive);
  }
 });

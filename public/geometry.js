@@ -1,6 +1,7 @@
 (function(root,factory){const api=factory();if(typeof module==='object')module.exports=api;else root.Geometry=api;})(typeof globalThis!=='undefined'?globalThis:this,()=>{
  const W=48,H=48,EPS=1e-8,dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
  const boardHeight=s=>s.high?36:H,zone=s=>s.high?10:6;
+ const lookoutAt=(p,s)=>s.terrain.some(t=>t.lookout&&inside(p,t)&&level(p,s)===t.z);
  const ledgePiece=t=>t.kind==='platform'&&(t.z===3||t.z===6);
  const contact=.35;
  const inside=(p,t)=>p.x>=t.x-EPS&&p.x<=t.x+t.w+EPS&&p.y>=t.y-EPS&&p.y<=t.y+t.h+EPS;
@@ -158,14 +159,16 @@
    if(!base.ledge?.up)return base;
    const risk=ascent(u,points,budget,s,'risk');
    if(!risk)return base;
+   if(base.ledge.lookout)return {...risk,ascent:true,lookout:true};
    return {...risk,ascent:true,safe:ascent(u,points,budget,s,'safe')};
  }
- // A Retreat may leave the zones it started in. A safe descent costs 6″
+ // A Retreat may leave the zones it started in. Pay the applicable descent price
  // in addition to any travel to the lip. Both endpoints must fit.
  function retreatDrops(u,s){
    const t=s.terrain.find(t=>t.kind==='platform'&&inside(u,t)&&u.z===t.z&&ledgePiece(t));
    const budget=reach(u),options=[];
-   if(!t||budget<6||!engagedWith(u,s).length)return options;
+   const price=t?.lookout?3:6;
+   if(!t||budget<price||!engagedWith(u,s).length)return options;
    for(const [name,axis,edge,sign] of [['West','x',t.x,-1],['East','x',t.x+t.w,1],['North','y',t.y,-1],['South','y',t.y+t.h,1]]){
      const along=axis==='x'?'y':'x',extent=axis==='x'?t.h:t.w;
      const side=clamp(u[along],t[along]+u.r,t[along]+extent-u.r);
@@ -173,14 +176,14 @@
      const landing={[axis]:edge+sign*u.r,[along]:side};
      landing.z=surface(landing,s);
      const gap=Math.max(0,Math.abs(u[axis]-edge)-u.r);
-     if(gap>budget-6+contact+EPS||landing.z>=t.z||!supported(landing,u,s)||
+     if(gap>budget-price+contact+EPS||landing.z>=t.z||!supported(landing,u,s)||
         !valid(landing,u,s)||engagedWith({...u,...landing},s).length)continue;
      let approach={used:0,path:[u]};
      if(gap>contact+EPS||Math.abs(u[along]-side)>.25){
-       approach=planMove(u,[lip],budget-6,s,'safe',false,'retreat');
+       approach=planMove(u,[lip],budget-price,s,'safe',false,'retreat');
        if(dist(approach,lip)>.003||!valid(lip,u,s)||!supported(lip,u,s))continue;
      }
-     options.push({name,axis,edge,sign,landing,used:approach.used+6,path:[...approach.path,landing]});
+     options.push({name,axis,edge,sign,landing,used:approach.used+price,path:[...approach.path,landing]});
    }
    return options;
  }
@@ -194,7 +197,7 @@
        const safe=cross('safe');
        const {before,landing,up,remaining,price}=risk;
        return {...landing,path:[u,before,landing],used:budget-remaining,
-         retreatEdge:{before,up,remaining:remaining+price,riskyBefore:before,riskyEnd:landing,
+         retreatEdge:{before,up,lookout:risk.lookout,remaining:remaining+price,riskyBefore:before,riskyEnd:landing,
            riskLeft:remaining,safeEnd:safe?.landing,safeLeft:safe?.remaining}};
      }
    }
@@ -312,10 +315,11 @@
          const gap=p.z>0?Math.min(u.x-t.x,t.x+t.w-u.x,u.y-t.y,t.y+t.h-u.y)-u.r:rectDist(u,t)-u.r;
          if(mode!=='charge'&&gap<=contact+EPS&&used<=Math.max(0,gap)+.026)used=0;
          if(askUp&&(up||method!=='risk')){
-           ledge={up,remaining:used<=.026?budget:Math.max(0,budget-used)};
+           ledge={up,lookout:!!t.lookout,remaining:used<=.026?budget:Math.max(0,budget-used)};
            reason='Stop at ledge';break outer;
          }
-         const risky=method==='risk',price=up?(risky?3:6):method==='drop'||risky?0:6;
+         const risky=method==='risk'&&!(t.lookout&&up);
+         const price=t.lookout?(risky?0:3):up?(risky?3:6):method==='drop'||risky?0:6;
          // Edge snapping adds a 0.001″ clearance at waypoints.
          if(up&&mode==='walk'&&budget>=price&&Math.abs(used+price-budget)<.001)used=budget-price;
          if(used+price>budget+EPS&&!(used<=.026&&budget>=price)){reason='Stop at ledge · need '+price+'″';break outer;}
@@ -346,7 +350,7 @@
            }
          }
          if(!legal(landing)){reason='No open landing';break outer;}
-         crossing={up,risky,before:p,landing,price,remaining:Math.max(0,budget-used-price)};used=Math.min(budget,used+price);
+         crossing={up,risky,lookout:!!t.lookout,before:p,landing,price,remaining:Math.max(0,budget-used-price)};used=Math.min(budget,used+price);
          path.push(p);p=landing;path.push(p);save();
          if((target.x-p.x)*(target.x-origin.x)+(target.y-p.y)*(target.y-origin.y)>EPS){
 
@@ -445,7 +449,7 @@
    const d=dist(a,b),f=d?Math.max(0,1-(a.r+b.r)/d):0;
    let point={x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f};
    const route={...s,models:s.models.filter(m=>m.id!==b.id)};
-   if(level(a,s)>level(b,s))method=s.terrain.some(t=>t.kind==='platform'&&inside(a,t)&&rectDist(b,t)<=b.r+.05)?'drop':'risk';
+   if(level(a,s)>level(b,s)&&!lookoutAt(a,s))method=s.terrain.some(t=>t.kind==='platform'&&inside(a,t)&&rectDist(b,t)<=b.r+.05)?'drop':'risk';
    // When the wall fills the direct contact point, find the closest clear position around the base.
    if(enemies(a,route).some(e=>dist(e,point)<=a.r+e.r+1&&level(e,s)===level(b,s))||!valid(point,a,s)||s.cap&&(!supported(point,a,s)||surface(point,s)!==level(b,s))){
      const candidates=[];
@@ -464,7 +468,7 @@
    }
    if(s.cap&&level(a,s)===0&&level(b,s)===0)return groundCharge(a,b,point,route,budget);
    let plan=planMove(a,[point],budget,route,method,false,'charge');
-   if(s.high&&a.z>b.z&&plan.z===b.z&&baseRange({...a,...plan},b,s)<=1+EPS){
+   if(s.high&&!lookoutAt(a,s)&&a.z>b.z&&plan.z===b.z&&baseRange({...a,...plan},b,s)<=1+EPS){
      plan.crossing={up:false,risky:true,dive:true,before:{x:a.x,y:a.y,z:a.z},landing:{x:plan.x,y:plan.y,z:plan.z},price:0};
    }
    if(plan.crossing&&dist(plan,b)<a.r+b.r-EPS&&level(plan,s)===level(b,s)){
@@ -499,5 +503,5 @@
    const fight=common||(!close?'Beyond 1″':!options.length?(a.spent.includes('Fight')?'Fight used':'No melee weapon'):'');
    return {charge,fight,options,close,cover:los.cover};
  }
- return {boardHeight,zone,objectiveControl,onObjective,highDeeds,vp,retreatPlan,retreatDrops,landingLegal,landingSpots,ascent,placement,previewMove,shots,canShoot,jumps,needed,exits,specials,deeds,engagedWith,supported,combat,reach,weapons,assault,chargePath,W,H,dist,inside,rectDist,surface,level,height,baseRange,hitsRect,rayBlocked,visibility,valid,planMove,attackInfo};
+ return {boardHeight,zone,lookoutAt,objectiveControl,onObjective,highDeeds,vp,retreatPlan,retreatDrops,landingLegal,landingSpots,ascent,placement,previewMove,shots,canShoot,jumps,needed,exits,specials,deeds,engagedWith,supported,combat,reach,weapons,assault,chargePath,W,H,dist,inside,rectDist,surface,level,height,baseRange,hitsRect,rayBlocked,visibility,valid,planMove,attackInfo};
 });
