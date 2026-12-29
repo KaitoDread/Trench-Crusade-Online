@@ -22,6 +22,8 @@ This is an original, unofficial rules-assisted virtual tabletop. Keep all work f
 
 ## High Ground terrain
 
+- Preserve equivalent shooting lanes and cover on both sides. Decorative ground marks never affect movement or sight. Keep Down figures prone with only the base clickable.
+
 - Keep at least 3″ of ground between independent terrain pieces and at the board edge. Keep the L-shaped sandbag returns joined and outside deployment. Leave both cross lanes usable by 60 mm bases. Verify shelter with actual sight lines and keep equivalent options for both sides.
 
 ## Project memory for both maps
@@ -34,7 +36,7 @@ This is an original, unofficial rules-assisted virtual tabletop. Keep all work f
 
 - Lookout ladders are legacy only. Orient sandbags to shelter models from left-to-right and right-to-left fire.
 - Preserve the shared ledge house rule in RULES.md. Move, Dash and Disengage offer a stop, a 6″ safe crossing or a 3″ Climb check in either direction. Downward movement also offers a 0″ Jump check. Failed Climb stays at the starting ledge. Failed Jump lands Down. Both failures end activation.
-- Keep High Ground objectives and firing banks at 3″ without adjacent terraces or towers. The open-step exception was retired. Keep edge assistance, full-base support and the camera-specific x-ray cue consistent with the shared geometry.
+- Keep High Ground objectives, redoubts and deployment ruins at 3″ without adjacent terraces or towers. The open-step exception was retired. Keep edge assistance, full-base support and the camera-specific x-ray cue consistent with the shared geometry.
 
 ## Verify and publish
 

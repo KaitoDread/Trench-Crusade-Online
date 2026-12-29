@@ -24,6 +24,22 @@ def check_ledge(page):
     page.set_viewport_size(dict(width=1600, height=900))
     # Place a model just behind the north objective in this disposable match.
     page.evaluate("cmd({type:'place',id:'a1',x:16,y:6.7})")
+    page.evaluate("cmd({type:'status',id:'a1',status:'Down'})")
+    prone = page.locator('[data-model="a1"] .prone')
+    expect(prone).to_be_visible()
+    assert page.evaluate('''() => {
+        const m=state.models[0], matrix=board.getScreenCTM();
+        const hit=dx=>{
+            const p=new DOMPoint(m.x+dx,m.y).matrixTransform(matrix);
+            return document.elementFromPoint(p.x,p.y)?.closest('[data-model]')?.dataset.model;
+        };
+        return hit(0)==='a1' && hit(.95*m.r)==='a1' && !hit(1.14*m.r);
+    }''')
+    page.click('#angle')
+    expect(prone).to_be_visible()
+    page.click('#topView')
+    page.evaluate("cmd({type:'status',id:'a1',status:'Ready'})")
+    expect(prone).to_have_count(0)
     page.click('[data-id="a1"]')
     page.click('#activate')
     page.wait_for_function("state.active === 'a1'")
@@ -84,8 +100,8 @@ def check_orbit(page):
     page.click('#undo')
     page.wait_for_function("!state.models[0].spent.includes('Move')")
     page.click('#topView')
-    page.evaluate("cmd({type:'place',id:'a1',x:9.37,y:16.3,z:0})")
-    page.evaluate("previewPosition({x:11.5,y:16.3},'Move',true)")
+    page.evaluate("cmd({type:'place',id:'a1',x:12.87,y:16.3,z:0})")
+    page.evaluate("previewPosition({x:15,y:16.3},'Move',true)")
     expect(page.locator('#acceptMove')).to_have_text('Roll for climb · 3″')
     page.click('#safeMove')
     page.wait_for_function("state.models[0].z===3 && !state.pending")

@@ -240,12 +240,12 @@ test('High Ground sandbags leave broad, unambiguous routes around raised terrain
  const gap=(a,b)=>Math.hypot(
    Math.max(0,a.x-(b.x+b.w),b.x-(a.x+a.w)),
    Math.max(0,a.y-(b.y+b.h),b.y-(a.y+a.h)));
- assert.equal(bags.length,8);
+ assert.equal(bags.length,12);
  assert.deepEqual(platforms.filter(t=>t.objective).map(t=>[t.x+t.w/2,t.y+t.h/2,t.z]),
    [[16,10,3],[32,10,3],[24,18,3],[16,26,3],[32,26,3]]);
  for(const bag of bags){
 
-   assert.ok(bag.x>=10&&bag.x+bag.w<=38,'sandbag stays outside deployment strips');
+   assert.ok(bag.name==="Ammo"||bag.x>=10&&bag.x+bag.w<=38,'sandbag stays outside deployment strips');
    assert.ok(platforms.every(t=>gap(bag,t)>=3),'sandbag leaves 3-inch platform clearance');
  }
  for(let i=0;i<bags.length;i++)
@@ -270,7 +270,7 @@ test('High Ground keeps 3″ between separate pieces and mirrors each position',
  }
 });
 
-test('25, 32 and 60 mm bases can traverse both cross lanes, trench approaches and firing bank flanks',()=>{
+test('25, 32 and 60 mm bases can traverse both cross lanes, trench approaches and redoubt flanks',()=>{
  const s=R.newRoom('high').state;
  for(const profile of [s.reserve[3],s.reserve[0],s.reserve[1]]){
    for(const [x,y,X,Y] of [[8,14,40,14],[8,22,40,22],[20,4,20,14],[28,22,28,32],
@@ -284,7 +284,7 @@ test('25, 32 and 60 mm bases can traverse both cross lanes, trench approaches an
  }
 });
 
-test('Flank banks protect nearby infantry, firing banks block incoming fire and open lanes retain LOS',()=>{
+test('Flank banks protect nearby infantry, redoubts block incoming fire and open lanes retain LOS',()=>{
  const s=R.newRoom('high').state;
  for(const flip of [false,true]){
    const model=(x,y,side)=>({...s.reserve[0],id:side,side,x:flip?48-x:x,y:flip?36-y:y,z:0});
@@ -357,7 +357,7 @@ test('Lookout charges can use the ladder either way or dive down',()=>{
 
 test('Every current raised piece is a single 3″ climb with room for an Anchorite',()=>{
  const s=R.newRoom('high').state,platforms=s.terrain.filter(t=>t.kind==='platform');
- assert.equal(platforms.length,7);
+ assert.equal(platforms.length,11);
  for(const t of platforms){
    assert.equal(t.z,3);
    assert.ok(!t.lookout);
@@ -369,5 +369,32 @@ test('Every current raised piece is a single 3″ climb with room for an Anchori
      assert.equal(c.landing.z,3);
      assert.ok(G.supported(c.landing,m,s));
    }
+ }
+});
+
+test('Deployment ruins leave ground for Anchorites and equivalent shooting lanes',()=>{
+ const r=R.newRoom('high'),s=r.state;
+ R.applyCommand(r,{type:'deploy',id:'a2',x:5,y:8});
+ const deployed=r.state.models[0];
+ assert.equal(deployed.z,0);
+ assert.ok(G.supported(deployed,deployed,r.state)&&!G.surface(deployed,r.state));
+ const rotate=m=>({...m,x:48-m.x,y:36-m.y});
+ for(const profile of [s.reserve[0],s.reserve[3],deployed]){
+   for(const y of [4,8,12,14,18,22,26,32]){
+     const a={...profile,id:'left',x:8.5,y,z:0};
+     for(const Y of [4,9,14,18,22,27,32]){
+       const b={...profile,id:'right',x:39.5,y:Y,z:0};
+       assert.deepEqual(G.visibility(a,b,s),G.visibility(rotate(a),rotate(b),s));
+     }
+   }
+ }
+});
+
+test('One-inch ammunition crates screen nearby 25 mm infantry in both deployments',()=>{
+ const s=R.newRoom('high').state,m=s.reserve.find(v=>Math.round(v.r*50.8)===25);
+ for(const t of s.terrain.filter(v=>v.name==='Ammo')){
+   const dir=t.x<24?1:-1,y=t.y+.5,x=t.x+.5;
+   const shot=G.visibility({...m,id:'a',x:x+dir*5,y,z:0},{...m,id:'b',x:x-dir*(.5+m.r),y,z:0},s);
+   assert.ok(shot.visible&&shot.cover);
  }
 });

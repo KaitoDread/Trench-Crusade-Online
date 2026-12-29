@@ -67,7 +67,11 @@
      path('M-30 -55L-19 -61 -10 -55 -12 -34 -19 -26 -28 -34Z',cloth,gold,1.5)+
      path(leader&&a?'M-19 -56L-13 -45 -19 -32 -25 -45Z':badge,bone)+disc(-19,-45,3,gold);
    let weapon='';
-   if(has('Polearm'))weapon=path('M19 -82L26 -81 22 -4 18 -4Z',leather)+
+   if(has('Submachine Gun')&&!a)weapon=
+     path('M15 -39L18 -63 24 -66 23 -40 29 -26 20 -24Z',leather)+
+     path('M17 -72H26V-44H16ZM18 -88H24V-72H18ZM24 -63L36 -65V-58H24Z',iron)+
+     line('M20 -86V-49M24 -70H29',steel,2)+disc(21,-54,4,leather);
+   else if(has('Polearm'))weapon=path('M19 -82L26 -81 22 -4 18 -4Z',leather)+
      path('M22 -78L18 -88 25 -100 29 -86 25 -78Z',steel)+line('M19 -77H29',gold,3);
    else if(has('Flail / Scourge'))weapon=line('M16 -37L26 -72',leather,5)+
      line('M26 -72Q42 -74 37 -47',steel,2)+disc(37,-43,6,iron,gold,2);
@@ -82,7 +86,12 @@
    const plate=!a&&has('Standard Armour')?path('M-11 -69L0 -64 11 -69 9 -55 1 -50 -10 -55Z',steel)+
      line('M-7 -63L0 -60 7 -63',iron,2):'';
    const mask=!a&&!heavy&&!has('Standard Armour')?path('M-11 -78L0 -73 10 -78 7 -67 0 -62 -9 -71Z',dark)+line('M-7 -73L1 -69',light):'';
-   return back+boots+coat+body+plate+both(arm)+head+(veil||has('Polearm')||has('Blunderbuss')?hood:helm)+mark+mask+
+   const horns=has('Infernal Brand')||has('Sacrificial Blade')?
+     both(path('M7 -87Q19 -88 21 -99Q23 -80 10 -80Z',bone)+line('M14 -88L17 -84',leather,2)):'';
+   const respirator=both(disc(5,-79,3.6,ink,steel,1)+disc(5,-79,1.6,a?'#efca77':'#ff6943',ink,.4))+
+     path('M-5 -75L0 -78 5 -75 4 -68 -4 -68Z',iron)+disc(0,-69,4.1,ink,steel,1.4)+line('M-2 -69H2',steel,1);
+   const reliquary=a&&veil?line('M0 -60V-47M-4 -56H4',gold,3):'';
+   return back+boots+coat+body+plate+both(arm)+head+(veil||has('Polearm')||has('Blunderbuss')?hood:helm)+mark+mask+horns+respirator+reliquary+
      (has('Trench Shield')?shield:heavy?mirror(weapon):disc(-16,-50,5,leather))+weapon+disc(19,-49,5,leather)+line('M17 -51H21',gold);
  }
  function miniature(m){

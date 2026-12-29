@@ -1,7 +1,7 @@
 # Trench-Crusade-Online
 An attempt to play online Trench Crusade with friends.
 
-## Trench Tabletop v0.15.7 · The High Ground
+## Trench Tabletop v0.15.8 · The High Ground
 Unofficial tabletop helper. No official art or rulebook is included.
 
 ## Project and development documents
@@ -11,9 +11,9 @@ Unofficial tabletop helper. No official art or rulebook is included.
 - [ROADMAP.md](ROADMAP.md) — playtest backlog and proposed development milestones.
 - [AGENTS.md](AGENTS.md) — instructions for Codex and other coding sessions.
 
-### Playing v0.15.7
+### Playing v0.15.8
 
-After updating, restart the Node server and hard-refresh any older tabs once. Check for **Live · v0.15.7** and **48″ × 36″** during deployment. On later server restarts the app reloads a reconnected tab with the same room link. Rooms are held in memory and restart empty.
+After updating, restart the Node server and hard-refresh any older tabs once. Check for **Live · v0.15.8** and **48″ × 36″** during deployment. On later server restarts the app reloads a reconnected tab with the same room link. Rooms are held in memory and restart empty.
 
 ### Camera controls
 
@@ -29,7 +29,7 @@ Historical visual references include a [Brodie helmet](https://commons.wikimedia
 
 ### The High Ground
 
-1. Deploy in opposite 10″ strips with 28″ between them. The Crown sits at (24, 18). All five 5″ square objectives stand 3″ high. Two 8″ × 3″ timber firing banks flank the Crown and score no VP. All seven raised pieces use standard climbs. Two cross-board lanes run at y=14″ and y=22″. L-shaped sandbag lines screen the north and south approaches. You can walk across sandbags. Switch to Five Heights before deployment for the square field.
+1. Deploy in opposite 10″ strips with 28″ between them. The Crown sits at (24, 18). All five 5″ square objectives stand 3″ high. Two redoubts flank the Crown. Both deployment zones contain two raised ruins and two 1″ ammunition crates. Deploy on clear ground. All raised pieces use standard climbs. Only numbered objectives score. Craters, grave markers and duckboards are decorative. A 1″ crate can give cover to a 25 mm base when it obscures the target. Wider bases need wider cover. Two cross-board lanes run at y=14″ and y=22″. L-shaped sandbag lines screen the north and south approaches. You can walk across sandbags. Switch to Five Heights before deployment for the square field.
 2. After deployment, lock one priority per side. Pass the screen privately in hotseat. The server keeps the choices out of the shared board until the fifth turn ends. Undo after reveal cannot make players forget a choice.
 3. Read the live control estimate beside the VP total. Following [Controlling Objectives](https://trench-companion.com/compendium/scenarios/the-high-ground), count models on or within 1″ of the entire platform, including Down models. Occupation beats proximity, then higher elevation wins, then head count. Equal counts at equal height score nothing.
 4. End the last activation and select **Score turn** once both players finish. Each controlled platform adds 2 VP. A diving melee kill adds 1 VP immediately. Open **Objectives & scoring** to review ownership, earlier turns, deeds and manual corrections.
