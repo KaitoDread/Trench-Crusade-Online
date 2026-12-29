@@ -15,6 +15,8 @@ The player should be able to complete the ordinary sequence of an activation wit
 - 129 Node tests plus optional Chromium checks. A full tactical playtest remains open.
 - Live rooms currently reside in the server's memory. Local warband and weapon drafts reside in browser local storage. There is no authenticated multiplayer identity, durable match storage or public hosting.
 
+Private remote testing uses [Tailscale and a temporary shared password](README.md#private-online-play-with-a-friend). Run `npm run playtest` on main between sessions for a fast-forward update and launch, or `npm run online` for the installed build. The normal LAN server remains unauthenticated.
+
 ## Run and update
 
 Requires Node.js 18 or later and Git. From the repository folder in Git Bash:

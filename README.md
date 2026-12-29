@@ -4,6 +4,16 @@ An attempt to play online Trench Crusade with friends.
 ## Trench Tabletop v0.15.14 · The High Ground
 Unofficial tabletop helper. No official art or rulebook is included.
 
+## Private online play with a friend
+
+One PC hosts the game. Your friend needs a browser and [Tailscale](https://tailscale.com/download), with no game install.
+
+1. Both players install Tailscale and sign in with separate accounts. On the host, [share the host PC](https://tailscale.com/kb/1084/sharing) with your friend and have them accept. Device sharing may expose other services on that PC. Limit access to TCP 3000 using your Tailscale policy or host firewall. Never forward the router port.
+2. In Git Bash on the host, from the game directory on main, run `npm run playtest`. This pulls the latest fast-forward update and starts the private server. Use `npm run online` to stay on your installed version. If the command cannot find Tailscale, reopen Git Bash and verify `tailscale ip -4`.
+3. Open the printed link yourself. Send the same link and generated login privately to your friend. Each browser asks for username `play` and the session password. Choose opposite sides A and B and check both show Live. Keep the host awake and the terminal open.
+4. Use New room and Copy room link for another game. The password covers all rooms. Anyone with access can change sides or use shared mode. Only play with trusted people. HTTP travels inside the encrypted Tailscale connection. Use the printed private IP directly, with no public proxy.
+5. Between sessions, Ctrl+C ends the server and erases all matches. Run `npm run playtest` again for updates and a fresh invitation. Close old tabs and use a fresh private window if the browser remembers an expired login. Browser drafts are specific to the address and browser profile.
+
 ## Project and development documents
 
 - [PROJECT.md](PROJECT.md) — project scope, setup and code map.
@@ -87,7 +97,7 @@ Requires Node.js 18+ and no npm dependencies. Clone the repository once, open a 
 npm start
 ```
 
-Open http://localhost:3000/?room=demo . Two tabs at that address share state. Use New room to create a separate room. On a trusted LAN, friends can use the host computer's LAN address rather than localhost if a firewall permits TCP port 3000. Internet hosting is not configured. For updates, stop the server, use `git pull`, and start again. Run `npm test` to execute the full automated test suite.
+Open http://localhost:3000/?room=demo . Two tabs at that address share state. Use New room to create a separate room. On a trusted LAN, friends can use the host computer's LAN address rather than localhost if a firewall permits TCP port 3000. Keep this unauthenticated LAN mode off the public internet. For updates, stop the server, use `git pull`, and start again. Run `npm test` to execute the full automated test suite.
 
 ## First match
 

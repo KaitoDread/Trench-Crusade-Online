@@ -53,6 +53,8 @@ Goal: support common combat choices without repetitive overrides.
 - Add tests for positive/negative modifiers, no hit, critical hit, failed risky action, interrupted reaction, marker bounds, repeated action, undo and two-seat stages.
 - Acceptance: complete a representative activation using supported weapons and effects entirely through normal prompts; unsupported effects are clearly labeled with an agreed manual path.
 
+Private PC hosting now supports Tailscale with a per-run password. Individual seat authentication and restart recovery remain open.
+
 ## Proposed v0.18: Match management and multiplayer foundations
 
 Goal: play a full match reliably across computers and return to it later.

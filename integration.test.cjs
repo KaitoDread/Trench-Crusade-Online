@@ -61,3 +61,42 @@ test('HTTP page, geometry asset and 48-inch room share a fresh server version',a
    assert.ok(state.terrain.every(t=>t.x+t.w<=state.board.width&&t.y+t.h<=state.board.height));
  }finally{child.kill();}
 });
+
+test('Private playtest requires a Tailscale address and gates every room route', async t => {
+  const {privateHost,playtest}=require('./online.cjs');
+  for(const ip of ['0.0.0.0','127.0.0.1','100.63.0.1','100.128.1.1','100.80.300.1','']) {
+    assert.throws(()=>privateHost(()=>ip),/Tailscale/);
+  }
+  assert.throws(()=>privateHost(()=>{throw Error('missing')}),/Tailscale/);
+  assert.equal(privateHost(()=>'100.90.10.1\r\n'),'100.90.10.1');
+  const child=spawn(process.execPath,['-e',`
+    require('./online.cjs').privateHost=()=> '127.0.0.1';
+    process.argv.push('--online');
+    require('./server.cjs');
+  `],{env:{...process.env,PORT:'0'}});
+  t.after(()=>child.kill());
+  const invite=String(await new Promise((resolve,reject)=>{
+    child.stdout.once('data',resolve);
+    child.once('exit',()=>reject(Error('Private server exited')));
+  }));
+  const {origin,search}=new URL(invite.match(/http:\/\/\S+/)[0]);
+  const password=invite.match(/Password: (\w+)/)[1];
+  const authorization='Basic '+Buffer.from('play:'+password).toString('base64');
+  for(const path of ['/','/geometry.js','/miniatures.js','/state','/events','/command']){
+    const method=path==='/command'?'POST':'GET';
+    const response=await fetch(origin+path+search,{method,headers:{origin,authorization:'Basic invalid'}});
+    assert.equal(response.status,401);
+  }
+  const command=origin+'/command'+search;
+  for(const headers of [{authorization},{authorization,origin:'http://elsewhere.invalid'}]){
+    assert.equal((await fetch(command,{method:'POST',headers})).status,403);
+  }
+  const state=await (await fetch(origin+'/state'+search,{headers:{authorization}})).json();
+  const stream=await fetch(origin+'/events'+search,{headers:{authorization}});
+  assert.equal(stream.status,200);
+  await stream.body.cancel();
+  const response=await fetch(command,{method:'POST',headers:{authorization,origin},
+    body:JSON.stringify({rev:state.rev,actor:'A',type:'deploy',id:'a1',x:3,y:2})});
+  assert.equal(response.status,200);
+  assert.equal((await response.json()).deploy,'B');
+});
