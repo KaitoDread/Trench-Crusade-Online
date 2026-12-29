@@ -1,6 +1,6 @@
 # Implemented rules and adjudication
 
-Status as of v0.16.2. This is a guide to the application's current behavior, including the user's chosen house rules. It is not a replacement for an official rulebook or a claim of complete rules compliance.
+Status as of v0.17.0. This is a guide to the application's current behavior, including the user's chosen house rules. It is not a replacement for an official rulebook or a claim of complete rules compliance.
 
 ## Sources and scope
 
@@ -65,7 +65,19 @@ Both maps use these house rules for Move, Dash and Disengage. Stop at the edge o
 
 Tanz and Say It With Me use the existing sample profiles, including the latter's Dash bonus even on side A. OP uses the player-supplied House of Wisdom list and displayed Companion 1.1 profile statistics. Provisional base and height pairs in mm are 32/40 for the Alchemists and Fāris, 60/100 for the Brazen Bull and 50/70 for the Homunculi. Confirm before placement.
 
-The Halberd-Gun occupies both slots to offer shooting and melee with the same item. The Flame Cannon's 12″ range is a measuring aid. Resolve its area attack manually. Existing Tough, Assault and pistol shot support apply. Adjudicate elemental effects, Artificial Life, bonus injury dice, equipment effects and other unsupported rules manually. Both Homunculi list their five choices under Reference. Use the supplied final stats without reapplying upgrades.
+The Halberd-Gun occupies both slots to offer shooting and melee with the same item. The Flame Cannon's 12″ range is a measuring aid. Resolve its area attack manually. Existing Tough, Assault and pistol shot support apply. Adjudicate weapon-specific bonus injury dice, area attacks and other unsupported rules manually. Both Homunculi list their five choices under Reference. Use the supplied final stats without reapplying upgrades.
+
+## Keyword resolution in v0.17.0
+
+The [Companion keyword reference](https://trench-companion.com/compendium/comprehensive-rules/keyword) informs the elemental damage timing, Tough, Strong and Ignore Armour. The following playtest rulings take priority. All distances use base edges and elevation.
+
+- Artificial Life contributes −1 injury die, independent of armour, including on a Bloodbath. Tough converts the first Out injury to Down and is consumed for the rest of the game. Manual changes to status do not simulate injury rolls.
+- Strong grants Negate Heavy and lets one two-handed melee weapon occupy one hand. The builder validates the two melee slots together. Shield, faction and other equipment limits remain manual.
+- Heavy ranged weapons cannot be fired after Move or Dash, even with targeting override. A shot, including a miss, blocks those actions for the rest of the activation. This house rule leaves Charge and Retreat unchanged. Other restrictions in the reference, including equipment limits, remain manual.
+- Each model with Mastery of the Elements and a ranged profile chooses Fire, Gas or Shrapnel once at first activation. Each distinct element adds one Blood after an automatic injury roll, even on No effect, up to the cap. Matching Negate cancels that element. Combat Helmets negate Shrapnel. Resolve the extra Blood manually when choosing manual injury.
+- Trample is a separate once-per-activation action against a Down enemy within 1″. A normal success opens a separate melee attack roll. A hit ignores armour and retains the Down melee die bonus and Artificial Life. Both checks allow normal marker decisions. Failure does not end activation. Undo groups the sequence.
+- A Musical Instrument grants +1D to Dash for every model within 4″, including enemies and the bearer. Overlapping auras do not stack. Out models do not provide an aura.
+- Medi-Kit is a once-per-activation risky action for self or a friendly model with Blood within 1″. Any success removes one Blood. Failure ends activation.
 
 ## Imported profiles
 

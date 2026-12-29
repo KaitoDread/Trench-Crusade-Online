@@ -32,7 +32,7 @@ function companionRoster(source) {
         ranged:number(m['stat-ranged'],-6,6,'ranged'),armour:Math.abs(number(m['stat-armour'],-3,3,'armour')),
         cost:number(m.cost?.ducats,0,10000,'ducats'),glory:number(m.cost?.glory??0,0,10000,'glory'),
         base:32,height:40,dashBonus:0,tough:keywords.includes('TOUGH'),
-        abilities:[...new Set(names(m.abilities,'ability'))],gear:[],blades:[],gun:null
+        abilities:[...new Set([...names(m.abilities,'ability'),...keywords.filter(k=>['STRONG','NEGATE HEAVY','NEGATE FIRE','NEGATE GAS','NEGATE SHRAPNEL'].includes(k)).map(k=>k.toLowerCase().replace(/\b[a-z]/g,c=>c.toUpperCase()))])],gear:[],blades:[],gun:null
       };
       group(sizes,label(m['model-id']),u.role,u);
       if(move[2])note('Movement',[label(move[2])]);

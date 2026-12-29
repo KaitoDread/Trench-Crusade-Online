@@ -1,6 +1,6 @@
 # Development roadmap
 
-Last reviewed at v0.16.2. Milestones after this release are proposals and can be reordered by the user. Prioritize completing reliable, repeatable matches and the current playtest bug reports.
+Last reviewed at v0.17.0. Milestones after this release are proposals and can be reordered by the user. Prioritize completing reliable, repeatable matches and the current playtest bug reports.
 
 ## Playtest presets
 
@@ -50,7 +50,10 @@ Goal: load another player's roster without editing source code. The existing loc
 - Keep one-click Copy model and separate instance editing. Show cost, remaining cap, model size, weapons and abilities.
 - Acceptance: create a roster from scratch or import an equivalent one; save, reopen and edit; load either side before deployment; two clients receive identical profiles; no automated effects are claimed for unsupported fields. Existing demo rosters and saved drafts still work.
 
-## Proposed v0.17: Advanced combat and effects
+## v0.17 Advanced combat and effects
+
+- [x] v0.17.0 implements first-activation elements, elemental Blood, Tough consumption, Artificial Life, Heavy, Strong, Ignore Armour, Trample, Medi-Kit and Musical Instrument with multiplayer decisions.
+- [ ] Extend automation to remaining equipment, weapon injury dice and area attacks.
 
 Goal: support common combat choices without repetitive overrides.
 

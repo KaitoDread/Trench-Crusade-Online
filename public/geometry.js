@@ -372,7 +372,33 @@
    path.push(p);return {...p,used,path,reason,crossing,ledge};
  }
  function attackInfo(a,b,s){const los=visibility(a,b,s),d=baseRange(a,b,s),long=d>a.range/2,high=level(a,s)-level(b,s)>=3-EPS;return {...los,d,long,high,inRange:d<=a.range+EPS,mod:(a.ranged||0)+(a.gun?.hit||0)+(high?1:0)-(long?1:0)-(los.cover?1:0)-(a.status==='Down'?1:0)};}
+ const elements=['Shrapnel','Gas','Fire'];
+ const traits={
+   'Artificial Life':'Apply −1D to incoming injury rolls. Armour is separate.',
+   Tough:'The first Out of action injury becomes Down. Then Tough is spent.',
+   Strong:'One two-handed melee weapon uses one hand. Negates Heavy.',
+   'Negate Heavy':'Heavy does not restrict movement or shooting.',
+   Heavy:'Move or Dash prevents firing this weapon. Firing prevents Move and Dash until activation ends.',
+   'Ignore Armour':'Skip the target’s armour adjustment. Artificial Life still applies.',
+   'Mastery of the Elements':'Choose Fire, Gas or Shrapnel once at first activation.',
+   'Musical Instrument':'All models within 4″, including this model, gain +1D to Dash. Does not stack.',
+   ...Object.fromEntries(elements.map(x=>[x,'Add 1 Blood after injury, even on No effect. Matching Negate prevents it.']))
+ };
+ const elementsFor=(m,weapon,kind)=>[...new Set([weapon?.element,kind==='shoot'?m?.element:null].filter(x=>elements.includes(x)))];
+ const negates=(m,x)=>hasTrait(m,'Negate '+x)||(x==='Shrapnel'&&hasTrait(m,'Combat Helmet'));
+ const hasTrait=(m,name)=>[...(m?.abilities||[]),...(m?.kit||[])].some(x=>x.toLowerCase()===name.toLowerCase());
+ const heavy=m=>!!m.gun?.heavy&&!hasTrait(m,'Strong')&&!hasTrait(m,'Negate Heavy');
+ const blockedShot=m=>heavy(m)&&m.spent.some(x=>x==='Move'||x==='Dash');
+ const blockedMove=m=>heavy(m)&&m.spent.includes('Shoot');
+ const hands=m=>m.blades.reduce((n,w)=>n+(w.twoHanded?2:1),0)-Number(hasTrait(m,'Strong')&&m.blades.some(w=>w.twoHanded));
+ const music=(m,s)=>s.models.some(v=>v.status!=='Out'&&hasTrait(v,'Musical Instrument')&&
+   (v.id===m.id||baseRange(m,v,s)<=4+EPS));
+ const specialTargets=(name,u,s)=>s.models.filter(v=>v.status!=='Out'&&(
+   name==='Trample'?v.side!==u.side&&v.status==='Down'&&baseRange(u,v,s)<=1+EPS:
+   v.side===u.side&&(name!=='Medi-Kit'||v.blood>0)&&(v.id===u.id||baseRange(u,v,s)<=(name==='Medi-Kit'?1:6)+EPS)));
  const specials={
+   'Trample':{mod:0,risky:false,text:'Pass to roll a separate melee attack against a Down enemy within 1″. Ignore armour.'},
+   'Medi-Kit':{mod:0,risky:true,text:'Risky · Remove 1 Blood from yourself or a friendly model within 1″.'},
    'Puppet Master':{mod:0,risky:true,text:'On success choose another visible model within 12″. Roll a D6 in the tray and apply forced movement manually.'},
    'Laying On Hands':{mod:0,risky:false,text:'Remove 1 blood on a hit or 3 on a critical.'},
    'Enforced Orthodoxy':{mod:1,risky:true,text:'Stand Down allies within 8″.'},
@@ -532,5 +558,5 @@ function deploymentSpot(m,s,click){
   if(!best)throw Error('No open space in this deployment zone.');
   return best;
 }
- return {boardHeight,zone,deploymentSpot,lookoutAt,objectiveControl,onObjective,highDeeds,vp,retreatPlan,retreatDrops,landingLegal,landingSpots,ascent,placement,previewMove,shots,canShoot,jumps,needed,exits,specials,deeds,engagedWith,supported,combat,reach,weapons,assault,chargePath,W,H,dist,inside,rectDist,surface,level,height,baseRange,hitsRect,rayBlocked,visibility,valid,planMove,attackInfo};
+ return {elements,traits,elementsFor,negates,hasTrait,heavy,blockedShot,blockedMove,hands,music,specialTargets,boardHeight,zone,deploymentSpot,lookoutAt,objectiveControl,onObjective,highDeeds,vp,retreatPlan,retreatDrops,landingLegal,landingSpots,ascent,placement,previewMove,shots,canShoot,jumps,needed,exits,specials,deeds,engagedWith,supported,combat,reach,weapons,assault,chargePath,W,H,dist,inside,rectDist,surface,level,height,baseRange,hitsRect,rayBlocked,visibility,valid,planMove,attackInfo};
 });

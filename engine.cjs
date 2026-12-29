@@ -35,6 +35,12 @@ function apply(s,c,rng=randomInt,secrets={}){
  const requireSide=side=>{if(side&&actor!=='shared'&&actor!==side)fail('Waiting for Warband '+side+'.');};
  const pending=(p)=>{const m=find(p.id),v=find(p.target);
    const weapon=p.kind==='shoot'?m?.gun:['strike','fight'].includes(p.kind)?m?.blades?.[p.weapon]:null;
+   if(weapon?.ignoreArmour)p.ignoreArmour=true;
+   if(['shoot','fight','strike'].includes(p.kind)){
+     p.elements=G.elementsFor(m,weapon,p.kind);
+     for(const element of p.elements)p.details.push(element+' · extra Blood after injury unless negated');
+   }
+   if(p.kind==='dash'&&G.music(m,s)){p.mod++;p.details.push('Musical Instrument +1D');}
    if(weapon?.hit){
      if(p.kind!=='shoot')p.mod+=weapon.hit;
      p.details.push(weapon.name+' '+(weapon.hit>0?'+':'')+weapon.hit+'D to hit');
@@ -46,7 +52,7 @@ function apply(s,c,rng=randomInt,secrets={}){
  const requireStage=(p,stage)=>{if(p.stage!==stage)fail('Resolve the current '+p.stage+' step first.');};
  const refund=p=>{const m=find(p.kind==='injury'?p.target:p.id);if(m){m.blood=Math.min(6,m.blood+(p.blood||0)+(p.bathCost||0));m.blessing=Math.min(6,m.blessing+(p.blessing||0));}};
  const ordinaryInjury=(v,result)=>{let applied=result,detail='';
-   if(result==='Out of action'&&v.tough&&!v.toughUsed){v.toughUsed=true;applied='Down';detail=' (Tough used)';}
+   if(result==='Out of action'&&v.tough&&!v.toughUsed){v.toughUsed=true;v.tough=false;applied='Down';detail=' (Tough used)';}
    if(applied==='Minor hit')v.blood=Math.min(6,v.blood+1);
    if(applied==='Down'){v.blood=Math.min(6,v.blood+(v.status==='Down'?2:1));v.status='Down';if(s.active===v.id)end(v,'model down');}
    if(applied==='Out of action'){v.status='Out';if(s.active===v.id)end(v,'model out');}
@@ -60,6 +66,14 @@ function apply(s,c,rng=randomInt,secrets={}){
      requireSide(c.side);High.choose(s,c,secrets);
      log(c.side+' locked a secret priority.');s.rev++;return s;
    }
+ }
+ if(s.pending?.stage==='element'){
+   const p=s.pending;
+   if(c.type!=='chooseElement'||p.key!==c.key||!G.elements.includes(c.element))fail('Choose an element first.');
+   requireSide(p.rollerSide);
+   const caster=find(p.id);
+   caster.element=c.element;s.pending=null;
+   log(caster.name+' adds '+c.element+' to ranged attacks.');s.rev++;return s;
  }
  if(s.pending&&!['placeCharge','freeStrike','chooseClimb','resolveRoll','cancelRoll','manualInjury','chooseBlood','chooseInjurySpend','chooseInjuryBlessing'].includes(c.type))fail('Resolve the pending dice prompt first.');
  const rolling=()=>{if(!s.pending||s.pending.key!==c.key)fail('No matching pending roll');return s.pending;};
@@ -134,6 +148,8 @@ function apply(s,c,rng=randomInt,secrets={}){
    Object.assign(m,r.destination);log(m.name+' disengages');
  }
  if(!s.pending&&u?.volley&&['charge','move','disengage','fight','special','manualRisky','manualCheck','dash','jumpDown'].includes(c.type))delete u.volley;
+ if(u&&['move','dash','jumpDown'].includes(c.type)&&G.blockedMove(u))fail('Heavy weapon fired. Cannot Move or Dash.');
+ if(u&&c.type==='shoot'&&G.blockedShot(u))fail('Heavy weapon unavailable after Move or Dash.');
  switch(c.type){
  case 'stopShooting':active();if(!u.volley)fail('No follow-up shot');delete u.volley;log(u.name+' finishes shooting.');break;
 
@@ -160,8 +176,9 @@ function apply(s,c,rng=randomInt,secrets={}){
  case 'special':{
    active();
    const name=c.name,ability=G.specials[name];
-   if(!Object.hasOwn(G.specials,name)||!ability||!u.abilities?.includes(name)||u.spent.includes(name))fail('Action unavailable');
+   if(!Object.hasOwn(G.specials,name)||!ability||!(name==='Medi-Kit'?G.hasTrait(u,name):u.abilities?.includes(name))||u.spent.includes(name))fail('Action unavailable');
    const v=find(c.target);
+   if(['Trample','Medi-Kit'].includes(name)&&!G.specialTargets(name,u,s).includes(v))fail('No eligible target within 1″.');
    if(name==='Laying On Hands'&&(!v||u.side!==v.side||v.status==='Out'||baseRange(u,v,s)>6))fail('Select a friendly model within 6″');
    pending({id:u.id,kind:'special',name,target:v?.id,title:u.name+' · '+name,mode:'success',mod:ability.mod+Number(u.focus===name),risky:ability.risky,details:[ability.text,...(u.focus===name?['Skill bonus +1D']:[])]});
  }break;
@@ -188,7 +205,11 @@ function apply(s,c,rng=randomInt,secrets={}){
      mod:(striker.melee||0)-Number(cover),details:[target.name+' is disengaging.',cover?'Defended obstacle −1':'Single melee attack']});
  }break;
 
- case 'activate': live();requireSide(u.side);if(s.active)fail('End current activation first');if(u.activated)fail('Already activated');s.active=u.id;if(u.status==='Down'){u.status='Ready';u.halfMove=true;log(u.name+' stands up — half movement this turn');}log(u.name+' activates');break;
+ case 'activate': live();requireSide(u.side);if(s.active)fail('End current activation first');if(u.activated)fail('Already activated');s.active=u.id;
+ if(G.hasTrait(u,'Mastery of the Elements')&&!u.element&&u.range>0){
+   s.pending={kind:'element',stage:'element',key:'element-'+(s.rev+1),id:u.id,rollerSide:u.side,title:u.name+' · Mastery of the Elements'};
+ }
+ if(u.status==='Down'){u.status='Ready';u.halfMove=true;log(u.name+' stands up — half movement this turn');}log(u.name+' activates');break;
  case 'end': active();end(u);break;
  case 'turn':if(s.active)fail('End activation first');if(s.high){High.round(s,secrets,log);if(s.high.finished)break;}s.turn++;for(const m of s.models){m.activated=false;m.spent=[];delete m.volley;delete m.dive;delete m.offhand;m.dashReady=false;m.halfMove=false;}log('Turn '+s.turn);break;
  case 'placeCharge':{
@@ -280,7 +301,7 @@ function apply(s,c,rng=randomInt,secrets={}){
  v.blood-=bathCost+blood;Object.assign(p,{bloodbath:bath,bathCost,blood,deadly,mod,adjust,stage:v.blessing>0?'injuryBlessing':'roll'});
  log(p.title+' — '+(bath?'Bloodbath ('+bathCost+' blood)':'Normal injury')+(blood?' + '+blood+' extra blood':'')+(deadly?' · Deadly':''));}break;
  case 'chooseInjuryBlessing':{let p=rolling();requireStage(p,'injuryBlessing');let v=find(p.target);requireSide(v.side);let blessing=int(c.blessing??0,0,v.blessing);if(Math.abs(p.mod+p.blood-blessing)>12)fail('Final injury modifier exceeds prototype limit.');v.blessing-=blessing;p.blessing=blessing;p.stage='roll';log('Warband '+v.side+' '+(blessing?'spends '+blessing+' blessing on '+v.name:'declines injury blessing for '+v.name));}break;
- case 'cancelRoll':{let p=rolling();if(s.retreat)fail('Use Undo for a disengage');if(p.stage==='ledge')fail('Choose a ledge option');if(p.action==='Charge')fail('Undo the charge instead');if(p.kind==='injury')fail('Resolve or choose manual injury');requireSide(p.rollerSide);refund(p);s.pending=p.offer?{...p.offer,key:'ledge-'+(s.rev+1)}:null;log('Cancelled unrolled prompt: '+p.title);}break;
+ case 'cancelRoll':{let p=rolling();if(s.retreat)fail('Use Undo for a disengage');if(p.stage==='ledge')fail('Choose a ledge option');if(p.action==='Charge')fail('Undo the charge instead');if(p.kind==='trample')fail('Undo the entire Trample action.');if(p.kind==='injury')fail('Resolve or choose manual injury');requireSide(p.rollerSide);refund(p);s.pending=p.offer?{...p.offer,key:'ledge-'+(s.rev+1)}:null;log('Cancelled unrolled prompt: '+p.title);}break;
  case 'manualInjury':{let p=rolling();if(p.kind!=='injury')fail('Not an injury prompt');requireSide(p.rollerSide);refund(p);s.pending=null;if(s.retreat)advanceRetreat();log('MANUAL injury: '+p.title+' — use dice tray and adjust markers/status by agreement.');}break;
  case 'resolveRoll':{let p=rolling();requireStage(p,'roll');requireSide(p.rollerSide);let m=find(p.id),v=find(p.target);
  if(c.blood!==undefined&&c.blood!==0)fail('Blood spending must be decided in its own step.');
@@ -306,6 +327,16 @@ function apply(s,c,rng=randomInt,secrets={}){
    if(total<7&&p.risky){end(m,'failed '+p.name);effect='Activation ended.';}
    if(total>=7){
      effect=G.specials[p.name].text;
+     if(p.name==='Medi-Kit'){
+       v.blood=Math.max(0,v.blood-1);effect=v.name+' · '+v.blood+' Blood remaining.';
+     }
+     if(p.name==='Trample'){
+       const cover=G.combat(m,v,s).cover;
+       pending({id:m.id,target:v.id,kind:'trample',mode:'success',ignoreArmour:true,defended:cover,
+         mod:(m.melee||0)-Number(!!cover),title:m.name+' · Trample attack → '+v.name,
+         details:['Melee '+(m.melee||0),'Ignore Armour',...(cover?['Defended obstacle −1']:[])]});
+       effect='Trample succeeded. Roll the melee attack.';
+     }
      if(p.name==='Laying On Hands'){v.blood=Math.max(0,v.blood-(total===12?3:1));effect=v.name+': '+v.blood+' blood remaining.';}
      if(p.name==='Enforced Orthodoxy')for(const f of s.models)if(f.side===m.side&&f.status==='Down'&&baseRange(m,f,s)<=8)f.status='Ready';
    }
@@ -349,7 +380,7 @@ function apply(s,c,rng=randomInt,secrets={}){
    }else if(p.action==='Charge')effect=chargeResult(m,v);else effect='Movement completed at '+m.z+'″ elevation.';
  }
  if(p.kind==='manualRisky'&&total<7){end(m,'failed risky action');effect='Activation ended.';}
- if(['shoot','fight','strike'].includes(p.kind)){
+ if(['shoot','fight','strike','trample'].includes(p.kind)){
    const melee=p.kind!=='shoot',down=melee&&v.status==='Down';
    if(p.kind==='fight'){
      m.offhand=!m.spent.includes('Fight')&&G.weapons(m).length===2?1-p.weapon:null;
@@ -363,8 +394,11 @@ function apply(s,c,rng=randomInt,secrets={}){
        if(m.volley.length>=G.shots(m))delete m.volley;
      }
    }
-   if(total<7){effect='Miss.';if(p.risky){end(m,'failed risky attack');effect='Miss; activation ended.';}}else{effect='Hit. Choose injury spending next.';pending({kind:'injury',attack:p.kind,diving:p.diving,defended:p.defended,id:m.id,target:v.id,title:'Injury · '+v.name,mode:'success',mod:Number(total===12)+Number(down),adjust:(p.injuryBonus||0)-(v.armour||0),details:[...(p.injuryBonus?['Weapon injury adjustment '+p.injuryBonus]:[]),...(down?['Down in melee +1 injury die']:[]),total===12?'Critical hit +1 injury die':'Normal hit','Armour '+(-(v.armour||0)),'Review weapon effects before committing injury spending.']});}}
- if(p.kind==='injury'){const applied=ordinaryInjury(v,result);if(s.high&&v.status==='Out')High.kill(s,m,v,p,log);effect=v.name+': '+applied+' · '+v.blood+' blood remaining';}
+   if(total<7){effect='Miss.';if(p.risky){end(m,'failed risky attack');effect='Miss; activation ended.';}}else{effect='Hit. Choose injury spending next.';const artificial=G.hasTrait(v,'Artificial Life');
+     const elements=(p.elements||[]).filter(x=>!G.negates(v,x));
+     pending({kind:'injury',elements,attack:p.kind,diving:p.diving,defended:p.defended,id:m.id,target:v.id,title:'Injury · '+v.name,mode:'success',mod:Number(total===12)+Number(down)-Number(artificial),adjust:(p.injuryBonus||0)-(p.ignoreArmour?0:v.armour||0),
+       details:[...(artificial?['Artificial Life −1 injury die']:[]),...(p.elements||[]).map(x=>x+(elements.includes(x)?' +1 Blood after injury':' negated')),...(p.injuryBonus?['Weapon injury adjustment '+p.injuryBonus]:[]),...(down?['Down in melee +1 injury die']:[]),total===12?'Critical hit +1 injury die':'Normal hit',p.ignoreArmour?'Ignore Armour':'Armour '+(-(v.armour||0)),'Review weapon effects before committing injury spending.']});}}
+ if(p.kind==='injury'){const applied=ordinaryInjury(v,result);v.blood=Math.min(6,v.blood+(p.elements?.length||0));if(s.high&&v.status==='Out')High.kill(s,m,v,p,log);effect=v.name+': '+applied+(p.elements?.length?' · '+p.elements.join(' + '):'')+' · '+v.blood+' blood remaining';}
  if(s.retreat&&!s.pending&&['strike','injury'].includes(p.kind))advanceRetreat();
  s.lastRoll={...r,key:p.key,title:p.title,kind:p.kind,mod,adjust,modifiedTotal:total,result,effect,target:p.target,blood:p.blood,bloodbath:p.bloodbath,deadly:p.deadly,keptCount:count};log(p.title+': ['+r.dice.join(', ')+'] → '+total+' · '+result+(effect?' — '+effect:''));}break;
  case 'status':need();if(!['Ready','Down','Out'].includes(c.status))fail('Invalid status');u.status=c.status;if(['Out','Down'].includes(u.status)&&s.active===u.id)end(u,'model '+u.status.toLowerCase());log(u.name+': '+u.status);break;

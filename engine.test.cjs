@@ -732,3 +732,127 @@ test('Tanz and OP deploy all sixteen models at the default cap',()=>{
  assert.equal(r.state.deploy,null);
  assert.equal(r.state.models.length,16);
 });
+
+test('Mastery binds once, respects seats and Negate, and adds Blood even on No effect',()=>{
+ for(const element of ['Gas','Fire','Shrapnel'])for(const negate of [false,true]){
+   const s=duel(5),[a,b]=s.models;
+   s.active=null;
+   Object.assign(a,{abilities:['Mastery of the Elements'],gun:{name:'Rifle',shots:1},blood:0,blessing:0});
+   Object.assign(b,{blood:0,armour:3,abilities:negate?['Negate '+element]:[]});
+   dispatch(s,{type:'activate',id:'a'});
+   const pick={type:'chooseElement',key:s.pending.key,element,actor:'A'};
+   assert.throws(()=>dispatch(s,{...pick,actor:'B'}));
+   assert.throws(()=>dispatch(s,{...pick,element:'Other'}));
+   assert.throws(()=>dispatch(s,{type:'end',id:'a'}));
+   dispatch(s,pick);
+   dispatch(s,{type:'shoot',id:'a',target:'b'});resolve(s);
+   assert.equal(b.blood,0);
+   dispatch(s,{type:'chooseInjurySpend',key:s.pending.key});resolve(s,1);
+   assert.equal(s.lastRoll.result,'No effect');
+   assert.equal(b.blood,negate?0:1);
+   dispatch(s,{type:'end',id:'a'});dispatch(s,{type:'turn'});dispatch(s,{type:'activate',id:'a'});
+   assert.equal(a.element,element);assert.equal(s.pending,null);
+ }
+});
+test('Trample stages two opposed rolls, ignores armour but retains Artificial Life, and undoes together',()=>{
+ const room=R.newRoom(),s=room.state=duel(1),[a,b]=s.models;
+ Object.assign(a,{abilities:['Trample'],blood:2,blessing:0});
+ Object.assign(b,{armour:3,blood:0,abilities:['Artificial Life'],tough:true});
+ const send=(c,n=4)=>R.applyCommand(room,c,rng(n));
+ const start={type:'special',id:'a',name:'Trample',target:'b'};
+ assert.throws(()=>send(start));
+ b.status='Down';send(start);
+ const roll=()=>{
+   const key=room.state.pending.key;
+   assert.equal(room.state.pending.stage,'opponentBlood');
+   send({type:'chooseBlood',actor:'B',key,blood:1});
+   assert.throws(()=>send({type:'resolveRoll',actor:'B',key}));
+   send({type:'resolveRoll',actor:'A',key});
+ };
+ roll();assert.equal(room.state.pending.kind,'trample');
+ assert.throws(()=>send({type:'cancelRoll',key:room.state.pending.key}));
+ roll();
+ const p=room.state.pending;
+ assert.equal(p.kind,'injury');assert.equal(p.adjust,0);assert.equal(p.mod,0);
+ send({type:'chooseInjurySpend',key:p.key});send({type:'resolveRoll',key:p.key},5);
+ assert.equal(room.state.models[1].tough,false);
+ assert.equal(room.state.models[1].status,'Down');
+ send({type:'requestUndo',confirm:true});
+ assert.equal(room.state.models[0].blood,2);
+ assert.ok(room.state.models[1].tough);
+ send(start);send({type:'chooseBlood',actor:'B',key:room.state.pending.key,blood:0});
+ send({type:'resolveRoll',key:room.state.pending.key},1);
+ assert.equal(room.state.active,'a');assert.equal(room.state.pending,null);
+ assert.throws(()=>send(start));
+});
+test('Artificial Life rolls three and retains two lowest on normal ranged injury',()=>{
+ const s=duel(3),v=s.models[1];
+ Object.assign(v,{abilities:['Artificial Life'],blood:0});
+ dispatch(s,{type:'shoot',id:'a',target:'b'});resolve(s);
+ assert.equal(s.pending.mod,-1);
+ dispatch(s,{type:'chooseInjurySpend',key:s.pending.key});
+ const dice=[6,2,1];
+ dispatch(s,{type:'resolveRoll',key:s.pending.key},()=>dice.shift());
+ assert.equal(s.lastRoll.total,3);
+});
+test('Instrument includes bearer and 4 inch boundary including enemies, excludes Out, no stacking',()=>{
+ for(const [side,gap,status,self,expected] of [['A',4,'Ready',false,1],['A',4.01,'Ready',false,0],['B',3,'Ready',false,1],['A',2,'Out',false,0],['A',9,'Ready',true,1],['A',3,'Ready',true,1]]){
+   const s=duel(gap,['Musical Instrument']);
+   if(!self)s.models[0].kit=[];
+   Object.assign(s.models[1],{side,status,kit:['Musical Instrument']});
+   dispatch(s,{type:'dash',id:'a'});assert.equal(s.pending.mod,expected);
+ }
+});
+test('Medi-Kit needs a wounded friend within one inch and heals exactly one or ends activation',()=>{
+ for(const self of [true,false])for(const pass of [true,false]){
+   const s=duel(1.01,['Medi-Kit']),[a,b]=s.models;
+   const use={type:'special',id:'a',name:'Medi-Kit',target:'b'};
+   Object.assign(a,{blood:2,blessing:0});b.blood=2;
+   assert.throws(()=>dispatch(s,use));b.side='A';assert.throws(()=>dispatch(s,use));b.x=4;
+   if(self)use.target='a';
+   dispatch(s,use);dispatch(s,{type:'chooseBlood',key:s.pending.key,actor:'B',blood:0});
+   resolve(s,pass?4:1);
+   assert.equal((self?a:b).blood,pass?1:2);
+   assert.equal(s.active,pass?'a':null);
+   assert.throws(()=>dispatch(s,use));
+ }
+});
+test('Heavy blocks both directions even on miss or override, Strong frees exactly one melee hand',()=>{
+ const shoot={type:'shoot',id:'a',target:'b',override:true};
+ for(const action of ['Move','Dash']){
+   const s=duel(5),a=s.models[0];
+   a.gun={heavy:true,shots:1};a.spent=[action];
+   assert.throws(()=>dispatch(s,shoot),/Heavy/);
+   a.spent=[];dispatch(s,shoot);resolve(s,1);
+   assert.throws(()=>dispatch(s,{type:action.toLowerCase(),id:'a',action,points:[{x:2,y:6}]}),/Heavy/);
+   for(const keyword of ['Strong','Negate Heavy']){
+     a.abilities=[keyword];a.spent=[action];dispatch(s,shoot);resolve(s,1);
+   }
+ }
+ const r=R.newRoom('high'),m=structuredClone(require('./presets.cjs')[2].units[2]);
+ const load=()=>R.applyCommand(r,{type:'loadBand',name:'Test',side:'A',units:[m]});
+ m.blades.push({name:'Club',bonus:0});
+ load();m.abilities=[];assert.throws(load,/hands/);
+ m.abilities=['Strong'];m.blades[1].twoHanded=true;assert.throws(load,/hands/);
+});
+
+test('Distinct elemental keywords resolve once each, helmets negate Shrapnel and manual injury adds nothing',()=>{
+ for(const [element,headgear,manual,blood] of [['Gas',false,false,1],['Shrapnel',false,false,2],['Shrapnel',true,false,1],['Fire',false,true,0]]){
+   const s=duel(5),[a,b]=s.models;
+   Object.assign(a,{gun:{shots:1,element},element:'Gas'});
+   Object.assign(b,{blood:0,armour:3,kit:headgear?['Combat Helmet']:[]});
+   dispatch(s,{type:'shoot',id:'a',target:'b'});resolve(s);
+   const key=s.pending.key;
+   if(manual)dispatch(s,{type:'manualInjury',key});
+   else{dispatch(s,{type:'chooseInjurySpend',key});resolve(s,1);}
+   assert.equal(b.blood,blood);
+ }
+});
+test('Trample cannot reach past 1 inch and a missed follow-up leaves the target alone',()=>{
+ const s=duel(1.01),[a,b]=s.models;
+ a.abilities=['Trample'];b.status='Down';b.blood=1;
+ const use={type:'special',name:'Trample',id:'a',target:'b'};
+ assert.throws(()=>dispatch(s,use));
+ b.x=4;dispatch(s,use);resolve(s,4);resolve(s,1);
+ assert.equal(s.pending,null);assert.equal(b.blood,1);assert.equal(s.active,'a');
+});

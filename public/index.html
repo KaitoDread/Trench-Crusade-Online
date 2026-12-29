@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Trench Tabletop — v0.16.2</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Trench Tabletop — v0.17.0</title>
 <style>
 :root{color-scheme:dark;--bg:#171916;--panel:#222620;--border:#434a40;--ink:#eee9da;--muted:#a9afa0;--accent:#d9bc79;--green:#9bd2a3;--red:#e29a8b}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px system-ui,sans-serif}header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 22px;border-bottom:1px solid var(--border);flex-wrap:wrap}h1{font:600 25px Georgia,serif;margin:0;letter-spacing:.035em}small,.muted{color:var(--muted)}.tag{font-size:10px;letter-spacing:.13em;color:var(--accent)}main{max-width:1700px;margin:auto;display:grid;grid-template-columns:210px minmax(340px,1fr) 320px;gap:12px;padding:12px;align-items:start}.panel{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:13px;min-width:0}.panel h2,.eyebrow{font-size:11px;color:var(--accent);text-transform:uppercase;letter-spacing:.13em;margin:0 0 9px}.panel h3{font-size:13px;margin:12px 0 6px}button,input,select{font:inherit;color:var(--ink);background:#30372e;border:1px solid #555e4e;border-radius:6px;padding:8px}button{cursor:pointer;transition:border-color .15s}button:hover{border-color:var(--accent)}button:disabled{opacity:.43;cursor:default}button.primary{background:var(--accent);color:#171b15;border-color:var(--accent);font-weight:700}button.on{border-color:var(--accent)}input,select{min-width:0;width:100%}input[type=checkbox]{width:auto}button.danger{color:var(--red)}.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.row>*{flex:1 1 auto}.stack{display:grid;gap:8px}.unit{display:block;width:100%;text-align:left;margin:4px 0;background:#292d27}.unit.selected{border-color:var(--accent);box-shadow:inset 3px 0 var(--accent)}.unit.done{opacity:.65}.unit .u-name{display:flex;justify-content:space-between;font-weight:600}.unit small{display:block;font-size:11px;margin-top:3px}.sideA{color:#9dc6a1}.sideB{color:#e49b8c}.boardpanel{padding:8px}.boardhead{display:flex;justify-content:space-between;align-items:center;padding:7px 4px 10px;gap:7px;flex-wrap:wrap}.boardwrap{background:#262921;border-radius:6px;overflow:hidden;aspect-ratio:var(--ratio,1);width:100%;margin:auto}svg{width:100%;height:100%;display:block;touch-action:manipulation;user-select:none}.boardfoot{font-size:12px;min-height:39px;line-height:1.5;padding:8px 4px 0}.legend{font-size:11px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap;padding:6px 4px}.section{border-top:1px solid var(--border);margin-top:13px;padding-top:12px}.target{display:flex;align-items:center;justify-content:space-between;gap:5px;border-bottom:1px solid var(--border);padding:7px 0;font-size:12px}.target button{font-size:11px;padding:6px}.log{max-height:210px;overflow:auto;font-size:12px;line-height:1.5}.log div{border-bottom:1px solid #383e34;padding:5px 0}.error{min-height:18px;color:var(--red);font-size:12px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.formgrid label{font-size:11px;color:var(--muted)}.formgrid input,.formgrid select{margin-top:3px}.metric{font-size:12px;color:var(--muted);line-height:1.65}.metric b{color:var(--ink)}details summary{cursor:pointer;color:var(--accent);font-size:12px;margin-bottom:8px}.wide{width:100%}.modal{position:fixed;inset:0;background:#080a08bd;display:grid;place-items:center;padding:18px;z-index:10;backdrop-filter:blur(3px)}.modal[hidden]{display:none}.dice-card{width:min(100%,520px);background:#272d24;border:1px solid #667259;border-radius:15px;padding:23px;box-shadow:0 18px 70px #0008;max-height:90vh;overflow:auto}.dice-card h2{font:600 26px Georgia,serif;margin:4px 0 10px}.dice{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:17px 0}.die{width:57px;height:57px;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);gap:4px;padding:10px;border:1px solid #d7c6a2;border-radius:10px;background:#e9dfc5;box-shadow:0 4px 0 #978b70;color:#333d30}.die.discard{opacity:.38;background:#7c8274;border-color:#788273;box-shadow:0 3px 0 #4c5549}.die.rolling{animation:shake .48s infinite}.pip{border-radius:50%;background:currentColor;align-self:center;justify-self:center;width:9px;height:9px}.result{text-align:center;padding:12px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);margin-bottom:14px}.result strong{display:block;font-size:42px;line-height:1.1}.result span{font-size:17px;color:var(--accent)}.warning{color:var(--red);padding:8px 10px;border:1px solid #775248;border-radius:6px;background:#49372f}.checks{margin:10px 0;display:grid;gap:4px;color:var(--muted);font-size:13px}.checks div{padding:4px 0;border-bottom:1px solid #394136}.dialog-error{color:var(--red);min-height:17px;margin-top:7px;font-size:12px}.busy{color:var(--muted);text-align:center}@keyframes shake{0%,100%{transform:rotate(-7deg) translateY(0)}50%{transform:rotate(8deg) translateY(-5px)}}@media(prefers-reduced-motion:reduce){.die.rolling{animation:none}}@media(max-width:1050px){main{grid-template-columns:170px minmax(260px,1fr)}.right{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.right>.section{border-top:0;margin-top:0;padding-top:0}}@media(max-width:600px){header{padding:10px}main{display:flex;flex-direction:column;padding:6px}.panel{width:100%}.boardpanel{order:-1}.right{display:block}.right>.section{border-top:1px solid var(--border);margin-top:12px;padding-top:12px}.boardwrap{width:100%}.roster{display:grid;grid-template-columns:1fr 1fr;gap:5px}.roster h2,.roster .full{grid-column:1/-1}.unit{margin:2px 0}.boardfoot{min-height:0}}
 .portrait{float:right;width:40%;max-width:104px;height:auto;margin:0 0 4px 5px;background:radial-gradient(#525442,transparent 75%)}.kit{display:flow-root;margin:10px 0;padding:10px;background:#10150f66;border-left:2px solid #bdab74;line-height:1.6}.kit span{display:inline-block;background:#414638;padding:2px 6px;margin:2px;font-size:13px}.unit small{display:block}.unit{overflow-wrap:anywhere}body.deploying .right>.section:not(#targets){display:none}
@@ -300,6 +300,8 @@ body.inBattle .kit span{font-size:11px}
     <div id="wRangeBox"><div class="formgrid"><label>Range ″<input type="number" id="wRange" min="1" max="72" value="12" required></label><label>Shots per Shoot (Automatic X)<input type="number" id="wShots" min="1" max="6" value="1" required></label></div>
     <label><input type="checkbox" id="wAssault"> Assault</label></div>
     <label><input type="checkbox" id="wRisk"> Risky shot</label>
+    <div class="row"><label><input type="checkbox" id="wHeavy"> Heavy</label><label><input type="checkbox" id="wTwo" disabled> Two-handed melee</label><label><input type="checkbox" id="wIgnore"> Ignore armour</label></div>
+    <label>Element<select id="wElement"><option value="">None</option><option>Gas</option><option>Fire</option><option>Shrapnel</option></select></label>
     <label>Attack dice adjustment<input id="wHit" type="number" min="-3" max="3" value="0" required></label>
     <label>Final injury adjustment<input id="wBonus" type="number" min="-3" max="6" value="0" required></label>
     <button>Save weapon</button>
@@ -366,7 +368,7 @@ function receive(s){
  }else landingPick=null;
  if(s.resume){selected=s.resume.id;tool=null;points=[];menu='';$('profile').parentElement.scrollTop=0;}
  if(newer&&tool&&!['ruler','deploy','place'].includes(tool)&&me()&&state.active!==selected){tool=null;points=[];}render();renderDialog();}
-const event=new EventSource('/events'+q);event.onopen=()=>{$('connection').classList.toggle('offline',false);$('connection').textContent='Live · v0.16.2';};event.onerror=()=>{$('connection').classList.toggle('offline',true);$('connection').textContent='Reconnecting…';};event.onmessage=e=>receive(JSON.parse(e.data));
+const event=new EventSource('/events'+q);event.onopen=()=>{$('connection').classList.toggle('offline',false);$('connection').textContent='Live · v0.17.0';};event.onerror=()=>{$('connection').classList.toggle('offline',true);$('connection').textContent='Reconnecting…';};event.onmessage=e=>receive(JSON.parse(e.data));
 let scale=1;
 // Expand into spare horizontal space only while both outer ranks are clear.
 // The SVG and pointer coordinates retain their original ratio in every view.
@@ -841,16 +843,33 @@ function hint(){
 const bandName=a=>state?.names?.[a]||(a==='A'?'Tanz':'Say It With Me'),band=a=>esc(bandName(a));
 const spent=a=>state.models.filter(m=>m.side===a).reduce((n,m)=>n+m.cost,0);
 let method='safe';
+function weaponTraits(w){
+ return [w.heavy?'Heavy':'',w.twoHanded?'2H':'',w.ignoreArmour?'Ignore armour':'',w.element].filter(Boolean).join(' · ');
+}
+function keywordGuide(m){
+ const weapons=[m.gun,...(m.blades||[])].filter(Boolean);
+ const keys=new Set([...(m.abilities||[]),...(m.kit||[]),m.tough?'Tough':'',m.element]);
+ for(const w of weapons){
+   if(w.heavy)keys.add('Heavy');
+   if(w.ignoreArmour)keys.add('Ignore Armour');
+   if(w.element)keys.add(w.element);
+ }
+ const lines=[...keys].filter(k=>Object.hasOwn(G.traits,k)||Object.hasOwn(G.specials,k))
+   .map(k=>'<div><b>'+esc(k)+'</b> · '+esc(G.traits[k]||G.specials[k].text)+'</div>');
+ return lines.length?'<details><summary>Keyword guide</summary>'+lines.join('')+'</details>':'';
+}
 function card(m){
  if(!m?.kit)return '';
  const portrait='<svg class="portrait" viewBox="-55 -106 110 115" role="img" aria-label="Equipment illustration">'+
    '<ellipse cx="0" cy="0" rx="34" ry="6" fill="#0c100f" stroke="#7b7655"/>'+miniature(m)+'</svg>';
  return '<div class="kit">'+portrait+'<b>'+esc(m.role)+' · '+m.cost+'D</b><br>Move '+m.m+'″ · Melee '+signed(m.melee)+' · Ranged '+signed(m.ranged)+' · Armour −'+m.armour+
+ (m.blades?.some(w=>w.twoHanded)?' · Melee hands '+G.hands(m)+'/2':'')+
+ (m.toughUsed?' · Tough spent':m.tough?' · Tough':'')+(m.element?' · <b>'+esc(m.element)+'</b>':'')+
  (m.dashBonus?' · <b>Dash +1D</b>':'')+'<br>'+Math.round(m.r*50.8)+' mm base · '+Math.round(m.bodyHeight*25.4)+' mm tall<br>'+esc((m.abilities||[]).map(x=>x===m.focus?x+' +1D':x).join(' · '))+'<h3>Battlekit</h3>'+m.kit.map((k,i)=>{
    const w=m.gun&&i===0?m.gun:m.blades?.[i-Number(!!m.gun)];
-   const tags=w?[w.shots>1?'×'+w.shots:'',w.assault?'Assault':'',w.risky?'Risky':'',w.hit?signed(w.hit)+' hit':'',w.bonus?signed(w.bonus)+' injury':''].filter(Boolean):[];
+   const tags=w?[weaponTraits(w),w.shots>1?'×'+w.shots:'',w.assault?'Assault':'',w.risky?'Risky':'',w.hit?signed(w.hit)+' hit':'',w.bonus?signed(w.bonus)+' injury':''].filter(Boolean):[];
    return '<span>'+esc([k,...tags].join(' · '))+'</span>';
- }).join('')+((m.notes||m.glory)?'<details><summary>Reference · '+m.glory+' Glory</summary><small class="campaignNotes">'+esc(m.notes)+'</small></details>':'')+'</div>';
+ }).join('')+keywordGuide(m)+((m.notes||m.glory)?'<details><summary>Reference · '+m.glory+' Glory</summary><small class="campaignNotes">'+esc(m.notes)+'</small></details>':'')+'</div>';
 }
 let draft=null,deployDrag=null;
 function reservePick(id){
@@ -1027,12 +1046,14 @@ function renderPanels(){
    }
  }
  const manualOpen=!guided||$('manualTools')?.open;
- if(!u){$('profile').innerHTML='<h2>Selected model</h2><p class="muted">Select a model to inspect its actions.</p>';$('targets').innerHTML='<h2>Targets</h2><small>Select a model to check LOS.</small>';}else{let active=state.active===u.id,owns=canAct(u.side),live=u.status!=='Out',ready=u.status==='Ready',free=owns&&active&&live&&!u.dashReady,noMove=!u.spent.includes('Retreat')&&!u.spent.includes('Move')&&!u.spent.includes('Charge'),noDash=!u.spent.includes('Dash'),disabled=x=>x?'':'disabled';
+ if(!u){$('profile').innerHTML='<h2>Selected model</h2><p class="muted">Select a model to inspect its actions.</p>';$('targets').innerHTML='<h2>Targets</h2><small>Select a model to check LOS.</small>';}else{let active=state.active===u.id,owns=canAct(u.side),live=u.status!=='Out',ready=u.status==='Ready',free=owns&&active&&live&&!u.dashReady,noMove=!u.spent.includes('Retreat')&&!u.spent.includes('Move')&&!u.spent.includes('Charge'),noDash=!G.blockedMove(u)&&!u.spent.includes('Dash'),disabled=x=>x?'':'disabled';
  $('profile').innerHTML='<div id="actionHead"><div class="identity"><strong>'+esc(u.name)+'</strong>'+
    '<button id="activate" class="primary" '+disabled(owns&&(active||(!state.active&&live&&!u.activated)))+'>'+(active?'End activation':'Activate')+'</button></div>'+
    '<div class="metric">'+(G.engagedWith(u,state).length?'<b class="sideB">⚔ Melee · </b>':'')+
    '<b>'+(u.halfMove?u.m/2:u.m)+'″</b> move · <b>'+u.range+'″</b> range · <b>'+signed(u.ranged)+'D</b> ranged · <b>−'+u.armour+'</b> armour<br>'+
    (u.z?'Elevation +'+u.z+'″':'Ground')+' · <span style="color:#ffaaa0">'+u.blood+' Blood</span> · <span style="color:#96caff">'+u.blessing+' Blessing</span></div>'+
+   (G.blockedMove(u)?'<small>Heavy fired · Move and Dash unavailable</small>':'')+
+   (active&&G.music(u,state)?'<small>Musical Instrument · Dash +1D</small>':'')+
    '<small id="terrainNote" style="color:#8ff1ff"></small><div id="actionTabs"></div></div>'+
    '<div id="actions" class="stack"></div>'+(active&&menu&&!u.dashReady?card(u):'')+'<div class="stack manual"><div class="row"><button id="dash" '+disabled(free&&ready&&noDash)+'>Dash</button><button id="risk" '+disabled(free)+'>Risky action</button><button id="check" '+disabled(free)+'>Success action</button></div>'+(u.dashReady?'<button id="skipDash">Skip Dash movement</button>':'')+'<details id="manualTools" '+(manualOpen?'open':'')+'><summary>Manual adjustments</summary><small>Use for agreed corrections. Manual placement bypasses movement checks.</small><div class="stack"><div class="row"><button id="place"  '+disabled(live&&!u.dashReady)+'>Manual place</button><button id="bloodMinus">− blood</button><button id="bloodPlus">+ blood</button></div><div class="row"><button id="blessMinus">− blessing</button><button id="blessPlus">+ blessing</button></div><select id="status">'+['Ready','Down','Out'].map(v=>'<option '+(u.status===v?'selected':'')+'>'+v+'</option>').join('')+'</select><details><summary>Edit profile</summary><div class="stack"><input id="editName" value="'+esc(u.name)+'"><div class="formgrid">'+[['Move (in)','editMove',u.m,.5],['Weapon range (in)','editRange',u.range,.5],['Base radius (in)','editRadius',u.r,.01],['Body height (in)','editHeight',u.bodyHeight,.1],['Elevation (in)','editZ',u.z,.5],['Ranged dice','editRanged',u.ranged,1],['Armour (0–3)','editArmour',u.armour,1]].map(([l,id,v,step])=>'<label>'+l+'<input id="'+id+'" type="number" step="'+step+'" value="'+v+'"></label>').join('')+'</div><label><input id="editTough" type="checkbox" '+(u.tough?'checked':'')+'> Tough</label><label><input id="editToughUsed" type="checkbox" '+(u.toughUsed?'checked':'')+'> Tough used</label><button id="saveEdit">Save profile</button><button id="remove" class="danger">Remove model</button></div></details></div></details></div>'+(active&&menu&&!u.dashReady?'':card(u)); const action=(type,extra={})=>cmd({type,id:u.id,...extra});$('activate').onclick=()=>{setTool(null);action(active?'end':'activate');};$('dash').onclick=()=>{setTool(null);action('dash',{mod:mod()});};$('risk').onclick=()=>{let label=prompt('What risky action are you attempting?','Special action');if(label?.trim()){setTool(null);action('manualRisky',{label,mod:mod()});}};$('check').onclick=()=>{let label=prompt('What success action are you attempting?','Special action');if(label?.trim()){setTool(null);action('manualCheck',{label,mod:mod()});}};if($('skipDash'))$('skipDash').onclick=()=>{setTool(null);action('skipDash');};$('place').onclick=()=>setTool('place');$('bloodMinus').onclick=()=>action('blood',{delta:-1});$('bloodPlus').onclick=()=>action('blood',{delta:1});$('blessMinus').onclick=()=>action('blessing',{delta:-1});$('blessPlus').onclick=()=>action('blessing',{delta:1});$('status').onchange=e=>action('status',{status:e.target.value});$('saveEdit').onclick=()=>action('edit',{name:$('editName').value,m:Number($('editMove').value),range:Number($('editRange').value),r:Number($('editRadius').value),bodyHeight:Number($('editHeight').value),z:Number($('editZ').value),ranged:Number($('editRanged').value),armour:Number($('editArmour').value),tough:$('editTough').checked,toughUsed:$('editToughUsed').checked});$('remove').onclick=()=>{if(confirm('Remove '+u.name+'?'))action('remove');};
  let engaged=G.engagedWith(u,state).length>0;let targets=state.models.filter(v=>v.side!==u.side&&v.status!=='Out').map(v=>({v,...G.attackInfo(u,v,state),friendly:state.models.some(x=>x.side===u.side&&x.id!==u.id&&x.status!=='Out'&&G.baseRange(x,v,state)<=1)})).sort((a,b)=>(b.visible&&b.inRange)-(a.visible&&a.inRange)||a.d-b.d);
@@ -1055,13 +1076,13 @@ function renderPanels(){
    }
    const options=$('options');
    if(menu==='Move'||u.dashReady){
-     const kind=u.dashReady?'Dash':'Move',ok=u.dashReady?owns:moving;
+     const kind=u.dashReady?'Dash':'Move',ok=u.dashReady?owns:moving&&!G.blockedMove(u);
      const jumps=G.jumps(u,state);
      let rows=button('walk',canExit?'Stay in melee':kind+' to point',ok)+button('bend','Waypoints',ok)+button('climb','Climb',ok);
      if(canExit)rows=button('leave','Disengage')+rows;
      const drops=canExit?G.retreatDrops(u,state):[];
      const descent=canExit?drops.map((d,i)=>button('withdrawDown'+i,'Disengage down · '+d.name+' · '+d.used.toFixed(2)+'″')).join(''):jumps.length?'<label>Jump edge<select id="jumpEdge">'+jumps.map(j=>'<option value="'+j.name+'">'+j.name+' · '+j.cost.toFixed(2)+'″ approach</option>').join('')+'</select></label>'+button('jump','Jump down · Risky',ok):u.z>0?'<small>No clear jump available within this movement.</small>':'';
-     options.innerHTML='<div class="row">'+rows+'</div>'+descent+(guided&&!canExit?'<small>Drag to walk. Hold Shift to review before committing. '+(u.dashReady?'This uses your extra movement.':'Charge uses your move. A 3+ means roll at least 3 on one die. Fight separately after reaching the enemy.')+'</small>':canExit?'<small>Disengage sideways or away. End more than 1″ from all enemies. Drag across a ledge to choose a climb or jump after free strikes.</small>':'<small>Drag onto a platform to preview a climb. Release to move. Hold Shift to review. Drop on a same-level enemy to preview a charge. Waypoints let you turn corners.</small>');
+     options.innerHTML='<div class="row">'+rows+'</div>'+descent+(guided&&!canExit&&!G.blockedMove(u)?'<small>Drag to walk. Hold Shift to review before committing. '+(u.dashReady?'This uses your extra movement.':'Charge uses your move. A 3+ means roll at least 3 on one die. Fight separately after reaching the enemy.')+'</small>':canExit?'<small>Disengage sideways or away. End more than 1″ from all enemies. Drag across a ledge to choose a climb or jump after free strikes.</small>':'<small>Drag onto a platform to preview a climb. Release to move. Hold Shift to review. Drop on a same-level enemy to preview a charge. Waypoints let you turn corners.</small>');
      if(!u.dashReady&&moving&&!engaged){
        options.innerHTML+='<strong>Charge</strong>'+ (combat.filter(a=>!a.charge).map(a=>{
          const up=a.v.z>u.z,down=a.v.z<u.z;
@@ -1092,9 +1113,12 @@ function renderPanels(){
      if(guided)options.innerHTML='<small>Choose a weapon to strike an enemy within 1″. A hit leads to an injury roll.</small>'+options.innerHTML;
      options.querySelectorAll('[data-slot]').forEach(b=>b.onclick=()=>action('fight',{target:b.dataset.enemy,weapon:Number(b.dataset.slot),mod:mod()}));
    }else if(menu==='Special'){
-     options.innerHTML=(u.abilities||[]).filter(name=>Object.hasOwn(G.specials,name)).map(name=>{
+     const all=new Set(u.abilities||[]);
+     if(G.hasTrait(u,'Medi-Kit'))all.add('Medi-Kit');
+     options.innerHTML=[...all].filter(name=>Object.hasOwn(G.specials,name)).map(name=>{
        const spec=G.specials[name];
-       return '<small>'+esc(spec.text)+'</small>'+(name==='Laying On Hands'?state.models.filter(v=>v.side===u.side&&v.status!=='Out'&&G.baseRange(u,v,state)<=6):[null]).map(v=>'<button data-skill="'+esc(name)+'" data-recipient="'+esc(v?.id||'')+'" '+disabled(!u.spent.includes(name))+'>'+esc(name)+(u.focus===name?' +1D':'')+(v?' · '+esc(v.name):'')+'</button>').join('');
+       const eligible=['Laying On Hands','Trample','Medi-Kit'].includes(name)?G.specialTargets(name,u,state):[null];
+       return '<small>'+esc(name)+' · '+esc(spec.text)+'</small>'+(eligible.length?'':'<small>No eligible target.</small>')+eligible.map(v=>'<button data-skill="'+esc(name)+'" data-recipient="'+esc(v?.id||'')+'" '+disabled(!u.spent.includes(name))+'>'+esc(name)+(u.focus===name?' +1D':'')+(v?' · '+esc(v.name)+' ('+esc(v.id)+')':'')+'</button>').join('');
      }).join('')||'Use the manual checks below for other effects.';
      options.querySelectorAll('[data-skill]').forEach(b=>b.onclick=()=>action('special',{name:b.dataset.skill,target:b.dataset.recipient}));
    }
@@ -1102,8 +1126,8 @@ function renderPanels(){
  $('targets').hidden=menu!=='Shoot'||!active||u.dashReady;
  if(!$('targets').hidden)$('actions').appendChild($('targets'));
  const shots=[],exceptions=[];
- const targetHeader='<h2>Enemy targets</h2>'+(u.volley?'<p>'+ (G.shots(u)-u.volley.length)+' shot(s) left. Choose a target within 6″ of all previous targets.</p><button id="stopShooting">Stop shooting</button>':'')+(guided?'<small>Choose a visible target in range. Cover hinders hits. Failing a risky shot ends activation.</small>':'<small>Height-aware estimated LOS. Gold lines suggest cover; review each roll.</small>')+'<label style="display:block;margin:7px 0"><input type="checkbox" id="shootRisky" '+(u.gun?.risky?'checked disabled':'')+'> '+(u.gun?.risky?'Risky weapon':'Declare Risky shot')+'</label>';
- const targetRows=targets.map(a=>{let ok=a.visible&&a.inRange&&!a.friendly&&!engaged&&G.canShoot(u,a.v,state)&&(G.assault(u)||!u.spent.some(x=>['Fight','Charge'].includes(x)));const row='<div class="target"><div><b>'+esc(a.v.name)+'</b><br><span style="color:'+(a.visible&&a.inRange?(a.cover?'#e7bd75':'#94bc93'):'#aaa')+'">'+a.d.toFixed(1)+'″ · '+(!a.visible?'Blocked':a.clear<a.total?'Partial':'Clear')+(!a.inRange?' · Out of range':'')+'</span><br><small>'+[u.gun?.hit?'Weapon '+signed(u.gun.hit):'',a.long?'Long −1':'',a.high?'High +1':'',a.cover?'Cover −1':'',a.friendly?'Friendly nearby':'',engaged?'Engaged':''].filter(Boolean).join(' · ')+'</small></div><button data-target="'+esc(a.v.id)+'" data-override="'+!ok+'" '+disabled(free)+'>'+(ok?'Shoot':'Override')+'</button></div>';
+ const targetHeader='<h2>Enemy targets</h2>'+(G.blockedShot(u)?'<p>Heavy · Cannot shoot after Move or Dash.</p>':'')+(u.volley?'<p>'+ (G.shots(u)-u.volley.length)+' shot(s) left. Choose a target within 6″ of all previous targets.</p><button id="stopShooting">Stop shooting</button>':'')+(guided?'<small>Choose a visible target in range. Cover hinders hits. Failing a risky shot ends activation.</small>':'<small>Height-aware estimated LOS. Gold lines suggest cover; review each roll.</small>')+'<label style="display:block;margin:7px 0"><input type="checkbox" id="shootRisky" '+(u.gun?.risky?'checked disabled':'')+'> '+(u.gun?.risky?'Risky weapon':'Declare Risky shot')+'</label>';
+ const targetRows=targets.map(a=>{let ok=a.visible&&a.inRange&&!a.friendly&&!engaged&&G.canShoot(u,a.v,state)&&(G.assault(u)||!u.spent.some(x=>['Fight','Charge'].includes(x)));const row='<div class="target"><div><b>'+esc(a.v.name)+'</b><br><span style="color:'+(a.visible&&a.inRange?(a.cover?'#e7bd75':'#94bc93'):'#aaa')+'">'+a.d.toFixed(1)+'″ · '+(!a.visible?'Blocked':a.clear<a.total?'Partial':'Clear')+(!a.inRange?' · Out of range':'')+'</span><br><small>'+[u.gun?.hit?'Weapon '+signed(u.gun.hit):'',a.long?'Long −1':'',a.high?'High +1':'',a.cover?'Cover −1':'',a.friendly?'Friendly nearby':'',engaged?'Engaged':''].filter(Boolean).join(' · ')+'</small></div><button data-target="'+esc(a.v.id)+'" data-override="'+!ok+'" '+disabled(free&&!G.blockedShot(u))+'>'+(ok?'Shoot':'Override')+'</button></div>';
    (ok?shots:exceptions).push(row);
    return row;
  });
@@ -1140,6 +1164,12 @@ function renderDialog(){
  d.innerHTML='<div class="eyebrow">Roll result'+(r.bloodbath?' · Bloodbath':'')+'</div><h2 id="dialogTitle">'+esc(r.title)+'</h2><div class="dice">'+r.dice.map((v,i)=>die(v,!r.keptIndices.includes(i))).join('')+'</div><div class="result"><strong>'+r.modifiedTotal+'</strong><span>'+esc(r.result)+'</span><div class="metric">Kept '+r.kept.join(' + ')+(r.adjust?' '+signed(r.adjust)+' injury modifier':'')+'</div></div><p>'+esc(r.effect||'Roll recorded in the shared battle log.')+'</p><button id="continueRoll" class="primary wide">'+(p?'Continue now':'Close')+'</button>';
  $('continueRoll').onclick=finishResult;return;}
  if(!p||p.stage==='landing'){$('modal').hidden=true;d.innerHTML='';return;}$('modal').hidden=false;let marker=state.models.find(x=>x.id===(p.kind==='injury'?p.target:p.id));const title='<h2 id="dialogTitle">'+esc(p.title)+'</h2>';
+ if(p.stage==='element'){
+   if(showDecision(p,marker,p.title,'Choose once for this battle. Ranged injuries add 1 Blood unless negated.',
+     G.elements.map(x=>'<button data-element="'+x+'">'+x+'</button>').join('')))
+     bar.querySelectorAll('[data-element]').forEach(b=>b.onclick=()=>cmd({type:'chooseElement',key:p.key,element:b.dataset.element}));
+   return;
+ }
  if(p.stage==='strikeChoice'){
    const foe=state.models.find(v=>v.id===p.target);
    const weapons=G.weapons(marker).map((name,i)=>'<button data-strike="'+i+'">'+esc(name)+'</button>').join('');
@@ -1172,7 +1202,7 @@ function renderDialog(){
  if(p.stage==='injurySpend'){
   if(!canAct(p.rollerSide)){waitFor(p.rollerSide,'Attacker injury decision');return;}
   const cost=marker.status==='Down'?3:6,eligible=marker.blood>=cost;
-  d.innerHTML='<div class="eyebrow">Warband '+p.rollerSide+' · Injury spending</div>'+title+'<div class="result"><strong>'+marker.blood+'</strong><span>Blood available'+(marker.status==='Down'?' · target Down':'')+'</span></div><label><input type="checkbox" id="bloodbath" '+(eligible?'':'disabled')+'> Bloodbath · spend '+cost+' blood</label>'+(!eligible?'<small class="muted">Not enough Blood Markers for Bloodbath.</small>':'')+'<div class="formgrid">'+choice('Extra blood for injury dice','extraBlood',0,marker.blood)+'<label>Injury dice modifier (before markers)<input type="number" id="injuryMod" min="-12" max="12" value="'+p.mod+'"></label><label>Injury total modifier<input type="number" id="injuryAdjust" min="-6" max="12" value="'+p.adjust+'"></label></div><label><input type="checkbox" id="deadly"> Deadly weapon</label><p id="injuryPreview" class="metric"></p>'+buttons('<button class="primary" id="confirmInjurySpend">Confirm injury settings</button><button id="manualInjury">Resolve special injury manually</button>'+dialogUndo());
+  d.innerHTML='<div class="eyebrow">Warband '+p.rollerSide+' · Injury spending</div>'+title+'<small>'+p.details.map(esc).join(' · ')+'</small><div class="result"><strong>'+marker.blood+'</strong><span>Blood available'+(marker.status==='Down'?' · target Down':'')+'</span></div><label><input type="checkbox" id="bloodbath" '+(eligible?'':'disabled')+'> Bloodbath · spend '+cost+' blood</label>'+(!eligible?'<small class="muted">Not enough Blood Markers for Bloodbath.</small>':'')+'<div class="formgrid">'+choice('Extra blood for injury dice','extraBlood',0,marker.blood)+'<label>Injury dice modifier (before markers)<input type="number" id="injuryMod" min="-12" max="12" value="'+p.mod+'"></label><label>Injury total modifier<input type="number" id="injuryAdjust" min="-6" max="12" value="'+p.adjust+'"></label></div><label><input type="checkbox" id="deadly"> Deadly weapon</label><p id="injuryPreview" class="metric"></p>'+buttons('<button class="primary" id="confirmInjurySpend">Confirm injury settings</button><button id="manualInjury">Resolve special injury manually</button>'+dialogUndo());
   function preview(){const bath=$('bloodbath').checked,deadly=$('deadly').checked,remaining=marker.blood-(bath?cost:0),input=$('extraBlood');input.max=remaining;let blood=Number(input.value),mod=Number($('injuryMod').value),adj=Number($('injuryAdjust').value),n=mod+blood;const ok=Number.isInteger(blood)&&blood>=0&&blood<=remaining&&Number.isInteger(mod)&&Math.abs(mod)<=12&&Math.abs(n)<=12&&Number.isInteger(adj)&&adj>=-6&&adj<=12;let keep=2+Number(bath)+Number(deadly);$('confirmInjurySpend').disabled=!ok;$('injuryPreview').textContent=ok?(bath?'Bloodbath':'Standard injury')+' · '+(keep+Math.abs(n))+'d6, keep '+keep+' '+(n<0?'lowest':'highest')+' · subtract/add '+signed(adj)+' · before defender blessing':'Check spending and modifiers.';}
   for(const id of ['bloodbath','extraBlood','injuryMod','injuryAdjust','deadly'])$(id).oninput=preview;preview();$('confirmInjurySpend').onclick=()=>cmd({type:'chooseInjurySpend',key:p.key,bloodbath:$('bloodbath').checked,deadly:$('deadly').checked,blood:Number($('extraBlood').value),mod:Number($('injuryMod').value),adjust:Number($('injuryAdjust').value)});$('manualInjury').onclick=()=>cmd({type:'manualInjury',key:p.key});bindUndo();return;
  }
@@ -1187,7 +1217,7 @@ function renderDialog(){
  const base=modalValues?.mod??p.mod,bless=modalValues?.blessing??0;
  d.innerHTML='<div class="eyebrow">'+(p.rollerSide?'Warband '+p.rollerSide+' · ':'')+(inj?p.bloodbath?'Bloodbath roll':'Injury roll':p.risky?'Risky action':'Dice prompt')+'</div>'+title+(guided&&!raw&&!inj?'<p>Keep two dice and add them. 7+ succeeds. Extra dice let you keep the highest two. Penalty dice force the lowest two.</p>':'')+(p.risky?'<div class="warning">Failure immediately ends activation.</div>':'')+'<div class="checks">'+p.details.map(x=>'<div>'+esc(x)+'</div>').join('')+(p.blood?'<div>Committed blood: '+p.blood+' ('+(inj?'+':'−')+p.blood+' dice)</div>':'')+(p.bathCost?'<div>Bloodbath cost: '+p.bathCost+' markers</div>':'')+(inj&&p.blessing?'<div>Defender blessing: −'+p.blessing+' dice</div>':'')+'</div>'+(p.kind==='charge'?'<p>Roll one distance die.</p>':raw?'<p>Sum all '+p.count+' dice.</p>':inj?'<div class="metric">Locked injury modifier: '+signed(p.adjust)+' · '+keep+' dice retained</div>':'<div class="formgrid"><label>Base dice modifier<input id="dialogMod" type="number" min="-12" max="12" value="'+esc(base)+'"></label>'+(marker?choice('Your blessing (max '+marker.blessing+')','rollBless',bless,marker.blessing):'')+'</div>')+'<div id="unrolledDice" class="dice"></div><p id="diceInstruction" class="metric" style="text-align:center"></p>'+buttons('<button id="doRoll" class="primary">Roll dice</button><button id="cancelRoll">'+(inj?'Resolve injury manually':'Cancel unrolled action')+'</button>'+dialogUndo());
  function preview(){let b=Number($('rollBless')?.value??0),baseMod=Number($('dialogMod')?.value??p.mod),n=raw?0:inj?p.mod+p.blood-p.blessing:baseMod-p.blood+b,ok=Number.isInteger(n)&&Math.abs(n)<=12&&(!marker||inj||(Number.isInteger(b)&&b>=0&&b<=marker.blessing));$('doRoll').disabled=!ok;let count=raw?keep:keep+Math.abs(n);$('unrolledDice').innerHTML=ok?Array.from({length:Math.min(count,12)},()=>die(null)).join('')+(count>12?'<small>+'+(count-12)+' dice</small>':''):'';$('diceInstruction').textContent=ok?(p.kind==='charge'?'1d6 · charge bonus':raw?count+'d6 · sum all':count+'d6 · keep '+keep+' '+(n<0?'lowest':'highest')+' · '+signed(n)+' dice'):'Check dice modifier and available blessing.';}
- for(let id of ['dialogMod','rollBless'])if($(id))$(id).oninput=preview;preview();$('doRoll').onclick=()=>{let c={type:'resolveRoll',key:p.key};if(!inj&&!raw){c.mod=Number($('dialogMod').value);c.blessing=Number($('rollBless')?.value??0);}$('doRoll').disabled=true;cmd(c).then(ok=>{if(!ok&&$('doRoll'))$('doRoll').disabled=false;});};$('cancelRoll').hidden=!!state.retreat||p.action==='Charge';$('cancelRoll').onclick=()=>cmd({type:inj?'manualInjury':'cancelRoll',key:p.key});bindUndo();
+ for(let id of ['dialogMod','rollBless'])if($(id))$(id).oninput=preview;preview();$('doRoll').onclick=()=>{let c={type:'resolveRoll',key:p.key};if(!inj&&!raw){c.mod=Number($('dialogMod').value);c.blessing=Number($('rollBless')?.value??0);}$('doRoll').disabled=true;cmd(c).then(ok=>{if(!ok&&$('doRoll'))$('doRoll').disabled=false;});};$('cancelRoll').hidden=p.kind==='trample'||!!state.retreat||p.action==='Charge';$('cancelRoll').onclick=()=>cmd({type:inj?'manualInjury':'cancelRoll',key:p.key});bindUndo();
 }
 // Keep speculative positions local. A released pointer leaves only a ghost.
 let drag=null,proposal=null,ignoreClick=false,frame=0,priorScroll=0;
@@ -1209,6 +1239,7 @@ function movementAction(){
     !u||u.id!==state.active||!canAct(u.side)||u.status!=='Ready')return;
  if(state.resume)return state.resume.action;
  if(tool&&!['Move','Dash','Disengage'].includes(tool))return;
+ if(G.blockedMove(u)&&!G.engagedWith(u,state).length)return;
  if(u.dashReady)return 'Dash';
  if(u.spent.some(x=>['Move','Charge','Retreat'].includes(x)))return;
  return tool==='Disengage'||(!tool&&G.engagedWith(u,state).length)?'Disengage':'Move';
@@ -1416,14 +1447,14 @@ function startLibrary(){
  }
  function equip(w){
    if(!w)return '';
-   let i=data.weapons.findIndex(v=>v.name===w.name&&v.range===w.range&&v.shots===w.shots&&v.bonus===w.bonus&&(v.hit||0)===(w.hit||0)&&!!v.risky===!!w.risky&&!!v.assault===!!w.assault);
+   let i=data.weapons.findIndex(v=>weaponTraits(v)===weaponTraits(w)&&v.name===w.name&&v.range===w.range&&v.shots===w.shots&&v.bonus===w.bonus&&(v.hit||0)===(w.hit||0)&&!!v.risky===!!w.risky&&!!v.assault===!!w.assault);
    if(i<0)i=data.weapons.push(w)-1;
    return String(i);
  }
  function weapons(){
    for(const id of ['gun','hand1','hand2']){
      const prev=$(id).value;
-     $(id).innerHTML='<option value="">None</option>'+data.weapons.map((w,i)=>!!w.range===(id==='gun')?'<option value="'+i+'">'+esc(w.name)+(w.range?' · '+w.range+'″ × '+w.shots:'')+(w.assault?' · Assault':'')+(w.risky?' · Risky':'')+(w.hit?' · '+signed(w.hit)+' hit':'')+(w.bonus?' · '+signed(w.bonus)+' injury':'')+'</option>':'').join('');
+     $(id).innerHTML='<option value="">None</option>'+data.weapons.map((w,i)=>!!w.range===(id==='gun')?'<option value="'+i+'">'+esc(w.name)+(weaponTraits(w)?' · '+esc(weaponTraits(w)):'')+(w.range?' · '+w.range+'″ × '+w.shots:'')+(w.assault?' · Assault':'')+(w.risky?' · Risky':'')+(w.hit?' · '+signed(w.hit)+' hit':'')+(w.bonus?' · '+signed(w.bonus)+' injury':'')+'</option>':'').join('');
      $(id).value=prev;
    }
  }
@@ -1445,7 +1476,7 @@ function startLibrary(){
        if(index<0)index=data.bands.push(copy)-1;
      }
      edit(0);
-     save(preset.name==='OP'?'House of Wisdom · Review sizes and resolve special rules manually.':'Preset ready. Check your side and load into room.');
+     save(preset.name==='OP'?'House of Wisdom · Check base sizes. See Keyword guide during play.':'Preset ready. Check your side and load into room.');
    };
    $('presetRow').append(button);
  });
@@ -1579,12 +1610,14 @@ function startLibrary(){
  };
  function skills(names,focus){
    $('focusSkill').replaceChildren(new Option('None',''));
-   const options=['Agile',...Object.keys(G.specials)];
+   const passive={Agile:'+1D to Dash, Climb, Jump and Dive.'};
+   for(const key of ['Strong','Artificial Life','Mastery of the Elements','Negate Heavy'])passive[key]=G.traits[key];
+   const options=[...Object.keys(passive),...Object.keys(G.specials)];
    $('libSkills').replaceChildren();
    for(const name of options){
      const b=document.createElement('button'),on=names.includes(name);
      b.type='button';b.textContent=name;b.setAttribute('aria-pressed',String(on));
-     const hint=name==='Agile'?'+1D to Dash, Climb, Jump and Dive.':G.specials[name].text;
+     const hint=passive[name]||G.specials[name].text;
      b.title=hint;
      b.onfocus=b.onmouseenter=()=>$('skillHint').textContent=hint;
      b.onclick=()=>{
@@ -1594,18 +1627,19 @@ function startLibrary(){
        $('libSkills').children[options.indexOf(name)].focus();
      };
      $('libSkills').append(b);
-     if(on&&name!=='Agile')$('focusSkill').add(new Option(name,name));
+     if(on&&Object.hasOwn(G.specials,name))$('focusSkill').add(new Option(name,name));
    }
    $('focusSkill').value=names.includes(focus)?focus:'';
    $('skillHint').textContent='Choose skills above. Puppet Master and Loudspeakers need manual movement.';
  }
  $('abilities').oninput=()=>skills(csv('abilities'),$('focusSkill').value);
  $('wType').onchange=()=>{
-   const melee=$('wType').value==='Melee';$('wRisk').disabled=melee;
+   const melee=$('wType').value==='Melee';$('wRisk').disabled=melee;$('wHeavy').disabled=melee;$('wTwo').disabled=!melee;
    $('wRangeBox').hidden=$('wShots').disabled=$('wRange').disabled=melee;
  };
  $('weaponForm').onsubmit=e=>{
-   e.preventDefault();const w={hit:+$('wHit').value,name:$('wName').value.trim(),bonus:+$('wBonus').value};
+   e.preventDefault();const w={heavy:!$('wHeavy').disabled&&$('wHeavy').checked,twoHanded:!$('wTwo').disabled&&$('wTwo').checked,
+     ignoreArmour:$('wIgnore').checked,element:$('wElement').value,hit:+$('wHit').value,name:$('wName').value.trim(),bonus:+$('wBonus').value};
    if(!w.name)return;
    if($('wType').value==='Ranged')Object.assign(w,{range:+$('wRange').value,risky:$('wRisk').checked,shots:+$('wShots').value,assault:$('wAssault').checked});
    const i=equip(w);weapons();$(w.range?'gun':$('hand1').value?'hand2':'hand1').value=i;
@@ -1617,6 +1651,7 @@ function startLibrary(){
    const m={...reference,name:$('uName').value.trim(),role:$('uRole').value.trim(),gear:csv('gear'),abilities:[...new Set(csv('abilities'))],focus:$('focusSkill').value,
     gun:data.weapons[$('gun').value]||null,blades:['hand1','hand2'].map(id=>data.weapons[$(id).value]).filter(Boolean),
     tough:$('uTough').checked,dashBonus:Number($('uDash').checked)};
+   if(G.hands({...m,kit:m.gear})>2)return msg('Too many melee hands. Strong frees one hand on one two-handed weapon.');
    if(!m.name||!m.role||m.gear.length>8||m.abilities.length>12||[...m.gear,...m.abilities].some(x=>x.length>48))return msg('Check names, up to 8 items and 12 abilities (48 characters each).');
    for(const [id] of stats)m[id]=+$('stat-'+id).value;
    if(editing<0&&current().units.length>=24)return msg('Each warband can have up to 24 units.');

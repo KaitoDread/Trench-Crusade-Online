@@ -30,12 +30,15 @@ function loadBand(s,c,requireSide,log){
   const side=c.side,name=label(c.name);
   if(!Array.isArray(c.units)||!c.units.length||c.units.length>24)throw Error('Choose 1–24 units.');
   const roster=c.units.map((m,i)=>{
-    const gun=m.gun?{hit:stat(m.gun.hit??0,-3,3),risky:m.gun.risky===true,name:label(m.gun.name),range:stat(m.gun.range,1,72),shots:stat(m.gun.shots,1,6),assault:!!m.gun.assault,bonus:stat(m.gun.bonus??0,-3,6)}:null;
+    const traits=w=>({heavy:w.heavy===true,ignoreArmour:w.ignoreArmour===true,
+      element:G.elements.includes(w.element)?w.element:''});
+    const gun=m.gun?{...traits(m.gun),hit:stat(m.gun.hit??0,-3,3),risky:m.gun.risky===true,name:label(m.gun.name),range:stat(m.gun.range,1,72),shots:stat(m.gun.shots,1,6),assault:!!m.gun.assault,bonus:stat(m.gun.bonus??0,-3,6)}:null;
     if(!Array.isArray(m.blades)||m.blades.length>2)throw Error('Equip up to two melee weapons.');
-    const blades=m.blades.map(w=>({hit:stat(w.hit??0,-3,3),name:label(w.name),bonus:stat(w.bonus,-3,6)}));
+    const blades=m.blades.map(w=>({...traits(w),twoHanded:w.twoHanded===true,hit:stat(w.hit??0,-3,3),name:label(w.name),bonus:stat(w.bonus,-3,6)}));
     if(!Array.isArray(m.gear)||!Array.isArray(m.abilities)||m.gear.length>8||m.abilities.length>12)throw Error('Invalid equipment or abilities.');
     const kit=[...(gun?[gun.name]:[]),...blades.map(w=>w.name),...m.gear.slice(0,8).map(label)];
     const abilities=m.abilities.slice(0,12).map(label);
+    if(G.hands({blades,abilities,kit})>2)throw Error('Melee weapons require more than two hands.');
     const focus=m.focus||'';
     if(focus&&(!Object.hasOwn(G.specials,focus)||!abilities.includes(focus)))throw Error('Choose an equipped special for the skill bonus.');
     const notes=m.notes??'';

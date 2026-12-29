@@ -64,6 +64,50 @@ def check_builder(browser, url):
         other.wait_for_function(f'state.names?.{side}==="{name}"')
     assert len(peer.evaluate('state.reserve')) == 16
     assert host.evaluate('state.reserve') == peer.evaluate('state.reserve')
+    # Deploy Tanz vs OP, then verify the caster's first-activation choice on both seats.
+    for i in range(1,10):
+        for page, side, x in [(host,'a',3),(peer,'b',45)]:
+            if side=='b' and i>7:
+                continue
+            page.wait_for_function('side=>state.deploy===side',arg=side.upper())
+            assert page.evaluate("p=>cmd({type:'deploy',...p})",dict(id=side+str(i),x=x,y=4*i-2))
+    for page, side, choice in [(host,'A','hill1'),(peer,'B','hill2')]:
+        page.wait_for_function('()=>!state.deploy')
+        page.select_option('#priorityPick',choice)
+        page.click('#lockPick')
+        for client in (host,peer):
+            client.wait_for_function('side=>state.high.locked[side]',arg=side)
+    peer.click('[data-id="b1"]')
+    peer.click('#rosterActivate')
+    expect(peer.locator('[data-element]')).to_have_count(3)
+    expect(host.locator('#decisionBar')).to_contain_text('Waiting')
+    expect(host.locator('[data-element]')).to_have_count(0)
+    capture(peer,'mastery')
+    peer.click('[data-element="Gas"]')
+    for client in (host,peer):
+        client.wait_for_function('state.models.find(m=>m.id==="b1").element==="Gas"')
+    expect(peer.locator('#profile')).to_contain_text('Dash +1D')
+    assert peer.evaluate("cmd({type:'blood',id:'b1',delta:1})")
+    peer.click('#tabSpecial')
+    peer.click('[data-skill="Medi-Kit"][data-recipient="b1"]')
+    host.wait_for_function('state.pending?.stage==="opponentBlood"')
+    assert host.evaluate("cmd({type:'chooseBlood',key:state.pending.key,blood:0})")
+    expect(peer.locator('#dialog')).to_contain_text('Risky')
+    peer.click('#doRoll')
+    host.wait_for_function('state.lastRoll?.kind==="special"')
+    peer.wait_for_function('state.lastRoll?.kind==="special"')
+    assert host.evaluate('state.models') == peer.evaluate('state.models')
+    peer.click('#continueRoll')
+    if peer.evaluate('state.active'):
+        assert peer.evaluate("cmd({type:'end',id:'b1'})")
+    assert peer.evaluate("cmd({type:'place',id:'b5',x:5.2,y:2,z:0})")
+    assert peer.evaluate("cmd({type:'status',id:'a1',status:'Down'})")
+    peer.click('[data-id="b5"]')
+    peer.click('#rosterActivate')
+    peer.click('#tabSpecial')
+    peer.click('[data-skill="Trample"][data-recipient="a1"]')
+    expect(peer.locator('#dialogTitle')).to_contain_text('Trample')
+    host.wait_for_function('state.pending?.name==="Trample"')
     host.close()
     peer.close()
 
