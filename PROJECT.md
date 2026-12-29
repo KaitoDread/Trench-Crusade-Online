@@ -8,7 +8,7 @@ The player should be able to complete the ordinary sequence of an activation wit
 
 ## Current baseline
 
-- Release: v0.15.14.
+- Release: v0.16.0.
 - Default: a 48″ × 36″ board with five 3″ objectives, two redoubts, four faction-neutral deployment ruins and L-shaped sandbag lines, two sample warbands (Tanz and Say It With Me) and a 1,000-ducat cap. Players can switch to the original Five Heights test map or choose the 700-ducat cap before deployment.
 - Two seats (A and B) and Shared / hotseat. Hotseat is the main manual testing workflow.
 - Top-down and fixed quarter-turn 3D views, alternating deployment, drag previews, LOS, staged dice, basic combat, undo, editable warbands and automatic scoring for the default scenario.
@@ -16,6 +16,8 @@ The player should be able to complete the ordinary sequence of an activation wit
 - Live rooms currently reside in the server's memory. Local warband and weapon drafts reside in browser local storage. There is no authenticated multiplayer identity, durable match storage or public hosting.
 
 Private remote testing uses [Tailscale and a temporary shared password](README.md#private-online-play-with-a-friend). Run `npm run playtest` on main between sessions for a fast-forward update and launch, or `npm run online` for the installed build. The normal LAN server remains unauthenticated.
+
+The server embeds the existing sample profiles from bands.json into the Warbands editor. Drafts keep their local v1 storage key. Optional hit, risky and focus fields default to neutral for older drafts. The server validates submitted loadouts in ridge.cjs before deployment.
 
 ## Run and update
 

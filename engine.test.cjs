@@ -647,3 +647,34 @@ test('Named tray rolls record their purpose without spending model markers',()=>
    assert.deepEqual(s.models,before);
  }
 });
+
+test('Custom attack dice apply once per chosen weapon and risky failure ends shooting',()=>{
+ const s=duel(4);
+ Object.assign(s.models[0],{gun:{name:'Test',hit:2,risky:true,shots:1},blood:0});
+ dispatch(s,{...fight,type:'shoot',risky:false});
+ assert.equal(s.pending.mod,2);
+ assert.equal(s.pending.risky,true);
+ resolve(s,1);
+ assert.ok(!s.active);
+ const t=duel(.5);
+ t.models[0].blades=[{name:'First',hit:1},{name:'Second',hit:-1}];
+ dispatch(t,{...fight,weapon:1});
+ assert.equal(t.pending.mod,1);
+});
+test('Special bonus requires an equipped action and respects staged rolls',()=>{
+ const r=ridgeRoom.newRoom('high');
+ const model={name:'Medic',role:'Medic',gear:[],abilities:['Laying On Hands'],focus:'Laying On Hands',
+   m:6,base:32,height:40,cost:60,armour:0,melee:0,ranged:0,dashBonus:0,blades:[]};
+ const load=u=>ridgeRoom.applyCommand(r,{type:'loadBand',side:'A',actor:'A',units:[u],name:'Medics'});
+ assert.throws(()=>load({...model,focus:'Loudspeakers'}),/equipped/);
+ assert.throws(()=>load({...model,blades:[{name:'Test',hit:4,bonus:0}]}),/numbers/);
+ const medic=load(model).reserve.find(x=>x.id==='a1');
+ const s=duel(4);
+ Object.assign(s.models[0],medic,{id:'a',x:2,y:5,blood:2});
+ dispatch(s,{type:'special',name:medic.focus,id:'a',target:'a',actor:'A'});
+ assert.equal(s.pending.mod,1);
+ assert.equal(s.pending.stage,'opponentBlood');
+ dispatch(s,{type:'chooseBlood',actor:'B',key:s.pending.key,blood:0});
+ resolve(s,4);
+ assert.equal(s.models[0].blood,1);
+});

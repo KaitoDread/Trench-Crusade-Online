@@ -4,7 +4,8 @@ const run=require('node:crypto').randomUUID();
 const {W,boardHeight}=require('./public/geometry.js');
 const miniatures=fs.readFileSync(path.join(__dirname,'public','miniatures.js'));
 const geometry=fs.readFileSync(path.join(__dirname,'public','geometry.js'));
-const page=fs.readFileSync(path.join(__dirname,'public','index.html'),'utf8').replaceAll('__SERVER_RUN__',run);
+const page=fs.readFileSync(path.join(__dirname,'public','index.html'),'utf8').replaceAll('__SERVER_RUN__',run)
+  .replace('/*UNIT_CATALOG*/[]',()=>JSON.stringify(require('./bands.json')).replaceAll('<','\\u003c'));
 function get(k){
  if(!rooms.has(k)){
    const room=R.newRoom(k.startsWith('sandbox-')?false:'high');

@@ -1,6 +1,6 @@
 # Development roadmap
 
-Last reviewed at v0.15.14. Milestones after this release are proposals and can be reordered by the user. Prioritize completing reliable, repeatable matches and the current playtest bug reports.
+Last reviewed at v0.16.0. Milestones after this release are proposals and can be reordered by the user. Prioritize completing reliable, repeatable matches and the current playtest bug reports.
 
 ## Baseline
 
@@ -31,7 +31,10 @@ v0.15.2 Chromium checks covered Fit in both views with both roster states at 192
 - [ ] Play a full game, record any action that requires an unnecessary override, and verify two clients remain synchronized.
 - [ ] Track screenshot-specific regressions as reproducible model coordinates, sizes, elevations, terrain, action and expected outcome. Convert them into tests when possible.
 
-## Proposed v0.16: Warband Builder and weapon library
+## v0.16 Warband Builder and weapon library
+
+- [x] v0.16.0 adds sample unit selection, reusable weapon choices, skill buttons, optional Special bonuses and weapon hit and risk settings. Test saved drafts on both seats.
+- [ ] Confirm a supported Trench Companion exchange format before adding an adapter. Keep server validation and local play independent of external services.
 
 Goal: load another player's roster without editing source code. The existing local editor is the starting point.
 

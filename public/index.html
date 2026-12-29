@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Trench Tabletop — v0.15.14</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Trench Tabletop — v0.16.0</title>
 <style>
 :root{color-scheme:dark;--bg:#171916;--panel:#222620;--border:#434a40;--ink:#eee9da;--muted:#a9afa0;--accent:#d9bc79;--green:#9bd2a3;--red:#e29a8b}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px system-ui,sans-serif}header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 22px;border-bottom:1px solid var(--border);flex-wrap:wrap}h1{font:600 25px Georgia,serif;margin:0;letter-spacing:.035em}small,.muted{color:var(--muted)}.tag{font-size:10px;letter-spacing:.13em;color:var(--accent)}main{max-width:1700px;margin:auto;display:grid;grid-template-columns:210px minmax(340px,1fr) 320px;gap:12px;padding:12px;align-items:start}.panel{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:13px;min-width:0}.panel h2,.eyebrow{font-size:11px;color:var(--accent);text-transform:uppercase;letter-spacing:.13em;margin:0 0 9px}.panel h3{font-size:13px;margin:12px 0 6px}button,input,select{font:inherit;color:var(--ink);background:#30372e;border:1px solid #555e4e;border-radius:6px;padding:8px}button{cursor:pointer;transition:border-color .15s}button:hover{border-color:var(--accent)}button:disabled{opacity:.43;cursor:default}button.primary{background:var(--accent);color:#171b15;border-color:var(--accent);font-weight:700}button.on{border-color:var(--accent)}input,select{min-width:0;width:100%}input[type=checkbox]{width:auto}button.danger{color:var(--red)}.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.row>*{flex:1 1 auto}.stack{display:grid;gap:8px}.unit{display:block;width:100%;text-align:left;margin:4px 0;background:#292d27}.unit.selected{border-color:var(--accent);box-shadow:inset 3px 0 var(--accent)}.unit.done{opacity:.65}.unit .u-name{display:flex;justify-content:space-between;font-weight:600}.unit small{display:block;font-size:11px;margin-top:3px}.sideA{color:#9dc6a1}.sideB{color:#e49b8c}.boardpanel{padding:8px}.boardhead{display:flex;justify-content:space-between;align-items:center;padding:7px 4px 10px;gap:7px;flex-wrap:wrap}.boardwrap{background:#262921;border-radius:6px;overflow:hidden;aspect-ratio:var(--ratio,1);width:100%;margin:auto}svg{width:100%;height:100%;display:block;touch-action:manipulation;user-select:none}.boardfoot{font-size:12px;min-height:39px;line-height:1.5;padding:8px 4px 0}.legend{font-size:11px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap;padding:6px 4px}.section{border-top:1px solid var(--border);margin-top:13px;padding-top:12px}.target{display:flex;align-items:center;justify-content:space-between;gap:5px;border-bottom:1px solid var(--border);padding:7px 0;font-size:12px}.target button{font-size:11px;padding:6px}.log{max-height:210px;overflow:auto;font-size:12px;line-height:1.5}.log div{border-bottom:1px solid #383e34;padding:5px 0}.error{min-height:18px;color:var(--red);font-size:12px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.formgrid label{font-size:11px;color:var(--muted)}.formgrid input,.formgrid select{margin-top:3px}.metric{font-size:12px;color:var(--muted);line-height:1.65}.metric b{color:var(--ink)}details summary{cursor:pointer;color:var(--accent);font-size:12px;margin-bottom:8px}.wide{width:100%}.modal{position:fixed;inset:0;background:#080a08bd;display:grid;place-items:center;padding:18px;z-index:10;backdrop-filter:blur(3px)}.modal[hidden]{display:none}.dice-card{width:min(100%,520px);background:#272d24;border:1px solid #667259;border-radius:15px;padding:23px;box-shadow:0 18px 70px #0008;max-height:90vh;overflow:auto}.dice-card h2{font:600 26px Georgia,serif;margin:4px 0 10px}.dice{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:17px 0}.die{width:57px;height:57px;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);gap:4px;padding:10px;border:1px solid #d7c6a2;border-radius:10px;background:#e9dfc5;box-shadow:0 4px 0 #978b70;color:#333d30}.die.discard{opacity:.38;background:#7c8274;border-color:#788273;box-shadow:0 3px 0 #4c5549}.die.rolling{animation:shake .48s infinite}.pip{border-radius:50%;background:currentColor;align-self:center;justify-self:center;width:9px;height:9px}.result{text-align:center;padding:12px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);margin-bottom:14px}.result strong{display:block;font-size:42px;line-height:1.1}.result span{font-size:17px;color:var(--accent)}.warning{color:var(--red);padding:8px 10px;border:1px solid #775248;border-radius:6px;background:#49372f}.checks{margin:10px 0;display:grid;gap:4px;color:var(--muted);font-size:13px}.checks div{padding:4px 0;border-bottom:1px solid #394136}.dialog-error{color:var(--red);min-height:17px;margin-top:7px;font-size:12px}.busy{color:var(--muted);text-align:center}@keyframes shake{0%,100%{transform:rotate(-7deg) translateY(0)}50%{transform:rotate(8deg) translateY(-5px)}}@media(prefers-reduced-motion:reduce){.die.rolling{animation:none}}@media(max-width:1050px){main{grid-template-columns:170px minmax(260px,1fr)}.right{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.right>.section{border-top:0;margin-top:0;padding-top:0}}@media(max-width:600px){header{padding:10px}main{display:flex;flex-direction:column;padding:6px}.panel{width:100%}.boardpanel{order:-1}.right{display:block}.right>.section{border-top:1px solid var(--border);margin-top:12px;padding-top:12px}.boardwrap{width:100%}.roster{display:grid;grid-template-columns:1fr 1fr;gap:5px}.roster h2,.roster .full{grid-column:1/-1}.unit{margin:2px 0}.boardfoot{min-height:0}}
 .portrait{float:right;width:40%;max-width:104px;height:auto;margin:0 0 4px 5px;background:radial-gradient(#525442,transparent 75%)}.kit{display:flow-root;margin:10px 0;padding:10px;background:#10150f66;border-left:2px solid #bdab74;line-height:1.6}.kit span{display:inline-block;background:#414638;padding:2px 6px;margin:2px;font-size:13px}.unit small{display:block}.unit{overflow-wrap:anywhere}body.deploying .right>.section:not(#targets){display:none}
@@ -45,7 +45,11 @@ header select{width:auto;flex:1}
  .boardhead .row{grid-template-columns:repeat(4,1fr)}
 }
 
-#library{width:min(780px,94vw);max-height:90dvh;overflow:auto;background:var(--panel);color:var(--ink);border:1px solid var(--border);border-radius:14px;padding:20px}
+#libList:empty:after{content:"Pick a profile, adjust its kit and save your first unit.";color:var(--muted)}
+#libSkills{display:flex;gap:6px;flex-wrap:wrap}
+#libSkills button[aria-pressed=true]{background:var(--accent);color:#191e17}
+#libList .unit{width:100%}
+#library{width:min(1080px,94vw);max-height:90dvh;overflow:auto;background:var(--panel);color:var(--ink);border:1px solid var(--border);border-radius:14px;padding:20px}
 #library::backdrop{background:#000a}
 #library .row{justify-content:space-between;margin-bottom:10px}
 #library label{display:grid;gap:4px;min-width:0}
@@ -215,6 +219,19 @@ body.inBattle .kit span{font-size:11px}
  .tools .group+.group{border:0;padding-left:0}
  .boardwrap{width:min(100%,calc((100dvh - 96px) * var(--ratio,1)))}
 }
+@media(min-width:880px){
+ #library{padding:14px 18px;max-height:97dvh}
+ #library #libStats{grid-template-columns:repeat(4,1fr)}
+ #library .stack{gap:6px}
+ #library h2,#library p{margin:0 0 5px}
+ #library #libClose{flex:0 0 80px}
+ #library #libPick{width:100%}
+ #library #libSide{width:80px}
+ #library #libStart{flex:0 0 130px}
+ #library #libSkills button{padding:4px 7px}
+ #library #unitForm>.row:last-child{position:sticky;bottom:0;background:var(--panel);padding:4px 0}
+ #library #libList{max-height:155px}
+}
 </style></head><body>
 <main><aside class="panel roster" id="roster"></aside><div class="table"><div class="tableTop"><b id="turn">Turn 1</b><div id="scores"></div></div><section class="panel boardpanel"><div class="boardwrap" id="viewport"><svg id="board" viewBox="0 0 48 36" aria-label="Battlefield"></svg></div>
  <div id="decisionBar" role="region" aria-label="Action choices" aria-live="polite" hidden></div>
@@ -236,31 +253,37 @@ body.inBattle .kit span{font-size:11px}
 <div id="modal" class="modal" hidden><section class="dice-card" role="dialog" aria-modal="true" aria-labelledby="dialogTitle" id="dialog"></section></div>
 <dialog id="library">
  <div class="row"><h2>Warband library</h2><button id="libClose">Close</button></div>
- <p class="muted">Saved in this browser. Loading replaces one side’s reserve before deployment.</p>
- <div class="row"><select id="libPick" aria-label="Saved warbands"></select><button id="libNew">New warband</button><button id="libCopy">Duplicate</button></div>
- <div class="row"><label>Warband name<input id="libName" maxlength="48"></label><label>Deploy as<select id="libSide"><option>A</option><option>B</option></select></label><button class="primary" id="libUse">Load into room</button></div>
- <div id="libMsg" role="status"></div>
+ <p class="muted">Pick a unit → Save unit → Load into room. Both players must load before the first placement. Drafts stay in this browser.</p>
  <div class="libcols">
-  <section><h3 id="libTotal"></h3><div id="libList"></div>
+  <section>
+ <div class="row"><select id="libPick" aria-label="Saved warbands"></select><button id="libNew">New warband</button><button id="libCopy">Duplicate</button></div>
+ <div class="row"><label>Warband name<input id="libName" maxlength="48"></label><label>Deploy as<select id="libSide"><option>A</option><option>B</option></select></label></div>
+ <div class="row"><label style="flex:1">Sample unit with battlekit<select id="libTemplate"><option value="">Choose a profile…</option></select></label><button id="libStart">Edit as new unit</button></div>
+ <div id="libMsg" role="status"></div>
+ <h3 id="libTotal"></h3><div id="libList"></div><button class="primary" style="width:100%;margin-bottom:8px" id="libUse">Load into room</button>
    <button id="libBlank">New unit</button> <button id="libImport">Copy selected model</button>
-   <hr><h3>Weapon library</h3><a href="https://trench-companion.com/compendium/battlekit" target="_blank" rel="noopener noreferrer">Battlekit glossary ↗</a>
+   <details><summary>Create a weapon</summary><a href="https://trench-companion.com/compendium/battlekit" target="_blank" rel="noopener noreferrer">Battlekit glossary ↗</a>
    <form id="weaponForm" class="stack">
     <label>Weapon name<input id="wName" maxlength="48" required></label>
     <label>Type<select id="wType"><option>Ranged</option><option>Melee</option></select></label>
     <div id="wRangeBox"><div class="formgrid"><label>Range ″<input type="number" id="wRange" min="1" max="72" value="12" required></label><label>Shots per Shoot (Automatic X)<input type="number" id="wShots" min="1" max="6" value="1" required></label></div>
     <label><input type="checkbox" id="wAssault"> Assault</label></div>
+    <label><input type="checkbox" id="wRisk"> Risky shot</label>
+    <label>Attack dice adjustment<input id="wHit" type="number" min="-3" max="3" value="0" required></label>
     <label>Final injury adjustment<input id="wBonus" type="number" min="-3" max="6" value="0" required></label>
     <button>Save weapon</button>
-   </form>
+   </form></details>
   </section>
   <form class="stack" id="unitForm">
-   <h3 id="unitTitle">New unit</h3>
+   <b id="unitTitle">New unit</b><small>Check total cost and armour after changing kit. Prices and faction limits are manual.</small>
    <div class="formgrid"><label>Name<input id="uName" required maxlength="48"></label><label>Unit type<input id="uRole" required maxlength="48" value="Infantry"></label></div>
    <div id="libStats" class="formgrid"></div>
    <label>Ranged weapon<select id="gun"></select></label>
    <div class="formgrid"><label>Melee 1<select id="hand1"></select></label><label>Melee 2<select id="hand2"></select></label></div>
    <label>Other kit · comma separated<input id="gear" maxlength="240"></label>
-   <label>Abilities · comma separated<input id="abilities" maxlength="240"></label>
+   <div id="libSkills"></div><small id="skillHint"></small>
+   <label>Abilities · other names are manual<input id="abilities" maxlength="240"></label>
+   <label>Optional +1D on a Special roll · agree with opponent<select id="focusSkill"></select></label>
    <div class="row"><label><input id="uTough" type="checkbox"> Tough</label><label><input id="uDash" type="checkbox"> Dash +1</label></div>
    <div class="row"><button class="primary">Save unit</button><button type="button" id="uCopy">Copy</button><button type="button" id="uDelete">Remove</button></div>
   </form>
@@ -312,7 +335,7 @@ function receive(s){
  }else landingPick=null;
  if(s.resume){selected=s.resume.id;tool=null;points=[];menu='';$('profile').parentElement.scrollTop=0;}
  if(newer&&tool&&!['ruler','deploy','place'].includes(tool)&&me()&&state.active!==selected){tool=null;points=[];}render();renderDialog();}
-const event=new EventSource('/events'+q);event.onopen=()=>{$('connection').classList.toggle('offline',false);$('connection').textContent='Live · v0.15.14';};event.onerror=()=>{$('connection').classList.toggle('offline',true);$('connection').textContent='Reconnecting…';};event.onmessage=e=>receive(JSON.parse(e.data));
+const event=new EventSource('/events'+q);event.onopen=()=>{$('connection').classList.toggle('offline',false);$('connection').textContent='Live · v0.16.0';};event.onerror=()=>{$('connection').classList.toggle('offline',true);$('connection').textContent='Reconnecting…';};event.onmessage=e=>receive(JSON.parse(e.data));
 let scale=1;
 // Expand into spare horizontal space only while both outer ranks are clear.
 // The SVG and pointer coordinates retain their original ratio in every view.
@@ -792,7 +815,11 @@ function card(m){
  const portrait='<svg class="portrait" viewBox="-55 -106 110 115" role="img" aria-label="Equipment illustration">'+
    '<ellipse cx="0" cy="0" rx="34" ry="6" fill="#0c100f" stroke="#7b7655"/>'+miniature(m)+'</svg>';
  return '<div class="kit">'+portrait+'<b>'+esc(m.role)+' · '+m.cost+'D</b><br>Move '+m.m+'″ · Melee '+signed(m.melee)+' · Ranged '+signed(m.ranged)+' · Armour −'+m.armour+
- (m.dashBonus?' · <b>Dash +1D</b>':'')+'<br>'+Math.round(m.r*50.8)+' mm base · '+Math.round(m.bodyHeight*25.4)+' mm tall<br>'+esc((m.abilities||[]).join(' · '))+'<h3>Battlekit</h3>'+m.kit.map(k=>'<span>'+esc(k)+'</span>').join('')+'</div>';
+ (m.dashBonus?' · <b>Dash +1D</b>':'')+'<br>'+Math.round(m.r*50.8)+' mm base · '+Math.round(m.bodyHeight*25.4)+' mm tall<br>'+esc((m.abilities||[]).map(x=>x===m.focus?x+' +1D':x).join(' · '))+'<h3>Battlekit</h3>'+m.kit.map((k,i)=>{
+   const w=m.gun&&i===0?m.gun:m.blades?.[i-Number(!!m.gun)];
+   const tags=w?[w.shots>1?'×'+w.shots:'',w.assault?'Assault':'',w.risky?'Risky':'',w.hit?signed(w.hit)+' hit':'',w.bonus?signed(w.bonus)+' injury':''].filter(Boolean):[];
+   return '<span>'+esc([k,...tags].join(' · '))+'</span>';
+ }).join('')+'</div>';
 }
 let draft=null,deployDrag=null;
 function reservePick(id){
@@ -1034,9 +1061,9 @@ function renderPanels(){
      if(guided)options.innerHTML='<small>Choose a weapon to strike an enemy within 1″. A hit leads to an injury roll.</small>'+options.innerHTML;
      options.querySelectorAll('[data-slot]').forEach(b=>b.onclick=()=>action('fight',{target:b.dataset.enemy,weapon:Number(b.dataset.slot),mod:mod()}));
    }else if(menu==='Special'){
-     options.innerHTML=(u.abilities||[]).filter(name=>G.specials[name]).map(name=>{
+     options.innerHTML=(u.abilities||[]).filter(name=>Object.hasOwn(G.specials,name)).map(name=>{
        const spec=G.specials[name];
-       return '<small>'+esc(spec.text)+'</small>'+(name==='Laying On Hands'?state.models.filter(v=>v.side===u.side&&v.status!=='Out'&&G.baseRange(u,v,state)<=6):[null]).map(v=>'<button data-skill="'+esc(name)+'" data-recipient="'+esc(v?.id||'')+'" '+disabled(!u.spent.includes(name))+'>'+esc(name)+(v?' · '+esc(v.name):'')+'</button>').join('');
+       return '<small>'+esc(spec.text)+'</small>'+(name==='Laying On Hands'?state.models.filter(v=>v.side===u.side&&v.status!=='Out'&&G.baseRange(u,v,state)<=6):[null]).map(v=>'<button data-skill="'+esc(name)+'" data-recipient="'+esc(v?.id||'')+'" '+disabled(!u.spent.includes(name))+'>'+esc(name)+(u.focus===name?' +1D':'')+(v?' · '+esc(v.name):'')+'</button>').join('');
      }).join('')||'Use the manual checks below for other effects.';
      options.querySelectorAll('[data-skill]').forEach(b=>b.onclick=()=>action('special',{name:b.dataset.skill,target:b.dataset.recipient}));
    }
@@ -1044,8 +1071,8 @@ function renderPanels(){
  $('targets').hidden=menu!=='Shoot'||!active||u.dashReady;
  if(!$('targets').hidden)$('actions').appendChild($('targets'));
  const shots=[],exceptions=[];
- const targetHeader='<h2>Enemy targets</h2>'+(u.volley?'<p>'+ (G.shots(u)-u.volley.length)+' shot(s) left. Choose a target within 6″ of all previous targets.</p><button id="stopShooting">Stop shooting</button>':'')+(guided?'<small>Choose a visible target in range. Cover hinders hits. Failing a risky shot ends activation.</small>':'<small>Height-aware estimated LOS. Gold lines suggest cover; review each roll.</small>')+'<label style="display:block;margin:7px 0"><input type="checkbox" id="shootRisky"> Declare Risky shot</label>';
- const targetRows=targets.map(a=>{let ok=a.visible&&a.inRange&&!a.friendly&&!engaged&&G.canShoot(u,a.v,state)&&(G.assault(u)||!u.spent.some(x=>['Fight','Charge'].includes(x)));const row='<div class="target"><div><b>'+esc(a.v.name)+'</b><br><span style="color:'+(a.visible&&a.inRange?(a.cover?'#e7bd75':'#94bc93'):'#aaa')+'">'+a.d.toFixed(1)+'″ · '+(!a.visible?'Blocked':a.clear<a.total?'Partial':'Clear')+(!a.inRange?' · Out of range':'')+'</span><br><small>'+[a.long?'Long −1':'',a.high?'High +1':'',a.cover?'Cover −1':'',a.friendly?'Friendly nearby':'',engaged?'Engaged':''].filter(Boolean).join(' · ')+'</small></div><button data-target="'+esc(a.v.id)+'" data-override="'+!ok+'" '+disabled(free)+'>'+(ok?'Shoot':'Override')+'</button></div>';
+ const targetHeader='<h2>Enemy targets</h2>'+(u.volley?'<p>'+ (G.shots(u)-u.volley.length)+' shot(s) left. Choose a target within 6″ of all previous targets.</p><button id="stopShooting">Stop shooting</button>':'')+(guided?'<small>Choose a visible target in range. Cover hinders hits. Failing a risky shot ends activation.</small>':'<small>Height-aware estimated LOS. Gold lines suggest cover; review each roll.</small>')+'<label style="display:block;margin:7px 0"><input type="checkbox" id="shootRisky" '+(u.gun?.risky?'checked disabled':'')+'> '+(u.gun?.risky?'Risky weapon':'Declare Risky shot')+'</label>';
+ const targetRows=targets.map(a=>{let ok=a.visible&&a.inRange&&!a.friendly&&!engaged&&G.canShoot(u,a.v,state)&&(G.assault(u)||!u.spent.some(x=>['Fight','Charge'].includes(x)));const row='<div class="target"><div><b>'+esc(a.v.name)+'</b><br><span style="color:'+(a.visible&&a.inRange?(a.cover?'#e7bd75':'#94bc93'):'#aaa')+'">'+a.d.toFixed(1)+'″ · '+(!a.visible?'Blocked':a.clear<a.total?'Partial':'Clear')+(!a.inRange?' · Out of range':'')+'</span><br><small>'+[u.gun?.hit?'Weapon '+signed(u.gun.hit):'',a.long?'Long −1':'',a.high?'High +1':'',a.cover?'Cover −1':'',a.friendly?'Friendly nearby':'',engaged?'Engaged':''].filter(Boolean).join(' · ')+'</small></div><button data-target="'+esc(a.v.id)+'" data-override="'+!ok+'" '+disabled(free)+'>'+(ok?'Shoot':'Override')+'</button></div>';
    (ok?shots:exceptions).push(row);
    return row;
  });
@@ -1343,7 +1370,7 @@ $('lastRoll').onclick=()=>{if(state?.lastRoll){clearResult();shownResult=state.l
 function startLibrary(){
  const key='trench-library-v1',stats=[
    ['cost','Ducats incl. kit',0,10000,50],['m','Move ″',1,24,6],['melee','Melee dice',-6,6,0],['ranged','Ranged dice',-6,6,0],
-   ['armour','Armour',0,3,0],['base','Base mm',10,100,32],['height','Height mm',10,150,36]];
+   ['armour','Armour',0,3,0],['base','Base mm',10,100,32],['height','Height mm',10,150,40]];
  $('libStats').innerHTML=stats.map(([id,label,min,max,value])=>'<label>'+label+'<input type="number" required id="stat-'+id+'" min="'+min+'" max="'+max+'" value="'+value+'"></label>').join('');
  const fresh=()=>({name:'New warband',units:[]});
  let data={bands:[fresh()],weapons:[
@@ -1358,14 +1385,14 @@ function startLibrary(){
  }
  function equip(w){
    if(!w)return '';
-   let i=data.weapons.findIndex(v=>v.name===w.name&&v.range===w.range&&v.shots===w.shots&&v.bonus===w.bonus&&!!v.assault===!!w.assault);
+   let i=data.weapons.findIndex(v=>v.name===w.name&&v.range===w.range&&v.shots===w.shots&&v.bonus===w.bonus&&(v.hit||0)===(w.hit||0)&&!!v.risky===!!w.risky&&!!v.assault===!!w.assault);
    if(i<0)i=data.weapons.push(w)-1;
    return String(i);
  }
  function weapons(){
    for(const id of ['gun','hand1','hand2']){
      const prev=$(id).value;
-     $(id).innerHTML='<option value="">None</option>'+data.weapons.map((w,i)=>!!w.range===(id==='gun')?'<option value="'+i+'">'+esc(w.name)+(w.range?' · '+w.range+'″ × '+w.shots:'')+(w.bonus?' · '+signed(w.bonus)+' injury':'')+'</option>':'').join('');
+     $(id).innerHTML='<option value="">None</option>'+data.weapons.map((w,i)=>!!w.range===(id==='gun')?'<option value="'+i+'">'+esc(w.name)+(w.range?' · '+w.range+'″ × '+w.shots:'')+(w.assault?' · Assault':'')+(w.risky?' · Risky':'')+(w.hit?' · '+signed(w.hit)+' hit':'')+(w.bonus?' · '+signed(w.bonus)+' injury':'')+'</option>':'').join('');
      $(id).value=prev;
    }
  }
@@ -1373,8 +1400,8 @@ function startLibrary(){
    $('libPick').innerHTML=data.bands.map((b,i)=>'<option value="'+i+'">'+esc(b.name)+'</option>').join('');
    $('libPick').value=index;$('libName').value=current().name;
    const units=current().units;
-   $('libTotal').textContent=units.length+' units · '+units.reduce((n,m)=>n+m.cost,0)+'D';
-   $('libList').innerHTML=units.map((m,i)=>'<button data-unit="'+i+'" class="unit '+(i===editing?'selected':'')+'">'+esc(m.name)+' · '+m.cost+'D<small>'+esc(m.role)+'</small></button>').join('');
+   $('libTotal').textContent=units.length+' units · '+units.reduce((n,m)=>n+m.cost,0)+'D · '+(state.cap-units.reduce((n,m)=>n+m.cost,0))+'D left';
+   $('libList').innerHTML=units.map((m,i)=>'<button data-unit="'+i+'" class="unit '+(i===editing?'selected':'')+'">'+esc(m.name)+' · '+m.cost+'D<small>'+esc([m.role,m.gun?.name,...m.blades.map(w=>w.name)].filter(Boolean).join(' · '))+'</small></button>').join('');
    $('libList').querySelectorAll('button').forEach(b=>b.onclick=()=>edit(+b.dataset.unit));
  }
  function edit(i=-1,m=current().units[i]){
@@ -1383,6 +1410,7 @@ function startLibrary(){
    $('uCopy').disabled=$('uDelete').disabled=i<0;
    const slots=[equip(m?.gun),equip(m?.blades?.[0]),equip(m?.blades?.[1])];
    weapons();['gun','hand1','hand2'].forEach((id,k)=>$(id).value=slots[k]);
+   skills(m?.abilities||[],m?.focus||'');
    if(!m)return;
    $('uName').value=m.name;$('uRole').value=m.role;
    for(const [id] of stats)$('stat-'+id).value=m[id];
@@ -1390,6 +1418,7 @@ function startLibrary(){
    $('uTough').checked=m.tough;$('uDash').checked=!!m.dashBonus;
  }
  $('libOpen').onclick=()=>{
+   $('libSide').disabled=actor()!=='shared';
    $('libSide').value=actor()==='shared'?(state?.deploy||'A'):actor();
    $('libUse').disabled=!state?.deploy||!!state.models.length;
    $('libImport').disabled=!me()?.kit;edit();$('library').showModal();
@@ -1401,29 +1430,71 @@ function startLibrary(){
  $('libName').onchange=e=>{current().name=e.target.value.trim()||current().name;save('Name saved.');list();};
  $('libBlank').onclick=()=>edit();
  $('libImport').onclick=()=>{
-   const m=me();if(!m?.kit)return;
+   if(me()?.kit)start(me());
+ };
+ function start(m){
    const blades=m.blades||G.weapons(m).map(name=>({name,bonus:name==='Sacrificial Blade'?2:0}));
    const gear=m.kit.filter(k=>!blades.some(w=>w.name===k));
-   const name=gear.find(k=>['Automatic Pistol','Submachine Gun','War-Cross','Blunderbuss','Grenade Launcher','Punt Gun','Auto Cannon'].includes(k));
+   const name=gear.find(k=>guns.includes(k));
    const gun=m.gun||(name?{name,range:m.range,shots:G.shots(m),assault:!!G.assault(m),bonus:0}:null);
    edit(-1,{...m,gun,blades,base:Math.round(m.r*50.8),height:Math.round(m.bodyHeight*25.4),abilities:m.abilities||[],gear:gear.filter(k=>k!==gun?.name)});
    msg('Review the copied profile, then save the unit.');
  };
+ const guns=['Automatic Pistol','Submachine Gun','War-Cross','Blunderbuss','Grenade Launcher','Punt Gun','Auto Cannon'],catalog=/*UNIT_CATALOG*/[];
+ catalog.forEach((m,i)=>{
+   const option=new Option(m.role+' · '+m.name+' · '+m.cost+'D',i);
+   $('libTemplate').add(option);
+   for(const name of G.weapons(m))equip({name,bonus:name==='Sacrificial Blade'?2:0});
+   const gunName=m.kit.find(k=>guns.includes(k));
+   if(gunName)equip({name:gunName,range:m.range,shots:G.shots(m),assault:!!G.assault(m),bonus:0});
+ });
+ $('libStart').onclick=()=>{
+   const m=catalog[$('libTemplate').value];
+   if(m)start({...m,dashBonus:Number(m.side==='B')});
+   else msg('Choose a sample unit first.');
+ };
+ $('stat-base').onchange=e=>{
+   const height={32:40,50:70,60:100}[e.target.value];
+   if(height)$('stat-height').value=height;
+ };
+ function skills(names,focus){
+   $('focusSkill').replaceChildren(new Option('None',''));
+   const options=['Agile',...Object.keys(G.specials)];
+   $('libSkills').replaceChildren();
+   for(const name of options){
+     const b=document.createElement('button'),on=names.includes(name);
+     b.type='button';b.textContent=name;b.setAttribute('aria-pressed',String(on));
+     const hint=name==='Agile'?'+1D to Dash, Climb, Jump and Dive.':G.specials[name].text;
+     b.title=hint;
+     b.onfocus=b.onmouseenter=()=>$('skillHint').textContent=hint;
+     b.onclick=()=>{
+       const next=on?names.filter(x=>x!==name):names.concat(name);
+       $('abilities').value=next.join(', ');
+       skills(next,$('focusSkill').value);
+       $('libSkills').children[options.indexOf(name)].focus();
+     };
+     $('libSkills').append(b);
+     if(on&&name!=='Agile')$('focusSkill').add(new Option(name,name));
+   }
+   $('focusSkill').value=names.includes(focus)?focus:'';
+   $('skillHint').textContent='Choose skills above. Puppet Master and Loudspeakers need manual movement.';
+ }
+ $('abilities').oninput=()=>skills(csv('abilities'),$('focusSkill').value);
  $('wType').onchange=()=>{
-   const melee=$('wType').value==='Melee';
+   const melee=$('wType').value==='Melee';$('wRisk').disabled=melee;
    $('wRangeBox').hidden=$('wShots').disabled=$('wRange').disabled=melee;
  };
  $('weaponForm').onsubmit=e=>{
-   e.preventDefault();const w={name:$('wName').value.trim(),bonus:+$('wBonus').value};
+   e.preventDefault();const w={hit:+$('wHit').value,name:$('wName').value.trim(),bonus:+$('wBonus').value};
    if(!w.name)return;
-   if($('wType').value==='Ranged')Object.assign(w,{range:+$('wRange').value,shots:+$('wShots').value,assault:$('wAssault').checked});
+   if($('wType').value==='Ranged')Object.assign(w,{range:+$('wRange').value,risky:$('wRisk').checked,shots:+$('wShots').value,assault:$('wAssault').checked});
    const i=equip(w);weapons();$(w.range?'gun':$('hand1').value?'hand2':'hand1').value=i;
    save('Weapon saved and selected. Save the unit to equip it.');
  };
  const csv=id=>$(id).value.split(',').map(x=>x.trim()).filter(Boolean);
  $('unitForm').onsubmit=e=>{
    e.preventDefault();
-   const m={name:$('uName').value.trim(),role:$('uRole').value.trim(),gear:csv('gear'),abilities:csv('abilities'),
+   const m={name:$('uName').value.trim(),role:$('uRole').value.trim(),gear:csv('gear'),abilities:[...new Set(csv('abilities'))],focus:$('focusSkill').value,
     gun:data.weapons[$('gun').value]||null,blades:['hand1','hand2'].map(id=>data.weapons[$(id).value]).filter(Boolean),
     tough:$('uTough').checked,dashBonus:Number($('uDash').checked)};
    if(!m.name||!m.role||m.gear.length>8||m.abilities.length>12||[...m.gear,...m.abilities].some(x=>x.length>48))return msg('Check names, up to 8 items and 12 abilities (48 characters each).');

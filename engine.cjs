@@ -34,6 +34,11 @@ function apply(s,c,rng=randomInt,secrets={}){
  if(!['A','B','shared'].includes(actor))fail('Choose Warband A, B or Shared.');
  const requireSide=side=>{if(side&&actor!=='shared'&&actor!==side)fail('Waiting for Warband '+side+'.');};
  const pending=(p)=>{const m=find(p.id),v=find(p.target);
+   const weapon=p.kind==='shoot'?m?.gun:['strike','fight'].includes(p.kind)?m?.blades?.[p.weapon]:null;
+   if(weapon?.hit){
+     if(p.kind!=='shoot')p.mod+=weapon.hit;
+     p.details.push(weapon.name+' '+(weapon.hit>0?'+':'')+weapon.hit+'D to hit');
+   }
    const stage=p.kind==='injury'?'injurySpend':p.mode!=='raw'&&m&&m.blood>0?'opponentBlood':'roll';
    if(m?.abilities?.includes('Agile')&&['dash','climb','jump','dive'].includes(p.kind)){p.mod++;p.details.push('Agile +1');}
    s.pending={...p,key:'roll-'+(s.rev+1),rollerSide:m?.side??null,stage,blood:0,blessing:0,bloodbath:false,deadly:false};
@@ -155,10 +160,10 @@ function apply(s,c,rng=randomInt,secrets={}){
  case 'special':{
    active();
    const name=c.name,ability=G.specials[name];
-   if(!ability||!u.abilities?.includes(name)||u.spent.includes(name))fail('Action unavailable');
+   if(!Object.hasOwn(G.specials,name)||!ability||!u.abilities?.includes(name)||u.spent.includes(name))fail('Action unavailable');
    const v=find(c.target);
    if(name==='Laying On Hands'&&(!v||u.side!==v.side||v.status==='Out'||baseRange(u,v,s)>6))fail('Select a friendly model within 6″');
-   pending({id:u.id,kind:'special',name,target:v?.id,title:u.name+' · '+name,mode:'success',mod:ability.mod,risky:ability.risky,details:[ability.text]});
+   pending({id:u.id,kind:'special',name,target:v?.id,title:u.name+' · '+name,mode:'success',mod:ability.mod+Number(u.focus===name),risky:ability.risky,details:[ability.text,...(u.focus===name?['Skill bonus +1D']:[])]});
  }break;
  case 'disengage':{
    active();const foes=G.engagedWith(u,s);
@@ -179,7 +184,7 @@ function apply(s,c,rng=randomInt,secrets={}){
    const w=G.weapons(striker)[int(c.weapon,0,20)];
    if(!w)fail('Select a melee weapon');
    const cover=visibility(striker,target,s).cover;
-   pending({kind:'strike',defended:cover,injuryBonus:striker.blades?.[c.weapon]?.bonus??(w==='Sacrificial Blade'?2:0),mode:'success',id:p.id,target:p.target,title:striker.name+' · Free strike · '+w,
+   pending({kind:'strike',weapon:c.weapon,defended:cover,injuryBonus:striker.blades?.[c.weapon]?.bonus??(w==='Sacrificial Blade'?2:0),mode:'success',id:p.id,target:p.target,title:striker.name+' · Free strike · '+w,
      mod:(striker.melee||0)-Number(cover),details:[target.name+' is disengaging.',cover?'Defended obstacle −1':'Single melee attack']});
  }break;
 
@@ -267,7 +272,7 @@ function apply(s,c,rng=randomInt,secrets={}){
  delete u.offhand;Object.assign(u,destination);if(c.action==='Move')u.spent.push('Move');else u.dashReady=false;
  log(u.name+' '+c.action+': '+r.used.toFixed(2)+'″ allowance used — '+r.reason);}break;
  case 'place':live();{let p=pos(c);if(p.x<u.r||p.x>W-u.r||p.y<u.r||p.y>H-u.r)fail('Base must stay on board');Object.assign(u,p,{z:c.z==null?surface(p,s):num(c.z,0,24)});log('MANUAL: '+u.name+' placed at '+u.x.toFixed(1)+', '+u.y.toFixed(1)+' · elevation '+u.z+'″');}break;
- case 'shoot':active();{if(!c.override&&!G.assault(u)&&u.spent.some(x=>['Charge','Fight'].includes(x)))fail('Requires Assault');const v=find(c.target);if(!v||v.id===u.id||v.status==='Out'||v.side===u.side)fail('Invalid target');if(!c.override&&!G.canShoot(u,v,s))fail('No shots left or target outside the 6″ group.');const info=attackInfo(u,v,s),manual=!!c.override;const engaged=s.models.some(x=>x.side!==u.side&&x.status!=='Out'&&baseRange(u,x,s)<=1);const friendly=s.models.some(x=>x.side===u.side&&x.id!==u.id&&x.status!=='Out'&&baseRange(x,v,s)<=1);if(!manual&&(!info.visible||!info.inRange||engaged||friendly))fail('Target restricted; adjudicate melee or LOS and use override if appropriate.');const details=['Ranged '+(u.ranged||0),info.long?'Long range −1':'Short range',info.high?'Elevation +1':'No elevation bonus',info.cover?'Suggested cover −1':'No suggested cover',u.status==='Down'?'Down −1':'',manual?'Manual exception — check target and modifiers':''].filter(Boolean);pending({kind:'shoot',injuryBonus:u.gun?.bonus??0,id:u.id,target:v.id,title:u.name+' → '+v.name,mode:'success',risky:!!c.risky,mod:int(c.mod??0,-6,6)+info.mod,details,manual});}break;
+ case 'shoot':active();{if(!c.override&&!G.assault(u)&&u.spent.some(x=>['Charge','Fight'].includes(x)))fail('Requires Assault');const v=find(c.target);if(!v||v.id===u.id||v.status==='Out'||v.side===u.side)fail('Invalid target');if(!c.override&&!G.canShoot(u,v,s))fail('No shots left or target outside the 6″ group.');const info=attackInfo(u,v,s),manual=!!c.override;const engaged=s.models.some(x=>x.side!==u.side&&x.status!=='Out'&&baseRange(u,x,s)<=1);const friendly=s.models.some(x=>x.side===u.side&&x.id!==u.id&&x.status!=='Out'&&baseRange(x,v,s)<=1);if(!manual&&(!info.visible||!info.inRange||engaged||friendly))fail('Target restricted; adjudicate melee or LOS and use override if appropriate.');const details=['Ranged '+(u.ranged||0),info.long?'Long range −1':'Short range',info.high?'Elevation +1':'No elevation bonus',info.cover?'Suggested cover −1':'No suggested cover',u.status==='Down'?'Down −1':'',manual?'Manual exception — check target and modifiers':''].filter(Boolean);pending({kind:'shoot',injuryBonus:u.gun?.bonus??0,id:u.id,target:v.id,title:u.name+' → '+v.name,mode:'success',risky:!!(u.gun?.risky||c.risky),mod:int(c.mod??0,-6,6)+info.mod,details,manual});}break;
  case 'roll':{const mode=c.mode==='raw'?'raw':'success';pending({kind:'free',mode,title:(mode==='raw'?'Raw dice':'Success check')+(c.label===undefined?'':' · '+string(c.label)),mod:mode==='raw'?0:int(c.mod??0,-12,12),count:mode==='raw'?int(c.count,1,30):2,details:['Independent shared roll.']});}break;
  case 'chooseBlood':{let p=rolling();requireStage(p,'opponentBlood');const m=find(p.id);requireSide(opponent(m.side));const blood=int(c.blood??0,0,m.blood);m.blood-=blood;p.blood=blood;p.stage='roll';log('Warband '+opponent(m.side)+' '+(blood?'spends '+blood+' blood to penalize '+m.name:'declines to spend blood on '+m.name));}break;
  case 'chooseInjurySpend':{let p=rolling();requireStage(p,'injurySpend');requireSide(p.rollerSide);let v=find(p.target);const bath=!!c.bloodbath,deadly=!!c.deadly,bathCost=bath?(v.status==='Down'?3:6):0;int(bathCost,0,v.blood);const blood=int(c.blood??0,0,v.blood-bathCost);const mod=int(c.mod??p.mod,-12,12),adjust=int(c.adjust??p.adjust,-6,12);

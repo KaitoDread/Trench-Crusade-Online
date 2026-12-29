@@ -1,6 +1,6 @@
 # Implemented rules and adjudication
 
-Status as of v0.15.14. This is a guide to the application's current behavior, including the user's chosen house rules. It is not a replacement for an official rulebook or a claim of complete rules compliance.
+Status as of v0.16.0. This is a guide to the application's current behavior, including the user's chosen house rules. It is not a replacement for an official rulebook or a claim of complete rules compliance.
 
 ## Sources and scope
 
@@ -60,6 +60,14 @@ Both maps use these house rules for Move, Dash and Disengage. Stop at the edge o
 - Horizontal approach and travel after landing consume the remaining budget. An initial gap of up to 0.35″ counts as contact on a direct approach. On Move or Dash descent, an otherwise clear base that overhangs the landing may align sideways by up to 0.35″ without extra cost. Occupied landing detours remain priced. Near misses snap toward a supported edge or tangent corner.
 - Move and Dash can both reach a ledge, offer an affordable crossing choice, and spend remaining distance afterward. They can also preview a proposed endpoint on top before committing to a climb. Avoid triggering climbs when the route merely skirts the wall.
 - One movement sequence, including the crossing, risk roll and continued movement, is grouped for Undo. Tight landing spaces may require a different destination.
+
+## Custom profiles
+
+Templates copy the sample kit, total ducats, armour, abilities and Dash setting. Costs, armour and faction restrictions need manual review after edits. Free-text gear is descriptive. The editor supports one ranged weapon and two melee slots. Selecting Agile adds one die to Dash, Climb, Jump and Dive. Tough and Dash +1 remain separate toggles.
+
+Custom weapon hit adjustments (−3 to +3 dice) apply once on each shot or the selected melee attack, including a free strike. Injury adjustments remain separate. A ranged weapon flagged Risky always makes its shot risky, including overrides. Failure ends activation.
+
+An optional agreed +1 die applies only to one equipped Special action. Laying On Hands removes Blood and Enforced Orthodoxy stands eligible allies on success. Puppet Master and Loudspeakers stage rolls and leave movement manual. Other names are notes. These editable modifiers are playtest options, with no new official profile values assumed.
 
 ## Combat
 

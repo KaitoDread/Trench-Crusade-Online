@@ -371,7 +371,7 @@
    if(p!==last.p){p=last.p;used=last.used;path.length=last.length;reason='Stopped before occupied base';}
    path.push(p);return {...p,used,path,reason,crossing,ledge};
  }
- function attackInfo(a,b,s){const los=visibility(a,b,s),d=baseRange(a,b,s),long=d>a.range/2,high=level(a,s)-level(b,s)>=3-EPS;return {...los,d,long,high,inRange:d<=a.range+EPS,mod:(a.ranged||0)+(high?1:0)-(long?1:0)-(los.cover?1:0)-(a.status==='Down'?1:0)};}
+ function attackInfo(a,b,s){const los=visibility(a,b,s),d=baseRange(a,b,s),long=d>a.range/2,high=level(a,s)-level(b,s)>=3-EPS;return {...los,d,long,high,inRange:d<=a.range+EPS,mod:(a.ranged||0)+(a.gun?.hit||0)+(high?1:0)-(long?1:0)-(los.cover?1:0)-(a.status==='Down'?1:0)};}
  const specials={
    'Puppet Master':{mod:0,risky:true,text:'On success choose another visible model within 12″. Roll a D6 in the tray and apply forced movement manually.'},
    'Laying On Hands':{mod:0,risky:false,text:'Remove 1 blood on a hit or 3 on a critical.'},

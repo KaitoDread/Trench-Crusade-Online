@@ -12,6 +12,37 @@ def capture(page, name):
         page.screenshot(path=Path(folder) / (name + '.png'), animations='disabled')
 
 
+def check_builder(browser, url):
+    host = browser.new_page(viewport={'width': 1280, 'height': 720})
+    peer = browser.new_page()
+    for page, side in [(host, 'A'), (peer, 'B')]:
+        page.goto(url)
+        page.wait_for_function('state?.deploy==="A"')
+        page.select_option('#playerSide', side)
+    host.click('#libOpen')
+    expect(host.locator('#libTemplate option')).to_have_count(19)
+    for index in ['1', '0']:
+        host.select_option('#libTemplate', index)
+        host.click('#libStart')
+        if index == '0':
+            host.select_option('#focusSkill', 'Laying On Hands')
+            host.get_by_role('button', name='Agile', exact=True).click()
+        host.click('#unitForm .primary')
+    host.reload()
+    host.wait_for_function('state?.deploy==="A"')
+    host.select_option('#playerSide', 'A')
+    host.click('#libOpen')
+    host.click('[data-unit="1"]')
+    expect(host.locator('#focusSkill')).to_have_value('Laying On Hands')
+    capture(host, 'builder')
+    host.click('#libUse')
+    peer.wait_for_function('state.reserve.length===11')
+    assert peer.evaluate('state.reserve.find(x=>x.id==="a2").focus') == 'Laying On Hands'
+    assert host.evaluate('state.reserve') == peer.evaluate('state.reserve')
+    host.close()
+    peer.close()
+
+
 def check_fit(page):
     expect(page.locator('#scoreBox')).not_to_have_attribute('open', '')
     page.click('#scoreBox summary')
@@ -301,6 +332,7 @@ if __name__ == '__main__':
                 browser = pw.chromium.launch(executable_path=shutil.which('chromium'))
                 match(browser, base + '?room=solo', True)
                 match(browser, base + '?room=pair', False)
+                check_builder(browser, base + '?room=builder')
                 browser.close()
             print('Fit, hotseat and two-seat checks passed')
         finally:
