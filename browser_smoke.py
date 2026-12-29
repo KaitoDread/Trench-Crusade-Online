@@ -12,6 +12,49 @@ def capture(page, name):
         page.screenshot(path=Path(folder) / (name + '.png'), animations='disabled')
 
 
+def check_injury_review(browser, url):
+    roller, watcher = browser.new_page(), browser.new_page()
+    for page, side in [(roller,'A'),(watcher,'B')]:
+        page.set_default_timeout(10000)
+        page.add_init_script(f"sessionStorage.setItem('trenchSide','{side}')")
+        page.goto(url)
+        page.wait_for_function('state?.models.length===6')
+        expect(page.locator('#playerSide')).to_have_value(side)
+    assert roller.evaluate("cmd({type:'activate',id:'a1'})")
+    for _ in range(5):
+        assert roller.evaluate("cmd({type:'shoot',id:'a1',target:'b1',override:true})")
+        expect(watcher.locator('#unrolledDice')).to_be_visible()
+        expect(watcher.locator('#doRoll')).to_have_count(0)
+        expect(watcher.locator('#dialogMod')).to_be_disabled()
+        roller.fill('#dialogMod','12')
+        roller.click('#doRoll')
+        roller.wait_for_function('state.pending?.kind!=="shoot"')
+        if roller.evaluate('state.pending?.kind==="injury"'):
+            break
+        expect(roller.locator('#modal')).to_be_hidden()
+    roller.click('#confirmInjurySpend')
+    expect(watcher.locator('#diceInstruction')).to_be_visible()
+    assert watcher.inner_text('#diceInstruction') == roller.inner_text('#diceInstruction')
+    roller.click('#doRoll')
+    watcher.wait_for_function('!!state.injuryReview')
+    watcher.wait_for_timeout(2200)
+    expect(roller.locator('#continueRoll')).to_have_text('Close')
+    expect(watcher.locator('#continueRoll')).to_have_count(0)
+    assert roller.inner_text('#dialog .result') == watcher.inner_text('#dialog .result')
+    watcher.mouse.click(5,5)
+    expect(watcher.locator('#modal')).to_be_visible()
+    roller.reload()
+    expect(roller.locator('#continueRoll')).to_be_visible()
+    capture(roller,'injury-review')
+    roller.click('#dialogTitle')
+    expect(roller.locator('#modal')).to_be_visible()
+    roller.mouse.click(5,5)
+    for page in (roller,watcher):
+        expect(page.locator('#modal')).to_be_hidden()
+        assert page.evaluate('state.lastRoll.kind==="injury" && !state.injuryReview')
+        page.close()
+
+
 def check_builder(browser, url):
     host = browser.new_page(viewport={'width': 1280, 'height': 720})
     peer = browser.new_page()
@@ -399,6 +442,7 @@ if __name__ == '__main__':
             base = server.stdout.readline().strip().split()[-1].split('?')[0]
             with sync_playwright() as pw:
                 browser = pw.chromium.launch(executable_path=shutil.which('chromium'))
+                check_injury_review(browser, base + '?room=sandbox-review')
                 match(browser, base + '?room=solo', True)
                 match(browser, base + '?room=pair', False)
                 check_builder(browser, base + '?room=builder')

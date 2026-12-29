@@ -1,7 +1,7 @@
 # Trench-Crusade-Online
 An attempt to play online Trench Crusade with friends.
 
-## Trench Tabletop v0.17.0 · The High Ground
+## Trench Tabletop v0.17.1 · The High Ground
 Unofficial tabletop helper. No official art or rulebook is included.
 
 ## Private online play with a friend
@@ -45,9 +45,9 @@ Select A or B and open **Warbands**. Pick a sample profile and **Edit as new uni
 
 Both players should **Load into room** before anyone confirms a placement. The load replaces only your chosen reserve. You can bring more options than the cap and select an affordable subset at deployment. Verify faction restrictions and equipment legality together. Optional roll modifiers are for agreed playtests. No third-party account or API is required.
 
-### Playing v0.17.0
+### Playing v0.17.1
 
-After updating, restart the Node server and hard-refresh any older tabs once. Check for **Live · v0.17.0** and **48″ × 36″** during deployment. On later server restarts the app reloads a reconnected tab with the same room link. Rooms are held in memory and restart empty.
+After updating, restart the Node server and hard-refresh any older tabs once. Check for **Live · v0.17.1** and **48″ × 36″** during deployment. On later server restarts the app reloads a reconnected tab with the same room link. Rooms are held in memory and restart empty.
 
 ### Camera controls
 
@@ -140,9 +140,9 @@ For a custom ability, activate the model, choose **Success action** or **Risky a
 Choose Warband A or Warband B in the header. The separate Shared / hotseat option can act for either side so one person can test the workflow. Roles are a coordination convenience, not authenticated identities; opponents must agree on them. In particular each player can still switch roles and adjust manual game state. Alternate activations by agreement.
 
 1. Select and activate a model. Choose Dash, Shoot, a normal Success action, or a Risky action. If the acting model has blood, the opposing side gets its own decision to spend zero through all available blood. The server commits that amount, then the owner gets the roll prompt with the penalty locked. With no blood, this decision is skipped. The acting side can still spend its own blessing before rolling.
-2. Click Roll dice; the server generates the result and synchronizes both displays. A failed risky action finishes activation; ordinary failure does not. Successful Dash unlocks movement. Raw dice and independent success checks in the dice tray are not attached to a model; use Success action/Risky action for marker-aware checks.
+2. Both seats see the shared dice prompt. The observer sees the initial preview while the roller edits local settings. Roll dice publishes the final dice and result to both displays. A failed risky action finishes activation; ordinary failure does not. Successful Dash unlocks movement. Raw dice and independent success checks in the dice tray are not attached to a model; use Success action/Risky action for marker-aware checks.
 3. A successful shot transitions automatically into injury spending after a brief result animation. A critical hit suggests one extra injury die. The attacker chooses regular blood spending or Bloodbath (6 markers normally, 3 against a Down target; extra remaining markers may boost injury dice), adjusts injury dice/total modifiers and can select Deadly. If the defender has blessing, they decide whether to reduce injury dice before the attacker rolls. The roll remains an explicit player click.
-4. The server automatically applies ordinary injury effects and closes the result prompt after a brief animation. No second approval is needed. The profile has a Tough switch and usage flag; the first otherwise-Out result becomes Down. Unsupported effects such as ledge falls, special Bloodbath discounts, Golem, special armour interactions and multiple hits require manual adjudication. Use Resolve special injury manually or edit state by agreement. The result and expenditures remain in the battle log. Markers are limited to six.
+4. The server applies ordinary injury effects immediately. Both seats see the injury result until the roller clicks Close or clicks outside the card. Refreshing restores an open result. The other seat can review the last roll again from the log without interrupting play. The profile has a Tough switch and usage flag; the first otherwise-Out result becomes Down. Unsupported effects such as ledge falls, special Bloodbath discounts, Golem, special armour interactions and multiple hits require manual adjudication. Use Resolve special injury manually or edit state by agreement. The result and expenditures remain in the battle log. Markers are limited to six.
 5. Undo: each action (including its marker decisions, rolls and any follow-up injury or Dash movement) has one checkpoint. In A/B mode one player requests a takeback and the other accepts or declines. Shared mode confirms locally. A successful undo restores positions, markers, status, action allowances, Tough usage, and previous rolls, with a new revision preventing stale commands. Up to 100 action checkpoints are retained in memory; no persistence or secure role enforcement yet. Undo may be requested from a pending dice prompt.
 
 ## Battlefield

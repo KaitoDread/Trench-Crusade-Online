@@ -856,3 +856,35 @@ test('Trample cannot reach past 1 inch and a missed follow-up leaves the target 
  b.x=4;dispatch(s,use);resolve(s,4);resolve(s,1);
  assert.equal(s.pending,null);assert.equal(b.blood,1);assert.equal(s.active,'a');
 });
+
+test('Only the rolling seat closes a shared injury review without adding an undo step',()=>{
+ const r=R.newRoom(),send=c=>R.applyCommand(r,c,rng(4));
+ send({type:'activate',actor:'A',id:'a1'});
+ send({type:'shoot',actor:'A',id:'a1',target:'b1',override:true});
+ for(const type of ['resolveRoll','chooseInjurySpend','resolveRoll'])
+   send({type,actor:'A',key:r.state.pending.key});
+ const {injuryReview,rev,undoDepth,lastRoll}=r.state;
+ assert.deepEqual(injuryReview,{key:lastRoll.key,side:'A'});
+ const close={type:'closeInjury',key:lastRoll.key,actor:'A'};
+ assert.throws(()=>send({...close,actor:'B'}),/roller/);
+ assert.throws(()=>send({...close,key:'stale'}),/matching/);
+ assert.throws(()=>send({type:'end',actor:'A',id:'a1'}),/roller/);
+ send(close);
+ assert.equal(r.state.rev,rev+1);
+ assert.equal(r.state.undoDepth,undoDepth);
+ assert.deepEqual(r.state.lastRoll,lastRoll);
+ assert.throws(()=>send(close));
+ send({type:'requestUndo',actor:'A'});send({type:'confirmUndo',actor:'B'});
+ assert.equal(r.state.models[3].status,'Ready');
+ assert.ok(!r.state.injuryReview);
+});
+
+test('A tray roll declared by one seat is read-only for the other',()=>{
+ const s=E.initial();
+ dispatch(s,{type:'roll',mode:'raw',count:2,actor:'B'});
+ const key=s.pending.key;
+ assert.equal(s.pending.rollerSide,'B');
+ for(const type of ['cancelRoll','resolveRoll'])assert.throws(()=>dispatch(s,{type,key,actor:'A'}));
+ dispatch(s,{type:'resolveRoll',key,actor:'B'});
+ assert.equal(s.lastRoll.dice.length,2);
+});

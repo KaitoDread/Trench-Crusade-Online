@@ -47,7 +47,7 @@ function apply(s,c,rng=randomInt,secrets={}){
    }
    const stage=p.kind==='injury'?'injurySpend':p.mode!=='raw'&&m&&m.blood>0?'opponentBlood':'roll';
    if(m?.abilities?.includes('Agile')&&['dash','climb','jump','dive'].includes(p.kind)){p.mod++;p.details.push('Agile +1');}
-   s.pending={...p,key:'roll-'+(s.rev+1),rollerSide:m?.side??null,stage,blood:0,blessing:0,bloodbath:false,deadly:false};
+   s.pending={...p,key:'roll-'+(s.rev+1),rollerSide:m?.side??(p.kind==='free'&&actor!=='shared'?actor:null),stage,blood:0,blessing:0,bloodbath:false,deadly:false};
  };
  const requireStage=(p,stage)=>{if(p.stage!==stage)fail('Resolve the current '+p.stage+' step first.');};
  const refund=p=>{const m=find(p.kind==='injury'?p.target:p.id);if(m){m.blood=Math.min(6,m.blood+(p.blood||0)+(p.bathCost||0));m.blessing=Math.min(6,m.blessing+(p.blessing||0));}};

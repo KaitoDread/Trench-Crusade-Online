@@ -1,6 +1,6 @@
 # Implemented rules and adjudication
 
-Status as of v0.17.0. This is a guide to the application's current behavior, including the user's chosen house rules. It is not a replacement for an official rulebook or a claim of complete rules compliance.
+Status as of v0.17.1. This is a guide to the application's current behavior, including the user's chosen house rules. It is not a replacement for an official rulebook or a claim of complete rules compliance.
 
 ## Sources and scope
 
@@ -119,6 +119,8 @@ High Ground house layout (v0.15.14)
 Five Heights retains its manual scoring panel and the sheer-wall house rules.
 
 ## Synchronization and takebacks
+
+In A/B play, the rolling seat controls the roll, including independent tray rolls. The other seat sees a read-only preview of committed settings. Injury effects are applied immediately. Both screens hold the result until the roller clicks Close or the background. Shared/hotseat can act for either seat. Closing advances the room revision without adding an undo checkpoint. Agreed undo can still restore the entire attack.
 
 A/B opponents accept or decline an Undo request. Shared/hotseat can confirm locally. One checkpoint covers a full logical action, including intervening dice and decisions. Undo restores the prior game state and private selections while increasing the room revision. Up to 100 checkpoints are held per live room. Takebacks after a secret reveal cannot erase what players already saw.
 

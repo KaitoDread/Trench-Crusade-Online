@@ -25,12 +25,21 @@ function applyCommand(r,c,rng){
    if(!s.undoRequest)throw Error('No undo request.');
    if(actor!=='shared'&&actor!==s.undoRequest.by)throw Error('Only requester can cancel.');
    next.undoRequest=null;next.rev++;
+ }else if(c.type==='closeInjury'){
+   if(s.undoRequest||!s.injuryReview||s.injuryReview.key!==c.key)throw Error('No matching injury review.');
+   if(actor!=='shared'&&actor!==s.injuryReview.side)throw Error('Only the roller can close this result.');
+   delete next.injuryReview;
+   next.rev++;
  }else{
+   if(s.injuryReview)throw Error('Wait for the roller to close the injury result.');
    if(s.undoRequest)throw Error('Resolve the undo request first.');
    const inAction=!!s.resume||!!s.pending||s.models.some(m=>m.id===s.active&&m.dashReady);
    if(inAction&&!s.resume&&!s.pending&&!(['move','jumpDown'].includes(c.type)&&c.action==='Dash')&&!['skipDash','end','status'].includes(c.type))throw Error('Finish or skip Dash movement first.');
    const secrets={...r.secrets};
    E.apply(next,c,rng,secrets);
+   if(c.type==='resolveRoll'&&s.pending?.kind==='injury'){
+     next.injuryReview={key:s.pending.key,side:s.pending.rollerSide};
+   }
    if(!inAction){r.history.push({label:LABEL[c.type]||c.type,state:structuredClone(s),secrets:r.secrets});if(r.history.length>100)r.history.shift();}
    r.secrets=secrets;
    if(c.type==='cancelRoll'&&inAction&&!s.pending?.offer&&s.pending?.action!=='Dash')r.history.pop(); // no roll occurred, reserved markers refunded

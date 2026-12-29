@@ -8,7 +8,7 @@ The player should be able to complete the ordinary sequence of an activation wit
 
 ## Current baseline
 
-- Release: v0.17.0.
+- Release: v0.17.1.
 - Default: a 48″ × 36″ board with five 3″ objectives, two redoubts, four faction-neutral deployment ruins and L-shaped sandbag lines, two sample warbands (Tanz and Say It With Me) and a 1,000-ducat cap. Players can switch to the original Five Heights test map or choose the 700-ducat cap before deployment.
 - Two seats (A and B) and Shared / hotseat. Hotseat is the main manual testing workflow.
 - Top-down and fixed quarter-turn 3D views, alternating deployment, drag previews, LOS, staged dice, basic combat, undo, editable warbands and automatic scoring for the default scenario.
@@ -24,6 +24,8 @@ public/companion.js converts Trench Companion JSON locally. Model and equipment 
 presets.cjs builds two editable presets from bands.json and the OP House of Wisdom list. server.cjs embeds them alongside the unit catalog. Selecting a preset affects local drafts only. Loading still uses the validated loadBand command.
 
 The shared geometry module exposes keyword descriptions, hand and Heavy checks, aura range and special target eligibility. ridge.cjs validates submitted weapon traits. engine.cjs stages first-activation choices and combat rolls. Store new weapon behavior as validated fields and keep the player-facing guide aligned with the engine.
+
+room.cjs holds injuryReview separately from pending so the result stays visible without discarding the next reaction. closeInjury checks the roll key and rolling seat.
 
 ## Run and update
 
