@@ -31,6 +31,8 @@ Reserve cyan for camera overlap on the board. Recalculate it after each quarter 
 
 ## Decision patterns
 
+Keep first-match hints local, optional and specific to the current decision. Group exceptions separately and preserve access to manual play.
+
 - Clear legal move on one level → release commits. Shift requests review.
 - Ambiguous crossing → show remaining inches, safe and risky choices, failure outcome and a stop option. Keep the landing visible.
 - Deployment → preview locally, allow repeated adjustment, send only on confirmation.

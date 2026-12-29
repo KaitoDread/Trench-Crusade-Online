@@ -59,6 +59,8 @@ def check_ledge(page):
     page.click('[data-id="a1"]')
     page.click('[data-id="a1"] + #rosterActivate')
     page.wait_for_function("state.active === 'a1'")
+    expect(page.locator('#coachTitle')).to_have_text('Choose an action')
+    expect(page.locator('#manualTools')).not_to_have_attribute('open', '')
     page.set_viewport_size(dict(width=1536,height=885))
     page.evaluate("document.querySelector('.right').scrollTop=500")
     page.click('#tabMove')
@@ -182,6 +184,16 @@ def match(browser, url, shared):
         expect(page.locator('#connection')).to_contain_text('Live')
         page.select_option('#playerSide', role)
     a, b = pages[0], pages[-1]
+    expect(a.locator('#coachTitle')).to_contain_text('Deploy')
+    if not shared:
+        expect(b.locator('#coachTitle')).to_contain_text('Waiting')
+        b.click('#guideToggle')
+        expect(a.locator('#coach')).to_be_visible()
+        b.reload(wait_until='domcontentloaded')
+        expect(b.locator('#guideToggle')).to_have_text('Guide off')
+        expect(b.locator('#coach')).to_be_hidden()
+        b.click('#guideToggle')
+        b.select_option('#playerSide','B')
     if shared:
         for height in (48, 36):
             a.click('#scenario')
@@ -204,6 +216,7 @@ def match(browser, url, shared):
                 page.mouse.up()
                 ghost=page.locator('[data-draft]')
                 expect(ghost).to_be_visible()
+                expect(page.locator('#coachTitle')).to_have_text('Check the gold base')
                 assert page.evaluate('state.models.length')==0
                 if shared:
                     capture(page, 'deployment')

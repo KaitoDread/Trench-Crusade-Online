@@ -1,7 +1,7 @@
 # Trench-Crusade-Online
 An attempt to play online Trench Crusade with friends.
 
-## Trench Tabletop v0.15.12 · The High Ground
+## Trench Tabletop v0.15.13 · The High Ground
 Unofficial tabletop helper. No official art or rulebook is included.
 
 ## Project and development documents
@@ -11,9 +11,9 @@ Unofficial tabletop helper. No official art or rulebook is included.
 - [ROADMAP.md](ROADMAP.md) — playtest backlog and proposed development milestones.
 - [AGENTS.md](AGENTS.md) — instructions for Codex and other coding sessions.
 
-### Playing v0.15.12
+### Playing v0.15.13
 
-After updating, restart the Node server and hard-refresh any older tabs once. Check for **Live · v0.15.12** and **48″ × 36″** during deployment. On later server restarts the app reloads a reconnected tab with the same room link. Rooms are held in memory and restart empty.
+After updating, restart the Node server and hard-refresh any older tabs once. Check for **Live · v0.15.13** and **48″ × 36″** during deployment. On later server restarts the app reloads a reconnected tab with the same room link. Rooms are held in memory and restart empty.
 
 ### Camera controls
 
@@ -88,6 +88,10 @@ npm start
 ```
 
 Open http://localhost:3000/?room=demo . Two tabs at that address share state. Use New room to create a separate room. On a trusted LAN, friends can use the host computer's LAN address rather than localhost if a firewall permits TCP port 3000. Internet hosting is not configured. For updates, stop the server, use `git pull`, and start again. Run `npm test` to execute the full automated test suite.
+
+## First match
+
+Leave **Guide on** beside Play as for contextual tips. The guide follows deployment, secret priority selection, activation and handoff. Open **How to play · quick reference** above the shared tray for dice and marker examples. During shooting, expand **Unavailable targets** for agreed overrides. Use **Manual adjustments** for corrections. Toggle the guide off for the compact layout. The preference stays in this browser.
 
 ## Activation and dice
 

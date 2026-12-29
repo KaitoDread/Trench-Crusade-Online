@@ -1,6 +1,6 @@
 # Development roadmap
 
-Last reviewed at v0.15.12. Milestones after this release are proposals and can be reordered by the user. Prioritize completing reliable, repeatable matches and the current playtest bug reports.
+Last reviewed at v0.15.13. Milestones after this release are proposals and can be reordered by the user. Prioritize completing reliable, repeatable matches and the current playtest bug reports.
 
 ## Baseline
 
@@ -12,11 +12,11 @@ Last reviewed at v0.15.12. Milestones after this release are proposals and can b
 - [x] Drag/confirm/retry movement and grouped takebacks.
 - [x] Local custom unit and weapon editor, with a few supported effects.
 - [x] Default objective scenario with secret choices and turn-end scoring.
-- [x] Automated suite at release: 127 passing tests.
+- [x] Automated suite at release: 129 passing tests.
 
 ## Before expanding: verify v0.15 in a real match
 
-v0.15.12 puts the selected model and action tabs above the camera controls during battle. New choices open directly under the tabs. Terrain footprints are unchanged. Check in play whether either lane lets ranged teams dominate deployment. Compare both starting sides. The 3″ clearance target leaves about 0.64″ total slack for a 60 mm base. Tests check isolated movement and example firing lines, not crowded formations.
+v0.15.13 adds optional guidance for new players. Ask a first-time player to deploy, activate, shoot and score without coaching. Record where they hesitate. Terrain footprints are unchanged. Check in play whether either lane lets ranged teams dominate deployment. Compare both starting sides. The 3″ clearance target leaves about 0.64″ total slack for a 60 mm base. Tests check isolated movement and example firing lines, not crowded formations.
 
 [Infinity’s table setup guidance](https://infinitythewiki.com/Setting_up_the_Gaming_Table) recommends multiple routes, useful cover and some long firing lines. [Warhammer Community’s terrain overview](https://www.warhammer-community.com/en-gb/articles/BOJStTz7/legions-imperialis-terrain-how-the-battlefield-shapes-your-games/) distinguishes protection from movement penalties. We used those principles for positioning. The clearance and mirrored layout are local design choices.
 

@@ -330,3 +330,31 @@ test('Crowded x-ray markers retain rings and move visible terrain text into the 
  $('topView').onclick();
  assert.equal($('terrainNote').textContent,'');
 });
+
+test('Field guide follows the selected model, melee, Dash and handoff without issuing commands',()=>{
+ const {room,$,context,receive,calls}=table();
+ const s=room.state,a=s.models[0];
+ assert.equal($('coachTitle').textContent,'Choose an action');
+ s.models[1].x=6.1;s.rev++;receive();
+ assert.equal($('coachTitle').textContent,'In melee');
+ s.models[1].x=23;a.dashReady=true;s.rev++;receive();
+ assert.equal($('coachTitle').textContent,'Dash succeeded');
+ a.dashReady=false;a.activated=true;s.active=null;s.rev++;receive();
+ assert.equal($('coachTitle').textContent,'Activation finished');
+ $('guideToggle').onclick();
+ assert.ok($('coach').hidden);
+ assert.equal(calls.length,0);
+});
+
+test('Guided shooting keeps overrides accessible and groups them after clear shots',()=>{
+ const {room,$,receive}=table(2);
+ const s=room.state;
+ s.models.push({...s.models[1],id:'far',x:45,y:45});
+ s.rev++;receive();
+ $('tabShoot').onclick();
+ const html=$('targets').innerHTML;
+ assert.match(html,/data-override="false".*Unavailable targets.*data-override="true"/);
+ $('guideToggle').onclick();
+ assert.doesNotMatch($('targets').innerHTML,/Unavailable targets/);
+ assert.match($('targets').innerHTML,/Override/);
+});
