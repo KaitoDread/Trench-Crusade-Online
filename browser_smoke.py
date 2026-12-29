@@ -54,6 +54,16 @@ def check_builder(browser, url):
     host.click('#libUse')
     peer.wait_for_function('state.reserve.length===10')
     assert peer.evaluate('state.reserve.find(x=>x.id==="a1").gun.range') == 23
+    for player, other, side, preset, name in [(peer,host,'B',2,'OP'),(host,peer,'A',0,'Tanz')]:
+        player.click('#libOpen')
+        player.click(f'[data-preset="{preset}"]')
+        expect(player.locator('#libName')).to_have_value(name)
+        if name == 'OP':
+            capture(player, 'presets')
+        player.click('#libUse')
+        other.wait_for_function(f'state.names?.{side}==="{name}"')
+    assert len(peer.evaluate('state.reserve')) == 16
+    assert host.evaluate('state.reserve') == peer.evaluate('state.reserve')
     host.close()
     peer.close()
 

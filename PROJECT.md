@@ -8,7 +8,7 @@ The player should be able to complete the ordinary sequence of an activation wit
 
 ## Current baseline
 
-- Release: v0.16.1.
+- Release: v0.16.2.
 - Default: a 48″ × 36″ board with five 3″ objectives, two redoubts, four faction-neutral deployment ruins and L-shaped sandbag lines, two sample warbands (Tanz and Say It With Me) and a 1,000-ducat cap. Players can switch to the original Five Heights test map or choose the 700-ducat cap before deployment.
 - Two seats (A and B) and Shared / hotseat. Hotseat is the main manual testing workflow.
 - Top-down and fixed quarter-turn 3D views, alternating deployment, drag previews, LOS, staged dice, basic combat, undo, editable warbands and automatic scoring for the default scenario.
@@ -20,6 +20,8 @@ Private remote testing uses [Tailscale and a temporary shared password](README.m
 The server embeds the existing sample profiles from bands.json into the Warbands editor. Drafts keep their local v1 storage key. Optional hit, risky and focus fields default to neutral for older drafts. The server validates submitted loadouts in ridge.cjs before deployment.
 
 public/companion.js converts Trench Companion JSON locally. Model and equipment IDs group editor settings only. Each array entry receives its own seat-specific model ID on load. Keep private exports outside the repository.
+
+presets.cjs builds two editable presets from bands.json and the OP House of Wisdom list. server.cjs embeds them alongside the unit catalog. Selecting a preset affects local drafts only. Loading still uses the validated loadBand command.
 
 ## Run and update
 

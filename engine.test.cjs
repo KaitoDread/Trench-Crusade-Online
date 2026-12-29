@@ -699,3 +699,36 @@ test('Companion keeps repeated profiles separate, signed stats, campaign notes a
  for(const models of [[],Array(25).fill(m),[{...m,'stat-melee':'3x'}],[{...m,cost:{ducats:-1}}]])
    assert.throws(()=>parse({...src,models}));
 });
+
+test('Every playtest preset loads on either seat with original cost and independent profiles',()=>{
+ const presets=require('./presets.cjs');
+ for(const side of ['A','B'])for(const [i,preset] of presets.entries()){
+   const r=ridgeRoom.newRoom('high');
+   const load={type:'loadBand',side,actor:side,...preset};
+   const s=ridgeRoom.applyCommand(r,load);
+   const units=s.reserve.filter(m=>m.side===side);
+   assert.equal(s.names[side],preset.name);
+   assert.equal(units.length,[9,9,7][i]);
+   assert.equal(units.reduce((n,u)=>n+u.cost,0),[1000,995,1000][i]);
+   assert.ok(units.every(u=>u.dashBonus===Number(i===1)));
+   if(i<2){
+     const originals=require('./bands.json').slice(i*9,i*9+9);
+     units.forEach((m,k)=>assert.deepEqual([...m.kit].sort(),[...originals[k].kit].sort()));
+   }else{
+     assert.equal(units[1].range,48);
+     assert.equal(units[2].gun.name,units[2].blades[0].name);
+     assert.ok(units.slice(4).every(m=>m.tough));
+     assert.ok(units.slice(5).every(m=>m.notes.includes('Additional Arm')));
+   }
+ }
+});
+test('Tanz and OP deploy all sixteen models at the default cap',()=>{
+ const r=ridgeRoom.newRoom('high'), presets=require('./presets.cjs');
+ const send=c=>ridgeRoom.applyCommand(r,c);
+ for(const [side,preset] of [['A',presets[0]],['B',presets[2]]])
+   send({type:'loadBand',side,actor:side,...preset});
+ for(let i=1;i<=9;i++)for(const actor of i<=7?['A','B']:['A'])
+   send({type:'deploy',actor,id:actor.toLowerCase()+i,x:actor==='A'?3:45,y:i*4-2});
+ assert.equal(r.state.deploy,null);
+ assert.equal(r.state.models.length,16);
+});

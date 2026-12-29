@@ -6,6 +6,7 @@ const miniatures=fs.readFileSync(path.join(__dirname,'public','miniatures.js'));
 const companion=fs.readFileSync(path.join(__dirname,'public','companion.js'));
 const geometry=fs.readFileSync(path.join(__dirname,'public','geometry.js'));
 const page=fs.readFileSync(path.join(__dirname,'public','index.html'),'utf8').replaceAll('__SERVER_RUN__',run)
+  .replace('/*PRESETS*/[]',()=>JSON.stringify(require('./presets.cjs')).replaceAll('<','\\u003c'))
   .replace('/*UNIT_CATALOG*/[]',()=>JSON.stringify(require('./bands.json')).replaceAll('<','\\u003c'));
 function get(k){
  if(!rooms.has(k)){

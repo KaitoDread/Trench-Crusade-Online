@@ -1,7 +1,7 @@
 # Trench-Crusade-Online
 An attempt to play online Trench Crusade with friends.
 
-## Trench Tabletop v0.16.1 · The High Ground
+## Trench Tabletop v0.16.2 · The High Ground
 Unofficial tabletop helper. No official art or rulebook is included.
 
 ## Private online play with a friend
@@ -21,6 +21,12 @@ One PC hosts the game. Your friend needs a browser and [Tailscale](https://tails
 - [ROADMAP.md](ROADMAP.md) — playtest backlog and proposed development milestones.
 - [AGENTS.md](AGENTS.md) — instructions for Codex and other coding sessions.
 
+### Pick a playtest roster
+
+Before the first placement, choose a side and open **Warbands**. Pick **Tanz** (1,000D), **Say It With Me** (995D) or **OP · House of Wisdom** (1,000D). Check Deploy as and click **Load into room**. Wait for both selections before placing a model. Either side can use any preset. Edits stay in a browser draft. Picking the original again restores a clean copy without overwriting changes.
+
+OP uses provisional base sizes. Review these before deployment. Its special rules, area attacks and keyword effects need manual adjudication. See RULES.md.
+
 ### Import a Trench Companion roster
 
 Open Warbands → Import JSON. Choose a file up to 512 KiB or paste one export with 1–24 models. Preview the list and check each base and height. The export does not specify sizes or gun profiles. Range and shots apply to all copies of the same primary gun. A single matching local profile supplies its other settings. Blank ranges keep that weapon as manual kit. Review custom weapons in the editor.
@@ -33,9 +39,9 @@ Select A or B and open **Warbands**. Pick a sample profile and **Edit as new uni
 
 Both players should **Load into room** before anyone confirms a placement. The load replaces only your chosen reserve. You can bring more options than the cap and select an affordable subset at deployment. Verify faction restrictions and equipment legality together. Optional roll modifiers are for agreed playtests. No third-party account or API is required.
 
-### Playing v0.16.1
+### Playing v0.16.2
 
-After updating, restart the Node server and hard-refresh any older tabs once. Check for **Live · v0.16.1** and **48″ × 36″** during deployment. On later server restarts the app reloads a reconnected tab with the same room link. Rooms are held in memory and restart empty.
+After updating, restart the Node server and hard-refresh any older tabs once. Check for **Live · v0.16.2** and **48″ × 36″** during deployment. On later server restarts the app reloads a reconnected tab with the same room link. Rooms are held in memory and restart empty.
 
 ### Camera controls
 

@@ -1,6 +1,11 @@
 # Development roadmap
 
-Last reviewed at v0.16.1. Milestones after this release are proposals and can be reordered by the user. Prioritize completing reliable, repeatable matches and the current playtest bug reports.
+Last reviewed at v0.16.2. Milestones after this release are proposals and can be reordered by the user. Prioritize completing reliable, repeatable matches and the current playtest bug reports.
+
+## Playtest presets
+
+- [x] Three side-independent rosters with editable drafts and synchronized room loading.
+- [ ] Verify House of Wisdom dimensions and implement weapon, keyword and faction effects with staged rolls and manual fallback.
 
 ## Baseline
 
