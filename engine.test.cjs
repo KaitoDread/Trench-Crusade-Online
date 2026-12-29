@@ -678,3 +678,24 @@ test('Special bonus requires an equipped action and respects staged rolls',()=>{
  resolve(s,4);
  assert.equal(s.models[0].blood,1);
 });
+
+test('Companion keeps repeated profiles separate, signed stats, campaign notes and free units',()=>{
+ const parse=require('./public/companion.js');
+ const m={'model-id':'md_a','model-name':'Scout',name:'Twin','stat-move':'6"/Infantry',
+   'stat-melee':'-1','stat-ranged':'+1','stat-armour':'-2',cost:{ducats:0,glory:7},
+   keywords:[{'keyword-name':'TOUGH'}],injuries:[{'injury-name':'Old wound'}],
+   equipment:[{'equipment-name':'Rifle','equipment-type':'ranged weapon','equipment-id':'eq_r'}]};
+ const src={'warband-name':'Trial',models:[m,{...m,'stat-ranged':'+2'}]};
+ const {band,sizes,weapons}=parse(src);
+ assert.equal(sizes.size,1);
+ assert.equal(weapons.get('eq_r').units.length,2);
+ const r=ridgeRoom.newRoom('high');
+ const models=ridgeRoom.applyCommand(r,{type:'loadBand',side:'A',actor:'A',...band}).reserve.filter(m=>m.side==='A');
+ assert.deepEqual(models.map(u=>[u.id,u.ranged]),[['a1',1],['a2',2]]);
+ assert.equal(models[0].armour,2);
+ assert.equal(models[0].glory,7);
+ assert.ok(models[0].tough);
+ assert.match(models[0].notes,/Old wound/);
+ for(const models of [[],Array(25).fill(m),[{...m,'stat-melee':'3x'}],[{...m,cost:{ducats:-1}}]])
+   assert.throws(()=>parse({...src,models}));
+});

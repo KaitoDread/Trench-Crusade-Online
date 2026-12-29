@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Trench Tabletop — v0.16.0</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Trench Tabletop — v0.16.1</title>
 <style>
 :root{color-scheme:dark;--bg:#171916;--panel:#222620;--border:#434a40;--ink:#eee9da;--muted:#a9afa0;--accent:#d9bc79;--green:#9bd2a3;--red:#e29a8b}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px system-ui,sans-serif}header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 22px;border-bottom:1px solid var(--border);flex-wrap:wrap}h1{font:600 25px Georgia,serif;margin:0;letter-spacing:.035em}small,.muted{color:var(--muted)}.tag{font-size:10px;letter-spacing:.13em;color:var(--accent)}main{max-width:1700px;margin:auto;display:grid;grid-template-columns:210px minmax(340px,1fr) 320px;gap:12px;padding:12px;align-items:start}.panel{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:13px;min-width:0}.panel h2,.eyebrow{font-size:11px;color:var(--accent);text-transform:uppercase;letter-spacing:.13em;margin:0 0 9px}.panel h3{font-size:13px;margin:12px 0 6px}button,input,select{font:inherit;color:var(--ink);background:#30372e;border:1px solid #555e4e;border-radius:6px;padding:8px}button{cursor:pointer;transition:border-color .15s}button:hover{border-color:var(--accent)}button:disabled{opacity:.43;cursor:default}button.primary{background:var(--accent);color:#171b15;border-color:var(--accent);font-weight:700}button.on{border-color:var(--accent)}input,select{min-width:0;width:100%}input[type=checkbox]{width:auto}button.danger{color:var(--red)}.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.row>*{flex:1 1 auto}.stack{display:grid;gap:8px}.unit{display:block;width:100%;text-align:left;margin:4px 0;background:#292d27}.unit.selected{border-color:var(--accent);box-shadow:inset 3px 0 var(--accent)}.unit.done{opacity:.65}.unit .u-name{display:flex;justify-content:space-between;font-weight:600}.unit small{display:block;font-size:11px;margin-top:3px}.sideA{color:#9dc6a1}.sideB{color:#e49b8c}.boardpanel{padding:8px}.boardhead{display:flex;justify-content:space-between;align-items:center;padding:7px 4px 10px;gap:7px;flex-wrap:wrap}.boardwrap{background:#262921;border-radius:6px;overflow:hidden;aspect-ratio:var(--ratio,1);width:100%;margin:auto}svg{width:100%;height:100%;display:block;touch-action:manipulation;user-select:none}.boardfoot{font-size:12px;min-height:39px;line-height:1.5;padding:8px 4px 0}.legend{font-size:11px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap;padding:6px 4px}.section{border-top:1px solid var(--border);margin-top:13px;padding-top:12px}.target{display:flex;align-items:center;justify-content:space-between;gap:5px;border-bottom:1px solid var(--border);padding:7px 0;font-size:12px}.target button{font-size:11px;padding:6px}.log{max-height:210px;overflow:auto;font-size:12px;line-height:1.5}.log div{border-bottom:1px solid #383e34;padding:5px 0}.error{min-height:18px;color:var(--red);font-size:12px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.formgrid label{font-size:11px;color:var(--muted)}.formgrid input,.formgrid select{margin-top:3px}.metric{font-size:12px;color:var(--muted);line-height:1.65}.metric b{color:var(--ink)}details summary{cursor:pointer;color:var(--accent);font-size:12px;margin-bottom:8px}.wide{width:100%}.modal{position:fixed;inset:0;background:#080a08bd;display:grid;place-items:center;padding:18px;z-index:10;backdrop-filter:blur(3px)}.modal[hidden]{display:none}.dice-card{width:min(100%,520px);background:#272d24;border:1px solid #667259;border-radius:15px;padding:23px;box-shadow:0 18px 70px #0008;max-height:90vh;overflow:auto}.dice-card h2{font:600 26px Georgia,serif;margin:4px 0 10px}.dice{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:17px 0}.die{width:57px;height:57px;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);gap:4px;padding:10px;border:1px solid #d7c6a2;border-radius:10px;background:#e9dfc5;box-shadow:0 4px 0 #978b70;color:#333d30}.die.discard{opacity:.38;background:#7c8274;border-color:#788273;box-shadow:0 3px 0 #4c5549}.die.rolling{animation:shake .48s infinite}.pip{border-radius:50%;background:currentColor;align-self:center;justify-self:center;width:9px;height:9px}.result{text-align:center;padding:12px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);margin-bottom:14px}.result strong{display:block;font-size:42px;line-height:1.1}.result span{font-size:17px;color:var(--accent)}.warning{color:var(--red);padding:8px 10px;border:1px solid #775248;border-radius:6px;background:#49372f}.checks{margin:10px 0;display:grid;gap:4px;color:var(--muted);font-size:13px}.checks div{padding:4px 0;border-bottom:1px solid #394136}.dialog-error{color:var(--red);min-height:17px;margin-top:7px;font-size:12px}.busy{color:var(--muted);text-align:center}@keyframes shake{0%,100%{transform:rotate(-7deg) translateY(0)}50%{transform:rotate(8deg) translateY(-5px)}}@media(prefers-reduced-motion:reduce){.die.rolling{animation:none}}@media(max-width:1050px){main{grid-template-columns:170px minmax(260px,1fr)}.right{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.right>.section{border-top:0;margin-top:0;padding-top:0}}@media(max-width:600px){header{padding:10px}main{display:flex;flex-direction:column;padding:6px}.panel{width:100%}.boardpanel{order:-1}.right{display:block}.right>.section{border-top:1px solid var(--border);margin-top:12px;padding-top:12px}.boardwrap{width:100%}.roster{display:grid;grid-template-columns:1fr 1fr;gap:5px}.roster h2,.roster .full{grid-column:1/-1}.unit{margin:2px 0}.boardfoot{min-height:0}}
 .portrait{float:right;width:40%;max-width:104px;height:auto;margin:0 0 4px 5px;background:radial-gradient(#525442,transparent 75%)}.kit{display:flow-root;margin:10px 0;padding:10px;background:#10150f66;border-left:2px solid #bdab74;line-height:1.6}.kit span{display:inline-block;background:#414638;padding:2px 6px;margin:2px;font-size:13px}.unit small{display:block}.unit{overflow-wrap:anywhere}body.deploying .right>.section:not(#targets){display:none}
@@ -49,6 +49,15 @@ header select{width:auto;flex:1}
 #libSkills{display:flex;gap:6px;flex-wrap:wrap}
 #libSkills button[aria-pressed=true]{background:var(--accent);color:#191e17}
 #libList .unit{width:100%}
+#importDialog{width:min(630px,94vw);max-height:93dvh;overflow:auto;background:var(--panel);color:var(--ink);border:1px solid var(--border);border-radius:12px}
+#importDialog::backdrop{background:#000b}
+#importDialog label{display:grid;gap:3px;margin:5px 0;min-width:0}
+#importDialog :is(input,textarea){min-width:0;width:100%}
+#importDialog .row{justify-content:space-between;margin:10px 0}
+#importDialog .importRow{display:grid;grid-template-columns:1fr 22% 22%;gap:8px;align-items:center;border-top:1px solid var(--border)}
+#importDialog .importRow label{font-size:12px}
+#importUnits,#importNotes,.campaignNotes{white-space:pre-line;overflow-wrap:anywhere}
+#importError{color:var(--accent)}
 #library{width:min(1080px,94vw);max-height:90dvh;overflow:auto;background:var(--panel);color:var(--ink);border:1px solid var(--border);border-radius:14px;padding:20px}
 #library::backdrop{background:#000a}
 #library .row{justify-content:space-between;margin-bottom:10px}
@@ -251,8 +260,26 @@ body.inBattle .kit span{font-size:11px}
 <div class="section"><h2>Battle log</h2><div class="log" id="log"></div><div class="row" style="margin-top:8px"><input id="note" placeholder="Record a manual ruling"><button id="noteButton">Add</button></div></div>
 <div class="section"><details><summary>Battlefield editor</summary><div class="stack"><input id="modelName" placeholder="Model name"><select id="modelSide"><option value="A">A · Tanz</option><option value="B">B · Say It With Me</option></select><button id="addModel">Deploy model (click map)</button><h3>Terrain rectangle (inches)</h3><input id="terrainName" placeholder="Terrain name" value="Wall"><select id="terrainKind"><option value="wall">Wall / impassable</option><option value="cover">Low cover / traversable</option><option value="platform">Raised platform</option><option value="difficult">Difficult ground</option><option value="open">Open / decoration</option></select><div class="formgrid"><label>X<input id="tx" type="number" value="10" step=".5"></label><label>Y<input id="ty" type="number" value="10" step=".5"></label><label>Width<input id="tw" type="number" value="2" step=".5"></label><label>Length<input id="th" type="number" value="4" step=".5"></label><label>Height / elevation<input id="tz" type="number" value="3" min="0" step=".5"></label></div><button id="addTerrain">Add terrain</button><select id="terrainList"></select><button id="removeTerrain">Remove selected terrain</button><small>Nested raised platforms provide stepped contours. Manual place overrides normal movement checks.</small></div></details></div></aside></div></main>
 <div id="modal" class="modal" hidden><section class="dice-card" role="dialog" aria-modal="true" aria-labelledby="dialogTitle" id="dialog"></section></div>
+<dialog id="importDialog" aria-labelledby="importTitle">
+ <div class="row"><h2 id="importTitle">Import from Trench Companion</h2><button id="importCancel">Cancel</button></div>
+ <section id="importInput">
+  <label>Choose a JSON export<input type="file" id="importFile" accept=".json,application/json"></label>
+  <label>Or paste JSON below · a selected file takes priority<textarea id="importText" rows="7" maxlength="524288"></textarea></label>
+  <p>1–24 models. Preview locally before adding a new draft. Existing warbands and the live room stay unchanged.</p>
+  <button class="primary" id="importPreview">Preview warband</button>
+ </section>
+ <form id="importReview" hidden>
+  <h3 id="importSummary"></h3>
+  <details><summary>Review models and kit</summary><div id="importUnits"></div></details>
+  <p>Check sizes and weapons. Companion omits these values. Sizes default to 32 × 40 mm. A unique matching local gun supplies its settings. Leave range blank for manual use.</p>
+  <div id="importFields"></div>
+  <small>Glory, campaign notes, grenades and extra weapons are for reference. Resolve unsupported abilities manually.</small>
+  <div class="row"><button type="button" id="importBack">Back</button><button class="primary">Add to library</button></div>
+ </form>
+ <div role="alert" id="importError"></div>
+</dialog>
 <dialog id="library">
- <div class="row"><h2>Warband library</h2><button id="libClose">Close</button></div>
+ <div class="row"><h2>Warband library</h2><button id="importOpen">Import JSON</button><button id="libClose">Close</button></div>
  <p class="muted">Pick a unit → Save unit → Load into room. Both players must load before the first placement. Drafts stay in this browser.</p>
  <div class="libcols">
   <section>
@@ -275,7 +302,7 @@ body.inBattle .kit span{font-size:11px}
    </form></details>
   </section>
   <form class="stack" id="unitForm">
-   <b id="unitTitle">New unit</b><small>Check total cost and armour after changing kit. Prices and faction limits are manual.</small>
+   <details id="unitReference" hidden><summary>Imported notes and Glory</summary><small id="importNotes"></small></details><b id="unitTitle">New unit</b><small>Check total cost and armour after changing kit. Prices and faction limits are manual.</small>
    <div class="formgrid"><label>Name<input id="uName" required maxlength="48"></label><label>Unit type<input id="uRole" required maxlength="48" value="Infantry"></label></div>
    <div id="libStats" class="formgrid"></div>
    <label>Ranged weapon<select id="gun"></select></label>
@@ -289,7 +316,7 @@ body.inBattle .kit span{font-size:11px}
   </form>
  </div>
 </dialog>
-<script src="/miniatures.js?v=__SERVER_RUN__"></script><script src="/geometry.js?v=__SERVER_RUN__"></script><script>
+<script src="/miniatures.js?v=__SERVER_RUN__"></script><script src="/companion.js?v=__SERVER_RUN__"></script><script src="/geometry.js?v=__SERVER_RUN__"></script><script>
 'use strict';
 const $=id=>document.getElementById(id),G=Geometry;let state=null,selected=null,tool=null,points=[],rulerStart=null,rulerEnd=null,dialogMode='',shownResult=null,lastSeen=null,first=true,animating=false,modalKey=null,modalValues=null,busy=false,resultTimer=null,animationTimer=null;
 const actor=()=>$('playerSide').value,opposite=x=>x==='A'?'B':'A',canAct=x=>!x||actor()==='shared'||actor()===x;try{$('playerSide').value=sessionStorage.getItem('trenchSide')||'shared';}catch{}$('playerSide').onchange=()=>{try{sessionStorage.setItem('trenchSide',actor());}catch{}modalKey=null;modalValues=null;render();renderDialog();};
@@ -335,7 +362,7 @@ function receive(s){
  }else landingPick=null;
  if(s.resume){selected=s.resume.id;tool=null;points=[];menu='';$('profile').parentElement.scrollTop=0;}
  if(newer&&tool&&!['ruler','deploy','place'].includes(tool)&&me()&&state.active!==selected){tool=null;points=[];}render();renderDialog();}
-const event=new EventSource('/events'+q);event.onopen=()=>{$('connection').classList.toggle('offline',false);$('connection').textContent='Live · v0.16.0';};event.onerror=()=>{$('connection').classList.toggle('offline',true);$('connection').textContent='Reconnecting…';};event.onmessage=e=>receive(JSON.parse(e.data));
+const event=new EventSource('/events'+q);event.onopen=()=>{$('connection').classList.toggle('offline',false);$('connection').textContent='Live · v0.16.1';};event.onerror=()=>{$('connection').classList.toggle('offline',true);$('connection').textContent='Reconnecting…';};event.onmessage=e=>receive(JSON.parse(e.data));
 let scale=1;
 // Expand into spare horizontal space only while both outer ranks are clear.
 // The SVG and pointer coordinates retain their original ratio in every view.
@@ -819,7 +846,7 @@ function card(m){
    const w=m.gun&&i===0?m.gun:m.blades?.[i-Number(!!m.gun)];
    const tags=w?[w.shots>1?'×'+w.shots:'',w.assault?'Assault':'',w.risky?'Risky':'',w.hit?signed(w.hit)+' hit':'',w.bonus?signed(w.bonus)+' injury':''].filter(Boolean):[];
    return '<span>'+esc([k,...tags].join(' · '))+'</span>';
- }).join('')+'</div>';
+ }).join('')+((m.notes||m.glory)?'<details><summary>Reference · '+m.glory+' Glory</summary><small class="campaignNotes">'+esc(m.notes)+'</small></details>':'')+'</div>';
 }
 let draft=null,deployDrag=null;
 function reservePick(id){
@@ -1404,7 +1431,11 @@ function startLibrary(){
    $('libList').innerHTML=units.map((m,i)=>'<button data-unit="'+i+'" class="unit '+(i===editing?'selected':'')+'">'+esc(m.name)+' · '+m.cost+'D<small>'+esc([m.role,m.gun?.name,...m.blades.map(w=>w.name)].filter(Boolean).join(' · '))+'</small></button>').join('');
    $('libList').querySelectorAll('button').forEach(b=>b.onclick=()=>edit(+b.dataset.unit));
  }
+ let reference={};
  function edit(i=-1,m=current().units[i]){
+   reference={notes:m?.notes||'',glory:m?.glory||0};
+   $('unitReference').hidden=!reference.notes&&!reference.glory;
+   $('importNotes').textContent=reference.glory+' Glory\n'+reference.notes;
    editing=i;list();$('unitForm').reset();
    $('unitTitle').textContent=i<0?'New unit':'Edit unit';
    $('uCopy').disabled=$('uDelete').disabled=i<0;
@@ -1422,6 +1453,66 @@ function startLibrary(){
    $('libSide').value=actor()==='shared'?(state?.deploy||'A'):actor();
    $('libUse').disabled=!state?.deploy||!!state.models.length;
    $('libImport').disabled=!me()?.kit;edit();$('library').showModal();
+ };
+ const dialog=$('importDialog');
+ $('importOpen').onclick=()=>{
+   $('importText').value='';$('importFile').value='';
+   $('importReview').hidden=true;$('importInput').hidden=false;
+   $('importError').textContent='';dialog.showModal();
+ };
+ $('importCancel').onclick=()=>dialog.close();
+ $('importBack').onclick=()=>{$('importReview').hidden=true;$('importInput').hidden=false;$('importError').textContent='';};
+ $('importPreview').onclick=async()=>{
+   const file=$('importFile').files[0];
+   try{
+     if(file?.size>524288)throw Error('Choose a file under 512 KB.');
+     const source=JSON.parse(file?await file.text():$('importText').value);
+     const {band,sizes,weapons}=companionRoster(source);
+     const total=k=>band.units.reduce((n,u)=>n+u[k],0);
+     $('importError').textContent='';
+     $('importInput').hidden=true;$('importReview').hidden=false;
+     $('importSummary').textContent=band.name+' · '+band.units.length+' models · '+total('cost')+'D · '+total('glory')+' Glory · Room cap '+state.cap+'D';
+     $('importUnits').textContent=band.units.map(u=>u.name+' · '+u.role+' · '+u.cost+'D · '+[...u.blades.map(w=>w.name),...u.gear].join(', ')).join('\n');
+     const fields=$('importFields');
+     fields.replaceChildren();
+     function row(name,labels){
+       const div=document.createElement('div');div.className='importRow';
+       const title=document.createElement('span');title.textContent=name;div.append(title);
+       fields.append(div);
+       return labels.map(([text,min,max,value])=>{
+         const l=document.createElement('label'),input=document.createElement('input');
+         input.type='number';input.min=min;input.max=max;input.value=value;input.required=value!=='';
+         l.append(text,input);div.append(l);return input;
+       });
+     }
+     for(const entry of weapons.values()){
+       const matches=data.weapons.filter(w=>w.range&&w.name===entry.name);
+       entry.profile=matches.length===1?matches[0]:null;
+       entry.inputs=row(entry.name,[['Range ″',1,72,entry.profile?.range??''],['Shots',1,6,entry.profile?.shots??1]]);
+     }
+     for(const entry of sizes.values()){
+       entry.inputs=row(entry.name,[['Base mm',10,100,32],['Height mm',10,150,40]]);
+       entry.inputs[0].onchange=e=>{entry.inputs[1].value=({32:40,50:70,60:100})[e.target.value]||entry.inputs[1].value;};
+     }
+     $('importReview').onsubmit=e=>{
+       e.preventDefault();
+       for(const {units,inputs} of sizes.values())for(const u of units){
+         u.base=+inputs[0].value;u.height=+inputs[1].value;
+       }
+       for(const {units,name,inputs,profile} of weapons.values())for(const u of units){
+         if(inputs[0].value){
+           u.gun={name,bonus:0,assault:false,...profile,range:+inputs[0].value,shots:+inputs[1].value};
+           u.gear.splice(u.gear.indexOf(name),1);
+         }
+         delete u.primary;
+       }
+       for(const u of band.units){equip(u.gun);u.blades.forEach(equip);}
+       const original=band.name;
+       for(let i=2;data.bands.some(b=>b.name===band.name);i++)band.name=original.slice(0,40)+' ('+i+')';
+       index=data.bands.push(band)-1;
+       dialog.close();edit(0);save('Imported a new draft. Review kit before loading into the room.');
+     };
+   }catch(err){$('importError').textContent=err instanceof SyntaxError?'Invalid JSON. Check the file or pasted text.':err.message;}
  };
  $('libClose').onclick=()=>$('library').close();
  $('libPick').onchange=e=>{index=+e.target.value;edit();};
@@ -1494,7 +1585,7 @@ function startLibrary(){
  const csv=id=>$(id).value.split(',').map(x=>x.trim()).filter(Boolean);
  $('unitForm').onsubmit=e=>{
    e.preventDefault();
-   const m={name:$('uName').value.trim(),role:$('uRole').value.trim(),gear:csv('gear'),abilities:[...new Set(csv('abilities'))],focus:$('focusSkill').value,
+   const m={...reference,name:$('uName').value.trim(),role:$('uRole').value.trim(),gear:csv('gear'),abilities:[...new Set(csv('abilities'))],focus:$('focusSkill').value,
     gun:data.weapons[$('gun').value]||null,blades:['hand1','hand2'].map(id=>data.weapons[$(id).value]).filter(Boolean),
     tough:$('uTough').checked,dashBonus:Number($('uDash').checked)};
    if(!m.name||!m.role||m.gear.length>8||m.abilities.length>12||[...m.gear,...m.abilities].some(x=>x.length>48))return msg('Check names, up to 8 items and 12 abilities (48 characters each).');

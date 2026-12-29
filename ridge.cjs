@@ -38,7 +38,9 @@ function loadBand(s,c,requireSide,log){
     const abilities=m.abilities.slice(0,12).map(label);
     const focus=m.focus||'';
     if(focus&&(!Object.hasOwn(G.specials,focus)||!abilities.includes(focus)))throw Error('Choose an equipped special for the skill bonus.');
-    return {focus,id:side.toLowerCase()+(i+1),side,name:label(m.name),role:label(m.role),kit,gun,blades,abilities,
+    const notes=m.notes??'';
+    if(typeof notes!=='string'||notes.length>1200)throw Error('Invalid profile notes.');
+    return {notes,glory:stat(m.glory??0,0,10000),focus,id:side.toLowerCase()+(i+1),side,name:label(m.name),role:label(m.role),kit,gun,blades,abilities,
       m:stat(m.m,1,24),melee:stat(m.melee,-6,6),ranged:stat(m.ranged,-6,6),armour:stat(m.armour,0,3),cost:stat(m.cost,0,10000),
       r:stat(m.base,10,100)/50.8,bodyHeight:stat(m.height,10,150)/25.4,range:gun?.range||0,
       dashBonus:stat(m.dashBonus,0,1),tough:!!m.tough,toughUsed:false,spent:[],blood:0,blessing:0,

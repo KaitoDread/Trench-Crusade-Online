@@ -1,6 +1,6 @@
 # Development roadmap
 
-Last reviewed at v0.16.0. Milestones after this release are proposals and can be reordered by the user. Prioritize completing reliable, repeatable matches and the current playtest bug reports.
+Last reviewed at v0.16.1. Milestones after this release are proposals and can be reordered by the user. Prioritize completing reliable, repeatable matches and the current playtest bug reports.
 
 ## Baseline
 
@@ -34,7 +34,7 @@ v0.15.2 Chromium checks covered Fit in both views with both roster states at 192
 ## v0.16 Warband Builder and weapon library
 
 - [x] v0.16.0 adds sample unit selection, reusable weapon choices, skill buttons, optional Special bonuses and weapon hit and risk settings. Test saved drafts on both seats.
-- [ ] Confirm a supported Trench Companion exchange format before adding an adapter. Keep server validation and local play independent of external services.
+- [x] v0.16.1 imports Trench Companion roster files with local preview. Keep server validation and local play independent of external services.
 
 Goal: load another player's roster without editing source code. The existing local editor is the starting point.
 
@@ -91,7 +91,7 @@ For remote playtests with trusted friends, start with the existing two-seat serv
 | High | Current scenario control is one interpretation of the reference | Confirm on/near counts, height precedence, Down treatment and tie cases with playtest feedback |
 | High | No secure identities or durable matches | Keep current testing with trusted players; address before internet hosting |
 | Medium | Advanced weapon/ability effects incomplete | Prioritize by sample games, user requests and effect reuse; keep manual resolution |
-| Medium | Browser-local warband editor has limited weapon slots and no general robust import/export | Extend and migrate in v0.16 |
+| Medium | Browser-local warband editor has limited weapon slots and no native draft export | Extend and migrate in v0.16 |
 | Medium | Deed visits track completed placements; fall and morale outcomes are manual | Review scoring in real matches; add explicit events only where useful |
 | Medium | Many UI and library concerns share one large HTML file | Extract modules incrementally when changing relevant code; avoid wholesale rewrite without a concrete benefit |
 

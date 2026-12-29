@@ -39,6 +39,21 @@ def check_builder(browser, url):
     peer.wait_for_function('state.reserve.length===11')
     assert peer.evaluate('state.reserve.find(x=>x.id==="a2").focus') == 'Laying On Hands'
     assert host.evaluate('state.reserve') == peer.evaluate('state.reserve')
+    host.click('#libOpen')
+    host.click('#importOpen')
+    host.fill('#importText', '{')
+    host.click('#importPreview')
+    expect(host.locator('#importError')).to_contain_text('Invalid JSON')
+    sample = b'{"warband-name":"Example","models":[{"model-id":"m","model-name":"Scout","stat-move":"6\\u0022/Infantry","stat-melee":"0","stat-ranged":"+2","stat-armour":"-1","cost":{"ducats":50,"glory":1},"equipment":[{"equipment-name":"Rifle","equipment-id":"r","equipment-type":"ranged weapon"}]}]}'
+    host.set_input_files('#importFile', {'name':'test.json','mimeType':'application/json','buffer':sample})
+    host.click('#importPreview')
+    expect(host.locator('#importSummary')).to_contain_text('50D')
+    host.locator('#importFields input').first.fill('23')
+    host.click('#importReview .primary')
+    expect(host.locator('#libPick option')).to_have_count(2)
+    host.click('#libUse')
+    peer.wait_for_function('state.reserve.length===10')
+    assert peer.evaluate('state.reserve.find(x=>x.id==="a1").gun.range') == 23
     host.close()
     peer.close()
 

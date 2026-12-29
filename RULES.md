@@ -1,6 +1,6 @@
 # Implemented rules and adjudication
 
-Status as of v0.16.0. This is a guide to the application's current behavior, including the user's chosen house rules. It is not a replacement for an official rulebook or a claim of complete rules compliance.
+Status as of v0.16.1. This is a guide to the application's current behavior, including the user's chosen house rules. It is not a replacement for an official rulebook or a claim of complete rules compliance.
 
 ## Sources and scope
 
@@ -60,6 +60,10 @@ Both maps use these house rules for Move, Dash and Disengage. Stop at the edge o
 - Horizontal approach and travel after landing consume the remaining budget. An initial gap of up to 0.35″ counts as contact on a direct approach. On Move or Dash descent, an otherwise clear base that overhangs the landing may align sideways by up to 0.35″ without extra cost. Occupied landing detours remain priced. Near misses snap toward a supported edge or tangent corner.
 - Move and Dash can both reach a ledge, offer an affordable crossing choice, and spend remaining distance afterward. They can also preview a proposed endpoint on top before committing to a climb. Avoid triggering climbs when the route merely skirts the wall.
 - One movement sequence, including the crossing, risk roll and continued movement, is grouped for Undo. Tight landing spaces may require a different destination.
+
+## Imported profiles
+
+Use the exported model totals and signed stats. Convert armour to its magnitude. TOUGH sets Tough. Do not reapply modifiers from upgrades or injuries. Glory is informational and the ducat cap still governs deployment. Resolve keywords, campaign notes, extra weapons and equipment abilities manually unless explicitly automated elsewhere. The 32 mm base and 40 mm height defaults require review.
 
 ## Custom profiles
 
