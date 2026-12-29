@@ -1,6 +1,6 @@
 # Implemented rules and adjudication
 
-Status as of v0.15.9. This is a guide to the application's current behavior, including the user's chosen house rules. It is not a replacement for an official rulebook or a claim of complete rules compliance.
+Status as of v0.15.10. This is a guide to the application's current behavior, including the user's chosen house rules. It is not a replacement for an official rulebook or a claim of complete rules compliance.
 
 ## Sources and scope
 
@@ -32,7 +32,7 @@ The authoritative roll happens on the server only when the relevant player press
 4. An eligible successful attack opens injury spending. The attacker chooses ordinary Blood spending or Bloodbath when affordable, with editable dice/total modifiers and the supported Deadly option. The defender may spend available Blessing before the injury roll.
 5. A separate explicit roll resolves the injury. Ordinary injury, Blood and status changes apply automatically; Tough can convert the first otherwise-Out result to Down. More complicated effects can be resolved manually with agreed edits.
 
-Marker pools are bounded at six. Current Bloodbath costs are six against Ready or three against Down. Keep the staged reservation, validation and refund behavior intact when modifying the workflow. Raw dice and detached success rolls are available for manual effects; use the model-specific normal/risky buttons for marker-aware actions.
+Blue numbers indicate Blessing and red numbers indicate Blood. Independent tray rolls can be named and do not spend markers. Marker pools are bounded at six. Current Bloodbath costs are six against Ready or three against Down. Keep the staged reservation, validation and refund behavior intact when modifying the workflow. Raw dice and detached success rolls are available for manual effects; use the model-specific normal/risky buttons for marker-aware actions.
 
 ## Movement, terrain and sight
 
@@ -75,7 +75,7 @@ Known manual cases include point-blank substitutions, extra Cleave hits, unusual
 
 ## Scenario scoring as implemented
 
-High Ground house layout (v0.15.9)
+High Ground house layout (v0.15.10)
 - 48″ × 36″ board, 10″ deployment strips, five numbered 3″ objectives and two redoubts and four faction-neutral deployment ruins, all 3″ high. Only numbered pieces score. Independent pieces leave at least 3″ of clearance. Low sandbags and 1″ crates are traversable and only grant cover when they obscure a nearby target. The entire marked piece is the objective. Objectives cannot be removed normally.
 - Control estimate counts non-Out models occupying or within 1 inch of a piece, including Down models. Occupation takes precedence over proximity, higher occupied elevation takes precedence, then compare model counts. Ties earn neither side points. This is the current interpretation used by the geometry code.
 - End-of-turn score: +2 VP per owned objective. Each qualifying diving melee elimination adds +1 immediately.

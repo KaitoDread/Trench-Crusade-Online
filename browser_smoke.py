@@ -25,6 +25,9 @@ def check_ledge(page):
     # Place a model just behind the north objective in this disposable match.
     page.evaluate("cmd({type:'place',id:'a1',x:16,y:6.7})")
     page.evaluate("cmd({type:'status',id:'a1',status:'Down'})")
+    for kind in ('blood', 'blessing'):
+        page.evaluate("kind=>cmd({type:kind,id:'a1',delta:1})", kind)
+        expect(page.locator('[data-model="a1"] .marker-'+kind)).to_have_text('1')
     prone = page.locator('[data-model="a1"] .prone')
     expect(prone).to_be_visible()
     assert page.evaluate('''() => {
@@ -38,6 +41,10 @@ def check_ledge(page):
     page.click('#angle')
     expect(prone).to_be_visible()
     page.click('#topView')
+    for kind in ('blood', 'blessing'):
+        expect(page.locator('[data-model="a1"] .marker-'+kind)).to_have_text('1')
+        page.evaluate("kind=>cmd({type:kind,id:'a1',delta:-1})", kind)
+        expect(page.locator('[data-model="a1"] .marker-'+kind)).to_have_count(0)
     page.evaluate("cmd({type:'status',id:'a1',status:'Ready'})")
     expect(prone).to_have_count(0)
     page.click('[data-id="a1"]')

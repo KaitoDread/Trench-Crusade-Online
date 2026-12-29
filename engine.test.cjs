@@ -634,3 +634,16 @@ test('48″ battlefield centers the Crown, protects deployment strips and constr
  assert.ok(!E.valid({x:47.6,y:47},a,s));
  assert.ok(!E.valid({x:47,y:47.6},a,s));
 });
+
+test('Named tray rolls record their purpose without spending model markers',()=>{
+ for(const mode of ['raw','success']){
+   const s=E.initial(),before=structuredClone(s.models);
+   assert.throws(()=>dispatch(s,{type:'roll',mode,count:2,label:'x'.repeat(61)}));
+   dispatch(s,{type:'roll',mode,count:2,label:' Reinforcements '});
+   assert.equal(s.pending.stage,'roll');
+   resolve(s);
+   assert.match(s.lastRoll.title,/ · Reinforcements$/);
+   assert.ok(s.log.some(line=>line.includes('Reinforcements')));
+   assert.deepEqual(s.models,before);
+ }
+});
