@@ -51,6 +51,13 @@ def check_ledge(page):
     page.click('[data-id="a1"]')
     page.click('[data-id="a1"] + #rosterActivate')
     page.wait_for_function("state.active === 'a1'")
+    page.set_viewport_size(dict(width=1536,height=885))
+    page.evaluate("document.querySelector('.right').scrollTop=500")
+    page.click('#tabMove')
+    expect(page.locator('#walk')).to_be_in_viewport()
+    assert page.locator('#walk').bounding_box()['y'] < 200
+    page.click('#tabMove')
+    page.set_viewport_size(dict(width=1600,height=900))
     page.click('#angle')
     expect(page.locator('[data-model="a1"] .xray')).to_be_visible()
     expect(page.locator('#board .standee')).to_have_count(18)

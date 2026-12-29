@@ -22,6 +22,8 @@ This is an original, unofficial rules-assisted virtual tabletop. Keep all work f
 
 - Keep deployment previews local until confirmed. Use shared snapping geometry. Preserve inline roster activation and keep crowded model labels off the board.
 
+- Keep action choices above reference information during battle. Verify at desktop heights of 720 and 885 pixels.
+
 ## High Ground terrain
 - Keep terrain names and markings faction-neutral. Either warband can deploy on either side.
 
