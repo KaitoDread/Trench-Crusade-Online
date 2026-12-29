@@ -23,7 +23,8 @@ def check_fit(page):
 def check_ledge(page):
     page.set_viewport_size(dict(width=1600, height=900))
     # Place a model just behind the north objective in this disposable match.
-    page.evaluate("cmd({type:'place',id:'a1',x:16,y:6.7})")
+    page.wait_for_function('!busy')
+    assert page.evaluate("cmd({type:'place',id:'a1',x:16,y:6.7})")
     page.evaluate("cmd({type:'status',id:'a1',status:'Down'})")
     for kind in ('blood', 'blessing'):
         page.evaluate("kind=>cmd({type:kind,id:'a1',delta:1})", kind)
@@ -48,7 +49,7 @@ def check_ledge(page):
     page.evaluate("cmd({type:'status',id:'a1',status:'Ready'})")
     expect(prone).to_have_count(0)
     page.click('[data-id="a1"]')
-    page.click('#activate')
+    page.click('[data-id="a1"] + #rosterActivate')
     page.wait_for_function("state.active === 'a1'")
     page.click('#angle')
     expect(page.locator('[data-model="a1"] .xray')).to_be_visible()
@@ -76,7 +77,9 @@ def check_ledge(page):
 
 def check_orbit(page):
     # Exercise the inverse projection with real pointer events on a rotated roof.
-    page.evaluate("cmd({type:'place',id:'a1',x:18,y:10,z:3})")
+    page.wait_for_function('!busy && state.models[0].z===0')
+    page.wait_for_function('!busy')
+    assert page.evaluate("cmd({type:'place',id:'a1',x:18,y:10,z:3})")
     page.click('#orbit')
     page.keyboard.press('q')
     assert page.evaluate('yaw') == 0
@@ -107,7 +110,8 @@ def check_orbit(page):
     page.click('#undo')
     page.wait_for_function("!state.models[0].spent.includes('Move')")
     page.click('#topView')
-    page.evaluate("cmd({type:'place',id:'a1',x:12.87,y:16.3,z:0})")
+    page.wait_for_function('!busy')
+    assert page.evaluate("cmd({type:'place',id:'a1',x:12.87,y:16.3,z:0})")
     page.evaluate("previewPosition({x:15,y:16.3},'Move',true)")
     expect(page.locator('#acceptMove')).to_have_text('Roll for climb · 3″')
     page.click('#safeMove')
@@ -115,20 +119,24 @@ def check_orbit(page):
     page.click('#undo')
     page.wait_for_function("state.models[0].z===0")
     # Exercise the same ledge alignment as Doom's Dash with a full Move.
-    page.evaluate("cmd({type:'place',id:'a1',x:22.13,y:16.39,z:3})")
+    page.wait_for_function('!busy')
+    assert page.evaluate("cmd({type:'place',id:'a1',x:22.13,y:16.39,z:3})")
     page.evaluate("cmd({type:'move',id:'a1',action:'Move',points:[{x:19,y:16.39}]})")
     expect(page.locator('#decisionBar')).to_be_visible()
     expect(page.locator('#modal')).to_be_hidden()
     expect(page.locator('#safeUp')).to_be_enabled()
     page.keyboard.press('q')
+    page.wait_for_function('!busy')
     page.click('#safeUp')
     page.wait_for_function('state.models[0].z === 0')
     expect(page.locator('#decisionBar')).to_be_hidden()
     page.click('#undo')
     page.wait_for_function("!state.models[0].spent.includes('Move')")
     page.click('#topView')
-    page.evaluate("cmd({type:'place',id:'a1',x:24.8,y:12.5,z:0})")
-    page.evaluate("cmd({type:'place',id:'b1',x:30,y:13.5,z:0})")
+    page.wait_for_function('!busy')
+    assert page.evaluate("cmd({type:'place',id:'a1',x:24.8,y:12.5,z:0})")
+    page.wait_for_function('!busy')
+    assert page.evaluate("cmd({type:'place',id:'b1',x:30,y:13.5,z:0})")
     box = page.locator('#board').bounding_box()
     scale = box['width'] / 48
     page.mouse.move(box['x'] + 24.8*scale, box['y'] + 12.5*scale)
@@ -165,10 +173,34 @@ def match(browser, url, shared):
     for i in range(1, 10):
         for page, side, x in [(a, 'a', 10), (b, 'b', 38)]:
             page.wait_for_function('side => state.deploy === side', arg=side.upper())
-            page.click(f'[data-id="{side}{i}"]')
+            if i!=1 or side!='a':
+                page.click(f'[data-id="{side}{i}"]')
             board = page.locator('#board')
             unit = board.bounding_box()['width'] / 48
-            board.click(position=dict(x=x * unit, y=(i * 4 - 2) * unit))
+            if i==1 and side=='a':
+                box = board.bounding_box()
+                row = page.locator('[data-id="a1"]').bounding_box()
+                page.mouse.move(row['x']+15,row['y']+8)
+                page.mouse.down()
+                page.mouse.move(box['x']+7*unit,box['y']+3*unit,steps=9)
+                page.mouse.up()
+                ghost=page.locator('[data-draft]')
+                expect(ghost).to_be_visible()
+                assert page.evaluate('state.models.length')==0
+                if not shared:
+                    expect(b.locator('[data-draft]')).to_have_count(0)
+                page.mouse.move(box['x']+7*unit,box['y']+3*unit)
+                page.mouse.down()
+                page.mouse.move(box['x']+10*unit,box['y']+2*unit,steps=8)
+                page.mouse.up()
+                assert page.evaluate('draft.spot.x>9 && draft.spot.x<10')
+                page.keyboard.press('q')
+                expect(ghost).to_be_visible()
+                page.click('#topView')
+            else:
+                board.click(position=dict(x=x * unit, y=(i * 4 - 2) * unit))
+            expect(page.locator('#confirmDeploy')).to_be_enabled()
+            page.click('#confirmDeploy')
     for page, side, choice in [(a, 'A', 'hill1'), (b, 'B', 'hill2')]:
         page.select_option('#priorityPick', choice)
         page.click('#lockPick')

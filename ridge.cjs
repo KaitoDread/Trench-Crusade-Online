@@ -16,35 +16,6 @@ function setup(s) {
   return Object.assign(s,{terrain,models:[],reserve:bands.map(m=>({...s.models[0],...m,spent:[],
     dashBonus:m.side==='B'?1:0})),deploy:'A',done:[],cap:1000,log:['Five Heights · Tanz deploys first.']});
 }
-// Project onto the legal centre rectangle. At the front, try tangent positions
-// along the line first, so a crowded rank fills sideways before moving back.
-function deploymentSpot(m,s,click){
-  const {x,y}=click,r=m.r,left=m.side==='A',zone=G.zone(s);
-  if(!Number.isFinite(x)||!Number.isFinite(y)||x<0||x>G.W||y<0||y>G.boardHeight(s)||
-    (left?x>zone+r:x<G.W-zone-r))throw Error('Choose your deployment zone or its front line.');
-  const front=left?zone-r:G.W-zone+r;
-  const preferred=left?Math.max(r,Math.min(front,x)):Math.min(G.W-r,Math.max(front,x));
-  const Y=Math.max(r,Math.min(G.boardHeight(s)-r,y));
-  let best=null,distance=Infinity;
-  for(let i=0;i<=Math.ceil((zone-2*r)*100);i++){
-    for(const X of i?[preferred-i/100,preferred+i/100]:[preferred]){
-      if(X<(left?r:front)||X>(left?front:G.W-r))continue;
-      const ys=[Y,r,G.boardHeight(s)-r];
-      for(const t of s.terrain)if(t.kind==='platform')ys.push(t.y-r,t.y+t.h+r);
-      for(const v of s.models){
-        const h2=(r+v.r)**2-(X-v.x)**2;
-        if(h2>0)ys.push(v.y-Math.sqrt(h2),v.y+Math.sqrt(h2));
-      }
-      for(const cy of ys){
-        const p={x:X,y:cy},d=G.dist(p,click);
-        if(d<distance&&G.valid(p,m,s)&&!G.surface(p,s)&&G.supported(p,m,s)){distance=d;best=p;}
-      }
-    }
-    if(best&&((preferred===front&&G.supported({x:front,y:Y},m,s)&&!G.surface({x:front,y:Y},s))||i/100>distance))break;
-  }
-  if(!best)throw Error('No open space in this deployment zone.');
-  return best;
-}
 function loadBand(s,c,requireSide,log){
   if(s.models.length||!['A','B'].includes(c.side))throw Error('Load a warband before the first placement.');
   requireSide(c.side);
@@ -103,7 +74,7 @@ function deploy(s,c,requireSide,log) {
     const m=s.reserve.find(m=>m.id===c.id&&m.side===side);
     if(!m)throw Error('Select an unplaced model from '+side+'.');
     if(spent(side)+m.cost>s.cap)throw Error('Over the ducat limit.');
-    const {x,y}=deploymentSpot(m,s,c);
+    const {x,y}=G.deploymentSpot(m,s,c);
     s.reserve=s.reserve.filter(v=>v.id!==m.id);
     s.models.push({...m,x,y,z:0});
     log(side+' deployed '+m.name+' · '+spent(side)+'D');

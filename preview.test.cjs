@@ -293,3 +293,40 @@ test('All 18 sample standees have distinct SVGs, with no player text or network 
    assert.match(svg,/<path/);
  }
 });
+
+test('Deployment previews are local, clearable and use the same snap as confirmation',async()=>{
+ const {room,$,context,receive,calls,events}=table();
+ room.state=R.newRoom('high').state;
+ room.state.rev=3;
+ receive();context.choose('a1');
+ context.stageDeployment({x:10,y:7});
+ assert.match($('deployLayer').innerHTML,/data-draft/);
+ events.keydown({key:'Escape'});
+ assert.equal($('deployLayer').innerHTML,'');
+ context.stageDeployment({x:10,y:8});
+ context.stageDeployment({x:10,y:11});
+ assert.equal(calls.length,0);
+ const spot=vm.runInContext('draft.spot',context);
+ await $('confirmDeploy').onclick();
+ assert.equal(calls.length,1);
+ assert.equal(room.state.models[0].x,spot.x);
+ assert.equal(room.state.models[0].y,spot.y);
+ assert.equal(room.state.deploy,'B');
+ assert.equal(vm.runInContext('draft',context),null);
+});
+
+test('Crowded x-ray markers retain rings and move visible terrain text into the profile',()=>{
+ const {room,$,receive,context}=table(0);
+ const s=room.state;
+ Object.assign(s.models[0],{x:14,y:5,name:'Selected trooper'});
+ Object.assign(s.models[1],{x:15.1,y:5});
+ s.terrain[0].name='Bunker';
+ s.rev++;receive();context.choose('a1');
+ $('angle').onclick();
+ const svg=$('board').innerHTML;
+ assert.match(svg,/behind-terrain/);
+ assert.doesNotMatch(svg,/<text[^>]*>Behind |Selected trooper/);
+ assert.equal($('terrainNote').textContent,'Behind Bunker · Ground');
+ $('topView').onclick();
+ assert.equal($('terrainNote').textContent,'');
+});

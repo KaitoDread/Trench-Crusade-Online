@@ -503,5 +503,34 @@
    const fight=common||(!close?'Beyond 1″':!options.length?(a.spent.includes('Fight')?'Fight used':'No melee weapon'):'');
    return {charge,fight,options,close,cover:los.cover};
  }
- return {boardHeight,zone,lookoutAt,objectiveControl,onObjective,highDeeds,vp,retreatPlan,retreatDrops,landingLegal,landingSpots,ascent,placement,previewMove,shots,canShoot,jumps,needed,exits,specials,deeds,engagedWith,supported,combat,reach,weapons,assault,chargePath,W,H,dist,inside,rectDist,surface,level,height,baseRange,hitsRect,rayBlocked,visibility,valid,planMove,attackInfo};
+// Project onto the legal centre rectangle. At the front, try tangent positions
+// along the line first, so a crowded rank fills sideways before moving back.
+function deploymentSpot(m,s,click){
+  const {x,y}=click,r=m.r,left=m.side==='A',strip=zone(s);
+  if(!Number.isFinite(x)||!Number.isFinite(y)||x<0||x>W||y<0||y>boardHeight(s)||
+    (left?x>strip+r:x<W-strip-r))throw Error('Choose your deployment zone or its front line.');
+  const front=left?strip-r:W-strip+r;
+  const preferred=left?Math.max(r,Math.min(front,x)):Math.min(W-r,Math.max(front,x));
+  const Y=Math.max(r,Math.min(boardHeight(s)-r,y));
+  let best=null,distance=Infinity;
+  for(let i=0;i<=Math.ceil((strip-2*r)*100);i++){
+    for(const X of i?[preferred-i/100,preferred+i/100]:[preferred]){
+      if(X<(left?r:front)||X>(left?front:W-r))continue;
+      const ys=[Y,r,boardHeight(s)-r];
+      for(const t of s.terrain)if(t.kind==='platform')ys.push(t.y-r,t.y+t.h+r);
+      for(const v of s.models){
+        const h2=(r+v.r)**2-(X-v.x)**2;
+        if(h2>0)ys.push(v.y-Math.sqrt(h2),v.y+Math.sqrt(h2));
+      }
+      for(const cy of ys){
+        const p={x:X,y:cy},d=dist(p,click);
+        if(d<distance&&valid(p,m,s)&&!surface(p,s)&&supported(p,m,s)){distance=d;best=p;}
+      }
+    }
+    if(best&&((preferred===front&&supported({x:front,y:Y},m,s)&&!surface({x:front,y:Y},s))||i/100>distance))break;
+  }
+  if(!best)throw Error('No open space in this deployment zone.');
+  return best;
+}
+ return {boardHeight,zone,deploymentSpot,lookoutAt,objectiveControl,onObjective,highDeeds,vp,retreatPlan,retreatDrops,landingLegal,landingSpots,ascent,placement,previewMove,shots,canShoot,jumps,needed,exits,specials,deeds,engagedWith,supported,combat,reach,weapons,assault,chargePath,W,H,dist,inside,rectDist,surface,level,height,baseRange,hitsRect,rayBlocked,visibility,valid,planMove,attackInfo};
 });

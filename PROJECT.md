@@ -8,11 +8,11 @@ The player should be able to complete the ordinary sequence of an activation wit
 
 ## Current baseline
 
-- Release: v0.15.10.
+- Release: v0.15.11.
 - Default: a 48″ × 36″ board with five 3″ objectives, two redoubts, four faction-neutral deployment ruins and L-shaped sandbag lines, two sample warbands (Tanz and Say It With Me) and a 1,000-ducat cap. Players can switch to the original Five Heights test map or choose the 700-ducat cap before deployment.
 - Two seats (A and B) and Shared / hotseat. Hotseat is the main manual testing workflow.
 - Top-down and fixed quarter-turn 3D views, alternating deployment, drag previews, LOS, staged dice, basic combat, undo, editable warbands and automatic scoring for the default scenario.
-- 125 Node tests plus optional Chromium checks. A full tactical playtest remains open.
+- 127 Node tests plus optional Chromium checks. A full tactical playtest remains open.
 - Live rooms currently reside in the server's memory. Local warband and weapon drafts reside in browser local storage. There is no authenticated multiplayer identity, durable match storage or public hosting.
 
 ## Run and update

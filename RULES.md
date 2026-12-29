@@ -1,6 +1,6 @@
 # Implemented rules and adjudication
 
-Status as of v0.15.10. This is a guide to the application's current behavior, including the user's chosen house rules. It is not a replacement for an official rulebook or a claim of complete rules compliance.
+Status as of v0.15.11. This is a guide to the application's current behavior, including the user's chosen house rules. It is not a replacement for an official rulebook or a claim of complete rules compliance.
 
 ## Sources and scope
 
@@ -12,7 +12,7 @@ The project uses the user's supplied version 1.1 reference privately. Relevant c
 
 | Feature | Status | Current implementation |
 | --- | --- | --- |
-| Alternating deployment | Automatic | A deploys first; validated base footprints must fit in the assigned deployment zone. Near-front-line clicks snap inside; occupied front ranks slide sideways to the nearest available position. |
+| Alternating deployment | Automatic | A deploys first. Only Confirm placement submits the local preview and passes deployment. Validated base footprints must fit in the assigned deployment zone. Near-front-line clicks snap inside; occupied front ranks slide sideways to the nearest available position. |
 | Recruitment cap | Partial | 1,000D by default; optional 700D before any placement. Costs are checked; faction composition and kit legality are manual. |
 | Unit profiles | Partial | Each model instance carries its own cost, movement, dice, armour, base dimensions, kit and abilities. Inspect kit on selection. Custom profiles can be loaded before the first deployment. |
 | Secret objective choice | Automatic | In the default scenario, both seats lock a priority after deployment before activating models. Public state exposes lock flags only until the final turn. Hotseat requires passing the screen privately. |
@@ -47,7 +47,7 @@ Blue numbers indicate Blessing and red numbers indicate Blood. Independent tray 
 | Walls and elevation | Partial | Raised rectangles have a discrete surface height. The engine checks blocked rays near edges, supported bases and terrain prisms. Difficult ground costs double horizontal travel. |
 | LOS and range | Partial | Use base-edge distance with elevation and simplified body/eye samples. Suggested cover, elevation and range modifiers are shown. Models do not block sight rays; complex silhouettes, doors, windows and overhangs are unsupported. |
 | Drag preview | Automatic | Update projected position, used/remaining movement, candidate target range, LOS and cover without modifying room state. Release a clear same-level Move or Dash to commit. Shift retains the preview. Shortened routes require confirmation. |
-| Fixed 3D views | Visual | Each camera shows a projection of the same state as top-down view. Cyan outline and attribution indicate a model displayed through foreground terrain. Camera overlap alone cannot change LOS or actual altitude. |
+| Fixed 3D views | Visual | Each camera shows a projection of the same state as top-down view. Cyan outline and selected profile attribution indicate a model displayed through foreground terrain. Camera overlap alone cannot change LOS or actual altitude. |
 
 ### Shared ledge house rules
 
@@ -75,7 +75,7 @@ Known manual cases include point-blank substitutions, extra Cleave hits, unusual
 
 ## Scenario scoring as implemented
 
-High Ground house layout (v0.15.10)
+High Ground house layout (v0.15.11)
 - 48″ × 36″ board, 10″ deployment strips, five numbered 3″ objectives and two redoubts and four faction-neutral deployment ruins, all 3″ high. Only numbered pieces score. Independent pieces leave at least 3″ of clearance. Low sandbags and 1″ crates are traversable and only grant cover when they obscure a nearby target. The entire marked piece is the objective. Objectives cannot be removed normally.
 - Control estimate counts non-Out models occupying or within 1 inch of a piece, including Down models. Occupation takes precedence over proximity, higher occupied elevation takes precedence, then compare model counts. Ties earn neither side points. This is the current interpretation used by the geometry code.
 - End-of-turn score: +2 VP per owned objective. Each qualifying diving melee elimination adds +1 immediately.

@@ -1,7 +1,7 @@
 # Trench-Crusade-Online
 An attempt to play online Trench Crusade with friends.
 
-## Trench Tabletop v0.15.10 · The High Ground
+## Trench Tabletop v0.15.11 · The High Ground
 Unofficial tabletop helper. No official art or rulebook is included.
 
 ## Project and development documents
@@ -11,9 +11,9 @@ Unofficial tabletop helper. No official art or rulebook is included.
 - [ROADMAP.md](ROADMAP.md) — playtest backlog and proposed development milestones.
 - [AGENTS.md](AGENTS.md) — instructions for Codex and other coding sessions.
 
-### Playing v0.15.10
+### Playing v0.15.11
 
-After updating, restart the Node server and hard-refresh any older tabs once. Check for **Live · v0.15.10** and **48″ × 36″** during deployment. On later server restarts the app reloads a reconnected tab with the same room link. Rooms are held in memory and restart empty.
+After updating, restart the Node server and hard-refresh any older tabs once. Check for **Live · v0.15.11** and **48″ × 36″** during deployment. On later server restarts the app reloads a reconnected tab with the same room link. Rooms are held in memory and restart empty.
 
 ### Camera controls
 
@@ -46,7 +46,7 @@ Use the deed checkboxes for falls and exceptions. The helper tracks visits on co
 - When an uphill or downhill charge reaches melee, confirm a landing before fighting. The gold ring marks the suggested base position. Click a green dot or any legal point on the target’s level to change it. Measure the 1″ gap between base edges. The full base must fit without overlap or engaging another enemy, with no blocking wall or platform between the combatants.
 - Charge distance determines whether you reach melee. Once there, choosing a spot within the target’s legal 1″ zone costs no extra distance. A failed dive still needs a landing and leaves the charger Down with activation ended. Undo covers the roll, crossing and placement together.
 
-- In either 3D view, a cyan x-ray silhouette, base outline and a label mark a model seen through raised terrain. Select it to see which piece is in front and the model’s actual elevation. Camera overlap has no effect on LOS.
+- In either 3D view, a cyan outline marks a model seen through raised terrain. Select it to see the obstacle and elevation in its profile. In a crowd, short IDs replace full names on the board. Camera overlap has no effect on LOS.
 - Drag onto a platform to preview the position and LOS after a successful climb. The blue 6″ marker shows the safe finish if it differs. Choose the 3″ check or pay 6″ if available. A failed check stops at the foot of the wall and ends activation.
 - To slide along the wall before climbing, choose Waypoints. Click the approach point beside the wall, then Shift-click the destination on top and confirm. With 6″ available, sliding 3″ and climbing 3″ leaves no further travel on top.
 - Drag the selected active model to measure straight-line distance, movement cost and live LOS. Release to complete an exact legal same-level Move or Dash. Hold Shift on release to review, or press Escape to cancel. A short, blocked or snapped route still offers a preview. Disengage and ledges retain their decisions.
@@ -58,7 +58,7 @@ Use the deed checkboxes for falls and exceptions. The helper tracks visits on co
 - Open Warbands to build or duplicate a roster, save a weapon and equip it, or copy a selected model. Save each unit before switching. Load a side before the first placement. Saved rosters live in this browser on this site. Only loaded units are shared with the room.
 - Each custom model supports one ranged weapon and two melee weapons. Enter the total cost including kit and set shots per Shoot for Automatic weapons. The editor does not enforce faction legality or automate arbitrary abilities.
 
-Both players open the same room link. Choose A (Tanz, left) and B (Say It With Me, right) or use Shared for hotseat. A starts. Select an unplaced model to see its kit, then click in your shaded deployment strip. Click the front line to place the base flush against it. Occupied front positions slide to the nearest open space on the line. Clicks up to one base radius past the line also snap back inside. Alternate until neither side can afford another model or both have finished. Finish deployment leaves the rest off the board. Undo works during setup.
+Both players open the same room link. Choose A (Tanz, left) and B (Say It With Me, right) or use Shared for hotseat. A starts. Drag an unplaced roster entry into your shaded strip, or select it and click there. Drag the gold base again to adjust it. Clear or Escape discards the preview. Only **Confirm placement** sends it to the other player. Click the front line to place the base flush against it. Occupied front positions slide to the nearest open space on the line. Clicks up to one base radius past the line also snap back inside. Alternate until neither side can afford another model or both have finished. Finish deployment leaves the rest off the board. Undo works during setup.
 
 The default cap is 1,000 ducats per side. The supplied lists total 1,000 and 995. A can choose a 700-ducat cap before placing anything. Only cost is checked, so agree on roster legality. Use ?room=sandbox-practice for the previous sandbox.
 
@@ -90,6 +90,8 @@ npm start
 Open http://localhost:3000/?room=demo . Two tabs at that address share state. Use New room to create a separate room. On a trusted LAN, friends can use the host computer's LAN address rather than localhost if a firewall permits TCP port 3000. Internet hosting is not configured. For updates, stop the server, use `git pull`, and start again. Run `npm test` to execute the full automated test suite.
 
 ## Activation and dice
+
+Select a ready model in the left roster and confirm activation directly below its name. The right profile retains the activation control when the roster is hidden.
 
 Blue numbers on the left show Blessing. Red numbers on the right show Blood. Zero counts are hidden.
 

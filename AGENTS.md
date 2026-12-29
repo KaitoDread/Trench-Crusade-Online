@@ -20,6 +20,8 @@ This is an original, unofficial rules-assisted virtual tabletop. Keep all work f
 - Preserve hotseat testing as well as separate A/B client prompts. Keep unsupported effects manually adjudicable and clearly labeled. User-approved house rules belong in RULES.md, scoped to their applicable scenarios.
 - Use current relevant reference materials when checking an uncertain rule. Record assumptions and fidelity gaps. Never upload the user's private references or distribute proprietary source content.
 
+- Keep deployment previews local until confirmed. Use shared snapping geometry. Preserve inline roster activation and keep crowded model labels off the board.
+
 ## High Ground terrain
 - Keep terrain names and markings faction-neutral. Either warband can deploy on either side.
 

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Trench Tabletop — v0.15.10</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Trench Tabletop — v0.15.11</title>
 <style>
 :root{color-scheme:dark;--bg:#171916;--panel:#222620;--border:#434a40;--ink:#eee9da;--muted:#a9afa0;--accent:#d9bc79;--green:#9bd2a3;--red:#e29a8b}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px system-ui,sans-serif}header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 22px;border-bottom:1px solid var(--border);flex-wrap:wrap}h1{font:600 25px Georgia,serif;margin:0;letter-spacing:.035em}small,.muted{color:var(--muted)}.tag{font-size:10px;letter-spacing:.13em;color:var(--accent)}main{max-width:1700px;margin:auto;display:grid;grid-template-columns:210px minmax(340px,1fr) 320px;gap:12px;padding:12px;align-items:start}.panel{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:13px;min-width:0}.panel h2,.eyebrow{font-size:11px;color:var(--accent);text-transform:uppercase;letter-spacing:.13em;margin:0 0 9px}.panel h3{font-size:13px;margin:12px 0 6px}button,input,select{font:inherit;color:var(--ink);background:#30372e;border:1px solid #555e4e;border-radius:6px;padding:8px}button{cursor:pointer;transition:border-color .15s}button:hover{border-color:var(--accent)}button:disabled{opacity:.43;cursor:default}button.primary{background:var(--accent);color:#171b15;border-color:var(--accent);font-weight:700}button.on{border-color:var(--accent)}input,select{min-width:0;width:100%}input[type=checkbox]{width:auto}button.danger{color:var(--red)}.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.row>*{flex:1 1 auto}.stack{display:grid;gap:8px}.unit{display:block;width:100%;text-align:left;margin:4px 0;background:#292d27}.unit.selected{border-color:var(--accent);box-shadow:inset 3px 0 var(--accent)}.unit.done{opacity:.65}.unit .u-name{display:flex;justify-content:space-between;font-weight:600}.unit small{display:block;font-size:11px;margin-top:3px}.sideA{color:#9dc6a1}.sideB{color:#e49b8c}.boardpanel{padding:8px}.boardhead{display:flex;justify-content:space-between;align-items:center;padding:7px 4px 10px;gap:7px;flex-wrap:wrap}.boardwrap{background:#262921;border-radius:6px;overflow:hidden;aspect-ratio:var(--ratio,1);width:100%;margin:auto}svg{width:100%;height:100%;display:block;touch-action:manipulation;user-select:none}.boardfoot{font-size:12px;min-height:39px;line-height:1.5;padding:8px 4px 0}.legend{font-size:11px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap;padding:6px 4px}.section{border-top:1px solid var(--border);margin-top:13px;padding-top:12px}.target{display:flex;align-items:center;justify-content:space-between;gap:5px;border-bottom:1px solid var(--border);padding:7px 0;font-size:12px}.target button{font-size:11px;padding:6px}.log{max-height:210px;overflow:auto;font-size:12px;line-height:1.5}.log div{border-bottom:1px solid #383e34;padding:5px 0}.error{min-height:18px;color:var(--red);font-size:12px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.formgrid label{font-size:11px;color:var(--muted)}.formgrid input,.formgrid select{margin-top:3px}.metric{font-size:12px;color:var(--muted);line-height:1.65}.metric b{color:var(--ink)}details summary{cursor:pointer;color:var(--accent);font-size:12px;margin-bottom:8px}.wide{width:100%}.modal{position:fixed;inset:0;background:#080a08bd;display:grid;place-items:center;padding:18px;z-index:10;backdrop-filter:blur(3px)}.modal[hidden]{display:none}.dice-card{width:min(100%,520px);background:#272d24;border:1px solid #667259;border-radius:15px;padding:23px;box-shadow:0 18px 70px #0008;max-height:90vh;overflow:auto}.dice-card h2{font:600 26px Georgia,serif;margin:4px 0 10px}.dice{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:17px 0}.die{width:57px;height:57px;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);gap:4px;padding:10px;border:1px solid #d7c6a2;border-radius:10px;background:#e9dfc5;box-shadow:0 4px 0 #978b70;color:#333d30}.die.discard{opacity:.38;background:#7c8274;border-color:#788273;box-shadow:0 3px 0 #4c5549}.die.rolling{animation:shake .48s infinite}.pip{border-radius:50%;background:currentColor;align-self:center;justify-self:center;width:9px;height:9px}.result{text-align:center;padding:12px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);margin-bottom:14px}.result strong{display:block;font-size:42px;line-height:1.1}.result span{font-size:17px;color:var(--accent)}.warning{color:var(--red);padding:8px 10px;border:1px solid #775248;border-radius:6px;background:#49372f}.checks{margin:10px 0;display:grid;gap:4px;color:var(--muted);font-size:13px}.checks div{padding:4px 0;border-bottom:1px solid #394136}.dialog-error{color:var(--red);min-height:17px;margin-top:7px;font-size:12px}.busy{color:var(--muted);text-align:center}@keyframes shake{0%,100%{transform:rotate(-7deg) translateY(0)}50%{transform:rotate(8deg) translateY(-5px)}}@media(prefers-reduced-motion:reduce){.die.rolling{animation:none}}@media(max-width:1050px){main{grid-template-columns:170px minmax(260px,1fr)}.right{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.right>.section{border-top:0;margin-top:0;padding-top:0}}@media(max-width:600px){header{padding:10px}main{display:flex;flex-direction:column;padding:6px}.panel{width:100%}.boardpanel{order:-1}.right{display:block}.right>.section{border-top:1px solid var(--border);margin-top:12px;padding-top:12px}.boardwrap{width:100%}.roster{display:grid;grid-template-columns:1fr 1fr;gap:5px}.roster h2,.roster .full{grid-column:1/-1}.unit{margin:2px 0}.boardfoot{min-height:0}}
 .portrait{float:right;width:40%;max-width:104px;height:auto;margin:0 0 4px 5px;background:radial-gradient(#525442,transparent 75%)}.kit{display:flow-root;margin:10px 0;padding:10px;background:#10150f66;border-left:2px solid #bdab74;line-height:1.6}.kit span{display:inline-block;background:#414638;padding:2px 6px;margin:2px;font-size:13px}.unit small{display:block}.unit{overflow-wrap:anywhere}body.deploying .right>.section:not(#targets){display:none}
@@ -88,6 +88,13 @@ header select{width:auto;flex:1}
 #camera button{padding:5px 1px}
 #camera .on{background:#d9bc79;color:#191c17;font-weight:700}
 #orbitHelp{color:#e1c884}
+@keyframes revealAction{from{opacity:0;transform:translateY(-5px)}}
+#rosterActivate{animation:revealAction .16s ease-out;margin-bottom:5px}
+@media(prefers-reduced-motion:reduce){#rosterActivate{animation:none}}
+.deploying .unit{user-select:none;touch-action:pan-y}
+[data-draft]{touch-action:none}
+#draftButtons{display:flex;gap:5px;margin:8px 0}
+#confirmDeploy{flex:1}
 </style></head><body>
 <main><aside class="panel roster" id="roster"></aside><section class="panel boardpanel"><div class="boardwrap" id="viewport"><svg id="board" viewBox="0 0 48 36" aria-label="Battlefield"></svg></div>
  <div id="decisionBar" role="region" aria-label="Action choices" aria-live="polite" hidden></div>
@@ -162,7 +169,7 @@ function receive(s){
    $('board').setAttribute('viewBox','0 0 '+width+' '+height);
    $('board').setAttribute('aria-label',width+' by '+height+' inch battlefield');
  }
- if(state&&s.rev<state.rev)return;const newer=!state||s.rev>state.rev,undone=state&&s.undoSerial!==state.undoSerial;state=s;for(const o of document.querySelectorAll('#playerSide option,#modelSide option'))if(o.value!=='shared')o.textContent=o.value+' · '+bandName(o.value);if(selected&&!me())selected=null;
+ if(state&&s.rev<state.rev)return;const newer=!state||s.rev>state.rev,undone=state&&s.undoSerial!==state.undoSerial;state=s;if(newer){draft=null;deployDrag=null;}for(const o of document.querySelectorAll('#playerSide option,#modelSide option'))if(o.value!=='shared')o.textContent=o.value+' · '+bandName(o.value);if(selected&&!me())selected=null;
  if(first||undone){first=false;clearResult();lastSeen=s.lastRoll?.key??null;modalKey=null;modalValues=null;if(undone){tool=null;points=[];rulerStart=rulerEnd=null;}}
  else if(s.lastRoll&&s.lastRoll.key!==lastSeen){clearResult();lastSeen=s.lastRoll.key;shownResult=s.lastRoll;dialogMode='result';animating=true;const key=lastSeen;animationTimer=setTimeout(()=>{if(shownResult?.key===key){animating=false;renderDialog();}},480);resultTimer=setTimeout(()=>{if(shownResult?.key===key)finishResult();},1900);}
  if(s.pending?.stage==='landing'){
@@ -171,7 +178,7 @@ function receive(s){
  }else landingPick=null;
  if(s.resume){selected=s.resume.id;tool=null;points=[];menu='';$('profile').parentElement.scrollTop=0;}
  if(newer&&tool&&!['ruler','deploy','place'].includes(tool)&&me()&&state.active!==selected){tool=null;points=[];}render();renderDialog();}
-const event=new EventSource('/events'+q);event.onopen=()=>{$('connection').textContent='Live · v0.15.10';};event.onerror=()=>{$('connection').textContent='Reconnecting…';};event.onmessage=e=>receive(JSON.parse(e.data));
+const event=new EventSource('/events'+q);event.onopen=()=>{$('connection').textContent='Live · v0.15.11';};event.onerror=()=>{$('connection').textContent='Reconnecting…';};event.onmessage=e=>receive(JSON.parse(e.data));
 let scale=1;
 function resizeBoard(value){clearPreview();
  const view=$('viewport'),board=$('board');
@@ -231,7 +238,7 @@ function nearBottom(p){
 }
 const upright=(x,y)=>orbit?' transform="rotate('+(-yaw)+' '+x+' '+y+')"':'';
 function setCamera(direction){
- if(!state||drag)return;
+ if(!state||drag||deployDrag)return;
  const preview=proposal?.released?proposal:null;
  orbit=direction!==null;
  yaw=orbit?(direction+360)%360:0;
@@ -466,7 +473,7 @@ function behindOutline(actual){
  const ring='cx="'+m.x+'" cy="'+m.y+'" r="'+r+'"';
  return '<g class="behind-terrain" pointer-events="none"><circle '+ring+' fill="none" stroke="#10232b" stroke-width=".2"/>'+
    '<circle '+ring+' fill="none" stroke="#8ff1ff" stroke-width=".115"/>'+
-   '<text x="'+Math.max(3.4,Math.min(G.W-3.4,m.x))+'" y="'+(m.y-Math.max(r,G.height(m)*.8)-.22)+'" text-anchor="middle" font-size=".46" font-weight="bold" fill="#a6f5ff" paint-order="stroke" stroke="#10232b" stroke-width=".14">'+esc(label)+'</text></g>';
+   '<title>'+esc(label)+'</title></g>';
 }
 function figure(m,color,xray=false){
  if(m.status==='Down'){
@@ -512,7 +519,7 @@ function draw(){clearPreview();if(!state)return;const zone=G.zone(state);let u=m
  s+=figure(m,color,obscured)+behindOutline(actual);
  if(orbit&&m.status==='Ready')s+='<text pointer-events="none" x="'+m.x+'" y="'+(m.y+icon*.7)+'" text-anchor="middle" font-size="'+(icon*.98)+'" font-weight="bold" fill="#fff" paint-order="stroke" stroke="#151b18" stroke-width=".12">'+esc(m.kit?m.id.toUpperCase():m.name.slice(0,2).toUpperCase())+'</text>';
  if(G.engagedWith(actual,state).length)s+='<text x="'+(m.x-.55)+'" y="'+(m.y-.25)+'" font-size=".72" fill="#ffe098" stroke="#181811" stroke-width=".09" paint-order="stroke">⚔</text>';
- if(m.id===selected)s+='<text pointer-events="none" x="'+Math.max(3.5,Math.min(G.W-3.5,m.x))+'" y="'+(m.y>G.boardHeight(state)-2?m.y-m.r-.25:m.y+m.r+.62)+'" text-anchor="middle" font-size=".62" fill="#fff1c8" paint-order="stroke" stroke="#20241c" stroke-width=".18">'+esc(m.name)+(m.z?' · +'+m.z+'″':'')+'</text>';
+ if(m.id===selected&&!G.engagedWith(actual,state).length&&!state.models.some(v=>v.id!==m.id&&v.status!=='Out'&&G.dist(project(v),m)<3.5))s+='<text pointer-events="none" x="'+Math.max(3.5,Math.min(G.W-3.5,m.x))+'" y="'+(m.y>G.boardHeight(state)-2?m.y-m.r-.25:m.y+m.r+.62)+'" text-anchor="middle" font-size=".62" fill="#fff1c8" paint-order="stroke" stroke="#20241c" stroke-width=".18">'+esc(m.name)+(m.z?' · +'+m.z+'″':'')+'</text>';
  for(const [kind,dir,tint] of [['blessing',-1,'#1864bf'],['blood',1,'#9e3027']]){
    if(!m[kind])continue;
    const dx=Math.max(.28,icon*.92);
@@ -531,7 +538,15 @@ function draw(){clearPreview();if(!state)return;const zone=G.zone(state);let u=m
    s+='<circle cx="'+q.x+'" cy="'+q.y+'" r="'+charger.r+'" fill="#f2d58b33" stroke="#ffe098" stroke-width=".11" pointer-events="none"/>';
  }
  s+='<g id="movementLayer" pointer-events="none"></g>';
- $('board').innerHTML=s+(orbit?'</g>':'');}
+ if(state.deploy)s+='<g id="deployLayer"></g>';
+ $('board').innerHTML=s+(orbit?'</g>':'');
+ if(state.deploy)paintDraft();
+ const note=$('terrainNote');
+ if(note){
+   const t=u&&state.models.includes(u)&&behindTerrain(u);
+   note.textContent=t?'Behind '+t.name+' · '+(u.z?'+'+u.z+'″':'Ground'):'';
+ }
+}
 function landingState(){
  const p=state.pending,charger=state.models.find(m=>m.id===p.id),target=state.models.find(m=>m.id===p.target);
  return {charger,target,spot:landingPick||charger,own:canAct(p.rollerSide)};
@@ -579,7 +594,65 @@ function card(m){
  return '<div class="kit">'+portrait+'<b>'+esc(m.role)+' · '+m.cost+'D</b><br>Move '+m.m+'″ · Melee '+signed(m.melee)+' · Ranged '+signed(m.ranged)+' · Armour −'+m.armour+
  (m.dashBonus?' · <b>Dash +1D</b>':'')+'<br>'+Math.round(m.r*50.8)+' mm base · '+Math.round(m.bodyHeight*25.4)+' mm tall<br>'+esc((m.abilities||[]).join(' · '))+'<h3>Battlekit</h3>'+m.kit.map(k=>'<span>'+esc(k)+'</span>').join('')+'</div>';
 }
+let draft=null,deployDrag=null;
+function reservePick(id){
+ return state?.deploy&&canAct(state.deploy)&&!state.undoRequest&&state.reserve.find(m=>
+   m.id===id&&m.side===state.deploy&&m.cost+spent(m.side)<=state.cap);
+}
+function paintDraft(){
+ const layer=$('deployLayer'),button=$('confirmDeploy');
+ if(!layer||!button)return;
+ button.disabled=!draft;
+ $('clearDeploy').disabled=!draft;
+ layer.innerHTML='';
+ if(!draft)return;
+ const m=me(),p=project({...m,...draft.spot,z:0});
+ layer.innerHTML='<g data-draft="true" '+upright(p.x,p.y)+' style="cursor:grab">'+
+   '<circle cx="'+p.x+'" cy="'+p.y+'" r="'+m.r+'" fill="'+(m.side==='A'?'#426c49':'#824f47')+'" stroke="#ffdb81" stroke-width=".1" stroke-dasharray=".22 .08"/>'+
+   figure(p,null)+'<text x="'+p.x+'" y="'+(p.y+.16)+'" text-anchor="middle" font-size=".45" font-weight="bold" fill="white" stroke="#211e18" paint-order="stroke" stroke-width=".09">'+esc(m.id.toUpperCase())+'</text></g>';
+}
+function stageDeployment(point){
+ if(!reservePick(selected))return report('Choose an available model within the ducat limit.');
+ try{
+   const spot=G.deploymentSpot(me(),state,point);
+   draft={id:selected,rev:state.rev,spot,point};
+   report('');
+ }catch(error){report(error.message);}
+ paintDraft();
+}
+function beginDeployment(e,id,source){
+ if(busy||e.button!==0||!reservePick(id)||e.isPrimary===false)return;
+ const start=source===board?boardPoint(e):null;
+ deployDrag={pointer:e.pointerId,id,source,x:e.clientX,y:e.clientY,previous:draft,
+   dx:start?draft.spot.x-start.x:0,dy:start?draft.spot.y-start.y:0};
+}
+function dragDeployment(e,release=false){
+ const d=deployDrag;
+ if(!d||e.pointerId!==d.pointer)return;
+ if(release)deployDrag=null;
+ if(!d.moving){
+   if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<4)return;
+   d.moving=true;
+   if(!release)d.source.setPointerCapture(e.pointerId);
+   if(selected!==d.id){d.previous=null;choose(d.id);}
+ }
+ if(release&&d.source===board)ignoreClick=true;
+ const {clientX,clientY}=e,target=document.elementFromPoint(clientX,clientY);
+ if(!board.contains(target)||orbit&&target===board){
+   draft=d.previous;paintDraft();return;
+ }
+ const p=boardPoint({clientX,clientY,target});
+ draft=d.previous;
+ stageDeployment({x:p.x+d.dx,y:p.y+d.dy});
+}
+document.addEventListener('pointermove',e=>{if(deployDrag)dragDeployment(e);});
+document.addEventListener('pointerup',e=>{if(deployDrag)dragDeployment(e,true);});
+document.addEventListener('pointercancel',e=>{
+ if(deployDrag?.pointer===e.pointerId){draft=deployDrag.previous;deployDrag=null;paintDraft();}
+});
+
 function deployment(u){
+ if(draft&&(draft.id!==selected||draft.rev!==state.rev||!reservePick(selected)))draft=null;
  const a=state.deploy,chooser=canAct(a);
  const title=state.high?'The High Ground':'Five Heights',zone=G.zone(state);
  $('turn').textContent=title+' · '+bandName(a)+' deploys';
@@ -588,15 +661,26 @@ function deployment(u){
    return '<div><h3 class="side'+side+'">'+(a===side?'▶ ':'')+band(side)+'</h3><small>'+spent(side)+' / '+state.cap+'D · '+left+' left</small>'+
    [...state.reserve,...state.models].filter(m=>m.side===side).map(m=>'<button data-id="'+m.id+'" class="unit '+(selected===m.id?'selected':'')+'"><b>'+esc(m.id.toUpperCase())+' · '+esc(m.name)+'</b><small>'+m.cost+'D · '+(state.models.includes(m)?'Placed':m.cost>left?'Over limit':esc(m.role))+'</small></button>').join('')+'</div>';
  }).join('');
- $('roster').querySelectorAll('.unit').forEach(b=>b.onclick=()=>choose(b.dataset.id));
+ $('roster').querySelectorAll('.unit').forEach(b=>{
+   b.onclick=()=>choose(b.dataset.id);
+   b.onpointerdown=e=>beginDeployment(e,b.dataset.id,$('roster'));
+ });
  $('profile').innerHTML='<h2 class="side'+a+'">'+band(a)+' · '+(a==='A'?'Left':'Right')+' zone</h2>'+
- (chooser?'Select a model and click the front line to deploy flush against it. Occupied spots snap to open space.':'Waiting for '+band(a)+' to deploy.')+
+ (chooser?'Drag from the list or select and click in your zone. Adjust the gold base before confirming.':'Waiting for '+band(a)+' to deploy.')+
  (!state.models.length&&chooser?'<p><button id="scenario">Switch to '+(state.high?'Five Heights':'The High Ground')+'</button><button id="limit">'+(state.cap===700?'Use full rosters (1,000D)':'Use 700D cap')+'</button></p>':'')+
+ (reservePick(selected)?'<div id="draftButtons"><button class="primary" id="confirmDeploy">Confirm placement</button><button id="clearDeploy">Clear</button></div>':'')+
  (u?'<h3>'+esc(u.name)+'</h3>'+card(u):'')+
  (chooser&&state.models.some(m=>m.side===a)?'<button id="finish" class="wide">Finish deploying '+band(a)+'</button>':'');
+ if($('confirmDeploy')){
+   $('confirmDeploy').onclick=async()=>{
+     if(!draft||draft.rev!==state.rev||draft.id!==selected||!reservePick(selected)||deployDrag)return;
+     await cmd({type:'deploy',id:selected,...draft.point});
+   };
+   $('clearDeploy').onclick=()=>{draft=null;report('');paintDraft();};
+ }
  if($('scenario'))$('scenario').onclick=()=>cmd({type:'scenario'});
  if($('limit'))$('limit').onclick=()=>cmd({type:'limit',cap:state.cap===700?1000:700});
- if($('finish'))$('finish').onclick=()=>{if(confirm('Leave all remaining models in reserve for this battle?'))cmd({type:'finishDeployment'});};
+ if($('finish'))$('finish').onclick=()=>{if(draft)return report('Confirm or clear your placement first.');if(confirm('Leave all remaining models in reserve for this battle?'))cmd({type:'finishDeployment'});};
  $('targets').innerHTML=state.high?'<h2>The High Ground</h2>Hold the five numbered platforms for 2 VP each per turn. Objectives, redoubts and ruins stand 3″ high. Deploy on open ground. Crates and sandbags provide low cover. Ground markings are decorative. Climbs cost 6″ or 3″ with a check. Choose a secret priority after deployment.':'<h2>Five Heights</h2>Hold the five raised objectives. Sandbags provide cover and allow movement through them. Record VP and deeds in the sidebar.';
  $('hint').textContent=''+G.W+'″ × '+G.boardHeight(state)+'″ · '+zone+'″ zones · '+(G.W-2*zone)+'″ gap';
  draw();
@@ -617,7 +701,16 @@ function render(){if(!state)return;if($('targets').parentElement!==$('profile').
  }
  $('roster').innerHTML='<h2>Warbands</h2>'+['A','B'].map(side=>'<div><h3 class="side'+side+'">'+(state.cap?band(side):"Warband "+side)+'</h3>'+state.models.filter(m=>m.side===side).map(m=>'<button class="unit '+(m.id===selected?'selected':'')+' '+(m.activated?'done':'')+'" data-id="'+esc(m.id)+'"><span class="u-name"><span>'+(m.kit?esc(m.id.toUpperCase())+' · ':'')+esc(m.name)+'</span><span>'+(m.id===state.active?'▶':m.activated?'✓':'')+'</span></span><small>'+(G.engagedWith(m,state).length?'⚔ In melee'+(m.status==='Down'?' · Down':''):esc(m.status))+' · '+m.blood+' blood · '+m.blessing+' bless · '+(m.halfMove?m.m/2:m.m)+'″ move</small></button>').join('')+'</div>').join('')+'<div class="full"><button class="wide" id="nextTurn" '+(state.active?'disabled':'')+'>Next turn</button><small>Alternate activations by agreement.</small></div>';$('roster').querySelectorAll('.unit').forEach(b=>b.onclick=()=>choose(b.dataset.id));if(state.high)$('nextTurn').textContent=state.turn===5?'Score final turn':'Score turn '+state.turn;
  $('nextTurn').onclick=scoreTurn;
- if(!u){$('profile').innerHTML='<h2>Selected model</h2><p class="muted">Select a model to inspect its actions.</p>';$('targets').innerHTML='<h2>Targets</h2><small>Select a model to check LOS.</small>';}else{let active=state.active===u.id,owns=canAct(u.side),live=u.status!=='Out',ready=u.status==='Ready',free=owns&&active&&live&&!u.dashReady,noMove=!u.spent.includes('Retreat')&&!u.spent.includes('Move')&&!u.spent.includes('Charge'),noDash=!u.spent.includes('Dash'),disabled=x=>x?'':'disabled';$('profile').innerHTML='<h2>Selected model</h2><div style="font-size:20px;font-weight:650">'+esc(u.name)+'</div>'+(G.engagedWith(u,state).length?'<b class="sideB">⚔ In melee</b>':'')+card(u)+'<div class="metric"><b>'+(u.halfMove?u.m/2:u.m)+'″</b> move · <b>'+u.range+'″</b> range · <b>'+signed(u.ranged)+'D</b> ranged<br>Elevation <b>+'+u.z+'″</b> · Armour <b>−'+u.armour+'</b></div><div class="stack" style="margin-top:10px"><button id="activate" class="primary" '+disabled(owns&&(active||(!state.active&&live&&!u.activated)))+'>'+(active?'End activation':'Activate')+'</button><div id="actions" class="stack"></div><div class="row"><button id="dash" '+disabled(free&&ready&&noDash)+'>Dash</button><button id="risk" '+disabled(free)+'>Risky action</button><button id="check" '+disabled(free)+'>Success action</button></div>'+(u.dashReady?'<button id="skipDash">Skip Dash movement</button>':'')+'<div class="row"><button id="place" '+disabled(live&&!u.dashReady)+'>Manual place</button><button id="bloodMinus">− blood</button><button id="bloodPlus">+ blood</button></div><div class="row"><button id="blessMinus">− blessing</button><button id="blessPlus">+ blessing</button></div><select id="status">'+['Ready','Down','Out'].map(v=>'<option '+(u.status===v?'selected':'')+'>'+v+'</option>').join('')+'</select><details><summary>Edit profile</summary><div class="stack"><input id="editName" value="'+esc(u.name)+'"><div class="formgrid">'+[['Move (in)','editMove',u.m,.5],['Weapon range (in)','editRange',u.range,.5],['Base radius (in)','editRadius',u.r,.01],['Body height (in)','editHeight',u.bodyHeight,.1],['Elevation (in)','editZ',u.z,.5],['Ranged dice','editRanged',u.ranged,1],['Armour (0–3)','editArmour',u.armour,1]].map(([l,id,v,step])=>'<label>'+l+'<input id="'+id+'" type="number" step="'+step+'" value="'+v+'"></label>').join('')+'</div><label><input id="editTough" type="checkbox" '+(u.tough?'checked':'')+'> Tough</label><label><input id="editToughUsed" type="checkbox" '+(u.toughUsed?'checked':'')+'> Tough used</label><button id="saveEdit">Save profile</button><button id="remove" class="danger">Remove model</button></div></details></div>'; const action=(type,extra={})=>cmd({type,id:u.id,...extra});$('activate').onclick=()=>{setTool(null);action(active?'end':'activate');};$('dash').onclick=()=>{setTool(null);action('dash',{mod:mod()});};$('risk').onclick=()=>{let label=prompt('What risky action are you attempting?','Special action');if(label?.trim()){setTool(null);action('manualRisky',{label,mod:mod()});}};$('check').onclick=()=>{let label=prompt('What success action are you attempting?','Special action');if(label?.trim()){setTool(null);action('manualCheck',{label,mod:mod()});}};if($('skipDash'))$('skipDash').onclick=()=>{setTool(null);action('skipDash');};$('place').onclick=()=>setTool('place');$('bloodMinus').onclick=()=>action('blood',{delta:-1});$('bloodPlus').onclick=()=>action('blood',{delta:1});$('blessMinus').onclick=()=>action('blessing',{delta:-1});$('blessPlus').onclick=()=>action('blessing',{delta:1});$('status').onchange=e=>action('status',{status:e.target.value});$('saveEdit').onclick=()=>action('edit',{name:$('editName').value,m:Number($('editMove').value),range:Number($('editRange').value),r:Number($('editRadius').value),bodyHeight:Number($('editHeight').value),z:Number($('editZ').value),ranged:Number($('editRanged').value),armour:Number($('editArmour').value),tough:$('editTough').checked,toughUsed:$('editToughUsed').checked});$('remove').onclick=()=>{if(confirm('Remove '+u.name+'?'))action('remove');};
+ if(u&&canAct(u.side)&&!state.active&&!u.activated&&u.status!=='Out'&&!state.pending&&!state.undoRequest){
+   const row=Array.from($('roster').querySelectorAll('.unit')).find(b=>b.dataset.id===u.id);
+   if(row){
+     row.insertAdjacentHTML('afterend','<button id="rosterActivate" class="wide primary">Activate '+esc(u.name)+'?</button>');
+     const button=$('rosterActivate');
+     button.onclick=()=>$('activate').click();
+     button.scrollIntoView({block:'nearest'});
+   }
+ }
+ if(!u){$('profile').innerHTML='<h2>Selected model</h2><p class="muted">Select a model to inspect its actions.</p>';$('targets').innerHTML='<h2>Targets</h2><small>Select a model to check LOS.</small>';}else{let active=state.active===u.id,owns=canAct(u.side),live=u.status!=='Out',ready=u.status==='Ready',free=owns&&active&&live&&!u.dashReady,noMove=!u.spent.includes('Retreat')&&!u.spent.includes('Move')&&!u.spent.includes('Charge'),noDash=!u.spent.includes('Dash'),disabled=x=>x?'':'disabled';$('profile').innerHTML='<h2>Selected model</h2><div style="font-size:20px;font-weight:650">'+esc(u.name)+'</div>'+(G.engagedWith(u,state).length?'<b class="sideB">⚔ In melee</b>':'')+card(u)+'<small id="terrainNote" style="color:#8ff1ff"></small><div class="metric"><b>'+(u.halfMove?u.m/2:u.m)+'″</b> move · <b>'+u.range+'″</b> range · <b>'+signed(u.ranged)+'D</b> ranged<br>Elevation <b>+'+u.z+'″</b> · Armour <b>−'+u.armour+'</b></div><div class="stack" style="margin-top:10px"><button id="activate" class="primary" '+disabled(owns&&(active||(!state.active&&live&&!u.activated)))+'>'+(active?'End activation':'Activate')+'</button><div id="actions" class="stack"></div><div class="row"><button id="dash" '+disabled(free&&ready&&noDash)+'>Dash</button><button id="risk" '+disabled(free)+'>Risky action</button><button id="check" '+disabled(free)+'>Success action</button></div>'+(u.dashReady?'<button id="skipDash">Skip Dash movement</button>':'')+'<div class="row"><button id="place" '+disabled(live&&!u.dashReady)+'>Manual place</button><button id="bloodMinus">− blood</button><button id="bloodPlus">+ blood</button></div><div class="row"><button id="blessMinus">− blessing</button><button id="blessPlus">+ blessing</button></div><select id="status">'+['Ready','Down','Out'].map(v=>'<option '+(u.status===v?'selected':'')+'>'+v+'</option>').join('')+'</select><details><summary>Edit profile</summary><div class="stack"><input id="editName" value="'+esc(u.name)+'"><div class="formgrid">'+[['Move (in)','editMove',u.m,.5],['Weapon range (in)','editRange',u.range,.5],['Base radius (in)','editRadius',u.r,.01],['Body height (in)','editHeight',u.bodyHeight,.1],['Elevation (in)','editZ',u.z,.5],['Ranged dice','editRanged',u.ranged,1],['Armour (0–3)','editArmour',u.armour,1]].map(([l,id,v,step])=>'<label>'+l+'<input id="'+id+'" type="number" step="'+step+'" value="'+v+'"></label>').join('')+'</div><label><input id="editTough" type="checkbox" '+(u.tough?'checked':'')+'> Tough</label><label><input id="editToughUsed" type="checkbox" '+(u.toughUsed?'checked':'')+'> Tough used</label><button id="saveEdit">Save profile</button><button id="remove" class="danger">Remove model</button></div></details></div>'; const action=(type,extra={})=>cmd({type,id:u.id,...extra});$('activate').onclick=()=>{setTool(null);action(active?'end':'activate');};$('dash').onclick=()=>{setTool(null);action('dash',{mod:mod()});};$('risk').onclick=()=>{let label=prompt('What risky action are you attempting?','Special action');if(label?.trim()){setTool(null);action('manualRisky',{label,mod:mod()});}};$('check').onclick=()=>{let label=prompt('What success action are you attempting?','Special action');if(label?.trim()){setTool(null);action('manualCheck',{label,mod:mod()});}};if($('skipDash'))$('skipDash').onclick=()=>{setTool(null);action('skipDash');};$('place').onclick=()=>setTool('place');$('bloodMinus').onclick=()=>action('blood',{delta:-1});$('bloodPlus').onclick=()=>action('blood',{delta:1});$('blessMinus').onclick=()=>action('blessing',{delta:-1});$('blessPlus').onclick=()=>action('blessing',{delta:1});$('status').onchange=e=>action('status',{status:e.target.value});$('saveEdit').onclick=()=>action('edit',{name:$('editName').value,m:Number($('editMove').value),range:Number($('editRange').value),r:Number($('editRadius').value),bodyHeight:Number($('editHeight').value),z:Number($('editZ').value),ranged:Number($('editRanged').value),armour:Number($('editArmour').value),tough:$('editTough').checked,toughUsed:$('editToughUsed').checked});$('remove').onclick=()=>{if(confirm('Remove '+u.name+'?'))action('remove');};
  let engaged=G.engagedWith(u,state).length>0;let targets=state.models.filter(v=>v.side!==u.side&&v.status!=='Out').map(v=>({v,...G.attackInfo(u,v,state),friendly:state.models.some(x=>x.side===u.side&&x.id!==u.id&&x.status!=='Out'&&G.baseRange(x,v,state)<=1)})).sort((a,b)=>(b.visible&&b.inRange)-(a.visible&&a.inRange)||a.d-b.d);
  const moving=free&&noMove;
  const canExit=moving&&engaged;
@@ -877,6 +970,7 @@ $('safeMove').onclick=()=>acceptPlacement('safe');
 $('approachOnly').onclick=()=>acceptPlacement('stop');
 $('retryMove').onclick=clearPreview;
 document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&state?.deploy){draft=null;deployDrag=null;paintDraft();report('');return;}
  if(e.key==='Escape')return clearPreview();
  if(e.ctrlKey||e.metaKey||e.altKey||e.target?.closest?.('input,textarea,select,[contenteditable]')||
     !$('modal').hidden||$('library').open||e.repeat)return;
@@ -886,6 +980,7 @@ document.addEventListener('keydown',e=>{
 board.onpointerdown=e=>{
  if(busy||e.isPrimary===false||e.button!==0)return;
  ignoreClick=false;
+ if(state?.deploy&&draft&&e.target.closest('[data-draft]'))return beginDeployment(e,selected,board);
  const action=movementAction();
  if(!action||e.target.closest('[data-model]')?.dataset.model!==selected)return;
  clearPreview();
@@ -958,7 +1053,7 @@ $('board').onclick=async e=>{if(!state||state.undoRequest||shownResult||orbit&&e
  if(token&&!state.reserve.some(m=>m.id===selected&&m.side===state.deploy&&canAct(m.side)))return choose(token.dataset.model);
  if(!canAct(state.deploy))return report('Waiting for '+bandName(state.deploy));
  if(!state.reserve.some(m=>m.id===selected&&m.side===state.deploy))return report('Pick an unplaced model for '+bandName(state.deploy));
- return cmd({type:'deploy',id:selected,...p});
+ return stageDeployment(p);
  }if(tool==='deploy'){if(await cmd({type:'add',name:$('modelName').value,side:$('modelSide').value,...p}))setTool(null);return;}if(tool==='place'){if(await cmd({type:'place',id:selected,...p}))setTool(null);return;}if(tool?.startsWith('Route')){if(!e.shiftKey&&!extend)points=[];if(points.length<20)points.push(p);extend=false;draw();hint();return;}let m=e.target.closest('[data-model]');if(m)choose(m.dataset.model);};
 $('ruler').onclick=()=>setTool('ruler');$('cancel').onclick=()=>setTool(null);
 async function trayRoll(options){
