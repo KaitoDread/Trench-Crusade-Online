@@ -1,6 +1,6 @@
 # Development roadmap
 
-Last reviewed at v0.15.6. Milestones after this release are proposals and can be reordered by the user. Prioritize completing reliable, repeatable matches and the current playtest bug reports.
+Last reviewed at v0.15.7. Milestones after this release are proposals and can be reordered by the user. Prioritize completing reliable, repeatable matches and the current playtest bug reports.
 
 ## Baseline
 
@@ -12,11 +12,11 @@ Last reviewed at v0.15.6. Milestones after this release are proposals and can be
 - [x] Drag/confirm/retry movement and grouped takebacks.
 - [x] Local custom unit and weapon editor, with a few supported effects.
 - [x] Default objective scenario with secret choices and turn-end scoring.
-- [x] Automated suite at release: 121 passing tests.
+- [x] Automated suite at release: 122 passing tests.
 
 ## Before expanding: verify v0.15 in a real match
 
-v0.15.6 turns the six sandbag banks to face cross-board fire and gives both lookouts fixed 3″ ladders. Check in play whether either lane lets ranged teams dominate deployment. Compare both starting sides. The 3″ clearance target leaves about 0.64″ total slack for a 60 mm base. Tests check isolated movement and example firing lines, not crowded formations.
+v0.15.7 lowers all five objectives to 3″ and replaces terraces and towers with firing banks and L-shaped sandbag cover. Check in play whether either lane lets ranged teams dominate deployment. Compare both starting sides. The 3″ clearance target leaves about 0.64″ total slack for a 60 mm base. Tests check isolated movement and example firing lines, not crowded formations.
 
 [Infinity’s table setup guidance](https://infinitythewiki.com/Setting_up_the_Gaming_Table) recommends multiple routes, useful cover and some long firing lines. [Warhammer Community’s terrain overview](https://www.warhammer-community.com/en-gb/articles/BOJStTz7/legions-imperialis-terrain-how-the-battlefield-shapes-your-games/) distinguishes protection from movement penalties. We used those principles for positioning. The clearance and mirrored layout are local design choices.
 
@@ -25,7 +25,7 @@ v0.15.4 replaces free camera rotation with fixed views and 90° turns. Chromium 
 v0.15.2 Chromium checks covered Fit in both views with both roster states at 1920×1080, 1366×768, 1024×768, 900×600 and 390×844. Hotseat and separate A/B clients deployed both sample rosters, locked priorities, scored five turns without combat, revealed priorities and reversed final scoring. The wide map, x-ray cue, safe climb and Undo were checked in Chromium. A full tactical match remains open.
 
 - [ ] Confirm that Fit shows the full 48″ × 36″ field at the user's screen size in all three views, with the roster visible and hidden.
-- [ ] Verify deployment snaps on both sides and playtest routes via adjoining terraces during Move, Dash, Charge and Disengage.
+- [ ] Verify deployment snaps on both sides and playtest routes beside the firing banks during Move, Dash, Charge and Disengage.
 - [ ] Recheck the original Five Heights uphill/downhill and corner-reach cases. Review the shared climb and jump choices on both maps.
 - [ ] Verify secret selection on both seats and in hotseat, live control near contested terrain, all five scoring turns and Undo after scoring. Check immediate victory and final reveal. Check that pending rolls go to the intended player and unrevealed priority choices stay private.
 - [ ] Play a full game, record any action that requires an unnecessary override, and verify two clients remain synchronized.

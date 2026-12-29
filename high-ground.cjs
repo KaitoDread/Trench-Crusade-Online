@@ -7,25 +7,23 @@ function setup(s){
  const middle=G.boardHeight(s)/2;
  for(const [name,dx,dy] of [['North spur',-8,-8],['East watch',8,-8],['Crown',0,0],['West watch',-8,8],['South spur',8,8]]){
    terrain.push({name,id:'hill'+(terrain.length+1),objective:terrain.length+1,kind:'platform',
-     x:G.W/2+dx-2.5,y:middle+dy-2.5,w:5,h:5,z:6,opaque:true,cover:true});
- }
- // Paired staging terraces share a face with each objective. Leave the outer faces exposed.
- for(const [x,y] of [[18.5,8],[25.5,8],[17.5,16],[26.5,16],[18.5,24],[25.5,24]]){
-   terrain.push({id:'terrace'+terrain.length,name:'Terrace',kind:'platform',x,y,w:4,h:4,z:3,opaque:true,cover:true});
+     x:G.W/2+dx-2.5,y:middle+dy-2.5,w:5,h:5,z:3,opaque:true,cover:true});
  }
  // Keep the two cross-board lanes and the central 3″ slots open.
  // Rotate each position 180° for the opposite deployment.
  function pair(name,kind,x,y,w,h){
    for(const [a,b] of [[x,y],[G.W-x-w,2*middle-y-h]])
      terrain.push({id:(kind==='cover'?'bags':'post')+terrain.length,name,kind,
-       x:a,y:b,w,h,lookout:kind==='platform',z:kind==='cover'?.8:3,opaque:true,cover:true});
+       x:a,y:b,w,h,z:kind==='cover'?.8:3,opaque:true,cover:true});
  }
  // Block oblique shots into a staging area while leaving a route on either side.
- pair('Lookout','platform',10,15.5,3,3);
+ pair('Fire step','platform',10,15.5,8,3);
  // Face incoming east/west fire. Thin front-line banks leave 3″ to the hills.
  pair('Sandbags','cover',10,3,.5,3);
  pair('Sandbags','cover',10,22.25,.5,3);
- pair('Sandbags','cover',19,3,.75,1.5);
+ // Joined returns shelter the northern and southern approaches.
+ pair('Sandbags','cover',22,4,1,7);
+ pair('Sandbags','cover',23,4,3,1);
  s.terrain=terrain;
  s.scores={};
  for(const side of sides)s.scores[side]={points:0,deeds:[],dives:0,control:0,priority:0};

@@ -15,7 +15,7 @@ test('Wide layout, side strips, deployment limits and priced objectives',()=>{
  send({type:'scenario'});assert.ok(!r.state.high);
  send({type:'scenario'});
  assert.deepEqual(r.state.terrain.filter(t=>t.objective).map(t=>[t.x+t.w/2,t.y+t.h/2,t.z]),
- [[16,10,6],[32,10,6],[24,18,6],[16,26,6],[32,26,6]]);
+ [[16,10,3],[32,10,3],[24,18,3],[16,26,3],[32,26,3]]);
  send({type:'deploy',id:'a1',x:10,y:10});send({type:'deploy',id:'b1',x:38,y:10});
  const [a,b]=r.state.models;
  assert.ok(Math.abs(b.x-b.r-a.x-a.r-28)<.02);
@@ -37,15 +37,15 @@ test('Nearby majority, sole occupant, tie and Out exclusion',()=>{
  const {r}=game(),[a,b,c,d]=r.state.models,owner=()=>G.objectiveControl(r.state)[0].owner;
  Object.assign(b,{x:19.4,y:10});Object.assign(d,{x:19.4,y:8});
  assert.equal(owner(),'B');
- Object.assign(a,{x:15,y:10,z:6});assert.equal(owner(),'A');
- Object.assign(b,{x:17,y:10,z:6});assert.equal(owner(),'B');
+ Object.assign(a,{x:15,y:10,z:3});assert.equal(owner(),'A');
+ Object.assign(b,{x:17,y:10,z:3});assert.equal(owner(),'B');
  d.status='Out';assert.equal(owner(),null);
  b.status='Out';assert.equal(owner(),'A');
 });
 test('Control scores each turn, both priorities and eligible deeds once at the end',()=>{
  const {r,send}=game();
- Object.assign(r.state.models[0],{x:16,y:10,z:6});
- Object.assign(r.state.models[2],{x:24,y:18,z:6});
+ Object.assign(r.state.models[0],{x:16,y:10,z:3});
+ Object.assign(r.state.models[2],{x:24,y:18,z:3});
  for(const deed of [0,5])send({type:'score',side:'A',deed});
  for(let i=1;i<=4;i++){send({type:'turn'});assert.equal(G.vp(r.state,'A'),4*i);}
  send({type:'turn'});assert.equal(G.vp(r.state,'A'),27);
@@ -56,7 +56,7 @@ test('Control scores each turn, both priorities and eligible deeds once at the e
 });
 test('Coincident priorities award both bonuses to the final holder',()=>{
  const {r,send}=game('hill1');
- Object.assign(r.state.models[1],{x:16,y:10,z:6});
+ Object.assign(r.state.models[1],{x:16,y:10,z:3});
  for(let i=0;i<5;i++)send({type:'turn'});
  assert.equal(G.vp(r.state,'B'),16);
 });
@@ -78,15 +78,40 @@ test('Diving melee kill scores immediately and records the deed, undo reverses b
  send(undo);assert.equal(G.vp(r.state,'A'),0);assert.deepEqual(r.state.scores.A.deeds,[]);
 });
 
+// Retain the original multi-level and ladder regression scenarios off the live map.
+function legacy(s){
+ const terrain=s.terrain.filter(t=>t.objective),middle=18;
+ for(const t of terrain)t.z=6;
+ // Paired staging terraces share a face with each objective. Leave the outer faces exposed.
+ for(const [x,y] of [[18.5,8],[25.5,8],[17.5,16],[26.5,16],[18.5,24],[25.5,24]]){
+   terrain.push({id:'terrace'+terrain.length,name:'Terrace',kind:'platform',x,y,w:4,h:4,z:3,opaque:true,cover:true});
+ }
+ // Keep the two cross-board lanes and the central 3″ slots open.
+ // Rotate each position 180° for the opposite deployment.
+ function pair(name,kind,x,y,w,h){
+   for(const [a,b] of [[x,y],[G.W-x-w,2*middle-y-h]])
+     terrain.push({id:(kind==='cover'?'bags':'post')+terrain.length,name,kind,
+       x:a,y:b,w,h,lookout:kind==='platform',z:kind==='cover'?.8:3,opaque:true,cover:true});
+ }
+ // Block oblique shots into a staging area while leaving a route on either side.
+ pair('Lookout','platform',10,15.5,3,3);
+ // Face incoming east/west fire. Thin front-line banks leave 3″ to the hills.
+ pair('Sandbags','cover',10,3,.5,3);
+ pair('Sandbags','cover',10,22.25,.5,3);
+ pair('Sandbags','cover',19,3,.75,1.5);
+ s.terrain=terrain;
+ return s;
+}
 function atLedge(x,z){
  const {r,send}=game(),m=r.state.models[0];
+ legacy(r.state);
  Object.assign(m,{x,y:10,z,r:.5,m:6});
  r.state.active=m.id;
  const act=(c,face)=>send({id:m.id,key:r.state.pending?.key,...c},face);
  return {r,act};
 }
-test('Every objective has a priced adjoining terrace, with no free step in either direction',()=>{
- const s=R.newRoom('high').state;
+test('Legacy layout: every objective has a priced adjoining terrace, with no free step in either direction',()=>{
+ const s=legacy(R.newRoom('high').state);
  for(const t of s.terrain.filter(t=>t.objective)){
    const y=t.y+2.5,top=t.x+2.5;
    const terrace=s.terrain.find(v=>v.z===3&&y>v.y&&y<v.y+v.h&&(v.x+v.w===t.x||v.x===t.x+t.w));
@@ -139,7 +164,7 @@ test('Disengage can climb after reactions, stop, or fail a jump onto a terrace',
 });
 test('Near-edge placement stays tangent on ground, top and rounded corner',()=>{
  const s=R.newRoom('high').state;
- for(const [x,y,z,dx,dy] of [[11,10,0,13.48,10],[16,10,6,13.52,10],[12,6,0,13.4,7.4]]){
+ for(const [x,y,z,dx,dy] of [[11,10,0,13.48,10],[16,10,3,13.52,10],[12,6,0,13.4,7.4]]){
    const m={...s.reserve[0],x,y,z,r:.5};
    const p=G.placement(m,[{x:dx,y:dy}],6,s);
    assert.equal(p.z,z);assert.ok(!p.ledge&&G.supported(p,m,s));
@@ -161,6 +186,7 @@ test('Mid-Dash terrace ascent and checked descent share one checkpoint',()=>{
 
 test('Doom can spend a full Dash descending onto a terrace needing 0.25″ of alignment',()=>{
  const {r,send}=game(),doom=r.state.models[1];
+ legacy(r.state);
  r.state.active=doom.id;
  Object.assign(doom,{x:21.5+doom.r,y:16.39,z:6});
  const act=c=>send({actor:'B',id:doom.id,key:r.state.pending?.key,...c},5);
@@ -191,6 +217,7 @@ test('Sample heights preserve base sizes and apply to both maps',()=>{
 });
 test('Vanga skirts the terrace corner when charging Doom without paying for a climb',()=>{
  const {r,send}=game(),s=r.state;
+ legacy(s);
  const a=s.models.find(m=>m.id==='a1'),b=s.models.find(m=>m.id==='b1');
  Object.assign(a,{x:24.8,y:12.5,z:0});Object.assign(b,{x:30,y:13.5,z:0});s.active=a.id;
  assert.ok(G.visibility(a,b,s).visible);
@@ -213,17 +240,17 @@ test('High Ground sandbags leave broad, unambiguous routes around raised terrain
  const gap=(a,b)=>Math.hypot(
    Math.max(0,a.x-(b.x+b.w),b.x-(a.x+a.w)),
    Math.max(0,a.y-(b.y+b.h),b.y-(a.y+a.h)));
- assert.equal(bags.length,6);
+ assert.equal(bags.length,8);
  assert.deepEqual(platforms.filter(t=>t.objective).map(t=>[t.x+t.w/2,t.y+t.h/2,t.z]),
-   [[16,10,6],[32,10,6],[24,18,6],[16,26,6],[32,26,6]]);
+   [[16,10,3],[32,10,3],[24,18,3],[16,26,3],[32,26,3]]);
  for(const bag of bags){
-   assert.ok(bag.h>bag.w);
+
    assert.ok(bag.x>=10&&bag.x+bag.w<=38,'sandbag stays outside deployment strips');
    assert.ok(platforms.every(t=>gap(bag,t)>=3),'sandbag leaves 3-inch platform clearance');
  }
  for(let i=0;i<bags.length;i++)
    for(let j=i+1;j<bags.length;j++)
-     assert.ok(gap(bags[i],bags[j])>=3,'separate barricades leave wide lanes');
+     assert.ok(gap(bags[i],bags[j])===0||gap(bags[i],bags[j])>=3,'separate barricades leave wide lanes');
 });
 
 test('High Ground keeps 3″ between separate pieces and mirrors each position',()=>{
@@ -235,19 +262,19 @@ test('High Ground keeps 3″ between separate pieces and mirrors each position',
    for(const v of terrain.slice(0,i)){
      const dx=Math.max(t.x-v.x-v.w,v.x-t.x-t.w),dy=Math.max(t.y-v.y-v.h,v.y-t.y-t.h);
      const gap=Math.hypot(Math.max(0,dx),Math.max(0,dy));
-     // Only joined sandbag corners and objective/terrace seams can touch.
+     // Only joined sandbag corners can touch.
      const joined=(dx===0&&dy<0||dy===0&&dx<0)&&
-       (t.kind==='cover'&&v.kind==='cover'||t.name==='Terrace'&&v.objective);
+       (t.kind==='cover'&&v.kind==='cover');
      assert.ok(joined||gap>=3,t.id+' / '+v.id+' gap '+gap);
    }
  }
 });
 
-test('25, 32 and 60 mm bases can traverse both cross lanes, terrace slots and lookout flanks',()=>{
+test('25, 32 and 60 mm bases can traverse both cross lanes, trench approaches and firing bank flanks',()=>{
  const s=R.newRoom('high').state;
  for(const profile of [s.reserve[3],s.reserve[0],s.reserve[1]]){
-   for(const [x,y,X,Y] of [[8,14,40,14],[8,22,40,22],[24,6,24,14],[24,22,24,30],
-     [15.25,14,15.25,22],[32.75,14,32.75,22]]){
+   for(const [x,y,X,Y] of [[8,14,40,14],[8,22,40,22],[20,4,20,14],[28,22,28,32],
+     [19.75,14,19.75,22],[28.25,14,28.25,22]]){
      const m={...profile,x,y,z:0},goal={x:X,y:Y},distance=G.dist(m,goal);
      const plan=G.planMove(m,[goal],distance,s,'safe',true);
      assert.ok(G.dist(plan,goal)<.001&&plan.z===0&&!plan.ledge&&!plan.crossing);
@@ -257,12 +284,12 @@ test('25, 32 and 60 mm bases can traverse both cross lanes, terrace slots and lo
  }
 });
 
-test('Flank banks protect nearby infantry, lookouts block incoming fire and open lanes retain LOS',()=>{
+test('Flank banks protect nearby infantry, firing banks block incoming fire and open lanes retain LOS',()=>{
  const s=R.newRoom('high').state;
  for(const flip of [false,true]){
    const model=(x,y,side)=>({...s.reserve[0],id:side,side,x:flip?48-x:x,y:flip?36-y:y,z:0});
    const sight=(x,y,X,Y)=>G.visibility(model(x,y,'B'),model(X,Y,'A'),s);
-   for(const [x,y] of [[9.37,4.5],[9.37,22.75],[18.37,3.75]]){
+   for(const [x,y] of [[9.37,4.5],[9.37,22.75],[21.37,6]]){
      const shot=sight(x+12,y,x,y);
      assert.ok(shot.visible&&shot.cover);
    }
@@ -270,7 +297,7 @@ test('Flank banks protect nearby infantry, lookouts block incoming fire and open
      const open=sight(20,y,9,y);
      assert.ok(open.visible&&!open.cover);
    }
-   assert.equal(sight(16,17,8,17).visible,false);
+   assert.equal(sight(20,17,8,17).visible,false);
    assert.ok(sight(16,14,8,14).visible);
  }
 });
@@ -325,5 +352,22 @@ test('Lookout charges can use the ladder either way or dive down',()=>{
    assert.equal(route('safe').price,3);
    assert.equal(route('safe').risky,false);
    if(!up)assert.ok(route('risk').dive);
+ }
+});
+
+test('Every current raised piece is a single 3″ climb with room for an Anchorite',()=>{
+ const s=R.newRoom('high').state,platforms=s.terrain.filter(t=>t.kind==='platform');
+ assert.equal(platforms.length,7);
+ for(const t of platforms){
+   assert.equal(t.z,3);
+   assert.ok(!t.lookout);
+   const m={...s.reserve.find(v=>v.id==='a2'),x:t.x+t.w/2,y:t.y-60/50.8,z:0};
+   const goal={x:m.x,y:t.y+t.h/2};
+   for(const method of ['safe','risk']){
+     const c=G.planMove(m,[goal],6,s,method).crossing;
+     assert.equal(c.price,method==='safe'?6:3);
+     assert.equal(c.landing.z,3);
+     assert.ok(G.supported(c.landing,m,s));
+   }
  }
 });

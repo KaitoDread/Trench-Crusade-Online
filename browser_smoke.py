@@ -46,14 +46,14 @@ def check_ledge(page):
     page.mouse.up()
     expect(page.locator('#approachOnly')).to_be_visible()
     page.click('#safeMove')
-    page.wait_for_function("state.models.find(m=>m.id==='a1').z === 6")
+    page.wait_for_function("state.models.find(m=>m.id==='a1').z === 3")
     page.click('#undo')
     page.wait_for_function("state.models.find(m=>m.id==='a1').z === 0")
 
 
 def check_orbit(page):
     # Exercise the inverse projection with real pointer events on a rotated roof.
-    page.evaluate("cmd({type:'place',id:'a1',x:18,y:10,z:6})")
+    page.evaluate("cmd({type:'place',id:'a1',x:18,y:10,z:3})")
     page.click('#orbit')
     page.keyboard.press('q')
     assert page.evaluate('yaw') == 0
@@ -64,11 +64,11 @@ def check_orbit(page):
     page.mouse.move(750, 375, steps=6)
     page.mouse.up(button='right')
     assert page.evaluate('yaw') == 90 and page.evaluate('pitch') == 52
-    assert page.evaluate('state.models[0].z') == 6
+    assert page.evaluate('state.models[0].z') == 3
 
     def roof(x):
         return page.evaluate("""x => {
-          const q = project({x,y:10,z:6});
+          const q = project({x,y:10,z:3});
           const pt = new DOMPoint(q.x,q.y).matrixTransform(document.getElementById('world').getScreenCTM());
           return [pt.x,pt.y];
         }""", x)
@@ -80,26 +80,26 @@ def check_orbit(page):
     expect(page.locator('#movementCard')).to_be_hidden()
     page.wait_for_function("state.models[0].spent.includes('Move')")
     m = page.evaluate('state.models[0]')
-    assert abs(m['x']-16) < .12 and abs(m['y']-10) < .12 and m['z'] == 6, m
+    assert abs(m['x']-16) < .12 and abs(m['y']-10) < .12 and m['z'] == 3, m
     page.click('#undo')
     page.wait_for_function("!state.models[0].spent.includes('Move')")
     page.click('#topView')
     page.evaluate("cmd({type:'place',id:'a1',x:9.37,y:16.3,z:0})")
     page.evaluate("previewPosition({x:11.5,y:16.3},'Move',true)")
-    expect(page.locator('#acceptMove')).to_have_text('Use ladder · 3″')
-    page.click('#acceptMove')
+    expect(page.locator('#acceptMove')).to_have_text('Roll for climb · 3″')
+    page.click('#safeMove')
     page.wait_for_function("state.models[0].z===3 && !state.pending")
     page.click('#undo')
     page.wait_for_function("state.models[0].z===0")
     # Exercise the same ledge alignment as Doom's Dash with a full Move.
-    page.evaluate("cmd({type:'place',id:'a1',x:22.13,y:16.39,z:6})")
+    page.evaluate("cmd({type:'place',id:'a1',x:22.13,y:16.39,z:3})")
     page.evaluate("cmd({type:'move',id:'a1',action:'Move',points:[{x:19,y:16.39}]})")
     expect(page.locator('#decisionBar')).to_be_visible()
     expect(page.locator('#modal')).to_be_hidden()
     expect(page.locator('#safeUp')).to_be_enabled()
     page.keyboard.press('q')
     page.click('#safeUp')
-    page.wait_for_function('state.models[0].z === 3')
+    page.wait_for_function('state.models[0].z === 0')
     expect(page.locator('#decisionBar')).to_be_hidden()
     page.click('#undo')
     page.wait_for_function("!state.models[0].spent.includes('Move')")
