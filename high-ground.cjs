@@ -23,7 +23,6 @@ function setup(s){
  pair('Ruins','platform',3,24,4,4);
  pair('Ammo','cover',5,15,1,1);
  pair('Ammo','cover',5,20,1,1);
- for(const t of terrain)if(t.name==='Ruins')t.name=t.x<24?'Chapel':'Altar';
  // Face incoming east/west fire. Thin front-line banks leave 3″ to the hills.
  pair('Sandbags','cover',10,3,.5,3);
  pair('Sandbags','cover',10,22.25,.5,3);

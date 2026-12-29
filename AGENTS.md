@@ -21,6 +21,7 @@ This is an original, unofficial rules-assisted virtual tabletop. Keep all work f
 - Use current relevant reference materials when checking an uncertain rule. Record assumptions and fidelity gaps. Never upload the user's private references or distribute proprietary source content.
 
 ## High Ground terrain
+- Keep terrain names and markings faction-neutral. Either warband can deploy on either side.
 
 - Preserve equivalent shooting lanes and cover on both sides. Decorative ground marks never affect movement or sight. Keep Down figures prone with only the base clickable.
 

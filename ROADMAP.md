@@ -1,6 +1,6 @@
 # Development roadmap
 
-Last reviewed at v0.15.8. Milestones after this release are proposals and can be reordered by the user. Prioritize completing reliable, repeatable matches and the current playtest bug reports.
+Last reviewed at v0.15.9. Milestones after this release are proposals and can be reordered by the user. Prioritize completing reliable, repeatable matches and the current playtest bug reports.
 
 ## Baseline
 
@@ -16,7 +16,7 @@ Last reviewed at v0.15.8. Milestones after this release are proposals and can be
 
 ## Before expanding: verify v0.15 in a real match
 
-v0.15.8 adds mirrored redoubts, deployment ruins, ammunition crates and prone miniatures. Check in play whether either lane lets ranged teams dominate deployment. Compare both starting sides. The 3″ clearance target leaves about 0.64″ total slack for a 60 mm base. Tests check isolated movement and example firing lines, not crowded formations.
+v0.15.9 gives both sides neutral ruins and identical gun embrasures. Terrain footprints are unchanged. Check in play whether either lane lets ranged teams dominate deployment. Compare both starting sides. The 3″ clearance target leaves about 0.64″ total slack for a 60 mm base. Tests check isolated movement and example firing lines, not crowded formations.
 
 [Infinity’s table setup guidance](https://infinitythewiki.com/Setting_up_the_Gaming_Table) recommends multiple routes, useful cover and some long firing lines. [Warhammer Community’s terrain overview](https://www.warhammer-community.com/en-gb/articles/BOJStTz7/legions-imperialis-terrain-how-the-battlefield-shapes-your-games/) distinguishes protection from movement penalties. We used those principles for positioning. The clearance and mirrored layout are local design choices.
 
@@ -56,6 +56,10 @@ Goal: support common combat choices without repetitive overrides.
 ## Proposed v0.18: Match management and multiplayer foundations
 
 Goal: play a full match reliably across computers and return to it later.
+
+For remote playtests with trusted friends, start with the existing two-seat server on a private network. Keep public access disabled. The first hosted milestone is an invite-only room with server-enforced seats and durable saves. Test a restart during a pending roll and verify both seats recover without exposing secret priorities.
+
+[GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) serves static content. The current app needs Node for commands and live events. A [Render free web service](https://render.com/docs/free) is a candidate for short playtests after access controls are in place. The server already reads PORT. Free services sleep after 15 minutes without incoming traffic and local files are ephemeral. Keep durable state outside the service.
 
 - Add optional initiative, ready-to-end-turn and activation sequencing support, with hotseat retained.
 - Add portable match save/restore and local persistence. Version the schema and preserve appropriate private state and history without exposing secrets in public exports.

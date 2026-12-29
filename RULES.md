@@ -1,6 +1,6 @@
 # Implemented rules and adjudication
 
-Status as of v0.15.8. This is a guide to the application's current behavior, including the user's chosen house rules. It is not a replacement for an official rulebook or a claim of complete rules compliance.
+Status as of v0.15.9. This is a guide to the application's current behavior, including the user's chosen house rules. It is not a replacement for an official rulebook or a claim of complete rules compliance.
 
 ## Sources and scope
 
@@ -75,8 +75,8 @@ Known manual cases include point-blank substitutions, extra Cleave hits, unusual
 
 ## Scenario scoring as implemented
 
-High Ground house layout (v0.15.8)
-- 48″ × 36″ board, 10″ deployment strips, five numbered 3″ objectives and two redoubts and four deployment ruins, all 3″ high. Only numbered pieces score. Independent pieces leave at least 3″ of clearance. Low sandbags and 1″ crates are traversable and only grant cover when they obscure a nearby target. The entire marked piece is the objective. Objectives cannot be removed normally.
+High Ground house layout (v0.15.9)
+- 48″ × 36″ board, 10″ deployment strips, five numbered 3″ objectives and two redoubts and four faction-neutral deployment ruins, all 3″ high. Only numbered pieces score. Independent pieces leave at least 3″ of clearance. Low sandbags and 1″ crates are traversable and only grant cover when they obscure a nearby target. The entire marked piece is the objective. Objectives cannot be removed normally.
 - Control estimate counts non-Out models occupying or within 1 inch of a piece, including Down models. Occupation takes precedence over proximity, higher occupied elevation takes precedence, then compare model counts. Ties earn neither side points. This is the current interpretation used by the geometry code.
 - End-of-turn score: +2 VP per owned objective. Each qualifying diving melee elimination adds +1 immediately.
 - Score after five turns: +1 per eligible recorded deed and +3 for each selected priority held at the end. Two coincident priorities can award six to the same holder. Campaign victory itself adds no VP.

@@ -205,6 +205,8 @@ test('High Ground hotseat locks priorities and scores five turns through the pag
  for(let i=0;i<2;i++){
    assert.match($('board').innerHTML,/x="38" width="10" height="36"/);
    assert.equal(($('board').innerHTML.match(/data-surface="3"/g)||[]).length,11);
+   assert.equal(($('board').innerHTML.match(/Ruins · 3″/g)||[]).length,4);
+   assert.doesNotMatch($('board').innerHTML,/Chapel|Altar|#horns/);
    $('angle').onclick();
  }
  room.state.models=models;room.state.deploy=null;room.state.rev++;receive();
