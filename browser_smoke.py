@@ -1,8 +1,15 @@
 """Optional real-browser regression test against a disposable local server."""
 import os
+from pathlib import Path
 import shutil
 import subprocess
 from playwright.sync_api import sync_playwright, expect
+
+
+def capture(page, name):
+    folder = os.getenv('TRENCH_SCREENSHOTS')
+    if folder:
+        page.screenshot(path=Path(folder) / (name + '.png'), animations='disabled')
 
 
 def check_fit(page):
@@ -41,6 +48,7 @@ def check_ledge(page):
     }''')
     page.click('#angle')
     expect(prone).to_be_visible()
+    capture(page, 'prone')
     page.click('#topView')
     for kind in ('blood', 'blessing'):
         expect(page.locator('[data-model="a1"] .marker-'+kind)).to_have_text('1')
@@ -55,11 +63,13 @@ def check_ledge(page):
     page.evaluate("document.querySelector('.right').scrollTop=500")
     page.click('#tabMove')
     expect(page.locator('#walk')).to_be_in_viewport()
+    capture(page, 'actions')
     assert page.locator('#walk').bounding_box()['y'] < 200
     page.click('#tabMove')
     page.set_viewport_size(dict(width=1600,height=900))
     page.click('#angle')
     expect(page.locator('[data-model="a1"] .xray')).to_be_visible()
+    capture(page, 'xray')
     expect(page.locator('#board .standee')).to_have_count(18)
     expect(page.locator('#profile .portrait')).to_be_visible()
     page.keyboard.press('e')
@@ -129,6 +139,7 @@ def check_orbit(page):
     page.wait_for_function('!busy')
     assert page.evaluate("cmd({type:'place',id:'a1',x:22.13,y:16.39,z:3})")
     page.evaluate("cmd({type:'move',id:'a1',action:'Move',points:[{x:19,y:16.39}]})")
+    capture(page, 'ledge')
     expect(page.locator('#decisionBar')).to_be_visible()
     expect(page.locator('#modal')).to_be_hidden()
     expect(page.locator('#safeUp')).to_be_enabled()
@@ -194,6 +205,8 @@ def match(browser, url, shared):
                 ghost=page.locator('[data-draft]')
                 expect(ghost).to_be_visible()
                 assert page.evaluate('state.models.length')==0
+                if shared:
+                    capture(page, 'deployment')
                 if not shared:
                     expect(b.locator('[data-draft]')).to_have_count(0)
                 page.mouse.move(box['x']+7*unit,box['y']+3*unit)

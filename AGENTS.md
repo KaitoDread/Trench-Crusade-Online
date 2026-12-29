@@ -9,6 +9,17 @@ This is an original, unofficial rules-assisted virtual tabletop. Keep all work f
 - Read [ROADMAP.md](ROADMAP.md) for current progress, proposed milestones and the playtest backlog.
 - Read the relevant code and tests before editing. The actual branch state and tests are the source of truth for implementation. Later user instructions supersede older planning notes.
 
+## Project skills
+
+Read the relevant local SKILL.md before working on each task. These files also work as checklists in clients without skill discovery.
+
+- [$trench-ui](.agents/skills/trench-ui/SKILL.md) for interface and artwork changes. Read [DESIGN.md](DESIGN.md) first.
+- [$trench-rules](.agents/skills/trench-rules/SKILL.md) for gameplay and rules questions.
+- [$trench-playtest](.agents/skills/trench-playtest/SKILL.md) for reproductions, browser verification and screenshot comparisons.
+- [$trench-release](.agents/skills/trench-release/SKILL.md) for release checks and authorized publishing.
+
+Optional design references and setup are described in [PROJECT.md](PROJECT.md#design-tools). Keep game-specific instructions and player preferences in force when using external references.
+
 ## Implementation conventions
 
 - Use the existing Node.js and vanilla browser stack. No runtime npm dependencies currently; introduce dependencies only where they provide a concrete benefit.

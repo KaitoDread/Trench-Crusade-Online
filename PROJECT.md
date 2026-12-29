@@ -42,6 +42,22 @@ npm test
 
 There are no runtime npm dependencies.
 
+## Design tools
+
+The four [project skills](AGENTS.md#project-skills) and [design guide](DESIGN.md) come with the repository. Start Codex in the repository root. Example request — `$trench-ui check whether a player can see every ledge choice at 1280 × 720`.
+
+For optional [Impeccable](https://github.com/pbakaus/impeccable) and [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) references, run `python tools/setup_design_skills.py` with Python 3 and Git. This downloads pinned revisions to ignored project-local folders under .agents/skills and includes the upstream license files. It leaves existing installations alone. Review external code before running it. No global installation, hooks or game runtime dependencies are required. Reopen the project to refresh skill discovery if needed.
+
+For visual testing use Python with Playwright and Chromium. From Git Bash, capture the first set before editing and the second after editing.
+
+```bash
+TRENCH_SCREENSHOTS=.visual-checks/before python browser_smoke.py
+TRENCH_SCREENSHOTS=.visual-checks/after python browser_smoke.py
+python tools/compare_ui.py .visual-checks/before .visual-checks/after
+```
+
+Open `.visual-checks/comparison.html` locally. Each capture run replaces the PNGs in the chosen folder. The report embeds the images and compares file bytes. Review differences visually before declaring a regression.
+
 ## Code map
 
 | File | Responsibility |
