@@ -13,7 +13,7 @@ Two friends should be able to resolve an activation while looking at the battlef
 | Ledge or reaction | One compact decision bar, affordable choices and failure effects | Extra rules text |
 | Opponent decision | Who acts next and what is pending | History and agreed undo |
 
-Keep setup controls accessible during deployment. During battle, keep camera and room controls below player actions. Open new options under their tab. Preserve scroll during unrelated marker updates. Keep the profile activation fallback when the roster is hidden.
+Keep setup controls accessible during deployment. During battle, show victory points above the board and camera, ruler, zoom and fullscreen below it. Collapse room settings below player actions. Keep the battlekit in view under ordinary lists of targets and abilities. Open new options under their tab. Preserve scroll during unrelated marker updates. Keep the profile activation fallback when the roster is hidden.
 
 ## Visual language
 

@@ -1,7 +1,7 @@
 # Trench-Crusade-Online
 An attempt to play online Trench Crusade with friends.
 
-## Trench Tabletop v0.15.13 · The High Ground
+## Trench Tabletop v0.15.14 · The High Ground
 Unofficial tabletop helper. No official art or rulebook is included.
 
 ## Project and development documents
@@ -11,9 +11,9 @@ Unofficial tabletop helper. No official art or rulebook is included.
 - [ROADMAP.md](ROADMAP.md) — playtest backlog and proposed development milestones.
 - [AGENTS.md](AGENTS.md) — instructions for Codex and other coding sessions.
 
-### Playing v0.15.13
+### Playing v0.15.14
 
-After updating, restart the Node server and hard-refresh any older tabs once. Check for **Live · v0.15.13** and **48″ × 36″** during deployment. On later server restarts the app reloads a reconnected tab with the same room link. Rooms are held in memory and restart empty.
+After updating, restart the Node server and hard-refresh any older tabs once. Check for **Live · v0.15.14** and **48″ × 36″** during deployment. On later server restarts the app reloads a reconnected tab with the same room link. Rooms are held in memory and restart empty.
 
 ### Camera controls
 
@@ -135,6 +135,16 @@ Run the included engine, HTTP/SSE, simulated interface and scenario tests; they 
 ## Recommended next milestones
 
 See [ROADMAP.md](ROADMAP.md) for the current playtest checklist, proposed warband library and combat improvements, multiplayer/persistence, and later campaign plans.
+
+### Battlefield layout
+
+The top strip shows victory points and the turn. On High Ground the control estimate is the potential gain for the current turn. Open Objectives & scoring for the breakdown. Escape closes it.
+
+The bottom toolbar groups camera views, zoom, ruler, undo and Fullscreen. Fullscreen appears when the browser allows it. Press Escape or Exit fullscreen to leave. During battle, open Room & settings below the action panel to change seats or copy the room link.
+
+Desktop starts with the full field for deployment. Wide uses available width during battle and can crop up to 2.9″ from each empty outer rank on the top-down map. It reduces magnification to accommodate models near the edge. Choose Fit before planning a move into the margins, or scroll the view. Fit and manual zoom override Wide until you select Wide again. Camera and zoom are local to each player.
+
+Open Shoot or Special for targets or abilities above the battlekit. Longer lists scroll independently so the other controls stay within reach.
 
 ### Fit and browser checks
 

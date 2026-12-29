@@ -8,7 +8,7 @@ The player should be able to complete the ordinary sequence of an activation wit
 
 ## Current baseline
 
-- Release: v0.15.13.
+- Release: v0.15.14.
 - Default: a 48″ × 36″ board with five 3″ objectives, two redoubts, four faction-neutral deployment ruins and L-shaped sandbag lines, two sample warbands (Tanz and Say It With Me) and a 1,000-ducat cap. Players can switch to the original Five Heights test map or choose the 700-ducat cap before deployment.
 - Two seats (A and B) and Shared / hotseat. Hotseat is the main manual testing workflow.
 - Top-down and fixed quarter-turn 3D views, alternating deployment, drag previews, LOS, staged dice, basic combat, undo, editable warbands and automatic scoring for the default scenario.
@@ -89,7 +89,7 @@ The board stores real horizontal coordinates and elevation. Camera projection is
 - Map size and units matter. The grid is a reference, while movement and range use continuous inches and measured bases.
 - Use true base size and an approximate physical body height. Keep labels compact and reveal full kit on selection. The visible marker may be smaller than its measured base.
 - Maintain live LOS during movement previews, a cancel/retry path, and explicit decisions for shortened routes, reactions and ledges.
-- Keep the entire board visible at Fit without scrolling. Keep the side panel and action controls compact; support hiding the roster.
+- Keep the entire board visible at Fit without scrolling. Wide uses unoccupied edge space while preserving the SVG aspect ratio. Keep the side panel and action controls compact; support hiding the roster.
 - Move and successful Dash share planning logic. Charge and Disengage spend the Move allowance. Retain staged decisions when movement crosses terrain.
 - Players explicitly click to roll dice. Use opponent and owner prompts in the correct order. Keep the roll and outcome visible briefly, then proceed automatically when there is no further decision.
 - Provide manual corrections and agreed takebacks. Never require an override for a supported ordinary action.

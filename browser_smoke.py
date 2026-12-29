@@ -13,8 +13,30 @@ def capture(page, name):
 
 
 def check_fit(page):
-    for width, height in [(1920, 1080), (1366, 768), (1024, 768), (900, 600), (390, 844)]:
+    expect(page.locator('#scoreBox')).not_to_have_attribute('open', '')
+    page.click('#scoreBox summary')
+    expect(page.locator('#scoreBody')).to_be_visible()
+    page.keyboard.press('Escape')
+    expect(page.locator('#scoreBody')).to_be_hidden()
+    if page.evaluate('document.fullscreenEnabled'):
+        page.click('#fullScreen')
+        page.wait_for_function('!!document.fullscreenElement')
+        page.click('#fullScreen')
+        page.wait_for_function('!document.fullscreenElement')
+    for width, height in [(1920, 1080), (1280, 720), (1366, 768), (1024, 768), (900, 600), (390, 844)]:
         page.set_viewport_size(dict(width=width, height=height))
+        if width>900:
+            page.click('#wide')
+            expect(page.locator('.vpHead')).to_be_in_viewport()
+            assert page.locator('#viewport').bounding_box()['y'] >= page.locator('.vpHead').bounding_box()['y']
+            assert page.locator('.tools').bounding_box()['y'] > height*.8
+            assert page.evaluate('''() => {
+                const rect=document.getElementById('viewport').getBoundingClientRect();
+                return [...board.querySelectorAll('[data-model] circle[fill="transparent"]')].every(el=>{
+                    const b=el.getBoundingClientRect();
+                    return b.top>=rect.top-1 && b.bottom<=rect.bottom+1;
+                });
+            }''')
         for roster in range(2):
             for camera in ('#angle', '#orbit', '#topView'):
                 page.click(camera)
@@ -60,6 +82,16 @@ def check_ledge(page):
     page.click('[data-id="a1"] + #rosterActivate')
     page.wait_for_function("state.active === 'a1'")
     expect(page.locator('#coachTitle')).to_have_text('Choose an action')
+    expect(page.locator('#profile .kit')).to_be_in_viewport()
+    page.click('#roomToggle')
+    expect(page.locator('#playerSide')).to_be_visible()
+    page.click('#roomToggle')
+    page.click('#tabSpecial')
+    expect(page.locator('#options')).to_be_in_viewport()
+    page.click('#tabShoot')
+    expect(page.locator('#targets')).to_be_in_viewport()
+    expect(page.locator('#profile .kit')).to_be_in_viewport(ratio=1)
+    page.click('#tabShoot')
     expect(page.locator('#manualTools')).not_to_have_attribute('open', '')
     page.set_viewport_size(dict(width=1536,height=885))
     page.evaluate("document.querySelector('.right').scrollTop=500")
