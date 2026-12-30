@@ -8,3 +8,4 @@ node_modules/
 .agents/skills/ui-ux-pro-max/
 .visual-checks/
 __pycache__/
+temp.txt 
