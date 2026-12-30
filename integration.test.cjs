@@ -62,6 +62,19 @@ test('HTTP page, geometry asset and 48-inch room share a fresh server version',a
  }finally{child.kill();}
 });
 
+test('Windows hosting finds an installed Tailscale when PATH is stale',()=>{
+  const {tailscaleIP,privateHost}=require('./online.cjs');
+  const missing=Object.assign(new Error('not installed'),{code:'ENOENT'});
+  const run=(exe,args)=>{
+    assert.deepEqual(args,['ip','-4']);
+    if(exe==='tailscale')throw missing;
+    assert.equal(exe,'C:\\Program Files\\Tailscale\\tailscale.exe');
+    return '100.90.10.2\r\n';
+  };
+  assert.equal(privateHost(()=>tailscaleIP(run,'win32','C:\\Program Files')),'100.90.10.2');
+  assert.throws(()=>tailscaleIP(run,'linux','/tmp'),/not installed/);
+  assert.throws(()=>tailscaleIP(()=>{throw Error('offline')},'win32','C:\\Program Files'),/offline/);
+});
 test('Private playtest requires a Tailscale address and gates every room route', async t => {
   const {privateHost,playtest}=require('./online.cjs');
   for(const ip of ['0.0.0.0','127.0.0.1','100.63.0.1','100.128.1.1','100.80.300.1','']) {

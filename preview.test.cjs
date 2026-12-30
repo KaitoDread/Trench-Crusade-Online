@@ -258,6 +258,54 @@ test('Quarter turns rotate both maps without touching state and reverses elevate
    $('angle').onclick();
  }
 });
+test('Hold Tab reads live team markers, activation and keywords without commands or reserve data',()=>{
+ const {room,$,events,receive,calls}=table(),s=room.state,overlay=$('muster');
+ const tab={key:'Tab',preventDefault(){}};
+ overlay.hidden=true;
+ events.keydown({...tab,target:{closest:()=>true}});
+ assert.ok(overlay.hidden);
+ Object.assign(s.models[0],{blood:2,blessing:3,abilities:['Strong','<custom>'],tough:true,toughUsed:true});
+ s.models.push({...s.models[0],id:'a2',name:'Fallen',status:'Out',blood:5});
+ s.reserve=[{name:'Unplaced',side:'B'}];
+ s.rev++;receive();
+ events.keydown(tab);
+ assert.equal(overlay.hidden,false);
+ assert.match(overlay.innerHTML,/1 \/ 2 in play/);
+ assert.match(overlay.innerHTML,/Active.*Strong · &lt;custom&gt; · Tough \(spent\)/);
+ assert.match(overlay.innerHTML,/Fallen.*Out.*<tfoot>.*?<td>2<\/td><td>3<\/td>/);
+ assert.doesNotMatch(overlay.innerHTML,/Unplaced/);
+ Object.assign(s.models[0],{blood:4,activated:true});s.active=null;s.rev++;receive();
+ assert.match(overlay.innerHTML,/Done.*<tfoot>.*?<td>4<\/td><td>3<\/td>/);
+ events.keyup(tab);assert.ok(overlay.hidden);assert.equal(overlay.innerHTML,'');
+ assert.deepEqual(calls,[]);
+});
+test('Ruler takes priority over active model and pan, then releases both controls',async()=>{
+ const {room,$,context,start,release,move,calls,events}=table();
+ const board=$('board'),view=$('viewport'),before=structuredClone(room.state);
+ Object.assign(view,{scrollWidth:1600,scrollLeft:120});
+ const pointer=(x,y)=>({button:0,pointerId:3,clientX:x*20,clientY:y*20,target:{closest:()=>null}});
+ const reading=()=>$('rulerLayer').innerHTML;
+ $('ruler').onclick();
+ start();board.onpointermove(pointer(8,9));
+ assert.match(reading(),/5\.00″/);
+ await release(11,13);
+ assert.match(reading(),/10\.00″/);
+ board.onpointerdown(pointer(6,6));await release(6,6);
+ assert.doesNotMatch(reading(),/<text/);
+ board.onpointerdown(pointer(9,10));await release(9,10);
+ assert.match(reading(),/5\.00″/);
+ board.onpointerdown(pointer(4,4));board.onpointermove(pointer(10,4));
+ assert.match(reading(),/6\.00″/);
+ events.keydown({key:'Escape'});await release(10,4);
+ assert.match(reading(),/5\.00″/);
+ assert.equal(view.scrollLeft,120);
+ assert.deepEqual(room.state,before);assert.equal(calls.length,0);
+ $('cancel').onclick();
+ board.onpointerdown(pointer(8,8));board.onpointermove(pointer(7,8));await release(7,8);
+ assert.equal(view.scrollLeft,140);
+ start();move(7,5);await release(7,5);
+ assert.equal(calls.length,1);assert.equal(room.state.models[0].x,7);
+});
 test('Clear drag commits once, Shift keeps the preview and Escape cancels',async()=>{
  const {room,$,start,move,release,events,calls}=table();
  start();move(7,5);await release(7,5,true);
@@ -268,6 +316,30 @@ test('Clear drag commits once, Shift keeps the preview and Escape cancels',async
  await release(8,5);
  assert.equal(calls.length,1);assert.equal(room.state.models[0].x,8);
  assert.equal(room.history.length,1);
+});
+test('Intermediate camera frames preserve the movement proposal and use diagonal terrain shadows',async()=>{
+ const {context,events,calls,start,move,release,$}=table();
+ start();move(8,5);await release(8,5,true);
+ $('angle').onclick();
+ const read=script=>vm.runInContext(script,context);
+ const snapshot=()=>read('JSON.stringify([state,proposal.command,proposal.legal,G.dist(...state.models)])');
+ const before=snapshot();
+ let frame;
+ context.performance={now:()=>0};
+ context.matchMedia=()=>({matches:false});
+ context.requestAnimationFrame=fn=>{frame=fn;return 9;};
+ events.keydown({key:'e',preventDefault(){}});
+ frame(180);
+ assert.equal(read('viewYaw'),45);
+ assert.equal(snapshot(),before);
+ const occluded=(x,y)=>read('!!behindTerrain({x:'+x+',y:'+y+',z:0,r:.3})');
+ assert.ok(occluded(12,5));
+ assert.ok(!occluded(11.6,10.8));
+ frame(360);
+ assert.equal(read('viewYaw'),90);
+ assert.ok(occluded(11.6,10.8));
+ assert.equal(snapshot(),before);
+ assert.deepEqual(calls,[]);
 });
 test('Quarter turns update x-ray and top down clears all projection',()=>{
  const {room,$,context,events,receive}=table();

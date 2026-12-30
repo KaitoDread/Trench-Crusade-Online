@@ -372,12 +372,39 @@ test('Every current raised piece is a single 3″ climb with room for an Anchori
  }
 });
 
+test('Deployment snaps both sides onto supported roofs and keeps drafts consistent with server placement',()=>{
+ const r=R.newRoom('high');
+ for(const [id,x,y] of [['a1',3.1,8],['b1',44.9,28]]){
+   const s=r.state,m=s.reserve.find(v=>v.id===id),spot=G.deploymentSpot(m,s,{x,y});
+   assert.equal(spot.z,3);assert.ok(G.finalPosition(spot,m,s));
+   const placed=R.applyCommand(r,{type:'deploy',id,x,y,z:99}).models.at(-1);
+   assert.deepEqual({x:placed.x,y:placed.y,z:placed.z},spot);
+ }
+});
+test('Manual place requires a clear footprint and matching surface, with grouped undo',()=>{
+ const r=R.newRoom('high'),s=r.state;
+ s.deploy=null;s.models=s.reserve.slice(0,2).map((m,i)=>({...m,x:2+i*3,y:2,z:0}));s.reserve=[];
+ R.applyCommand(r,{type:'priority',side:'A',objective:'hill1'});
+ R.applyCommand(r,{type:'priority',side:'B',objective:'hill2'});
+ const depth=r.history.length;
+ const [m,other]=s.models,place={type:'place',actor:'A',id:m.id};
+ for(const p of [{x:5,y:8,z:0},{x:3.1,y:8},{x:2.9,y:8},{x:5,y:2},{x:5.5,y:15.5},{x:1,y:36},{x:5,y:8,actor:'B'}]){
+   assert.throws(()=>R.applyCommand(r,{...place,...p}));
+   assert.equal(r.history.length,depth);
+ }
+ const snap=G.placementSnap({x:other.x-other.r-m.r+.15,y:2},m,s);
+ assert.ok(Math.abs(G.dist(snap,other)-m.r-other.r)<1e-8);
+ assert.equal(G.placementSnap(other,m,s),null);
+ const placed=R.applyCommand(r,{...place,x:5,y:8}).models[0];
+ assert.equal(placed.z,3);assert.deepEqual(placed.spent,m.spent);
+ assert.deepEqual(R.applyCommand(r,{type:'requestUndo',confirm:true}).models[0],m);
+});
 test('Deployment ruins leave ground for Anchorites and equivalent shooting lanes',()=>{
  const r=R.newRoom('high'),s=r.state;
  R.applyCommand(r,{type:'deploy',id:'a2',x:5,y:8});
  const deployed=r.state.models[0];
- assert.equal(deployed.z,0);
- assert.ok(G.supported(deployed,deployed,r.state)&&!G.surface(deployed,r.state));
+ assert.equal(deployed.z,3);
+ assert.ok(G.finalPosition(deployed,deployed,r.state));
  const rotate=m=>({...m,x:48-m.x,y:36-m.y});
  for(const profile of [s.reserve[0],s.reserve[3],deployed]){
    for(const y of [4,8,12,14,18,22,26,32]){

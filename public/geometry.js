@@ -32,6 +32,39 @@
  const supported=(p,u,s)=>!s.terrain.some(t=>ledgePiece(t)&&
     (inside(p,t)? Math.min(p.x-t.x,p.y-t.y,t.x+t.w-p.x,t.y+t.h-p.y)<u.r-EPS:circleRect(p,u.r,t)));
  const at=(a,b,f)=>({x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f});
+ // Transit may cross allies and low cover. A resting base needs a single
+ // supporting surface and must clear every occupied footprint.
+ function finalPosition(p,u,s){
+   const z=surface(p,s);
+   return Number.isFinite(p.x)&&Number.isFinite(p.y)&&(p.z===undefined||p.z===z)&&valid(p,u,s)&&
+     !s.terrain.some(t=>{
+       if(t.kind==='cover')return t.z>z&&circleRect(p,u.r,t);
+       if(t.kind!=='platform'||t.z<z||!t.z)return false;
+       return inside(p,t)?Math.min(p.x-t.x,t.x+t.w-p.x,p.y-t.y,t.y+t.h-p.y)<u.r-EPS:circleRect(p,u.r,t);
+     });
+ }
+ // Small pointer errors can snap to a tangent, never across a surface.
+ function placementSnap(p,u,s){
+   const z=surface(p,s),r=u.r;
+   let best=null,limit=contact+EPS;
+   function consider(x,y){
+     const q={x,y,z},d=dist(p,q);
+     if(d<limit&&finalPosition(q,u,s)){best=q;limit=d;}
+   }
+   consider(clamp(p.x,r,W-r),clamp(p.y,r,boardHeight(s)-r));
+   if(!limit)return best;
+   function tangent(v,radius){
+     const d=dist(p,v);
+     if(d>EPS&&d<radius)consider(v.x+(p.x-v.x)*radius/d,v.y+(p.y-v.y)*radius/d);
+   }
+   for(const v of s.models)if(v.id!==u.id&&v.status!=='Out')tangent(v,r+v.r);
+   for(const t of s.terrain){
+     if(t.kind==='platform'&&inside(p,t))consider(clamp(p.x,t.x+r,t.x+t.w-r),clamp(p.y,t.y+r,t.y+t.h-r));
+     else if(t.solid||t.kind==='platform'||t.kind==='cover')
+       tangent({x:clamp(p.x,t.x,t.x+t.w),y:clamp(p.y,t.y,t.y+t.h)},r);
+   }
+   return best;
+ }
  function detour(u,points,s){
    // Short polygonal arcs outside enemy engagement circles. Each chord costs movement.
    const out=[];let from=u;
@@ -130,7 +163,7 @@
        const lip={[axis]:edge-sign*u.r,[along]:side,z:t.z};
        const landing={[axis]:edge+sign*u.r,[along]:side};
        landing.z=surface(landing,s);
-       if(!valid(lip,u,s)||!valid(landing,u,s)||!supported(landing,u,s)||landing.z>=t.z)continue;
+       if(!finalPosition(lip,u,s)||!finalPosition(landing,u,s)||landing.z>=t.z)continue;
        if(enemies(u,s).some(v=>baseRange({...u,...landing},v,s)<=1+EPS))continue;
        const walk=planMove(u,[lip],budget,s,'safe',false,'retreat');
        if(dist(walk,lip)>.003)continue;
@@ -177,11 +210,11 @@
      landing.z=surface(landing,s);
      const gap=Math.max(0,Math.abs(u[axis]-edge)-u.r);
      if(gap>budget-price+contact+EPS||landing.z>=t.z||!supported(landing,u,s)||
-        !valid(landing,u,s)||engagedWith({...u,...landing},s).length)continue;
+        !finalPosition(landing,u,s)||engagedWith({...u,...landing},s).length)continue;
      let approach={used:0,path:[u]};
      if(gap>contact+EPS||Math.abs(u[along]-side)>.25){
        approach=planMove(u,[lip],budget-price,s,'safe',false,'retreat');
-       if(dist(approach,lip)>.003||!valid(lip,u,s)||!supported(lip,u,s))continue;
+       if(dist(approach,lip)>.003||!finalPosition(lip,u,s))continue;
      }
      options.push({name,axis,edge,sign,landing,used:approach.used+price,path:[...approach.path,landing]});
    }
@@ -283,7 +316,7 @@
    const clear=q=>valid(q,u,transit)&&
      touching.every(v=>dist(q,v)+EPS>=Math.min(dist(p,v),u.r+v.r))&&!other.some(v=>baseRange({...u,...q},v,s)<=1+EPS)&&
      (mode.startsWith('retreat')||!engaged.some(v=>baseRange({...u,...q},v,s)>1+EPS));
-   const save=()=>{if(valid(p,u,s)&&(!s.cap||supported(p,u,s)))last={p,used,length:path.length};};
+   const save=()=>{if(finalPosition(p,u,s))last={p,used,length:path.length};};
    const route=edgeRoute(u,mode==='walk'&&!engaged.length?detour(u,points,s):points.slice(),s,mode);
    if(recovering&&route.length){
      const t=s.terrain.find(t=>t.kind==='platform'&&inside(u,t)&&t.z===u.z);
@@ -310,7 +343,7 @@
          }
          const up=landing.z>p.z;
          if(crossing||mode==='retreat'||mode==='flatCharge'){reason='Elevation boundary';break outer;}
-         if(!valid(p,u,s)&&!(mode==='retreatCross'&&used===0)){reason='Need clear space at the ledge';break outer;}
+         if(!finalPosition(p,u,s)&&!(mode==='retreatCross'&&used===0)){reason='Need clear space at the ledge';break outer;}
          // Forgive a small initial gap, but never waive travel along a wall.
          const gap=p.z>0?Math.min(u.x-t.x,t.x+t.w-u.x,u.y-t.y,t.y+t.h-u.y)-u.r:rectDist(u,t)-u.r;
          if(mode!=='charge'&&gap<=contact+EPS&&used<=Math.max(0,gap)+.026)used=0;
@@ -324,7 +357,7 @@
          if(up&&mode==='walk'&&budget>=price&&Math.abs(used+price-budget)<.001)used=budget-price;
          if(used+price>budget+EPS&&!(used<=.026&&budget>=price)){reason='Stop at ledge · need '+price+'″';break outer;}
 
-         const legal=q=>clear(q)&&valid(q,u,s)&&supported(q,u,s)&&surface(q,s)===q.z;
+         const legal=q=>clear(q)&&finalPosition(q,u,s);
          if(!legal(landing)&&mode==='walk'){
            const axis=Math.min(Math.abs(next.x-t.x),Math.abs(next.x-t.x-t.w))<
              Math.min(Math.abs(next.y-t.y),Math.abs(next.y-t.y-t.h))?'y':'x';
@@ -368,7 +401,7 @@
      }
      path.push(p);
    }
-   if(p!==last.p){p=last.p;used=last.used;path.length=last.length;reason='Stopped before occupied base';}
+   if(p!==last.p){p=last.p;used=last.used;path.length=last.length;if(reason!=='Elevation boundary')reason='Stopped before occupied base or terrain';}
    path.push(p);return {...p,used,path,reason,crossing,ledge};
  }
  function attackInfo(a,b,s){const los=visibility(a,b,s),d=baseRange(a,b,s),long=d>a.range/2,high=level(a,s)-level(b,s)>=3-EPS;return {...los,d,long,high,inRange:d<=a.range+EPS,mod:(a.ranged||0)+(a.gun?.hit||0)+(high?1:0)-(long?1:0)-(los.cover?1:0)-(a.status==='Down'?1:0)};}
@@ -433,7 +466,7 @@
  // position in the target's melee zone. Elevation always comes from terrain.
  function landingLegal(a,b,point,s){
    const q={...a,x:point.x,y:point.y,z:surface(point,s)};
-   if(q.z!==level(b,s)||baseRange(q,b,s)>1+EPS||!supported(q,a,s)||!valid(q,a,s))return false;
+   if(q.z!==level(b,s)||baseRange(q,b,s)>1+EPS||!finalPosition(q,a,s))return false;
    if(enemies(a,s).some(v=>v.id!==b.id&&baseRange(q,v,s)<=1+EPS))return false;
    if(s.terrain.some(t=>(t.solid||t.kind==='platform')&&t.z>q.z&&hitsRect(q,b,t)))return false;
    // A failed dive changes posture after the landing has been earned.
@@ -471,10 +504,90 @@
    }
    return direct;
  }
+ // Straight approach to the near side, then follow the 1" ring until
+ // a radial move to base contact is clear. Pick a route before clipping
+ // to the roll so smaller rolls follow the same path as the preview.
+ function crowdedCharge(a,b,s,budget){
+   const R=a.r+b.r+1,z=level(a,s),start=Math.atan2(a.y-b.y,a.x-b.x);
+   const ring=(angle,r=R)=>({x:b.x+r*Math.cos(angle),y:b.y+r*Math.sin(angle),z});
+   const models=s.models.filter(m=>m.id!==a.id&&m.id!==b.id&&m.status!=='Out');
+   const clear=(p,q)=>models.every(m=>{
+     const t=clamp(((m.x-p.x)*(q.x-p.x)+(m.y-p.y)*(q.y-p.y))/Math.max(EPS,dist(p,q)**2),0,1);
+     const near=at(p,q,t);
+     return (Math.abs(z-level(m,s))>=Math.max(height(m),height(a))||dist(near,m)>=a.r+m.r-EPS)&&
+       (m.side===a.side||baseRange({...a,...near,z},m,s)>1+EPS);
+   });
+   const free=q=>surface(q,s)===z&&supported(q,a,s)&&valid(q,a,s);
+   const routes=[];
+   for(const sign of [-1,1]){
+     const steps=[];
+     let entry=null,cost=0;
+     // Use the movement sampler's resolution, but bill exact arc lengths.
+     const delta=sign*.025/R;
+     for(let i=0;i*.025<=Math.PI*R;i++){
+       const angle=start+i*delta,q=ring(angle);
+       if(!entry){
+         if(Math.cos(i*delta)*dist(a,b)<R-EPS)break;
+         if(!clear(a,q)||!landingLegal(a,b,q,s))continue;
+         const n=Math.ceil(dist(a,q)/.025);
+         const approach=Array.from({length:n},(_,j)=>({q:j===n-1?q:{...at(a,q,(j+1)/n),z},length:dist(a,q)/n}));
+         if(!approach.every(step=>free(step.q)))continue;
+         entry=q;
+         steps.push(...approach);
+       }else{
+         if(!landingLegal(a,b,q,s)||!clear(steps.at(-1).q,q))break;
+         steps.push({q,length:.025,angle});
+       }
+       const end=ring(angle,R-1);
+       if(!clear(q,end)||!landingLegal(a,b,end,s))continue;
+       const inward=Array.from({length:40},(_,j)=>({q:ring(angle,R-(j+1)/40),length:.025}));
+       if(!inward.every(step=>landingLegal(a,b,step.q,s)))continue;
+       steps.push(...inward);
+       break;
+     }
+     if(!entry)continue;
+     // If contact is inaccessible, keep the first legal engagement.
+     const contact=dist(steps.at(-1).q,b)<=R-1+EPS;
+     if(!contact)steps.length=steps.findIndex(step=>step.q===entry)+1;
+     let p={x:a.x,y:a.y,z},used=0;
+     const path=[p];
+     for(const step of steps){
+       const price=step.length*(s.terrain.some(t=>t.kind==='difficult'&&inside(step.q,t))?2:1);
+       cost+=price;
+       if(used>=budget-EPS)continue;
+       const f=Math.min(1,(budget-used)/price);
+       const next=f===1?step.q:step.angle!==undefined?ring(step.angle-delta*(1-f)):{...at(p,step.q,f),z};
+       if(!free(next)||dist(next,b)<=R+EPS&&!landingLegal(a,b,next,s))break;
+       used+=price*f;p=next;
+       if(step.angle!==undefined||step.q===entry)path.push(p);
+     }
+     path.push(p);
+     routes.push({...p,path,used,cost,contact,
+       crossing:null,ledge:null,reason:used<cost-EPS?'Movement allowance reached':'Destination reached'});
+   }
+   return routes.sort((l,r)=>Number(r.contact)-Number(l.contact)||l.cost-r.cost)[0]||
+     {x:a.x,y:a.y,z,used:0,path:[{x:a.x,y:a.y,z}],reason:'No clear charge landing',crossing:null,ledge:null};
+ }
  function chargePath(a,b,s,budget,method){
+   const plan=planCharge(a,b,s,budget,method);
+   // Legacy corner routes temporarily omit the target from transit checks.
+   // Never advertise or commit a blocked same-level landing.
+   if(!plan.crossing&&level(a,s)===level(b,s)&&baseRange({...a,...plan},b,s)<=1+EPS&&!landingLegal(a,b,plan,s)){
+     const origin={x:a.x,y:a.y,z:level(a,s)};
+     return {...origin,path:[origin],used:0,reason:'No clear charge landing',crossing:null,ledge:null};
+   }
+   return plan;
+ }
+ function planCharge(a,b,s,budget,method){
    const d=dist(a,b),f=d?Math.max(0,1-(a.r+b.r)/d):0;
    let point={x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f};
    const route={...s,models:s.models.filter(m=>m.id!==b.id)};
+   if(level(a,s)===level(b,s)&&d>a.r+b.r+1+EPS&&route.models.some(m=>
+     m.id!==a.id&&m.status!=='Out'&&level(m,s)===level(a,s)&&
+     dist(m,b)<=m.r+b.r+1+EPS&&
+     (dist(m,point)<a.r+m.r+(m.side===a.side?0:1)-EPS||
+      dist(m,at(a,b,1-(a.r+b.r+1)/d))<a.r+m.r-EPS)))
+     return crowdedCharge(a,b,s,budget);
    if(level(a,s)>level(b,s)&&!lookoutAt(a,s))method=s.terrain.some(t=>t.kind==='platform'&&inside(a,t)&&rectDist(b,t)<=b.r+.05)?'drop':'risk';
    // When the wall fills the direct contact point, find the closest clear position around the base.
    if(enemies(a,route).some(e=>dist(e,point)<=a.r+e.r+1&&level(e,s)===level(b,s))||!valid(point,a,s)||s.cap&&(!supported(point,a,s)||surface(point,s)!==level(b,s))){
@@ -538,19 +651,20 @@ function deploymentSpot(m,s,click){
   const front=left?strip-r:W-strip+r;
   const preferred=left?Math.max(r,Math.min(front,x)):Math.min(W-r,Math.max(front,x));
   const Y=Math.max(r,Math.min(boardHeight(s)-r,y));
+  const z=surface({x:preferred,y:Y},s);
   let best=null,distance=Infinity;
   for(let i=0;i<=Math.ceil((strip-2*r)*100);i++){
     for(const X of i?[preferred-i/100,preferred+i/100]:[preferred]){
       if(X<(left?r:front)||X>(left?front:W-r))continue;
       const ys=[Y,r,boardHeight(s)-r];
-      for(const t of s.terrain)if(t.kind==='platform')ys.push(t.y-r,t.y+t.h+r);
+      for(const t of s.terrain)if(t.kind==='platform'||t.solid||t.kind==='cover')ys.push(t.y-r,t.y+t.h+r,t.y+r,t.y+t.h-r);
       for(const v of s.models){
         const h2=(r+v.r)**2-(X-v.x)**2;
         if(h2>0)ys.push(v.y-Math.sqrt(h2),v.y+Math.sqrt(h2));
       }
       for(const cy of ys){
-        const p={x:X,y:cy},d=dist(p,click);
-        if(d<distance&&valid(p,m,s)&&!surface(p,s)&&supported(p,m,s)){distance=d;best=p;}
+        const p={x:X,y:cy,z},d=dist(p,click);
+        if(d<distance&&finalPosition(p,m,s)){distance=d;best=p;}
       }
     }
     if(best&&((preferred===front&&supported({x:front,y:Y},m,s)&&!surface({x:front,y:Y},s))||i/100>distance))break;
@@ -558,5 +672,5 @@ function deploymentSpot(m,s,click){
   if(!best)throw Error('No open space in this deployment zone.');
   return best;
 }
- return {elements,traits,elementsFor,negates,hasTrait,heavy,blockedShot,blockedMove,hands,music,specialTargets,boardHeight,zone,deploymentSpot,lookoutAt,objectiveControl,onObjective,highDeeds,vp,retreatPlan,retreatDrops,landingLegal,landingSpots,ascent,placement,previewMove,shots,canShoot,jumps,needed,exits,specials,deeds,engagedWith,supported,combat,reach,weapons,assault,chargePath,W,H,dist,inside,rectDist,surface,level,height,baseRange,hitsRect,rayBlocked,visibility,valid,planMove,attackInfo};
+ return {finalPosition,placementSnap,elements,traits,elementsFor,negates,hasTrait,heavy,blockedShot,blockedMove,hands,music,specialTargets,boardHeight,zone,deploymentSpot,lookoutAt,objectiveControl,onObjective,highDeeds,vp,retreatPlan,retreatDrops,landingLegal,landingSpots,ascent,placement,previewMove,shots,canShoot,jumps,needed,exits,specials,deeds,engagedWith,supported,combat,reach,weapons,assault,chargePath,W,H,dist,inside,rectDist,surface,level,height,baseRange,hitsRect,rayBlocked,visibility,valid,planMove,attackInfo};
 });

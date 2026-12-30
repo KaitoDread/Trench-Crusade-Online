@@ -12,7 +12,7 @@ test('elevation and range modifiers',()=>{let u=unit('a',2,5,{z:3,ranged:2}),v=u
 test('movement clipped to allowance',()=>{let u=unit('a',2,2),r=E.planMove(u,[{x:20,y:2}],6,room([],[u]));approx(r.x,8);approx(r.used,6);});
 test('waypoints consume full budget, difficult ground halves distance',()=>{let u=unit('a',2,2);let r=E.planMove(u,[{x:5,y:2},{x:5,y:10}],6,room([],[u]));approx(r.x,5);approx(r.y,5);r=E.planMove(u,[{x:20,y:2}],6,room([{x:0,y:0,w:36,h:36,kind:'difficult'}],[u]));approx(r.x,5);approx(r.used,6);});
 test('walls stop movement and enemy detours consume extra distance',()=>{let u=unit('a',2,2),r=E.planMove(u,[{x:12,y:2}],10,room([{x:5,y:0,w:1,h:10,z:3,kind:'wall',solid:true}],[u]));assert.ok(r.x<=4.5&&r.x>4.4);let v=unit('b',8,2);r=E.planMove(u,[{x:12,y:2}],10,room([],[u,v]));assert.ok(r.x>10&&r.x<12);approx(r.used,10);assert.ok(r.path.every(p=>E.dist(p,v)>2));});
-test('platform elevation: step onto 1 inch; steep change halts for manual climb',()=>{let u=unit('a',2,2);let s=room([{x:4,y:0,w:8,h:10,z:1,kind:'platform'},{x:6,y:0,w:5,h:10,z:3,kind:'platform'}],[u]);let r=E.planMove(u,[{x:10,y:2}],8,s);assert.equal(r.z,1);assert.match(r.reason,/Elevation/);assert.ok(r.x<6&&r.x>5.9);});
+test('platform elevation: step onto 1 inch; steep change halts for manual climb',()=>{let u=unit('a',2,2);let s=room([{x:4,y:0,w:8,h:10,z:1,kind:'platform'},{x:6,y:0,w:5,h:10,z:3,kind:'platform'}],[u]);let r=E.planMove(u,[{x:10,y:2}],8,s);assert.equal(r.z,1);assert.match(r.reason,/Elevation/);assert.ok(r.x<=5.5+1e-8&&r.x>5.47);});
 test('dice keep indices identify actual selected faces',()=>{let rolls=[1,6,3,6];let r=E.roll(2,'success',2,()=>rolls.shift());assert.deepEqual(r.kept,[6,6]);assert.deepEqual(r.keptIndices,[1,3]);rolls=[1,6,3,6];r=E.roll(-2,'success',2,()=>rolls.shift());assert.deepEqual(r.kept,[1,3]);});
 test('declaring dash consumes no dice; cancel consumes no action',()=>{let s=E.initial();dispatch(s,{type:'activate',id:'a1'});dispatch(s,{type:'dash',id:'a1',mod:0},()=>{throw Error('Should not roll')});assert.ok(s.pending);assert.equal(s.lastRoll,null);assert.deepEqual(s.models[0].spent,[]);dispatch(s,{type:'cancelRoll',key:s.pending.key});assert.equal(s.pending,null);assert.deepEqual(s.models[0].spent,[]);});
 test('failed risky dash immediately ends activation',()=>{let s=E.initial();dispatch(s,{type:'activate',id:'a1'});dispatch(s,{type:'dash',id:'a1'});resolve(s,2);assert.equal(s.active,null);assert.equal(s.models[0].activated,true);assert.equal(s.models[0].dashReady,false);assert.equal(s.lastRoll.result,'Failure');assert.throws(()=>dispatch(s,{type:'move',id:'a1',action:'Move',points:[{x:6,y:7}]}));});
@@ -105,6 +105,95 @@ function duel(gap,kit=['Boarding Axe','Boarding Axe']){
 }
 const charge={type:'charge',id:'a',actor:'A',target:'b'};
 const fight={...charge,type:'fight',weapon:0};
+const chargeGeo=require('./public/geometry.js');
+test('Low cover and allies permit transit but never a resting base',()=>{
+ const a=unit('a',2,5),ally=unit('ally',7,5,{side:'A'});
+ const s=room([{x:4,y:4,w:1,h:2,z:.8,kind:'cover'}],[a,ally]);
+ for(const x of [4.5,7,9]){
+   const p=chargeGeo.previewMove(a,{x,y:5},s,'Move').plan;
+   assert.ok(chargeGeo.finalPosition(p,a,s));
+   if(x===4.5)approx(p.x,3.5);
+   if(x===7)approx(p.x,6);
+   if(x===9)approx(p.x,8);
+ }
+});
+test('Manual placement, terrain changes and profile edits cannot invalidate the resting footprint',()=>{
+ const s=duel(7),a=s.models[0];
+ const t={type:'terrain',name:'Step',x:1,y:4,w:2,h:2,z:1,kind:'platform'};
+ assert.throws(()=>dispatch(s,t),/overlap/);
+ dispatch(s,{...t,x:4});
+ assert.throws(()=>dispatch(s,{type:'place',id:'a',x:4.2,y:5}),/supported/);
+ dispatch(s,{type:'place',id:'a',x:4.5,y:5});
+ assert.equal(a.z,1);
+ assert.throws(()=>dispatch(s,{...a,type:'edit',name:'A',r:.7}),/fit/);
+ assert.throws(()=>dispatch(s,{type:'removeTerrain',id:s.terrain[0].id}),/off this terrain/);
+ assert.ok(chargeGeo.finalPosition(a,a,s));
+});
+function crowded(mm=32,target=32,offset=.3){
+ const s=duel(7),[a,b]=s.models;
+ Object.assign(a,{x:4,y:12,r:mm/50.8});
+ Object.assign(b,{x:12,y:12,r:target/50.8});
+ s.models.push(unit('ally',12-b.r-32/50.8-.04,12+offset,{side:'A',r:32/50.8}));
+ return s;
+}
+const approach=(s,budget=12)=>chargeGeo.chargePath(...s.models.slice(0,2),s,budget,'safe');
+test('Crowded charge clears allies and pays for the approach for mixed base sizes',()=>{
+ for(const mm of [32,50,60])for(const target of [32,50,60]){
+   const s=crowded(mm,target),[a,b,c]=s.models,p=approach(s);
+   assert.ok(chargeGeo.landingLegal(a,b,p,s));
+   assert.ok(p.used>E.dist(a,p)+.0001);
+   assert.ok(p.path.every(q=>E.dist(q,c)>=a.r+c.r-1e-8));
+   const entry=p.path.find(q=>E.dist(q,b)<=a.r+b.r+1+1e-8);
+   assert.ok(entry);
+   const required=E.dist(a,entry);
+   assert.ok(chargeGeo.landingLegal(a,b,approach(s,required),s));
+   assert.ok(E.baseRange({...a,...approach(s,required-.01)},b,s)>1);
+   const cost=8-a.r-b.r-1;
+   assert.ok(E.baseRange({...a,...approach(s,cost)},b,s)>1);
+ }
+});
+test('Clear entry then blocked contact pays radius times angle, including partial arcs',()=>{
+ for(const sign of [-1,1]){
+   const s=crowded(32,32,sign*1.1),[a,b]=s.models,R=a.r+b.r+1,d=8-R;
+   const p=approach(s,d+.1);
+   approx(p.used,d+.1);approx(E.dist(p,b),R);
+   approx(p.y,12-sign*R*Math.sin(.1/R));
+   const full=approach(s),angle=Math.atan2(Math.abs(full.y-12),12-full.x);
+   approx(full.used,d+R*angle+1);
+   approx(E.dist(approach(s,full.used),b),R-1);
+   approx(E.dist(approach(s,full.used-.01),b),R-.99);
+ }
+});
+test('Crowded charge takes the shorter side, switches around a second ally and rejects a sealed gap',()=>{
+ const s=crowded(),[a,b,c]=s.models;
+ assert.ok(approach(s).y<12);
+ s.models.push({...c,id:'second',x:10.5,y:10.6});
+ const p=approach(s);
+ assert.ok(p.y>12&&chargeGeo.landingLegal(a,b,p,s));
+ s.models.push({...c,id:'third',x:10.5,y:13.9});
+ assert.equal(chargeGeo.needed(a,b,s,'safe'),null);
+ assert.throws(()=>dispatch(s,charge));
+});
+test('Crowded charge cannot squeeze between terrain and an ally at the board edge',()=>{
+ const s=crowded(),[a,b]=s.models;
+ for(const m of s.models)m.y-=11.3;
+ s.terrain.push({x:9,y:2.2,w:3,h:1,solid:true,z:3,kind:'wall'});
+ assert.equal(chargeGeo.needed(a,b,s,'safe'),null);
+});
+test('Crowded approach charges difficult ground on the straight and curved portions',()=>{
+ const s=crowded(32,32,1.1),p=approach(s,5.9);
+ s.terrain.push({kind:'difficult',x:0,y:0,w:30,h:30});
+ const slow=approach(s,11.8);
+ approx(slow.used,11.8);approx(p.x,slow.x);approx(p.y,slow.y);
+});
+test('Crowded charge preview agrees with roll, rejects wrong seat and stale key, undoes together',()=>{
+ const r=ridgeRoom.newRoom();r.state=crowded();
+ const p=approach(r.state,7),send=c=>ridgeRoom.applyCommand(r,c,rng(1));
+ const {key}=send(charge).pending,roll={type:'resolveRoll',actor:'A',key};
+ assert.throws(()=>send({...roll,actor:'B'}));assert.throws(()=>send({...roll,key:'old'}));
+ const [m]=send(roll).models;approx(m.x,p.x);approx(m.y,p.y);
+ assert.deepEqual(send({type:'requestUndo',confirm:true}).models,crowded().models);
+});
 test('Charge is one explicit unmodified d6, then Fight is separate; undo restores charge',()=>{
  const r=ridgeRoom.newRoom();r.state=duel(8);
  r.state.models[0].blood=2;

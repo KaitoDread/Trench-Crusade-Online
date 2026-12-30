@@ -9,10 +9,11 @@ Unofficial tabletop helper. No official art or rulebook is included.
 One PC hosts the game. Your friend needs a browser and [Tailscale](https://tailscale.com/download), with no game install.
 
 1. Both players install Tailscale and sign in with separate accounts. On the host, [share the host PC](https://tailscale.com/kb/1084/sharing) with your friend and have them accept. Device sharing may expose other services on that PC. Limit access to TCP 3000 using your Tailscale policy or host firewall. Never forward the router port.
-2. In Git Bash on the host, from the game directory on main, run `npm run playtest`. This pulls the latest fast-forward update and starts the private server. Use `npm run online` to stay on your installed version. If the command cannot find Tailscale, reopen Git Bash and verify `tailscale ip -4`.
+2. In Git Bash on the host, from the game directory on main, run `npm run playtest`. This pulls the latest fast-forward update and starts the private server. Use `npm run online` to stay on your installed version. On Windows the game also checks the standard Program Files installation when Tailscale is missing from PATH. If startup fails, check that Tailscale is connected and run `"/c/Program Files/Tailscale/tailscale.exe" ip -4` in Git Bash.
 3. Open the printed link yourself. Send the same link and generated login privately to your friend. Each browser asks for username `play` and the session password. Choose opposite sides A and B and check both show Live. Keep the host awake and the terminal open.
 4. Use New room and Copy room link for another game. The password covers all rooms. Anyone with access can change sides or use shared mode. Only play with trusted people. HTTP travels inside the encrypted Tailscale connection. Use the printed private IP directly, with no public proxy.
-5. Between sessions, Ctrl+C ends the server and erases all matches. Run `npm run playtest` again for updates and a fresh invitation. Close old tabs and use a fresh private window if the browser remembers an expired login. Browser drafts are specific to the address and browser profile.
+5. If the login prompt never appears, check the accepted device share, Tailscale incoming connections, and the host firewall. From a friend's Windows PC run `Test-NetConnection HOST_IP -Port 3000` in PowerShell while the server runs, replacing `HOST_IP` with the printed Tailscale address. A successful TCP connection confirms reachability. Use the exact printed URL including its room code to join the same match.
+6. Between sessions, Ctrl+C ends the server and erases all matches. Run `npm run playtest` again for updates and a fresh invitation. Close old tabs and use a fresh private window if the browser remembers an expired login. Browser drafts are specific to the address and browser profile.
 
 ## Project and development documents
 
@@ -51,7 +52,7 @@ After updating, restart the Node server and hard-refresh any older tabs once. Ch
 
 ### Camera controls
 
-Select **Horizontal** or **Vertical** for two fixed 3D views at right angles. Tap **Q** or **E** to turn 90° in either direction. **Top down** immediately exits 3D. Cameras are local. Turning updates cyan outlines without changing gameplay LOS.
+Select **Horizontal** or **Vertical** for two fixed 3D views at right angles. Tap **Q** or **E** for an animated 90° turn. Reduced motion makes turns immediate. Scroll the wheel over the map to zoom toward the pointer. When zoomed in, left-drag empty map space to pan. The +, − and Fit buttons remain available. **Top down** immediately exits 3D. Cameras are local. Cyan outlines update during turns. Camera controls preserve measurements, model positions and gameplay LOS.
 
 Ledge and Free Strike choices appear in a compact bar over the board. At ordinary ledges with 6″ left in Move or Dash, choose **Safe descent · 6″** to avoid a roll. A small shift of up to 0.35″ to fit the lower terrain is included. Longer approaches and detours around models still consume movement.
 
@@ -63,7 +64,7 @@ Historical visual references include a [Brodie helmet](https://commons.wikimedia
 
 ### The High Ground
 
-1. Deploy in opposite 10″ strips with 28″ between them. The Crown sits at (24, 18). All five 5″ square objectives stand 3″ high. Two redoubts flank the Crown. Both deployment zones contain two faction-neutral raised ruins and two 1″ ammunition crates. Deploy on clear ground. All raised pieces use standard climbs. Only numbered objectives score. Grave markers and duckboards are decorative. A 1″ crate can give cover to a 25 mm base when it obscures the target. Wider bases need wider cover. Two cross-board lanes run at y=14″ and y=22″. L-shaped sandbag lines screen the north and south approaches. You can walk across sandbags. Switch to Five Heights before deployment for the square field.
+1. Deploy in opposite 10″ strips with 28″ between them. The Crown sits at (24, 18). All five 5″ square objectives stand 3″ high. Two redoubts flank the Crown. Both deployment zones contain two faction-neutral raised ruins and two 1″ ammunition crates. Deploy on clear ground or on a ruin with room for the entire base. All raised pieces use standard climbs. Only numbered objectives score. Grave markers and duckboards are decorative. A 1″ crate can give cover to a 25 mm base when it obscures the target. Wider bases need wider cover. Two cross-board lanes run at y=14″ and y=22″. L-shaped sandbag lines screen the north and south approaches. You can walk across sandbags. Switch to Five Heights before deployment for the square field.
 2. After deployment, lock one priority per side. Pass the screen privately in hotseat. The server keeps the choices out of the shared board until the fifth turn ends. Undo after reveal cannot make players forget a choice.
 3. Read the live control estimate beside the VP total. Following [Controlling Objectives](https://trench-companion.com/compendium/scenarios/the-high-ground), count models on or within 1″ of the entire platform, including Down models. Occupation beats proximity, then higher elevation wins, then head count. Equal counts at equal height score nothing.
 4. End the last activation and select **Score turn** once both players finish. Each controlled platform adds 2 VP. A diving melee kill adds 1 VP immediately. Open **Objectives & scoring** to review ownership, earlier turns, deeds and manual corrections.
@@ -125,9 +126,13 @@ Open http://localhost:3000/?room=demo . Two tabs at that address share state. Us
 
 ## First match
 
-Leave **Guide on** beside Play as for contextual tips. The guide follows deployment, secret priority selection, activation and handoff. Open **How to play · quick reference** above the shared tray for dice and marker examples. During shooting, expand **Unavailable targets** for agreed overrides. Use **Manual adjustments** for corrections. Toggle the guide off for the compact layout. The preference stays in this browser.
+Leave **Guide on** beside Play as for contextual tips. The guide follows deployment, secret priority selection, activation and handoff. During shooting, expand **Unavailable targets** for agreed overrides. Use **Manual adjustments** for corrections. Toggle the guide off for the compact layout. The preference stays in this browser.
 
 ## Activation and dice
+
+Hold **Tab** to compare both warbands. Counts show models in play out of those deployed. Blood and Blessing totals exclude Out models. Each row shows individual markers, activation, condition and relevant keywords. Release Tab to dismiss the overview.
+
+On desktop, drag either divider to resize a sidebar. Double-click to reset it. With the divider focused, use the arrow keys to adjust, Home or End for the limits, and Enter to reset. Widths stay local to the current tab. Expand **Shared dice tray** or **Battle log** as needed. Closing the tray keeps the current modifier visible when nonzero.
 
 During battle, the right panel starts with the selected model. Move, Shoot, Fight and Special open their choices below the tabs. The tabs stay visible while you scroll through targets. Room and camera controls sit underneath the action panel.
 
@@ -148,7 +153,7 @@ Choose Warband A or Warband B in the header. The separate Shared / hotseat optio
 ## Battlefield
 - High Ground is 48″ × 36″ and Five Heights is 48″ × 48″. Both use a 1″ grid and continuous measurements.
 - Wall: opaque, blocks movement. Low cover: short traversable obstacle; blocks low sight rays. Difficult ground: movement across it costs twice the horizontal distance. Platform: raised level; nested platforms make stepped elevations/contour bands. Add rectangles in Battlefield editor.
-- Every model has an editable base radius, body height, base elevation, movement, ranged dice, max weapon reach, and armour. Manual place sets elevation to the terrain surface at the clicked point; Edit profile can set an explicit elevation for special situations.
+- Every model has an editable base radius, body height, movement, ranged dice, max weapon reach, and armour. Choose **Manual place** and drag the selected base or click a destination. Hold Shift to review. Elevation follows the supporting surface. The base must clear other models, walls, low cover and platform edges.
 - The LOS engine samples height-aware rays (39 sample points) from a simplified eye position to the target's approximate body. It checks terrain prisms. Partial blockage by eligible terrain near the target suggests Cover. It is not an exact physical-model silhouette or official cover adjudication. Models are not LOS blockers, and window/door/overhang geometry is not supported.
 - Shooting suggests long range, cover and elevated modifiers; the editable prompt is the final authority. Target list includes visible and blocked/out-of-range enemies; override by agreement. Shooting into melee and other exceptions require manual adjudication before override. A normal Move/Dash stops near enemy engagement boundaries. Charge, free strikes and retreat have supported automatic workflows; complex routes and exceptional rules remain manual.
 - Choose Move or a successful Dash, then click a destination and confirm. Route move/dash allows intermediate waypoints, with reachable endpoint preview. Movement cost stops at the limit and detectable obstacles. See Five Heights above for ledge movement.
@@ -174,7 +179,7 @@ See [ROADMAP.md](ROADMAP.md) for the current playtest checklist, proposed warban
 
 The top strip shows victory points and the turn. On High Ground the control estimate is the potential gain for the current turn. Open Objectives & scoring for the breakdown. Escape closes it.
 
-The bottom toolbar groups camera views, zoom, ruler, undo and Fullscreen. Fullscreen appears when the browser allows it. Press Escape or Exit fullscreen to leave. During battle, open Room & settings below the action panel to change seats or copy the room link.
+The bottom toolbar groups camera views, zoom, ruler, undo and Fullscreen. Select **Ruler** and drag to measure horizontal distance live. Release to keep the reading, then click to start a new measurement. Two clicks also work. While measuring, dragging over a model or empty ground moves only the ruler. **Cancel** restores normal dragging and panning. Escape during a drag restores the previous reading. Fullscreen appears when the browser allows it. Press Escape or Exit fullscreen to leave. During battle, open Room & settings below the action panel to change seats or copy the room link.
 
 Desktop starts with the full field for deployment. Wide uses available width during battle and can crop up to 2.9″ from each empty outer rank on the top-down map. It reduces magnification to accommodate models near the edge. Choose Fit before planning a move into the margins, or scroll the view. Fit and manual zoom override Wide until you select Wide again. Camera and zoom are local to each player.
 

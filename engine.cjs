@@ -1,6 +1,6 @@
 const {randomInt}=require('node:crypto');
 const G=require('./public/geometry.js');
-const {W,baseRange,visibility,valid,planMove,hitsRect,attackInfo,surface}=G;
+const {W,baseRange,visibility,planMove,hitsRect,attackInfo,surface}=G;
 function roll(mod=0,mode='success',count=2,rng=randomInt){if(!Number.isInteger(mod)||!Number.isInteger(count)||Math.abs(mod)>12||count<1||count>30)throw Error('Invalid dice settings');const dice=Array.from({length:mode==='raw'?count:count+Math.abs(mod)},()=>rng(1,7));const ranked=dice.map((v,i)=>({v,i})).sort((a,b)=>a.v-b.v||a.i-b.i);const chosen=mode==='raw'?ranked:mod<0?ranked.slice(0,count):ranked.slice(-count);const keptIndices=chosen.map(x=>x.i),kept=chosen.map(x=>x.v);return {dice,kept,keptIndices,total:kept.reduce((a,b)=>a+b,0)};}
 const success=total=>total<7?'Failure':total>=12?'Critical success':'Success';
 const injury=total=>total<=1?'No effect':total<=6?'Minor hit':total<=8?'Down':'Out of action';
@@ -292,7 +292,10 @@ function apply(s,c,rng=randomInt,secrets={}){
  }
  delete u.offhand;Object.assign(u,destination);if(c.action==='Move')u.spent.push('Move');else u.dashReady=false;
  log(u.name+' '+c.action+': '+r.used.toFixed(2)+'″ allowance used — '+r.reason);}break;
- case 'place':live();{let p=pos(c);if(p.x<u.r||p.x>W-u.r||p.y<u.r||p.y>H-u.r)fail('Base must stay on board');Object.assign(u,p,{z:c.z==null?surface(p,s):num(c.z,0,24)});log('MANUAL: '+u.name+' placed at '+u.x.toFixed(1)+', '+u.y.toFixed(1)+' · elevation '+u.z+'″');}break;
+ case 'place':live();requireSide(u.side);{
+   const p=pos(c);p.z=surface(p,s);
+   if((c.z!=null&&num(c.z,0,24)!==p.z)||!G.finalPosition(p,u,s))fail('Choose a clear, fully supported base position.');
+   Object.assign(u,p);log('MANUAL: '+u.name+' placed at '+u.x.toFixed(1)+', '+u.y.toFixed(1)+' · elevation '+u.z+'″');}break;
  case 'shoot':active();{if(!c.override&&!G.assault(u)&&u.spent.some(x=>['Charge','Fight'].includes(x)))fail('Requires Assault');const v=find(c.target);if(!v||v.id===u.id||v.status==='Out'||v.side===u.side)fail('Invalid target');if(!c.override&&!G.canShoot(u,v,s))fail('No shots left or target outside the 6″ group.');const info=attackInfo(u,v,s),manual=!!c.override;const engaged=s.models.some(x=>x.side!==u.side&&x.status!=='Out'&&baseRange(u,x,s)<=1);const friendly=s.models.some(x=>x.side===u.side&&x.id!==u.id&&x.status!=='Out'&&baseRange(x,v,s)<=1);if(!manual&&(!info.visible||!info.inRange||engaged||friendly))fail('Target restricted; adjudicate melee or LOS and use override if appropriate.');const details=['Ranged '+(u.ranged||0),info.long?'Long range −1':'Short range',info.high?'Elevation +1':'No elevation bonus',info.cover?'Suggested cover −1':'No suggested cover',u.status==='Down'?'Down −1':'',manual?'Manual exception — check target and modifiers':''].filter(Boolean);pending({kind:'shoot',injuryBonus:u.gun?.bonus??0,id:u.id,target:v.id,title:u.name+' → '+v.name,mode:'success',risky:!!(u.gun?.risky||c.risky),mod:int(c.mod??0,-6,6)+info.mod,details,manual});}break;
  case 'roll':{const mode=c.mode==='raw'?'raw':'success';pending({kind:'free',mode,title:(mode==='raw'?'Raw dice':'Success check')+(c.label===undefined?'':' · '+string(c.label)),mod:mode==='raw'?0:int(c.mod??0,-12,12),count:mode==='raw'?int(c.count,1,30):2,details:['Independent shared roll.']});}break;
  case 'chooseBlood':{let p=rolling();requireStage(p,'opponentBlood');const m=find(p.id);requireSide(opponent(m.side));const blood=int(c.blood??0,0,m.blood);m.blood-=blood;p.blood=blood;p.stage='roll';log('Warband '+opponent(m.side)+' '+(blood?'spends '+blood+' blood to penalize '+m.name:'declines to spend blood on '+m.name));}break;
@@ -316,8 +319,8 @@ function apply(s,c,rng=randomInt,secrets={}){
  const startHeight=m?.z;
  function chargeResult(a,b){
    if(baseRange(a,b,s)>1+1e-8)return 'Charge fell short.';
-   if(startHeight===a.z)return 'Reached '+b.name+'. Choose Fight.';
    if(!G.landingLegal(a,b,a,s))fail('Charge has no legal landing.');
+   if(startHeight===a.z)return 'Reached '+b.name+'. Choose Fight.';
    s.pending={kind:'chargeLanding',stage:'landing',action:'Charge',key:'landing-'+(s.rev+1),
      id:a.id,target:b.id,rollerSide:a.side};
    return 'Confirm a landing within 1″ of '+b.name+'.';
@@ -401,14 +404,20 @@ function apply(s,c,rng=randomInt,secrets={}){
  if(p.kind==='injury'){const applied=ordinaryInjury(v,result);v.blood=Math.min(6,v.blood+(p.elements?.length||0));if(s.high&&v.status==='Out')High.kill(s,m,v,p,log);effect=v.name+': '+applied+(p.elements?.length?' · '+p.elements.join(' + '):'')+' · '+v.blood+' blood remaining';}
  if(s.retreat&&!s.pending&&['strike','injury'].includes(p.kind))advanceRetreat();
  s.lastRoll={...r,key:p.key,title:p.title,kind:p.kind,mod,adjust,modifiedTotal:total,result,effect,target:p.target,blood:p.blood,bloodbath:p.bloodbath,deadly:p.deadly,keptCount:count};log(p.title+': ['+r.dice.join(', ')+'] → '+total+' · '+result+(effect?' — '+effect:''));}break;
- case 'status':need();if(!['Ready','Down','Out'].includes(c.status))fail('Invalid status');u.status=c.status;if(['Out','Down'].includes(u.status)&&s.active===u.id)end(u,'model '+u.status.toLowerCase());log(u.name+': '+u.status);break;
+ case 'status':need();if(!['Ready','Down','Out'].includes(c.status))fail('Invalid status');if(u.status==='Out'&&c.status!=='Out'&&!G.finalPosition(u,u,s))fail('Clear the base before restoring this model.');u.status=c.status;if(['Out','Down'].includes(u.status)&&s.active===u.id)end(u,'model '+u.status.toLowerCase());log(u.name+': '+u.status);break;
  case 'blood':need();u.blood=Math.max(0,Math.min(6,u.blood+int(c.delta,-1,1)));log(u.name+': '+u.blood+' blood');break;
  case 'blessing':need();u.blessing=Math.max(0,Math.min(6,u.blessing+int(c.delta,-1,1)));log(u.name+': '+u.blessing+' blessing');break;
- case 'edit':need();{let next={...u,name:string(c.name),m:num(c.m,0,36),range:num(c.range,0,72),r:num(c.r,.15,3),bodyHeight:num(c.bodyHeight??u.bodyHeight,.25,6),ranged:int(c.ranged??u.ranged,-6,6),armour:int(c.armour??u.armour,0,3),z:num(c.z??u.z,0,24),tough:c.tough===undefined?!!u.tough:!!c.tough,toughUsed:c.toughUsed===undefined?!!u.toughUsed:!!c.toughUsed};if(next.r!==u.r&&!valid(next,next,s))fail('New base does not fit');Object.assign(u,next);log(u.name+' profile edited');}break;
- case 'add':{let p=pos(c),v={id:'m'+s.rev,name:string(c.name),side:c.side==='B'?'B':'A',...p,z:surface(p,s),r:.63,m:6,range:24,bodyHeight:1.5,ranged:0,armour:0,blood:0,blessing:0,halfMove:false,tough:false,toughUsed:false,status:'Ready',activated:false,spent:[],dashReady:false};if(!valid(v,v,s))fail('New base does not fit');s.models.push(v);log(v.name+' deployed');}break;
+ case 'edit':need();{let next={...u,name:string(c.name),m:num(c.m,0,36),range:num(c.range,0,72),r:num(c.r,.15,3),bodyHeight:num(c.bodyHeight??u.bodyHeight,.25,6),ranged:int(c.ranged??u.ranged,-6,6),armour:int(c.armour??u.armour,0,3),z:num(c.z??u.z,0,24),tough:c.tough===undefined?!!u.tough:!!c.tough,toughUsed:c.toughUsed===undefined?!!u.toughUsed:!!c.toughUsed};if(!G.finalPosition(next,next,s))fail('New base does not fit');Object.assign(u,next);log(u.name+' profile edited');}break;
+ case 'add':{let p=pos(c),v={id:'m'+s.rev,name:string(c.name),side:c.side==='B'?'B':'A',...p,z:surface(p,s),r:.63,m:6,range:24,bodyHeight:1.5,ranged:0,armour:0,blood:0,blessing:0,halfMove:false,tough:false,toughUsed:false,status:'Ready',activated:false,spent:[],dashReady:false};if(!G.finalPosition(v,v,s))fail('New base does not fit');s.models.push(v);log(v.name+' deployed');}break;
  case 'remove':need();s.models=s.models.filter(m=>m.id!==u.id);if(s.active===u.id)s.active=null;log(u.name+' removed');break;
- case 'terrain':{let kind=['wall','cover','platform','difficult','open'].includes(c.kind)?c.kind:'wall';let t={id:'t'+s.rev,name:string(c.name),x:num(c.x,0,W),y:num(c.y,0,H),w:num(c.w,.1,W),h:num(c.h,.1,H),z:num(c.z??3,0,24),kind,solid:kind==='wall',opaque:['wall','cover','platform'].includes(kind),cover:['wall','cover','platform'].includes(kind)};if(kind==='cover'&&t.z>1)fail('Traversable low cover must be 1 inch or lower; use wall for taller obstacles');if(t.x+t.w>W||t.y+t.h>H)fail('Terrain outside board');s.terrain.push(t);log('Terrain added: '+t.name);}break;
- case 'removeTerrain':if(s.terrain.some(t=>t.id===c.id&&t.objective))fail('Scenario objectives are fixed.');s.terrain=s.terrain.filter(t=>t.id!==c.id);log('Terrain removed (check model elevations)');break;
+ case 'terrain':{let kind=['wall','cover','platform','difficult','open'].includes(c.kind)?c.kind:'wall';let t={id:'t'+s.rev,name:string(c.name),x:num(c.x,0,W),y:num(c.y,0,H),w:num(c.w,.1,W),h:num(c.h,.1,H),z:num(c.z??3,0,24),kind,solid:kind==='wall',opaque:['wall','cover','platform'].includes(kind),cover:['wall','cover','platform'].includes(kind)};if(kind==='cover'&&t.z>1)fail('Traversable low cover must be 1 inch or lower; use wall for taller obstacles');if(t.x+t.w>W||t.y+t.h>H)fail('Terrain outside board');const next={...s,terrain:[...s.terrain,t]};
+   if(s.models.some(m=>m.status!=='Out'&&G.finalPosition(m,m,s)&&!G.finalPosition(m,m,next)))fail('Terrain would overlap a model.');
+   s.terrain=next.terrain;log('Terrain added: '+t.name);}break;
+ case 'removeTerrain':if(s.terrain.some(t=>t.id===c.id&&t.objective))fail('Scenario objectives are fixed.');{
+   const next={...s,terrain:s.terrain.filter(t=>t.id!==c.id)};
+   if(s.models.some(m=>m.status!=='Out'&&G.finalPosition(m,m,s)&&!G.finalPosition(m,m,next)))fail('Move models off this terrain first.');
+   s.terrain=next.terrain;log('Terrain removed');break;
+ }
  case 'note':log('NOTE: '+string(c.text,240));break;
  default:fail('Unknown command');
  }

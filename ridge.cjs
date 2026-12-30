@@ -81,9 +81,9 @@ function deploy(s,c,requireSide,log) {
     const m=s.reserve.find(m=>m.id===c.id&&m.side===side);
     if(!m)throw Error('Select an unplaced model from '+side+'.');
     if(spent(side)+m.cost>s.cap)throw Error('Over the ducat limit.');
-    const {x,y}=G.deploymentSpot(m,s,c);
+    const {x,y,z}=G.deploymentSpot(m,s,c);
     s.reserve=s.reserve.filter(v=>v.id!==m.id);
-    s.models.push({...m,x,y,z:0});
+    s.models.push({...m,x,y,z});
     log(side+' deployed '+m.name+' · '+spent(side)+'D');
   } else throw Error('Complete deployment first.');
   s.deploy=[other,side].find(a=>!s.done.includes(a)&&s.reserve.some(m=>m.side===a&&m.cost+spent(a)<=s.cap))||null;

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Trench Tabletop — v0.17.1</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>Trench Tabletop — v0.17.1</title>
 <style>
 :root{color-scheme:dark;--bg:#171916;--panel:#222620;--border:#434a40;--ink:#eee9da;--muted:#a9afa0;--accent:#d9bc79;--green:#9bd2a3;--red:#e29a8b}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px system-ui,sans-serif}header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 22px;border-bottom:1px solid var(--border);flex-wrap:wrap}h1{font:600 25px Georgia,serif;margin:0;letter-spacing:.035em}small,.muted{color:var(--muted)}.tag{font-size:10px;letter-spacing:.13em;color:var(--accent)}main{max-width:1700px;margin:auto;display:grid;grid-template-columns:210px minmax(340px,1fr) 320px;gap:12px;padding:12px;align-items:start}.panel{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:13px;min-width:0}.panel h2,.eyebrow{font-size:11px;color:var(--accent);text-transform:uppercase;letter-spacing:.13em;margin:0 0 9px}.panel h3{font-size:13px;margin:12px 0 6px}button,input,select{font:inherit;color:var(--ink);background:#30372e;border:1px solid #555e4e;border-radius:6px;padding:8px}button{cursor:pointer;transition:border-color .15s}button:hover{border-color:var(--accent)}button:disabled{opacity:.43;cursor:default}button.primary{background:var(--accent);color:#171b15;border-color:var(--accent);font-weight:700}button.on{border-color:var(--accent)}input,select{min-width:0;width:100%}input[type=checkbox]{width:auto}button.danger{color:var(--red)}.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.row>*{flex:1 1 auto}.stack{display:grid;gap:8px}.unit{display:block;width:100%;text-align:left;margin:4px 0;background:#292d27}.unit.selected{border-color:var(--accent);box-shadow:inset 3px 0 var(--accent)}.unit.done{opacity:.65}.unit .u-name{display:flex;justify-content:space-between;font-weight:600}.unit small{display:block;font-size:11px;margin-top:3px}.sideA{color:#9dc6a1}.sideB{color:#e49b8c}.boardpanel{padding:8px}.boardhead{display:flex;justify-content:space-between;align-items:center;padding:7px 4px 10px;gap:7px;flex-wrap:wrap}.boardwrap{background:#262921;border-radius:6px;overflow:hidden;aspect-ratio:var(--ratio,1);width:100%;margin:auto}svg{width:100%;height:100%;display:block;touch-action:manipulation;user-select:none}.boardfoot{font-size:12px;min-height:39px;line-height:1.5;padding:8px 4px 0}.legend{font-size:11px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap;padding:6px 4px}.section{border-top:1px solid var(--border);margin-top:13px;padding-top:12px}.target{display:flex;align-items:center;justify-content:space-between;gap:5px;border-bottom:1px solid var(--border);padding:7px 0;font-size:12px}.target button{font-size:11px;padding:6px}.log{max-height:210px;overflow:auto;font-size:12px;line-height:1.5}.log div{border-bottom:1px solid #383e34;padding:5px 0}.error{min-height:18px;color:var(--red);font-size:12px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.formgrid label{font-size:11px;color:var(--muted)}.formgrid input,.formgrid select{margin-top:3px}.metric{font-size:12px;color:var(--muted);line-height:1.65}.metric b{color:var(--ink)}details summary{cursor:pointer;color:var(--accent);font-size:12px;margin-bottom:8px}.wide{width:100%}.modal{position:fixed;inset:0;background:#080a08bd;display:grid;place-items:center;padding:18px;z-index:10;backdrop-filter:blur(3px)}.modal[hidden]{display:none}.dice-card{width:min(100%,520px);background:#272d24;border:1px solid #667259;border-radius:15px;padding:23px;box-shadow:0 18px 70px #0008;max-height:90vh;overflow:auto}.dice-card h2{font:600 26px Georgia,serif;margin:4px 0 10px}.dice{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:17px 0}.die{width:57px;height:57px;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);gap:4px;padding:10px;border:1px solid #d7c6a2;border-radius:10px;background:#e9dfc5;box-shadow:0 4px 0 #978b70;color:#333d30}.die.discard{opacity:.38;background:#7c8274;border-color:#788273;box-shadow:0 3px 0 #4c5549}.die.rolling{animation:shake .48s infinite}.pip{border-radius:50%;background:currentColor;align-self:center;justify-self:center;width:9px;height:9px}.result{text-align:center;padding:12px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);margin-bottom:14px}.result strong{display:block;font-size:42px;line-height:1.1}.result span{font-size:17px;color:var(--accent)}.warning{color:var(--red);padding:8px 10px;border:1px solid #775248;border-radius:6px;background:#49372f}.checks{margin:10px 0;display:grid;gap:4px;color:var(--muted);font-size:13px}.checks div{padding:4px 0;border-bottom:1px solid #394136}.dialog-error{color:var(--red);min-height:17px;margin-top:7px;font-size:12px}.busy{color:var(--muted);text-align:center}@keyframes shake{0%,100%{transform:rotate(-7deg) translateY(0)}50%{transform:rotate(8deg) translateY(-5px)}}@media(prefers-reduced-motion:reduce){.die.rolling{animation:none}}@media(max-width:1050px){main{grid-template-columns:170px minmax(260px,1fr)}.right{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.right>.section{border-top:0;margin-top:0;padding-top:0}}@media(max-width:600px){header{padding:10px}main{display:flex;flex-direction:column;padding:6px}.panel{width:100%}.boardpanel{order:-1}.right{display:block}.right>.section{border-top:1px solid var(--border);margin-top:12px;padding-top:12px}.boardwrap{width:100%}.roster{display:grid;grid-template-columns:1fr 1fr;gap:5px}.roster h2,.roster .full{grid-column:1/-1}.unit{margin:2px 0}.boardfoot{min-height:0}}
 .portrait{float:right;width:40%;max-width:104px;height:auto;margin:0 0 4px 5px;background:radial-gradient(#525442,transparent 75%)}.kit{display:flow-root;margin:10px 0;padding:10px;background:#10150f66;border-left:2px solid #bdab74;line-height:1.6}.kit span{display:inline-block;background:#414638;padding:2px 6px;margin:2px;font-size:13px}.unit small{display:block}.unit{overflow-wrap:anywhere}body.deploying .right>.section:not(#targets){display:none}
@@ -14,8 +14,10 @@ main{display:grid;max-width:none;padding:4px;gap:5px;grid-template-columns:clamp
 body.collapsed .roster{display:none}
 body.collapsed main{grid-template-columns:minmax(0,1fr) clamp(244px,20vw,300px)}
 .boardpanel{display:grid;place-items:center;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);padding:0;border:0;background:none}
-.boardwrap{width:min(100%,calc((100dvh - 8px) * var(--ratio,1)));aspect-ratio:var(--ratio,1);overflow:hidden;scrollbar-color:#777f65 #21261f}
-.boardwrap.zoomed{overflow:auto;touch-action:pan-x pan-y}
+.boardwrap{width:min(100%,calc((100dvh - 8px) * var(--ratio,1)));aspect-ratio:var(--ratio,1);overflow:hidden;scrollbar-width:none}
+.boardwrap.zoomed,.boardwrap.wide{overflow:hidden;touch-action:none;cursor:grab}
+.boardwrap.panning #board{cursor:grabbing}
+#board.measuring{touch-action:none;cursor:crosshair}
 #board{width:var(--size,100%);height:auto;aspect-ratio:var(--ratio,1)}
 .dock{display:flex;flex-direction:column;gap:5px;min-height:0;min-width:0;overflow:auto}
 .controls{flex:none}
@@ -131,7 +133,7 @@ body.inBattle #profile,body.inBattle #sightPreview{order:-1}
 #coachTitle{display:block;color:#f2cf83;font:700 15px Georgia,serif;overflow-wrap:anywhere;margin-bottom:4px}
 #guideToggle[aria-pressed=true]{color:#f2cf83;border-color:#ac935b}
 #guideToggle{white-space:nowrap}
-#basics>summary,#manualTools>summary,#exceptions>summary{color:var(--accent);cursor:pointer;padding:6px 0}
+#manualTools>summary,#exceptions>summary{color:var(--accent);cursor:pointer;padding:6px 0}
 #manualTools .stack{margin-top:5px}
 #exceptions small{display:block}
 .table{min-width:0;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:4px}
@@ -210,13 +212,41 @@ body.inBattle .kit span{font-size:11px}
 #targets .target button{flex:none}
 #targets .target small:empty{display:none}
 #options:has([data-skill]){gap:6px}
+.splitter{display:none}
+.right>.utility{margin-top:4px;padding-top:0}
+.utility summary{cursor:pointer;color:var(--accent);padding:7px 0;margin:0;font-weight:bold;font-size:13px}
+.utility>small,.utility>label{display:block;margin-bottom:5px}
+.splitter:focus-visible{outline:none}
+.utility[open]{padding-bottom:5px}
+.utility .row{align-items:end}
+.utility .row>:first-child{flex:1 1 70px;min-width:0}
+.utility .row>button{flex:0 0 auto}
+.utility input{max-width:100%;min-width:0}
+#trayMod{float:right}
+#log{overflow-wrap:anywhere}
+#targets:empty,.error:empty{display:none}
 @media(min-width:901px){
- main{grid-template-columns:clamp(124px,9.5vw,150px) minmax(0,1fr) clamp(235px,18vw,300px)}
- body.collapsed main{grid-template-columns:minmax(0,1fr) clamp(235px,18vw,300px)}
+ main{--left:clamp(120px,var(--roster-size,min(150px,9.5vw)),min(280px,19vw));--right:clamp(232px,var(--dock-size,min(300px,18vw)),min(420px,29vw));grid-template-columns:var(--left) minmax(0,1fr) var(--right);padding:2px;gap:6px}
+ body.collapsed main{grid-template-columns:minmax(0,1fr) var(--right)}
+ .table{position:relative;gap:2px;container-type:inline-size}
+ .tools,.tableTop{padding-block:2px}
+ .splitter{display:grid;place-items:center;position:absolute;top:0;bottom:0;width:8px;z-index:6;cursor:col-resize;touch-action:none;user-select:none}
+ .splitter::after{content:"";width:2px;height:44px;background:#767962;border-radius:2px}
+ .splitter:is(:hover,:focus-visible,.moving)::after{background:var(--accent);height:100%}
+ #resizeRoster{left:-7px}
+ #resizeDock{right:-7px}
+ body.collapsed #resizeRoster{display:none}
+ body.resizing{cursor:col-resize;user-select:none}
  .boardpanel{container-type:size}
  .boardwrap{width:min(100cqw,calc(100cqh * var(--ratio,1)));max-height:100cqh}
- .boardwrap.wide{width:var(--wide);overflow:auto;scrollbar-width:none}
+ .boardwrap.wide{width:var(--wide)}
  .dock .right{max-height:none}
+}
+@container (max-width:760px){
+ .tools #orbitHelp,.tableTop #scores>small{display:none}
+ .tools{gap:2px;padding-inline:2px}
+ .tools button,.tools #camera button{font-size:11px;padding-inline:3px}
+ .tableTop .vpHead{gap:4px;padding-inline:3px}
 }
 @media(max-width:1300px){
  .tools #orbitHelp,.tableTop #scores>small{display:none}
@@ -244,24 +274,41 @@ body.inBattle .kit span{font-size:11px}
  #library #unitForm>.row:last-child{position:sticky;bottom:0;background:var(--panel);padding:4px 0}
  #library #libList{max-height:155px}
 }
+#muster{--gold:#efcb84;--blood:#ffaba1;--blessing:#a6dbff;position:fixed;inset:0;z-index:90;background:#080b09a6;overflow:auto;overscroll-behavior:contain;padding:4vh 12px;color:#eee8d7;font:14px/1.3 system-ui}
+#muster:not([hidden]){display:grid;place-items:center}
+#muster .sheet{width:min(1120px,100%);background:#1b201b;border:1px solid #79704f;box-shadow:0 12px 45px #0009;padding:12px}
+#muster header,#muster h3{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0}
+#muster header{color:var(--gold);padding:0 4px 10px;font:bold 17px Georgia,serif}
+#muster small{font:12px system-ui;color:#cdc9b9}
+#muster .teams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#muster h3{background:#2b362d;padding:8px;font:bold 17px Georgia,serif;overflow-wrap:anywhere}
+#muster section+section h3{background:#3d2d28}
+#muster h3 small{white-space:nowrap}
+#muster table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px;font-variant-numeric:tabular-nums}
+#muster th,#muster td{padding:6px 4px;border-bottom:1px solid #41473b;text-align:left;overflow-wrap:anywhere;vertical-align:middle}
+#muster thead{font-size:11px;color:#c3c8b8}
+#muster :is(th,td):nth-child(1){width:27%}
+#muster :is(th,td):nth-child(2){width:18%}
+#muster :is(th,td):nth-child(3){width:11%;text-align:center;color:var(--blood)}
+#muster :is(th,td):nth-child(4){width:13%;text-align:center;color:var(--blessing)}
+#muster td:last-child{color:#cecdbd;font-size:12px}
+#muster .current{background:#393727;color:var(--gold)}
+#muster .out{opacity:.65}
+@media(max-width:960px){#muster .teams{grid-template-columns:1fr}#muster{padding:8px}#muster .sheet{padding:6px}#muster table{font-size:12px}#muster th,#muster td{padding:5px 2px}}
 </style></head><body>
-<main><aside class="panel roster" id="roster"></aside><div class="table"><div class="tableTop"><b id="turn">Turn 1</b><div id="scores"></div></div><section class="panel boardpanel"><div class="boardwrap" id="viewport"><svg id="board" viewBox="0 0 48 36" aria-label="Battlefield"></svg></div>
+<aside id="muster" aria-label="Warband overview" hidden></aside>
+<main><aside class="panel roster" id="roster"></aside><div class="table">
+<div id="resizeRoster" class="splitter" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Roster width" title="Drag to resize roster · Double-click to reset"></div>
+<div id="resizeDock" class="splitter" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Action panel width" title="Drag to resize actions · Double-click to reset"></div>
+<div class="tableTop"><b id="turn">Turn 1</b><div id="scores"></div></div><section class="panel boardpanel"><div class="boardwrap" id="viewport"><svg id="board" viewBox="0 0 48 36" aria-label="Battlefield"></svg></div>
  <div id="decisionBar" role="region" aria-label="Action choices" aria-live="polite" hidden></div>
  <div id="movementCard" hidden><b id="moveSummary"></b><small id="moveNote"></small>
  <div id="moveChoices" hidden><button id="retryMove">Try again</button> <button id="approachOnly" hidden>Stop at edge</button> <button id="safeMove" hidden>Safe climb · 6″</button> <button id="acceptMove" class="primary">Place here</button></div></div></section>
 <nav class="tools" aria-label="Battlefield controls"><div id="camera" role="group" aria-label="Camera view"><button id="topView" class="on" aria-pressed="true">Top down</button><button id="angle" aria-pressed="false">Horizontal</button><button id="orbit" aria-pressed="false">Vertical</button></div>
 <span id="orbitHelp">Q / E · Turn 90°</span><div class="group"><button id="toggleRoster" aria-controls="roster" aria-expanded="true">Hide list</button><button id="less" aria-label="Zoom out">−</button><button id="zoom" title="Fit entire board">100%</button><button id="more" aria-label="Zoom in">+</button><button id="fit" class="on">Fit</button><button id="wide" title="Use spare width during battle">Wide</button></div><div class="group"><button id="undo" title="Undo the last complete action">Undo</button><button id="ruler">Ruler</button><button id="cancel">Cancel</button></div><button id="fullScreen">Fullscreen</button></nav></div><div class="dock"><section class="panel controls" id="roomControls"><button id="roomToggle" aria-expanded="false">Room &amp; settings</button><header><div><h1>Trench Tabletop</h1><span id="connection" class="muted">Connecting…</span></div><div class="row"><label>Play as <select id="playerSide" aria-label="Player side"><option value="shared">Shared / hotseat</option><option value="A">A · Tanz</option><option value="B">B · Say It With Me</option></select></label><button id="guideToggle" aria-pressed="true">Guide on</button><button id="libOpen">Warbands</button><button id="newRoom">New room</button><button id="share">Copy room link</button></div></header>
-<span id="room"></span><div class="legend"><span class="sideA">● A</span><span class="sideB">● B</span><span style="color:#dac18c">▰ Sandbags</span><span style="color:#a7c099">◎ Raised ground</span><span>□ 1″ grid</span></div><div id="hint" class="boardfoot"></div><div id="error" class="error"></div></section><aside class="panel right"><div id="coach" hidden role="status"><strong id="coachTitle"></strong><span id="coachText"></span></div><div id="sightPreview" hidden></div><div id="profile"></div><div class="section" id="targets"></div><details id="basics" class="section"><summary>How to play · quick reference</summary>
-<p><b>Turn</b> · Agree who starts. Take turns activating one model each. When both sides finish, score together and start the next turn.</p>
-<p><b>Activation</b> · Take available actions in the order you choose. End activation when finished. A failed Risky action ends it immediately.</p>
-<p><b>Move</b> · One grid square is 1 inch. Drag for distance. Hold Shift when you release to review. A charge uses your move to reach an enemy. Choose Fight separately.</p>
-<p><b>Climb</b> · Pay 6″ to cross safely or risk a check for 3″. Jumping down costs 0″ but failure leaves you Down.</p>
-<p><b>Success roll</b> · Add two dice. 7+ succeeds. A bonus die lets you keep the best two, a penalty die forces the worst two.</p>
-<p><b>Blood and Blessing</b> · Your opponent can spend your red Blood to hinder a check or worsen an injury. Spend blue Blessing to help your roll or defend against injury. Spending zero keeps markers for later.</p>
-<p><b>Manual rolls</b> · Use Success action or Risky action for a named ability. Agree on its effects, then use Manual adjustments. The shared tray rolls independently.</p>
-</details><div class="section"><h2>Shared dice tray</h2><small>Roll without a model. For Blood or Blessing, use Success action or Risky action on the active model.</small><label>Roll name (optional)<input class="wide" id="trayName" maxlength="60" placeholder="e.g. Reinforcements"></label><div class="row"><label>Extra dice modifier <input id="modifier" type="number" min="-6" max="6" value="0"></label><button id="rollSuccess">Success check</button></div><div class="row" style="margin-top:7px"><label>Raw d6 <input id="count" type="number" min="1" max="30" value="3"></label><button id="rollRaw">Raw dice</button></div><button id="lastRoll" class="wide" style="margin-top:7px">View last roll</button><small>For a shot, the extra modifier is added to the suggested ranged modifiers. Review before rolling.</small></div>
-<div class="section"><h2>Battle log</h2><div class="log" id="log"></div><div class="row" style="margin-top:8px"><input id="note" placeholder="Record a manual ruling"><button id="noteButton">Add</button></div></div>
-<div class="section"><details><summary>Battlefield editor</summary><div class="stack"><input id="modelName" placeholder="Model name"><select id="modelSide"><option value="A">A · Tanz</option><option value="B">B · Say It With Me</option></select><button id="addModel">Deploy model (click map)</button><h3>Terrain rectangle (inches)</h3><input id="terrainName" placeholder="Terrain name" value="Wall"><select id="terrainKind"><option value="wall">Wall / impassable</option><option value="cover">Low cover / traversable</option><option value="platform">Raised platform</option><option value="difficult">Difficult ground</option><option value="open">Open / decoration</option></select><div class="formgrid"><label>X<input id="tx" type="number" value="10" step=".5"></label><label>Y<input id="ty" type="number" value="10" step=".5"></label><label>Width<input id="tw" type="number" value="2" step=".5"></label><label>Length<input id="th" type="number" value="4" step=".5"></label><label>Height / elevation<input id="tz" type="number" value="3" min="0" step=".5"></label></div><button id="addTerrain">Add terrain</button><select id="terrainList"></select><button id="removeTerrain">Remove selected terrain</button><small>Nested raised platforms provide stepped contours. Manual place overrides normal movement checks.</small></div></details></div></aside></div></main>
+<span id="room"></span><div class="legend"><span class="sideA">● A</span><span class="sideB">● B</span><span style="color:#dac18c">▰ Sandbags</span><span style="color:#a7c099">◎ Raised ground</span><span>□ 1″ grid</span></div><div id="hint" class="boardfoot"></div><div id="error" class="error"></div></section><aside class="panel right"><div id="coach" hidden role="status"><strong id="coachTitle"></strong><span id="coachText"></span></div><div id="sightPreview" hidden></div><div id="profile"></div><div class="section" id="targets"></div><details class="section utility" id="diceTray"><summary>Shared dice tray <span id="trayMod"></span></summary><small>Roll without a model. For Blood or Blessing, use Success action or Risky action on the active model.</small><label>Roll name (optional)<input class="wide" id="trayName" maxlength="60" placeholder="e.g. Reinforcements"></label><div class="row"><label>Extra dice modifier <input id="modifier" type="number" min="-6" max="6" value="0"></label><button id="rollSuccess">Success check</button></div><div class="row" style="margin-top:7px"><label>Raw d6 <input id="count" type="number" min="1" max="30" value="3"></label><button id="rollRaw">Raw dice</button></div><button id="lastRoll" class="wide" style="margin-top:7px">View last roll</button><small>For a shot, the extra modifier is added to the suggested ranged modifiers. Review before rolling.</small></details>
+<details class="section utility" id="battleLog"><summary>Battle log</summary><div class="log" id="log"></div><div class="row" style="margin-top:8px"><input id="note" placeholder="Record a manual ruling"><button id="noteButton">Add</button></div></details>
+<div class="section"><details><summary>Battlefield editor</summary><div class="stack"><input id="modelName" placeholder="Model name"><select id="modelSide"><option value="A">A · Tanz</option><option value="B">B · Say It With Me</option></select><button id="addModel">Deploy model (click map)</button><h3>Terrain rectangle (inches)</h3><input id="terrainName" placeholder="Terrain name" value="Wall"><select id="terrainKind"><option value="wall">Wall / impassable</option><option value="cover">Low cover / traversable</option><option value="platform">Raised platform</option><option value="difficult">Difficult ground</option><option value="open">Open / decoration</option></select><div class="formgrid"><label>X<input id="tx" type="number" value="10" step=".5"></label><label>Y<input id="ty" type="number" value="10" step=".5"></label><label>Width<input id="tw" type="number" value="2" step=".5"></label><label>Length<input id="th" type="number" value="4" step=".5"></label><label>Height / elevation<input id="tz" type="number" value="3" min="0" step=".5"></label></div><button id="addTerrain">Add terrain</button><select id="terrainList"></select><button id="removeTerrain">Remove selected terrain</button><small>Nested raised platforms provide stepped contours. Manual place ignores movement cost and requires a clear base.</small></div></details></div></aside></div></main>
 <div id="modal" class="modal" hidden><section class="dice-card" role="dialog" aria-modal="true" aria-labelledby="dialogTitle" id="dialog"></section></div>
 <dialog id="importDialog" aria-labelledby="importTitle">
  <div class="row"><h2 id="importTitle">Import from Trench Companion</h2><button id="importCancel">Cancel</button></div>
@@ -420,6 +467,48 @@ function layoutBoard(){
    $('less').disabled=!wide;
  }
 }
+$('modifier').oninput=()=>{$('trayMod').textContent=mod()?signed(mod())+' dice':'';};
+function sidebarResize(id,selector,property,sign,min,max,fraction){
+ const handle=$(id),main=handle.closest('main');
+ if(!main)return;
+ const panel=main.querySelector(selector);
+ const limit=()=>Math.min(max,Math.floor(innerWidth*fraction));
+ const width=()=>Math.round(panel.getBoundingClientRect().width);
+ const resize=value=>main.style.setProperty(property,Math.max(min,Math.min(limit(),value))+'px');
+ let start;
+ handle.onpointerdown=e=>{
+   if(e.button!==0||!e.isPrimary)return;
+   e.preventDefault();
+   start={id:e.pointerId,x:e.clientX,width:width()};
+   handle.setPointerCapture(e.pointerId);
+   handle.classList.add('moving');
+   document.body.classList.add('resizing');
+ };
+ handle.onpointermove=e=>{
+   if(start?.id===e.pointerId)resize(start.width+sign*(e.clientX-start.x));
+ };
+ handle.onlostpointercapture=handle.onpointerup=handle.onpointercancel=()=>{
+   start=null;
+   handle.classList.remove('moving');
+   document.body.classList.remove('resizing');
+ };
+ handle.ondblclick=()=>main.style.removeProperty(property);
+ handle.onkeydown=e=>{
+   if(!['ArrowLeft','ArrowRight','Home','End','Enter'].includes(e.key))return;
+   e.preventDefault();
+   if(e.key==='Enter')return handle.ondblclick();
+   resize(e.key==='Home'?min:e.key==='End'?limit():width()+sign*(e.key==='ArrowRight'?10:-10));
+ };
+ const sync=()=>{
+   handle.setAttribute('aria-valuemin',min);
+   handle.setAttribute('aria-valuemax',limit());
+   handle.setAttribute('aria-valuenow',width());
+ };
+ new ResizeObserver(sync).observe(panel);
+ window.addEventListener('resize',sync);
+}
+sidebarResize('resizeRoster','#roster','--roster-size',1,120,280,.19);
+sidebarResize('resizeDock','.dock','--dock-size',-1,232,420,.29);
 $('wide').onclick=()=>{resizeBoard(1);autoWide=true;layoutBoard();};
 if(typeof ResizeObserver!=='undefined')new ResizeObserver(layoutBoard).observe($('viewport').parentElement);
 $('roomToggle').onclick=()=>{
@@ -444,25 +533,40 @@ document.addEventListener('fullscreenchange',()=>{
  layoutBoard();
 });
 
-function resizeBoard(value){clearPreview();autoWide=false;
+function resizeBoard(value,pointer){
+ if(drag||deployDrag||pan||rulerDrag)return;
+ autoWide=false;
  const view=$('viewport'),board=$('board');
- const cx=(view.scrollLeft+view.clientWidth/2)/board.clientWidth;
- const cy=(view.scrollTop+view.clientHeight/2)/board.clientHeight;
- scale=Math.max(1,Math.min(3,value));
+ const anchor=()=>{
+   if(!pointer)return [view.clientWidth/2,view.clientHeight/2];
+   const rect=view.getBoundingClientRect();
+   return [pointer.clientX-rect.left,pointer.clientY-rect.top];
+ };
+ const [x,y]=anchor(),cx=(view.scrollLeft+x)/board.clientWidth,cy=(view.scrollTop+y)/board.clientHeight;
+ scale=Math.max(1,Math.min(3,Math.round(value*100)/100));
  const fit=scale===1;
  view.classList.toggle('wide',false);
  $('wide').classList.toggle('on',false);
  $('wide').setAttribute?.('aria-pressed','false');
  view.classList.toggle('zoomed',!fit);
  board.style.setProperty('--size',scale*100+'%');
- view.scrollLeft=fit?0:cx*board.clientWidth-view.clientWidth/2;
- view.scrollTop=fit?0:cy*board.clientHeight-view.clientHeight/2;
- $('zoom').textContent=scale*100+'%';
+ const [ax,ay]=anchor();
+ view.scrollLeft=fit?0:cx*board.clientWidth-ax;
+ view.scrollTop=fit?0:cy*board.clientHeight-ay;
+ $('zoom').textContent=Math.round(scale*100)+'%';
  $('less').disabled=scale===1;
  $('more').disabled=scale===3;
  $('fit').classList.toggle('on',fit);
- if(fit)view.scrollIntoView({block:'nearest',inline:'nearest'});
+ if(fit&&!pointer)view.scrollIntoView({block:'nearest',inline:'nearest'});
 }
+let pan=null,rulerDrag=null;
+$('viewport').addEventListener?.('wheel',e=>{
+ if(e.ctrlKey||e.metaKey||!e.deltaY)return;
+ e.preventDefault();
+ const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?400:1);
+ const base=$('viewport').classList.contains('wide')?parseInt($('zoom').textContent)/100:scale;
+ resizeBoard(base*Math.exp(-Math.max(-150,Math.min(150,delta))*.0017),e);
+},{passive:false});
 $('less').disabled=true;
 $('less').onclick=()=>resizeBoard(scale-.25);
 $('more').onclick=()=>resizeBoard(scale+.25);
@@ -477,12 +581,12 @@ let landingPick=null;
 let menu='',extend=false;
 // Orthographic camera. Keep floor coordinates in inches, then transform the
 // whole SVG plane. A height projects toward the back of the rotated plane.
-let orbit=false,yaw=0;
+let orbit=false,yaw=0,viewYaw=0,viewPitch=90,turnFrame=0;
 const pitch=52;
 const radians=a=>a*Math.PI/180;
 function camera(){
- const w=G.W,h=G.boardHeight(state),c=Math.round(Math.cos(radians(yaw))),s=Math.round(Math.sin(radians(yaw)));
- const k=Math.sin(radians(pitch)),rise=Math.cos(radians(pitch));
+ const w=G.W,h=G.boardHeight(state),c=+Math.cos(radians(viewYaw)).toFixed(12),s=+Math.sin(radians(viewYaw)).toFixed(12);
+ const k=Math.sin(radians(viewPitch)),rise=Math.cos(radians(viewPitch));
  const width=w*Math.abs(c)+h*Math.abs(s),depth=w*Math.abs(s)+h*Math.abs(c);
  const extra=Math.max(0,...state.terrain.map(t=>{
    const near=(s>0?t.x:w-t.x-t.w)*Math.abs(s)+(c>0?t.y:h-t.y-t.h)*Math.abs(c);
@@ -503,10 +607,16 @@ function screenY(p){return orbit?cam.b*p.x+cam.d*p.y+cam.ty:p.y;}
 function nearBottom(p){
  return screenY(p)*board.clientHeight/G.boardHeight(state)-$('viewport').scrollTop>$('viewport').clientHeight*.65;
 }
-const upright=(x,y)=>orbit?' transform="rotate('+(-yaw)+' '+x+' '+y+')"':'';
-function setCamera(direction){
- if(!state||drag||deployDrag)return;
+const upright=(x,y)=>orbit?' transform="rotate('+(-viewYaw)+' '+x+' '+y+')"':'';
+function paintCamera(){
  const preview=proposal?.released?proposal:null;
+ draw();
+ if(preview?.target)previewCharge(preview.target);
+ else if(preview)previewPosition(preview.point,preview.action,true);
+}
+function setCamera(direction,step=0){
+ if(!state||drag||deployDrag||pan||rulerDrag)return;
+ cancelAnimationFrame(turnFrame);turnFrame=0;
  orbit=direction!==null;
  yaw=orbit?(direction+360)%360:0;
  const active=!orbit?'topView':yaw%180?'orbit':'angle';
@@ -515,9 +625,22 @@ function setCamera(direction){
    $(id).setAttribute?.('aria-pressed',String(id===active));
  }
  $('orbitHelp').textContent=(orbit?yaw+'° · ':'')+'Q / E · Turn 90°';
- draw();
- if(preview?.target)previewCharge(preview.target);
- else if(preview)previewPosition(preview.point,preview.action,true);
+ const from=viewYaw,tilt=viewPitch,to=orbit?pitch:90;
+ let arc=((yaw-from)%360+540)%360-180;
+ if(arc===-180&&step>0)arc=180;
+ if(step&&typeof matchMedia==='function'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+   const start=performance.now();
+   const tick=now=>{
+     const t=Math.min(1,Math.max(0,(now-start)/360)),ease=t*t*(3-2*t);
+     viewYaw=t===1?yaw:from+arc*ease;
+     viewPitch=tilt+(to-tilt)*ease;
+     turnFrame=t===1?0:requestAnimationFrame(tick);
+     paintCamera();
+   };
+   turnFrame=requestAnimationFrame(tick);
+ }else{
+   viewYaw=yaw;viewPitch=to;paintCamera();
+ }
  if(!$('decisionBar').hidden)renderDialog();
 }
 $('topView').onclick=()=>setCamera(null);
@@ -535,13 +658,13 @@ function faces(t){
        '<path d="M.3 0V-3M.65 0V-3M1 0V-3M1.35 0V-3M1.7 0V-3" stroke="#252421" stroke-width=".09"/>'+
        '<path d="M0 0V-3H2V0ZM0 0L2 -3M0 -3L2 0" fill="none" stroke="#9b8869" stroke-width=".14"/>'+
        '<path d="M0 -.27H2M0 -2.73H2" stroke="#625a4f" stroke-width=".2"/>';
-     return wall+'<g pointer-events="none" transform="translate('+((a.x+b.x)/2)+' '+((a.y+b.y)/2)+') rotate('+(-yaw)+') scale('+(width/(2*n))+' '+cam.lift+')">'+
+     return wall+'<g pointer-events="none" transform="translate('+((a.x+b.x)/2)+' '+((a.y+b.y)/2)+') rotate('+(-viewYaw)+') scale('+(width/(2*n))+' '+cam.lift+')">'+
        Array.from({length:n},(_,i)=>'<g transform="translate('+(2*i-n)+' 0)">'+brace+'</g>').join('')+'</g>';
    }
    if(!t.lookout)return wall;
    // Draw the braces and ladder in coordinates local to the visible wall.
    const x=(a.x+b.x)/2,y=(a.y+b.y)/2;
-   return wall+'<g pointer-events="none" transform="translate('+x+' '+y+') rotate('+(-yaw)+') scale(1 '+cam.lift+')">'+
+   return wall+'<g pointer-events="none" transform="translate('+x+' '+y+') rotate('+(-viewYaw)+') scale(1 '+cam.lift+')">'+
      '<path d="M-1.35 0V-3L1.35 0V-3L-1.35 0M-1.5 -2.8H1.5" stroke="#a4855e" stroke-width=".21" fill="none"/>'+
      '<rect x="-.4" y="-3" width=".8" height="3" fill="#211f19"/>'+
      '<path d="M-.35 0V-3M.35 0V-3M-.35 -.5H.35M-.35 -1H.35M-.35 -1.5H.35M-.35 -2H.35M-.35 -2.5H.35" stroke="#ebc888" stroke-width=".1"/></g>';
@@ -564,7 +687,7 @@ function unproject(v,e){
    q[axis]=edge+Number(face.sign)*(movementAction()&&me()?.z<Number(face.height)?-.3:.3);
  }else{
    const token=e.target.closest('[data-model]'),surface=e.target.closest('[data-surface]');
-   const z=token?state.models.find(m=>m.id===token.dataset.model)?.z:Number(surface?.dataset.surface||0);
+   const z=e.target.closest('[data-draft]')?draft?.spot.z:token?state.models.find(m=>m.id===token.dataset.model)?.z:Number(surface?.dataset.surface||0);
    q.x+=s*cam.lift*(z||0);q.y+=c*cam.lift*(z||0);
  }
  return q;
@@ -646,7 +769,7 @@ function renderScore(){
 }
 function lookoutDeck(t,y){
  const x=t.x+t.w/2,cy=y+t.h/2;
- return '<g class="lookout" transform="translate('+x+' '+cy+') rotate('+(orbit?-yaw:0)+')" pointer-events="none">'+
+ return '<g class="lookout" transform="translate('+x+' '+cy+') rotate('+(orbit?-viewYaw:0)+')" pointer-events="none">'+
    '<rect x="-1.5" y="-1.5" width="3" height="3" fill="#554432" stroke="#efc887" stroke-width=".08"/>'+
    '<path d="M-1.42 -1H1.42M-1.42 -.5H1.42M-1.42 0H1.42M-1.42 .5H1.42M-1.42 1H1.42" stroke="#937450" stroke-width=".07"/>'+
    '<rect x="-1.22" y="-1.22" width="2.44" height="2.44" rx=".1" fill="#29332f" stroke="#c09960" stroke-width=".09"/>'+
@@ -687,7 +810,7 @@ function fortTop(t,y){
  const trim='<rect x=".15" y=".15" width="'+(t.w-.3)+'" height="'+(t.h-.3)+'" fill="url(#mud)" stroke="#40382d" stroke-width=".16"/>';
  const corners=[.24,t.w-.24].flatMap(x=>[.24,t.h-.24].map(v=>'<circle cx="'+x+'" cy="'+v+'" r=".15" fill="#ceb58c" stroke="#332c25" stroke-width=".08"/>')).join('');
  return '<g pointer-events="none" transform="translate('+t.x+' '+y+')">'+trim+corners+
-   (t.objective?'':'<g transform="translate('+t.w/2+' '+t.h/2+') rotate('+(orbit?-yaw:0)+')">'+bunker+'</g>')+'</g>';
+   (t.objective?'':'<g transform="translate('+t.w/2+' '+t.h/2+') rotate('+(orbit?-viewYaw:0)+')">'+bunker+'</g>')+'</g>';
 }
 
 function scenery(){
@@ -711,7 +834,7 @@ function scenery(){
      const site=sites.find(v=>v.id===t.id),cx=t.x+t.w/2,cy=y+t.h/2;
      const tint=site.owner==='A'?'#a6f4c0':site.owner==='B'?'#ffa68e':'#ffe5a6';
      html+='<rect x="'+t.x+'" y="'+y+'" width="'+t.w+'" height="'+t.h+'" fill="none" stroke="'+tint+'" stroke-width=".13"/>'+
-       '<g transform="translate('+cx+' '+cy+') rotate('+(orbit?-yaw:0)+')"><path d="M0 -1.04L1.04 0L0 1.04L-1.04 0Z" fill="#1e251e" stroke="'+tint+'" stroke-width=".1"/>'+
+       '<g transform="translate('+cx+' '+cy+') rotate('+(orbit?-viewYaw:0)+')"><path d="M0 -1.04L1.04 0L0 1.04L-1.04 0Z" fill="#1e251e" stroke="'+tint+'" stroke-width=".1"/>'+
        '<text y=".28" fill="'+tint+'" font-size=".85" text-anchor="middle">'+t.objective+'</text>'+
        '<text y="1.76" fill="white" stroke="#202820" stroke-width=".14" paint-order="stroke" font-size=".52" text-anchor="middle">'+esc(t.name)+'</text>'+
        '<text y="-1.42" fill="'+tint+'" font-weight="bold" font-size=".55" text-anchor="middle">'+(site.owner?'Held · '+site.owner:(site.count.A?'Tied':t.z+'″'))+'</text></g>';
@@ -724,12 +847,18 @@ function scenery(){
 function behindTerrain(m){
  if(!orbit||m.status==='Out')return null;
  // Test the full circular footprint against the camera-facing shadow.
- // At quarter turns this projection is an axis-aligned rectangle.
+ // Sweep the base backwards through the projected terrain height.
+ // A diagonal shadow does not fill the corners of its bounding box.
  return state.terrain.find(t=>{
    if(!['platform','wall'].includes(t.kind)||t.z<=m.z||G.inside(m,t))return false;
    const dx=(t.z-m.z)*cam.lift*cam.s,dy=(t.z-m.z)*cam.lift*cam.c;
-   return G.rectDist(m,{x:t.x-Math.max(0,dx),y:t.y-Math.max(0,dy),
-     w:t.w+Math.abs(dx),h:t.h+Math.abs(dy)})<m.r-1e-6;
+   const end={x:m.x+dx,y:m.y+dy},r=m.r-1e-6;
+   if(G.hitsRect(m,end,t)||G.rectDist(m,t)<r||G.rectDist(end,t)<r)return true;
+   for(const x of [t.x,t.x+t.w])for(const y of [t.y,t.y+t.h]){
+     const f=((x-m.x)*dx+(y-m.y)*dy)/(dx*dx+dy*dy);
+     if(f>0&&f<1&&Math.hypot(x-m.x-f*dx,y-m.y-f*dy)<r)return true;
+   }
+   return false;
  });
 }
 function behindOutline(actual){
@@ -773,7 +902,7 @@ function draw(){clearPreview();if(!state)return;const zone=G.zone(state);let u=m
  s+='<g id="oldGuides" pointer-events="none">';
  if(!state.deploy&&u&&u.status!=='Out'){if(state.resume||tool?.includes('Move')||tool?.includes('Dash'))s+='<circle cx="'+project(u).x+'" cy="'+project(u).y+'" r="'+(state.resume?.remaining??G.reach(u))+'" fill="#d7b877" fill-opacity=".07" stroke="#d7b877" stroke-width=".065" stroke-dasharray=".25 .15"/>';else for(let v of state.models.filter(v=>v.side!==u.side&&v.status!=='Out')){let a=G.attackInfo(u,v,state);if(menu==='Shoot'&&a.visible&&a.inRange)s+=line(u,v,a.cover?'#e7bd75':'#a4d5a0',.09,'.23 .13');}}
  if(u&&points.length){const plan=G.placement(u,points,G.reach(u),state);for(let i=1;i<plan.path.length;i++)s+=line(plan.path[i-1],plan.path[i],'#e7c783',.13);for(let p of points)s+='<circle cx="'+project(p).x+'" cy="'+project(p).y+'" r=".18" fill="#d7b877"/>';s+='<circle cx="'+project(plan).x+'" cy="'+project(plan).y+'" r="'+u.r+'" fill="none" stroke="#f1cd78" stroke-width=".09" stroke-dasharray=".2 .1"/>';}
- if(rulerStart){let b=rulerEnd||rulerStart;s+=line(rulerStart,b,'#f1da9a',.13);const mid={x:(project(rulerStart).x+project(b).x)/2,y:(project(rulerStart).y+project(b).y)/2};s+='<text '+upright(mid.x,mid.y)+' x="'+mid.x+'" y="'+(mid.y-.4)+'" text-anchor="middle" font-size=".65" fill="#fff1cd" paint-order="stroke" stroke="#1b1e18" stroke-width=".15">'+G.dist(rulerStart,b).toFixed(2)+'″</text>';}
+
  s+='</g>';
  if(tool==='Disengage'&&u){
    G.exits(u,state).forEach((exit,i)=>{
@@ -806,7 +935,11 @@ function draw(){clearPreview();if(!state)return;const zone=G.zone(state);let u=m
  }
  s+='<g id="movementLayer" pointer-events="none"></g>';
  if(state.deploy)s+='<g id="deployLayer"></g>';
+ if(tool==='ruler')s+='<g id="rulerLayer" pointer-events="none"></g>';
  $('board').innerHTML=s+(orbit?'</g>':'');
+ $('board').classList.toggle('measuring',tool==='ruler');
+ $('ruler').classList.toggle('on',tool==='ruler');
+ if(tool==='ruler')paintRuler();
  layoutBoard();
  if(state.deploy)paintDraft();
  const note=$('terrainNote');
@@ -840,8 +973,8 @@ function hint(){
    return;
  }
  const text=tool==='Disengage'?'Drag or click any distance beyond 1″ from all enemies. Green dots suggest short exits. Free strikes resolve first.':
- tool==='ruler'?'Click two points to measure horizontal distance.':tool==='deploy'?'Click a free location to deploy.':
- tool==='place'?'Manual placement: click destination.':route?'Click beside the wall, then Shift-click on top to plan a climb. A plain click replaces the route.':
+ tool==='ruler'?'Drag or click two points to measure. Click again to start over.':tool==='deploy'?'Click a free location to deploy.':
+ tool==='place'?'Manual place: drag the selected base or click a destination. Shift to review.':route?'Click beside the wall, then Shift-click on top to plan a climb. A plain click replaces the route.':
  tool?'Drag the model or click a destination to preview movement and LOS.':movementAction()?'Drag to preview '+movementAction()+' and LOS. Release to review.':u?'Selected '+u.name+'. '+(u.dashReady?'Choose Dash movement or skip.':'Select an action.'):'Click a model on the map or roster.';
  $('hint').innerHTML=esc(text);
  if(route&&points.length){
@@ -858,7 +991,7 @@ let method='safe';
 function weaponTraits(w){
  return [w.heavy?'Heavy':'',w.twoHanded?'2H':'',w.ignoreArmour?'Ignore armour':'',w.element].filter(Boolean).join(' · ');
 }
-function keywordGuide(m){
+function modelKeywords(m){
  const weapons=[m.gun,...(m.blades||[])].filter(Boolean);
  const keys=new Set([...(m.abilities||[]),...(m.kit||[]),m.tough?'Tough':'',m.element]);
  for(const w of weapons){
@@ -866,7 +999,10 @@ function keywordGuide(m){
    if(w.ignoreArmour)keys.add('Ignore Armour');
    if(w.element)keys.add(w.element);
  }
- const lines=[...keys].filter(k=>Object.hasOwn(G.traits,k)||Object.hasOwn(G.specials,k))
+ return [...keys].filter(k=>k&&(Object.hasOwn(G.traits,k)||Object.hasOwn(G.specials,k)||m.abilities?.includes(k)||k===m.element));
+}
+function keywordGuide(m){
+ const lines=modelKeywords(m).filter(k=>Object.hasOwn(G.traits,k)||Object.hasOwn(G.specials,k))
    .map(k=>'<div><b>'+esc(k)+'</b> · '+esc(G.traits[k]||G.specials[k].text)+'</div>');
  return lines.length?'<details><summary>Keyword guide</summary>'+lines.join('')+'</details>':'';
 }
@@ -896,7 +1032,7 @@ function paintDraft(){
  $('clearDeploy').disabled=!draft;
  layer.innerHTML='';
  if(!draft)return;
- const m=me(),p=project({...m,...draft.spot,z:0});
+ const m=me(),p=project({...m,...draft.spot});
  layer.innerHTML='<g data-draft="true" '+upright(p.x,p.y)+' style="cursor:grab">'+
    '<circle cx="'+p.x+'" cy="'+p.y+'" r="'+m.r+'" fill="'+(m.side==='A'?'#426c49':'#824f47')+'" stroke="#ffdb81" stroke-width=".1" stroke-dasharray=".22 .08"/>'+
    figure(p,null)+'<text x="'+p.x+'" y="'+(p.y+.16)+'" text-anchor="middle" font-size=".45" font-weight="bold" fill="white" stroke="#211e18" paint-order="stroke" stroke-width=".09">'+esc(m.id.toUpperCase())+'</text></g>';
@@ -1024,8 +1160,36 @@ $('guideToggle').onclick=()=>{
  try{localStorage.setItem('trench.guide',guided?'on':'off');}catch{}
  render();
 };
+function renderMuster(){
+ const overlay=$('muster');
+ if(overlay.hidden!==false||!state)return;
+ const team=side=>{
+   const models=state.models.filter(m=>m.side===side);
+   const live=models.filter(m=>m.status!=='Out');
+   const total=key=>live.reduce((sum,m)=>sum+(m[key]||0),0);
+   const rows=models.map(m=>{
+     const out=m.status==='Out',active=state.active===m.id;
+     const status=out?'Out':active?'Active':m.activated?'Done':m.status==='Down'?'Unused':'Ready';
+     const keywords=modelKeywords(m).map(k=>k==='Tough'&&m.toughUsed?'Tough (spent)':k);
+     return '<tr class="'+(out?'out':active?'current':'')+'"><th scope="row">'+esc(m.id.toUpperCase())+' · '+esc(m.name)+'</th><td>'+
+       status+(m.status==='Down'?'<br>Down':'')+'</td><td>'+(m.blood||0)+'</td><td>'+(m.blessing||0)+'</td><td>'+esc(keywords.join(' · ')||'—')+'</td></tr>';
+   }).join('');
+   return '<section><h3 class="side'+side+'">'+(state.cap?band(side):'Warband '+side)+'<small>'+live.length+' / '+models.length+' in play</small></h3>'+
+     '<table><thead><tr><th>Model</th><th>Activation</th><th>Blood</th><th>Blessing</th><th>Keywords</th></tr></thead><tbody>'+
+     rows+'</tbody><tfoot><tr><th>In play total</th><td></td><td>'+total('blood')+'</td><td>'+total('blessing')+'</td><td></td></tr></tfoot></table></section>';
+ };
+ overlay.innerHTML='<div class="sheet"><header>Warbands · Turn '+state.turn+'<small>Release Tab to close</small></header><div class="teams">'+team('A')+team('B')+'</div></div>';
+}
+function hideMuster(){
+ $('muster').hidden=true;
+ $('muster').innerHTML='';
+}
+document.addEventListener('keyup',e=>{if(e.key==='Tab')hideMuster();});
+globalThis.addEventListener?.('blur',hideMuster);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hideMuster();});
 function render(){
  renderPanels();
+ renderMuster();
  if(state)updateGuide();
 }
 function renderPanels(){
@@ -1046,7 +1210,7 @@ function renderPanels(){
    $('log').innerHTML=state.log.map(s=>'<div>'+esc(s)+'</div>').join('');
    draw();hint();return;
  }
- $('roster').innerHTML='<h2>Warbands</h2>'+['A','B'].map(side=>'<div><h3 class="side'+side+'">'+(state.cap?band(side):"Warband "+side)+'</h3>'+state.models.filter(m=>m.side===side).map(m=>'<button class="unit '+(m.id===selected?'selected':'')+' '+(m.activated?'done':'')+'" data-id="'+esc(m.id)+'"><span class="u-name"><span>'+(m.kit?esc(m.id.toUpperCase())+' · ':'')+esc(m.name)+'</span><span>'+(m.id===state.active?'▶':m.activated?'✓':'')+'</span></span><small>'+(G.engagedWith(m,state).length?'⚔ In melee'+(m.status==='Down'?' · Down':''):esc(m.status))+' · '+m.blood+' blood · '+m.blessing+' bless · '+(m.halfMove?m.m/2:m.m)+'″ move</small></button>').join('')+'</div>').join('')+'<div class="full"><button class="wide" id="nextTurn" '+(state.active?'disabled':'')+'>Next turn</button><small>Alternate activations by agreement.</small></div>';$('roster').querySelectorAll('.unit').forEach(b=>b.onclick=()=>choose(b.dataset.id));if(state.high)$('nextTurn').textContent=state.turn===5?'Score final turn':'Score turn '+state.turn;
+ $('roster').innerHTML='<h2>Warbands <small style="float:right;letter-spacing:0;text-transform:none">Hold Tab</small></h2>'+['A','B'].map(side=>'<div><h3 class="side'+side+'">'+(state.cap?band(side):"Warband "+side)+'</h3>'+state.models.filter(m=>m.side===side).map(m=>'<button class="unit '+(m.id===selected?'selected':'')+' '+(m.activated?'done':'')+'" data-id="'+esc(m.id)+'"><span class="u-name"><span>'+(m.kit?esc(m.id.toUpperCase())+' · ':'')+esc(m.name)+'</span><span>'+(m.id===state.active?'▶':m.activated?'✓':'')+'</span></span><small>'+(G.engagedWith(m,state).length?'⚔ In melee'+(m.status==='Down'?' · Down':''):esc(m.status))+' · '+m.blood+' blood · '+m.blessing+' bless · '+(m.halfMove?m.m/2:m.m)+'″ move</small></button>').join('')+'</div>').join('')+'<div class="full"><button class="wide" id="nextTurn" '+(state.active?'disabled':'')+'>Next turn</button><small>Alternate activations by agreement.</small></div>';$('roster').querySelectorAll('.unit').forEach(b=>b.onclick=()=>choose(b.dataset.id));if(state.high)$('nextTurn').textContent=state.turn===5?'Score final turn':'Score turn '+state.turn;
  $('nextTurn').onclick=scoreTurn;
  if(u&&canAct(u.side)&&!state.active&&!u.activated&&u.status!=='Out'&&!state.pending&&!state.undoRequest){
    const row=Array.from($('roster').querySelectorAll('.unit')).find(b=>b.dataset.id===u.id);
@@ -1067,7 +1231,7 @@ function renderPanels(){
    (G.blockedMove(u)?'<small>Heavy fired · Move and Dash unavailable</small>':'')+
    (active&&G.music(u,state)?'<small>Musical Instrument · Dash +1D</small>':'')+
    '<small id="terrainNote" style="color:#8ff1ff"></small><div id="actionTabs"></div></div>'+
-   '<div id="actions" class="stack"></div>'+(active&&menu&&!u.dashReady?card(u):'')+'<div class="stack manual"><div class="row"><button id="dash" '+disabled(free&&ready&&noDash)+'>Dash</button><button id="risk" '+disabled(free)+'>Risky action</button><button id="check" '+disabled(free)+'>Success action</button></div>'+(u.dashReady?'<button id="skipDash">Skip Dash movement</button>':'')+'<details id="manualTools" '+(manualOpen?'open':'')+'><summary>Manual adjustments</summary><small>Use for agreed corrections. Manual placement bypasses movement checks.</small><div class="stack"><div class="row"><button id="place"  '+disabled(live&&!u.dashReady)+'>Manual place</button><button id="bloodMinus">− blood</button><button id="bloodPlus">+ blood</button></div><div class="row"><button id="blessMinus">− blessing</button><button id="blessPlus">+ blessing</button></div><select id="status">'+['Ready','Down','Out'].map(v=>'<option '+(u.status===v?'selected':'')+'>'+v+'</option>').join('')+'</select><details><summary>Edit profile</summary><div class="stack"><input id="editName" value="'+esc(u.name)+'"><div class="formgrid">'+[['Move (in)','editMove',u.m,.5],['Weapon range (in)','editRange',u.range,.5],['Base radius (in)','editRadius',u.r,.01],['Body height (in)','editHeight',u.bodyHeight,.1],['Elevation (in)','editZ',u.z,.5],['Ranged dice','editRanged',u.ranged,1],['Armour (0–3)','editArmour',u.armour,1]].map(([l,id,v,step])=>'<label>'+l+'<input id="'+id+'" type="number" step="'+step+'" value="'+v+'"></label>').join('')+'</div><label><input id="editTough" type="checkbox" '+(u.tough?'checked':'')+'> Tough</label><label><input id="editToughUsed" type="checkbox" '+(u.toughUsed?'checked':'')+'> Tough used</label><button id="saveEdit">Save profile</button><button id="remove" class="danger">Remove model</button></div></details></div></details></div>'+(active&&menu&&!u.dashReady?'':card(u)); const action=(type,extra={})=>cmd({type,id:u.id,...extra});$('activate').onclick=()=>{setTool(null);action(active?'end':'activate');};$('dash').onclick=()=>{setTool(null);action('dash',{mod:mod()});};$('risk').onclick=()=>{let label=prompt('What risky action are you attempting?','Special action');if(label?.trim()){setTool(null);action('manualRisky',{label,mod:mod()});}};$('check').onclick=()=>{let label=prompt('What success action are you attempting?','Special action');if(label?.trim()){setTool(null);action('manualCheck',{label,mod:mod()});}};if($('skipDash'))$('skipDash').onclick=()=>{setTool(null);action('skipDash');};$('place').onclick=()=>setTool('place');$('bloodMinus').onclick=()=>action('blood',{delta:-1});$('bloodPlus').onclick=()=>action('blood',{delta:1});$('blessMinus').onclick=()=>action('blessing',{delta:-1});$('blessPlus').onclick=()=>action('blessing',{delta:1});$('status').onchange=e=>action('status',{status:e.target.value});$('saveEdit').onclick=()=>action('edit',{name:$('editName').value,m:Number($('editMove').value),range:Number($('editRange').value),r:Number($('editRadius').value),bodyHeight:Number($('editHeight').value),z:Number($('editZ').value),ranged:Number($('editRanged').value),armour:Number($('editArmour').value),tough:$('editTough').checked,toughUsed:$('editToughUsed').checked});$('remove').onclick=()=>{if(confirm('Remove '+u.name+'?'))action('remove');};
+   '<div id="actions" class="stack"></div>'+(active&&menu&&!u.dashReady?card(u):'')+'<div class="stack manual"><div class="row"><button id="dash" '+disabled(free&&ready&&noDash)+'>Dash</button><button id="risk" '+disabled(free)+'>Risky action</button><button id="check" '+disabled(free)+'>Success action</button></div>'+(u.dashReady?'<button id="skipDash">Skip Dash movement</button>':'')+'<details id="manualTools" '+(manualOpen?'open':'')+'><summary>Manual adjustments</summary><small>Use for agreed corrections. Manual place ignores movement cost. The whole base must fit.</small><div class="stack"><div class="row"><button id="place"  '+disabled(live&&!u.dashReady&&canAct(u.side))+'>Manual place</button><button id="bloodMinus">− blood</button><button id="bloodPlus">+ blood</button></div><div class="row"><button id="blessMinus">− blessing</button><button id="blessPlus">+ blessing</button></div><select id="status">'+['Ready','Down','Out'].map(v=>'<option '+(u.status===v?'selected':'')+'>'+v+'</option>').join('')+'</select><details><summary>Edit profile</summary><div class="stack"><input id="editName" value="'+esc(u.name)+'"><div class="formgrid">'+[['Move (in)','editMove',u.m,.5],['Weapon range (in)','editRange',u.range,.5],['Base radius (in)','editRadius',u.r,.01],['Body height (in)','editHeight',u.bodyHeight,.1],['Ranged dice','editRanged',u.ranged,1],['Armour (0–3)','editArmour',u.armour,1]].map(([l,id,v,step])=>'<label>'+l+'<input id="'+id+'" type="number" step="'+step+'" value="'+v+'"></label>').join('')+'</div><label><input id="editTough" type="checkbox" '+(u.tough?'checked':'')+'> Tough</label><label><input id="editToughUsed" type="checkbox" '+(u.toughUsed?'checked':'')+'> Tough used</label><button id="saveEdit">Save profile</button><button id="remove" class="danger">Remove model</button></div></details></div></details></div>'+(active&&menu&&!u.dashReady?'':card(u)); const action=(type,extra={})=>cmd({type,id:u.id,...extra});$('activate').onclick=()=>{setTool(null);action(active?'end':'activate');};$('dash').onclick=()=>{setTool(null);action('dash',{mod:mod()});};$('risk').onclick=()=>{let label=prompt('What risky action are you attempting?','Special action');if(label?.trim()){setTool(null);action('manualRisky',{label,mod:mod()});}};$('check').onclick=()=>{let label=prompt('What success action are you attempting?','Special action');if(label?.trim()){setTool(null);action('manualCheck',{label,mod:mod()});}};if($('skipDash'))$('skipDash').onclick=()=>{setTool(null);action('skipDash');};$('place').onclick=()=>setTool('place');$('bloodMinus').onclick=()=>action('blood',{delta:-1});$('bloodPlus').onclick=()=>action('blood',{delta:1});$('blessMinus').onclick=()=>action('blessing',{delta:-1});$('blessPlus').onclick=()=>action('blessing',{delta:1});$('status').onchange=e=>action('status',{status:e.target.value});$('saveEdit').onclick=()=>action('edit',{name:$('editName').value,m:Number($('editMove').value),range:Number($('editRange').value),r:Number($('editRadius').value),bodyHeight:Number($('editHeight').value),ranged:Number($('editRanged').value),armour:Number($('editArmour').value),tough:$('editTough').checked,toughUsed:$('editToughUsed').checked});$('remove').onclick=()=>{if(confirm('Remove '+u.name+'?'))action('remove');};
  let engaged=G.engagedWith(u,state).length>0;let targets=state.models.filter(v=>v.side!==u.side&&v.status!=='Out').map(v=>({v,...G.attackInfo(u,v,state),friendly:state.models.some(x=>x.side===u.side&&x.id!==u.id&&x.status!=='Out'&&G.baseRange(x,v,state)<=1)})).sort((a,b)=>(b.visible&&b.inRange)-(a.visible&&a.inRange)||a.d-b.d);
  const moving=free&&noMove;
  const canExit=moving&&engaged;
@@ -1297,6 +1461,28 @@ function previewCharge(target){
 }
 function previewPosition(point,action,released){
  if(!action)return;
+ if(action==='place'){
+   const u=me(),spot=G.placementSnap(point,u,state);
+   const p=project({...u,...point,z:G.surface(point,state),...spot});
+   if(!proposal)priorScroll=panel.scrollTop;
+   proposal={point,action,command:{type:'place',id:u.id,...spot},rev:state.rev,legal:!!spot,exact:!!spot,released};
+   board.classList.toggle('preview',true);
+   board.classList.toggle('dragging',!released);
+   $('movementLayer').innerHTML='<circle cx="'+p.x+'" cy="'+p.y+'" r="'+u.r+'" fill="'+(spot?'#ffe09844':'#ff938444')+'" stroke="'+(spot?'#ffe098':'#ff9384')+'" stroke-width=".11"/>';
+   $('movementCard').hidden=false;
+   $('movementCard').classList.toggle('atTop',nearBottom(p));
+   $('moveSummary').textContent='Manual place · '+u.name+' · '+p.z+'″ elevation';
+   $('moveNote').textContent=!spot?'Choose clear ground or a platform that fits the whole base.':released?'No movement spent.':'Release to place · Shift to review · Esc to cancel';
+   $('moveChoices').hidden=!released;
+   $('safeMove').hidden=$('approachOnly').hidden=$('sightPreview').hidden=true;
+   $('acceptMove').disabled=!spot;
+   $('acceptMove').textContent='Place here';
+   return;
+ }
+ if(action==='Move'||action==='Dash'){
+   const snap=G.placementSnap(point,me(),state);
+   if(snap&&snap.z===me().z)point={x:snap.x,y:snap.y};
+ }
  const u=me(),{model,plan,budget,legal,targets}=G.previewMove(u,point,state,action);
  if(!proposal){priorScroll=panel.scrollTop;panel.classList?.toggle('previewing',true);panel.scrollTop=0;}
  const command=state.resume?{type:'continueMove',id:u.id,points:[point]}:
@@ -1363,19 +1549,76 @@ $('safeMove').onclick=()=>acceptPlacement('safe');
 $('approachOnly').onclick=()=>acceptPlacement('stop');
 $('retryMove').onclick=clearPreview;
 document.addEventListener('keydown',e=>{
+ if($('muster').hidden===false){
+   if(e.key==='Escape')hideMuster();
+   if(['Tab','q','e','Q','E','Enter',' '].includes(e.key))e.preventDefault();
+   return;
+ }
+ if(e.key==='Tab'&&!e.repeat&&!e.shiftKey&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&state&&
+    !e.target?.closest?.('input,textarea,select,[contenteditable],dialog')&&
+    $('modal').hidden&&!$('library').open&&!drag&&!pan&&!rulerDrag&&!deployDrag){
+   e.preventDefault();
+   $('muster').hidden=false;
+   renderMuster();
+   $('muster').scrollTop=0;
+   return;
+ }
  if(e.key==='Escape'&&$('scoreBox')?.open){$('scoreBox').open=false;return;}
+ if(e.key==='Escape'&&tool==='ruler'){
+   if(rulerDrag){rulerDrag=null;ignoreClick=true;paintRuler();}
+   else setTool(null);
+   return;
+ }
  if(e.key==='Escape'&&state?.deploy){draft=null;deployDrag=null;paintDraft();report('');return;}
  if(e.key==='Escape')return clearPreview();
  if(e.ctrlKey||e.metaKey||e.altKey||e.target?.closest?.('input,textarea,select,[contenteditable]')||
     !$('modal').hidden||$('library').open||e.repeat)return;
  const key=e.key?.toLowerCase();
- if(key==='q'||key==='e'){e.preventDefault();setCamera(yaw+(key==='q'?-90:90));}
+ if(key==='q'||key==='e'){e.preventDefault();const step=key==='q'?-90:90;setCamera(yaw+step,step);}
 });
+// Live endpoints are local to this gesture. Cancellation restores the last reading.
+function paintRuler(){
+ const layer=$('rulerLayer');
+ if(!layer)return;
+ const a=rulerDrag?.origin||rulerStart,b=rulerDrag?rulerDrag.tip:rulerEnd;
+ const dot=p=>'<circle cx="'+p.x+'" cy="'+p.y+'" r=".18" fill="#ffe098" stroke="#211e18" stroke-width=".06"/>';
+ if(!a||!b){layer.innerHTML=a?dot(project(a)):'';return;}
+ const p=project(a),q=project(b),x=(p.x+q.x)/2,y=(p.y+q.y)/2;
+ layer.innerHTML=line(a,b,'#f1da9a',.13)+dot(p)+dot(q)+
+   '<g '+upright(x,y)+'><text x="'+x+'" y="'+(y-.45)+'" text-anchor="middle" font-size=".82" fill="#fff1cd" paint-order="stroke" stroke="#1b1e18" stroke-width=".18">'+G.dist(a,b).toFixed(2)+'″</text></g>';
+}
+function rulerClick(p){
+ if(!rulerStart||rulerEnd){rulerStart=p;rulerEnd=null;}
+ else rulerEnd=p;
+ paintRuler();
+}
+function extendRuler(e){
+ const d=rulerDrag;
+ if(!d.tip&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<4)return;
+ d.tip=dragPoint(e,d);
+ paintRuler();
+}
 board.onpointerdown=e=>{
  if(busy||e.isPrimary===false||e.button!==0)return;
  ignoreClick=false;
+ if(turnFrame){ignoreClick=true;return;}
+ if(tool==='ruler'&&!state.pending&&!state.undoRequest&&!shownResult){
+   if(orbit&&e.target===board)return;
+   const point=boardPoint(e);
+   rulerDrag={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0,point,
+     origin:rulerStart&&!rulerEnd?rulerStart:point};
+   board.setPointerCapture(e.pointerId);
+   paintRuler();
+   return;
+ }
+ const view=$('viewport');
+ if(!e.target.closest('[data-model],[data-draft],[data-land-x],[data-exit]')&&
+    (view.scrollWidth>view.clientWidth||view.scrollHeight>view.clientHeight)){
+   pan={id:e.pointerId,x:e.clientX,y:e.clientY,left:view.scrollLeft,top:view.scrollTop};
+   return;
+ }
  if(state?.deploy&&draft&&e.target.closest('[data-draft]'))return beginDeployment(e,selected,board);
- const action=movementAction();
+ const action=tool==='place'&&!state.pending&&!state.undoRequest&&me()&&canAct(me().side)?'place':movementAction();
  if(!action||e.target.closest('[data-model]')?.dataset.model!==selected)return;
  clearPreview();
  const origin=boardPoint(e);
@@ -1389,6 +1632,17 @@ function dragPoint(e,d){
  return {x:Math.max(0,Math.min(G.W,p.x+d.dx)),y:Math.max(0,Math.min(G.boardHeight(state),p.y+d.dy))};
 }
 board.onpointermove=e=>{
+ if(rulerDrag&&rulerDrag.id===e.pointerId)return extendRuler(e);
+ if(pan&&pan.id===e.pointerId){
+   const dx=e.clientX-pan.x,dy=e.clientY-pan.y,view=$('viewport');
+   if(!pan.moved){
+     if(Math.hypot(dx,dy)<4)return;
+     pan.moved=true;board.setPointerCapture(e.pointerId);
+     view.classList.toggle('panning',true);
+   }
+   view.scrollLeft=pan.left-dx;view.scrollTop=pan.top-dy;
+   return;
+ }
  if(!drag||drag.id!==e.pointerId)return;
  if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<4)return;
  drag.moved=true;drag.event=e;
@@ -1397,6 +1651,20 @@ board.onpointermove=e=>{
  });
 };
 board.onpointerup=e=>{
+ if(rulerDrag&&rulerDrag.id===e.pointerId){
+   extendRuler(e);
+   const {origin,tip,point}=rulerDrag;
+   rulerDrag=null;ignoreClick=true;
+   if(tool!=='ruler'||state.pending)return;
+   if(!tip)return rulerClick(point);
+   rulerStart=origin;rulerEnd=tip;paintRuler();
+   return;
+ }
+ if(pan&&pan.id===e.pointerId){
+   ignoreClick=!!pan.moved;pan=null;
+   $('viewport').classList.toggle('panning',false);
+   return;
+ }
  if(drag?.id!==e.pointerId)return;
  const d=drag,{moved,action}=d;drag=null;
  if(!moved){ignoreClick=true;return;}
@@ -1414,12 +1682,18 @@ board.onpointerup=e=>{
  if(proposal?.exact&&!e.shiftKey)return acceptPlacement();
 };
 board.onpointercancel=board.onlostpointercapture=e=>{
+ if(rulerDrag&&rulerDrag.id===e.pointerId){rulerDrag=null;ignoreClick=true;paintRuler();}
+ if(pan&&pan.id===e.pointerId){pan=null;$('viewport').classList.toggle('panning',false);}
  if(drag?.id===e.pointerId)clearPreview();
+};
+board.onpointerleave=e=>{
+ if(pan&&!pan.moved&&pan.id===e.pointerId)pan=null;
 };
 
 function boardPoint(e){let p=$('board').createSVGPoint();p.x=e.clientX;p.y=e.clientY;let v=p.matrixTransform($('board').getScreenCTM().inverse());if(orbit)v=unproject(v,e);
  return {x:Math.max(0,Math.min(G.W,v.x)),y:Math.max(0,Math.min(G.boardHeight(state),v.y))};}
 $('board').onclick=async e=>{if(!state||state.undoRequest||shownResult||orbit&&e.target===board)return;
+ if(ignoreClick||turnFrame){ignoreClick=false;return;}
  if(state.pending?.stage==='landing'){
    const {charger,target,own}=landingState();
    if(!own||busy)return;
@@ -1429,7 +1703,6 @@ $('board').onclick=async e=>{if(!state||state.undoRequest||shownResult||orbit&&e
    landingPick={...q,z:target.z,key:state.pending.key};report('');draw();hint();return;
  }
  if(state.pending)return;
- if(ignoreClick){ignoreClick=false;return;}
  if(busy)return;
  const exit=e.target.closest('[data-exit]');
  if(exit&&tool==='Disengage'){
@@ -1438,17 +1711,18 @@ $('board').onclick=async e=>{if(!state||state.undoRequest||shownResult||orbit&&e
    return;
  }
  const p=boardPoint(e);
+ if(tool==='ruler')return rulerClick(p);
  if(state.resume||['Disengage','Move','Dash'].includes(tool)){
    if(e.target.closest('[data-model]')?.dataset.model===selected)return clearPreview();
    return previewPosition(p,movementAction(),true);
  }
- if(tool==='ruler'){if(!rulerStart||rulerEnd){rulerStart=p;rulerEnd=null;}else rulerEnd=p;draw();return;}if(state.deploy){
+ if(state.deploy){
  const token=e.target.closest('[data-model]');
  if(token&&!state.reserve.some(m=>m.id===selected&&m.side===state.deploy&&canAct(m.side)))return choose(token.dataset.model);
  if(!canAct(state.deploy))return report('Waiting for '+bandName(state.deploy));
  if(!state.reserve.some(m=>m.id===selected&&m.side===state.deploy))return report('Pick an unplaced model for '+bandName(state.deploy));
  return stageDeployment(p);
- }if(tool==='deploy'){if(await cmd({type:'add',name:$('modelName').value,side:$('modelSide').value,...p}))setTool(null);return;}if(tool==='place'){if(await cmd({type:'place',id:selected,...p}))setTool(null);return;}if(tool?.startsWith('Route')){if(!e.shiftKey&&!extend)points=[];if(points.length<20)points.push(p);extend=false;draw();hint();return;}let m=e.target.closest('[data-model]');if(m)choose(m.dataset.model);};
+ }if(tool==='deploy'){if(await cmd({type:'add',name:$('modelName').value,side:$('modelSide').value,...p}))setTool(null);return;}if(tool==='place'){previewPosition(p,'place',true);if(proposal?.legal&&!e.shiftKey)await acceptPlacement();return;}if(tool?.startsWith('Route')){if(!e.shiftKey&&!extend)points=[];if(points.length<20)points.push(p);extend=false;draw();hint();return;}let m=e.target.closest('[data-model]');if(m)choose(m.dataset.model);};
 $('ruler').onclick=()=>setTool('ruler');$('cancel').onclick=()=>setTool(null);
 async function trayRoll(options){
  const field=$('trayName'),name=field.value.trim();

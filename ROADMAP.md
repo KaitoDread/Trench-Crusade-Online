@@ -13,6 +13,7 @@ Last reviewed at v0.17.1. Milestones after this release are proposals and can be
 
 - [x] Shared room and two-seat/hotseat play.
 - [x] Alternating deployment and editable sample rosters.
+- [x] Supported rooftop deployment, drag-and-drop Manual place and shared base validation. Check crowded rooftop access and deployment balance in human playtests.
 - [x] Staged player-initiated dice, Blood/Blessing decisions and basic injury.
 - [x] Move, Dash, waypoints, climb/jump, charge, melee and disengage workflows.
 - [x] Continuous base measurements, approximate elevation-aware LOS and fixed cameras.

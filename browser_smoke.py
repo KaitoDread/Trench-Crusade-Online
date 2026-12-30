@@ -12,6 +12,225 @@ def capture(page, name):
         page.screenshot(path=Path(folder) / (name + '.png'), animations='disabled')
 
 
+def check_sidebars(browser, url):
+    page=browser.new_page(viewport={'width':1280,'height':720})
+    page.set_default_timeout(5000)
+    errors=[]
+    page.on('pageerror',lambda error: errors.append(str(error)))
+    page.on('console',lambda msg: errors.append(msg.text) if msg.type in ('error','warning') else None)
+    page.goto(url)
+    page.wait_for_function('state?.models.length===6')
+    print(page.url,page.title(),flush=True)
+    assert page.url==url and 'Trench Tabletop' in page.title()
+    expect(page.locator('#basics,vite-error-overlay,webpack-dev-server-client-overlay')).to_have_count(0)
+    expect(page.locator('#board')).to_be_visible()
+    expect(page.locator('#rollRaw')).to_be_hidden()
+    expect(page.locator('#log')).to_be_hidden()
+    before=page.evaluate('state')
+    for handle,panel,direction in [('#resizeRoster','#roster',1),('#resizeDock','.dock',-1)]:
+        bar=page.locator(handle)
+        rect=bar.bounding_box()
+        x,y=rect['x']+4,rect['y']+100
+        start=page.locator(panel).bounding_box()['width']
+        page.mouse.move(x,y)
+        page.mouse.down()
+        page.mouse.move(x+direction*64,y,steps=6)
+        page.mouse.up()
+        assert abs(page.locator(panel).bounding_box()['width']-start-64)<2
+        for key,attr in [('End','aria-valuemax'),('Home','aria-valuemin')]:
+            bar.press(key)
+            assert abs(page.locator(panel).bounding_box()['width']-int(bar.get_attribute(attr)))<1
+    assert before==page.evaluate('state')
+    capture(page,'layout')
+    page.click('#diceTray summary')
+    page.fill('#modifier','2')
+    page.click('#diceTray summary')
+    expect(page.locator('#trayMod')).to_have_text('+2 dice')
+    page.click('#battleLog summary')
+    page.fill('#note','Test ruling')
+    page.click('#noteButton')
+    expect(page.locator('#log')).to_contain_text('Test ruling')
+    page.click('#diceTray summary')
+    expect(page.locator('#modifier')).to_have_value('2')
+    page.set_viewport_size(dict(width=1440,height=885))
+    page.locator('#resizeDock').press('End')
+    capture(page,'expanded')
+    page.set_viewport_size(dict(width=901,height=720))
+    page.locator('#resizeRoster').press('End')
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth && document.querySelector('.table').clientWidth>=450")
+    page.locator('#resizeDock').dblclick()
+    assert page.locator('.dock').bounding_box()['width']==232
+    page.locator('#resizeRoster').press('Enter')
+    page.click('#toggleRoster')
+    expect(page.locator('#resizeRoster')).to_be_hidden()
+    page.click('#toggleRoster')
+    page.set_viewport_size(dict(width=390,height=844))
+    expect(page.locator('#resizeRoster')).to_be_hidden()
+    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    capture(page,'layout-mobile')
+    page.click('#rollRaw')
+    expect(page.locator('#doRoll')).to_be_visible()
+    page.click('#doRoll')
+    page.wait_for_function('state.lastRoll && !state.pending')
+    assert not errors,errors
+    page.close()
+
+
+def check_camera(browser, url):
+    page = browser.new_page(viewport={'width':1280,'height':720})
+    page.set_default_timeout(5000)
+    errors = []
+    page.on('pageerror',lambda error: errors.append(str(error)))
+    page.on('console',lambda msg: errors.append(msg.text) if msg.type in ('error','warning') else None)
+    page.goto(url)
+    page.wait_for_function('state?.models.length===6')
+    print(page.url, page.title(), flush=True)
+    assert page.url==url and 'Trench Tabletop' in page.title()
+    expect(page.locator('#board')).to_be_visible()
+    expect(page.locator('vite-error-overlay,webpack-dev-server-client-overlay')).to_have_count(0)
+    page.click('#fit')
+    page.click('#angle')
+    before=page.evaluate('state')
+    page.keyboard.press('e')
+    page.wait_for_function('viewYaw>0 && viewYaw<90 && turnFrame')
+    page.wait_for_function('!turnFrame && viewYaw===90')
+    page.keyboard.press('q')
+    page.keyboard.press('q')
+    page.wait_for_function('!turnFrame && viewYaw===270')
+    capture(page,'camera-turn')
+    page.click('#topView')
+    box=page.locator('#board').bounding_box()
+    x,y=box['x']+box['width']*.4,box['y']+box['height']*.4
+    page.mouse.move(x,y)
+    page.mouse.wheel(0,-140)
+    page.wait_for_function('scale>1')
+    zoom=page.locator('#board').bounding_box()
+    assert abs(zoom['x']+.4*zoom['width']-x)<2
+    assert abs(zoom['y']+.4*zoom['height']-y)<2
+    page.mouse.down()
+    page.mouse.move(x-35,y-25,steps=5)
+    page.mouse.up()
+    moved=page.locator('#board').bounding_box()
+    assert abs(moved['x']-zoom['x']+35)<2 and abs(moved['y']-zoom['y']+25)<2
+    assert page.evaluate("getComputedStyle($('viewport')).overflow==='hidden'")
+    capture(page,'camera-pan')
+    page.mouse.wheel(0,140)
+    page.wait_for_function('scale===1')
+    page.click('#more')
+    assert page.evaluate('scale===1.25')
+    page.click('#less')
+    page.click('#more')
+    page.click('#ruler')
+    def point(x,y):
+        rect=page.locator('#board').bounding_box()
+        return rect['x']+rect['width']*x/48,rect['y']+rect['height']*y/48
+    rect_before=page.locator('#board').bounding_box()
+    page.mouse.move(*point(18,18))
+    page.mouse.down()
+    page.mouse.move(*point(24,26),steps=8)
+    reading=page.locator('#rulerLayer text')
+    assert abs(float(reading.text_content()[:-1])-10)<.1
+    capture(page,'ruler-live')
+    page.mouse.move(*point(30,27),steps=6)
+    page.mouse.up()
+    assert abs(float(reading.text_content()[:-1])-15)<.1
+    assert page.locator('#board').bounding_box()==rect_before
+    page.mouse.click(*point(20,20))
+    expect(reading).to_have_count(0)
+    page.mouse.click(*point(23,24))
+    assert abs(float(reading.text_content()[:-1])-5)<.1
+    measured=reading.text_content()
+    page.keyboard.press('q')
+    page.wait_for_function('!turnFrame')
+    expect(reading).to_have_text(measured)
+    capture(page,'ruler-rotated')
+    page.click('#cancel')
+    page.click('#topView')
+    page.click('#fit')
+    expect(page.locator('#rulerLayer')).to_have_count(0)
+    page.emulate_media(reduced_motion='reduce')
+    page.keyboard.press('e')
+    assert page.evaluate('!turnFrame && viewYaw===90')
+    page.set_viewport_size({'width':390,'height':844})
+    page.click('#fit')
+    capture(page,'camera-mobile')
+    assert page.evaluate('state')==before
+    assert not errors, errors
+    page.close()
+
+
+def check_manual_place(browser, url):
+    page = browser.new_page(viewport={'width':1280,'height':720})
+    page.set_default_timeout(5000)
+    page.goto(url)
+    page.wait_for_function('state?.models.length===6')
+    page.click('[data-id="a1"]')
+    page.click('#manualTools summary')
+    page.click('#place')
+    def drag_to(x,y,z):
+        start, end = page.evaluate("""p => [state.models[0],p].map(m=>{
+            const q=project(m), v=new DOMPoint(q.x,q.y).matrixTransform(($('world')||$('board')).getScreenCTM());
+            return [v.x,v.y];
+        })""",dict(x=x,y=y,z=z))
+        page.mouse.move(*start)
+        page.mouse.down()
+        page.mouse.move(*end,steps=9)
+        page.mouse.up()
+    drag_to(7,12,0)
+    expect(page.locator('#acceptMove')).to_be_disabled()
+    assert page.evaluate('state.models[0].x===5')
+    page.keyboard.press('Escape')
+    page.keyboard.press('q')
+    page.wait_for_function('!turnFrame')
+    page.set_viewport_size({'width':1280,'height':885})
+    page.keyboard.down('Shift')
+    drag_to(15,24,3)
+    page.keyboard.up('Shift')
+    expect(page.locator('#acceptMove')).to_be_enabled()
+    capture(page,'manual-roof')
+    page.click('#acceptMove')
+    page.wait_for_function('state.models[0].z===3')
+    assert page.evaluate('G.finalPosition(state.models[0],state.models[0],state)')
+    page.click('#topView')
+    page.click('#place')
+    drag_to(10,8,0)
+    page.wait_for_function('!busy')
+    assert page.evaluate('state.models[0].z===0 && Math.abs(state.models[0].x-10)<.12'), page.evaluate("[state.models[0].x,state.models[0].y,tool,selected,proposal,$('error').textContent]")
+    assert page.evaluate('!state.models[0].spent.length && !state.pending')
+    page.close()
+
+
+def check_crowded_charge(browser, url):
+    page = browser.new_page(viewport={'width':1280, 'height':720})
+    page.set_default_timeout(8000)
+    page.on('dialog', lambda dialog: dialog.accept())
+    page.goto(url)
+    page.wait_for_function('state?.models.length===6')
+    for command in [
+        dict(type='place',id='b1',x=11,y=7,z=0),
+        dict(type='place',id='a2',x=9.55,y=8.1,z=0),
+        dict(type='activate',id='a1'),
+    ]:
+        assert page.evaluate('c => cmd(c)', command)
+    for view, height in [('topView',720), ('orbit',885)]:
+        page.set_viewport_size({'width':1280,'height':height})
+        page.click('#'+view)
+        page.evaluate("choose('a1'); previewCharge(state.models.find(m=>m.id==='b1'))")
+        expect(page.locator('#acceptMove')).to_be_enabled()
+        assert page.locator('#movementLayer line').count() > 2
+        capture(page, 'crowded-'+view)
+        if view == 'topView':
+            page.evaluate('clearPreview()')
+    page.click('#acceptMove')
+    page.wait_for_function("state.pending?.kind==='charge'")
+    page.click('#doRoll')
+    page.wait_for_function("state.models[0].spent.includes('Charge')")
+    assert page.evaluate("G.landingLegal(state.models[0],state.models[3],state.models[0],state)")
+    page.click('#undo')
+    page.wait_for_function("state.models[0].x===5 && !state.pending")
+    page.close()
+
+
 def check_injury_review(browser, url):
     roller, watcher = browser.new_page(), browser.new_page()
     for page, side in [(roller,'A'),(watcher,'B')]:
@@ -202,6 +421,21 @@ def check_ledge(page):
         page.evaluate("kind=>cmd({type:kind,id:'a1',delta:1})", kind)
         expect(page.locator('[data-model="a1"] .marker-'+kind)).to_have_text('1')
     prone = page.locator('[data-model="a1"] .prone')
+    page.set_viewport_size(dict(width=1280,height=720))
+    page.keyboard.down('Tab')
+    overlay=page.locator('#muster')
+    expect(overlay).to_be_visible()
+    expect(overlay.locator('tbody tr')).to_have_count(18)
+    expect(overlay).to_contain_text('Down')
+    expect(overlay).to_contain_text('Loudspeakers')
+    expect(overlay.locator('tfoot tr').first.locator('td')).to_have_text(['','1','1',''])
+    capture(page,'teams')
+    page.set_viewport_size(dict(width=390,height=844))
+    assert overlay.evaluate('el=>el.scrollWidth<=el.clientWidth')
+    capture(page,'teams-mobile')
+    page.keyboard.up('Tab')
+    expect(overlay).to_be_hidden()
+    page.set_viewport_size(dict(width=1600,height=900))
     expect(prone).to_be_visible()
     assert page.evaluate('''() => {
         const m=state.models[0], matrix=board.getScreenCTM();
@@ -224,6 +458,10 @@ def check_ledge(page):
     page.click('[data-id="a1"]')
     page.click('[data-id="a1"] + #rosterActivate')
     page.wait_for_function("state.active === 'a1'")
+    page.keyboard.down('Tab')
+    expect(overlay.locator('.current')).to_contain_text('Active')
+    expect(overlay.locator('tfoot tr').first.locator('td')).to_have_text(['','0','0',''])
+    page.keyboard.up('Tab')
     expect(page.locator('#coachTitle')).to_have_text('Choose an action')
     expect(page.locator('#profile .kit')).to_be_in_viewport()
     page.click('#roomToggle')
@@ -250,8 +488,10 @@ def check_ledge(page):
     expect(page.locator('#board .standee')).to_have_count(18)
     expect(page.locator('#profile .portrait')).to_be_visible()
     page.keyboard.press('e')
+    page.wait_for_function('!turnFrame')
     expect(page.locator('[data-model="a1"] .xray')).to_have_count(0)
     page.keyboard.press('q')
+    page.wait_for_function('!turnFrame')
     expect(page.locator('[data-model="a1"] .xray')).to_be_visible()
     page.click('#topView')
     expect(page.locator('.xray')).to_have_count(0)
@@ -273,11 +513,13 @@ def check_orbit(page):
     # Exercise the inverse projection with real pointer events on a rotated roof.
     page.wait_for_function('!busy && state.models[0].z===0')
     page.wait_for_function('!busy')
-    assert page.evaluate("cmd({type:'place',id:'a1',x:18,y:10,z:3})")
+    assert page.evaluate("cmd({type:'place',id:'a1',x:17.8,y:10,z:3})")
     page.click('#orbit')
     page.keyboard.press('q')
+    page.wait_for_function('!turnFrame')
     assert page.evaluate('yaw') == 0
     page.keyboard.press('e')
+    page.wait_for_function('!turnFrame')
     assert page.evaluate('yaw') == 90
     page.mouse.move(600, 400)
     page.mouse.down(button='right')
@@ -293,7 +535,7 @@ def check_orbit(page):
           return [pt.x,pt.y];
         }""", x)
 
-    page.mouse.move(*roof(18))
+    page.mouse.move(*roof(17.8))
     page.mouse.down()
     page.mouse.move(*roof(16), steps=8)
     page.mouse.up()
@@ -321,6 +563,7 @@ def check_orbit(page):
     expect(page.locator('#modal')).to_be_hidden()
     expect(page.locator('#safeUp')).to_be_enabled()
     page.keyboard.press('q')
+    page.wait_for_function('!turnFrame')
     page.wait_for_function('!busy')
     page.click('#safeUp')
     page.wait_for_function('state.models[0].z === 0')
@@ -403,12 +646,23 @@ def match(browser, url, shared):
                 page.mouse.up()
                 assert page.evaluate('draft.spot.x>9 && draft.spot.x<10')
                 page.keyboard.press('q')
+                page.wait_for_function('!turnFrame')
                 expect(ghost).to_be_visible()
+                page.click('#topView')
+            elif not shared and side=='b' and i==1:
+                board.click(position=dict(x=43*unit, y=28*unit))
+                assert page.evaluate('draft.spot.z===3')
+                expect(a.locator('[data-draft]')).to_have_count(0)
+                page.keyboard.press('q')
+                page.wait_for_function('!turnFrame')
+                capture(page,'deployment-roof')
                 page.click('#topView')
             else:
                 board.click(position=dict(x=x * unit, y=(i * 4 - 2) * unit))
             expect(page.locator('#confirmDeploy')).to_be_enabled()
             page.click('#confirmDeploy')
+            if not shared and side=='b' and i==1:
+                a.wait_for_function("state.models.find(m=>m.id==='b1')?.z===3")
     for page, side, choice in [(a, 'A', 'hill1'), (b, 'B', 'hill2')]:
         page.select_option('#priorityPick', choice)
         page.click('#lockPick')
@@ -442,9 +696,13 @@ if __name__ == '__main__':
             base = server.stdout.readline().strip().split()[-1].split('?')[0]
             with sync_playwright() as pw:
                 browser = pw.chromium.launch(executable_path=shutil.which('chromium'))
+                check_sidebars(browser, base + '?room=sandbox-panels')
+                check_camera(browser, base + '?room=sandbox-camera')
+                check_manual_place(browser, base + '?room=sandbox-manual')
                 check_injury_review(browser, base + '?room=sandbox-review')
                 match(browser, base + '?room=solo', True)
                 match(browser, base + '?room=pair', False)
+                check_crowded_charge(browser, base + '?room=sandbox-crowded')
                 check_builder(browser, base + '?room=builder')
                 browser.close()
             print('Fit, hotseat and two-seat checks passed')
