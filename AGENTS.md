@@ -9,6 +9,15 @@ This is an original, unofficial rules-assisted virtual tabletop. Keep all work f
 - Read [ROADMAP.md](ROADMAP.md) for current progress, proposed milestones and the playtest backlog.
 - Read the relevant code and tests before editing. The actual branch state and tests are the source of truth for implementation. Later user instructions supersede older planning notes.
 
+## Working on v0.18
+
+Open the requested batch in [the execution plan](docs/v0.18/ROADMAP.md) and its row in [progress](docs/v0.18/PROGRESS.md). Read only the relevant supporting sections.
+
+- [Architecture](docs/ARCHITECTURE.md) and [testing](docs/TESTING.md) map tasks to code and checks.
+- [Rulings](docs/DECISIONS.md), [effect targets](docs/RULES.md) and [equipment](docs/EQUIPMENT.md) describe intended behavior. Root RULES.md records existing support.
+- [Roster checks](docs/v0.18/ROSTERS.md) cover the two acceptance fixtures. Keep private inputs local.
+- Stop after the requested batch. Update progress with evidence and remaining gaps. Do not publish gameplay changes without approval.
+
 ## Project skills
 
 Read the relevant local SKILL.md before working on each task. These files also work as checklists in clients without skill discovery.

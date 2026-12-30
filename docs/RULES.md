@@ -1,0 +1,101 @@
+# v0.18 effect acceptance targets
+
+Compare with [implemented behavior](../RULES.md). Use [project decisions](DECISIONS.md) for overrides. R refers to the private 1.1 reference by page, U to user decisions, C to compendium entries. META needs no new combat action.
+
+## A. New Antioch model abilities — roster 707674
+
+- Hold Your Fire! (ab_holdyourfire) — C2. Action: designate a visible eligible enemy; finish the Lieutenant's activation and enforce that opponent's next activation on that target. C10: if the target belongs to a Fireteam, its controller may also activate its partner. Test unavailable/already activated targets and online turn ownership.
+- Battlefield Demolition (ab_battlefielddemolition) — C7. Engineer-specific exemption from HEAVY for one equipped Satchel Charge; retain the heavy-weapon quantity limit. Test movement plus satchel use and unrelated heavy kit.
+- Fortify (ab_fortifyeng) — C7. Risky action; successful resolution grants COVER at the present location. Movement clears this source; failure follows standard Risky handling. Test stacking with terrain and shovel.
+- Defuse Mine (ab_demineengineer) — EXCLUDED. Keep the external ID as excluded metadata. No menu action or new mine simulation.
+- Set Mine (ab_setmineengineer) — EXCLUDED. Keep the external ID as excluded metadata. No menu action or new mine simulation.
+- Aim (ab_aim) — C8. Sniper Priest makes a Risky check with +2D; on success add +2D to their ranged success checks until activation end. Test both Automatic Rifle attacks, failure and next activation reset.
+- Absolute Faith (ab_absolutefaith) — C8. Disable the opponent's Blood Marker penalty option on the Priest's ranged attack success check; other legitimate modifiers remain. Test opponent spending and injury-stage independence.
+- Shock Charge (ab_shockcharge) — C2, C7. Use the higher of two D6 for the normal charge bonus. Test both die orders and when a separate rule alters/suppresses the bonus.
+- Assault Drill (ab_assaultdrill) — C2. Ignore HEAVY for one melee weapon on the Shocktrooper, without increasing the number of heavy items allowed. Test the Greatsword/Axe and duplicate clubs.
+- Onward, Christian Soldiers! (ab_onwardschristiansoldiers) — C2. Friendly NEW ANTIOCH within 8″ gain NEGATE FEAR through an aura. Test radius, leaving range, overlapping sources and removal of bearer.
+- God is With Us! (ab_godiswithus) — C2, C8. Risky support action; success grants one Blessing Marker to the Cleric or friendly within 6″. Test range, cap, ownership and failure.
+
+## B. Shared and New Antioch equipment effects — 707674 / 703595
+
+- Ballistic Box Armour (ab_ballisticboxarmour) — C8. Engineer Body Armour imposes −1 injury die against SHRAPNEL attacks even when IGNORE ARMOUR is present. Test NEGATE SHRAPNEL separately: no additional shrapnel marker, but the armour's specific defense still checks the attack trait. Cross-check latest armour entry before final approval.
+- Dug In (ab_shovel) — R p. 41. Initial open-terrain placement with Shovel provides COVER until departure; Shovel also supplies a two-handed melee option. Test start terrain, moving out, returning and independent Fortify source.
+- Quick Bursts (ab_quickbursts) — R p. 35. SMG has two separate Shoot actions in the same activation, both using that SMG; other permissible actions can intervene. Do not implement as AUTOMATIC 2. Test interleaving, an alternative weapon and activation limit.
+- Heavy Explosive (ab_heavyexplosive) — R p. 38. Satchel Charge is expended from the battle loadout after use; remove subsequent action availability and relevant effects. Test use, miss, undo and fresh battle.
+- Tungsten-orichalcum Alloy Shot (ab_tungstenorichalcumalloyshot) — R p. 35. Heavy Shotgun gains another +1 injury die at short range, in addition to its profile. Test range boundary, long-range SHOTGUN behavior and base bonus.
+- Ropes and Pitons (ab_mountaineer) — R p. 41. Mountaineer Kit adds +1D to Risky climbing checks on sheer surfaces. Test applicable climb, ordinary move, jump and stacked modifiers.
+- Focused Fire (ab_focusedfire) — R p. 34. Both Automatic Rifle attacks must use the same enemy target. Test unavailable target after first resolution, no illegal retarget, and stopping after first per approved project workflow.
+- Fanfare (ab_fanfare) — R p. 41. Friendly Dash Risky check gets +1D within 4″ of at least one Musical Instrument source; no stacking multiple instruments. Test distance, self eligibility, moving/out-of-action aura source and ordinary climb separately.
+- Treat (ab_treat) — R p. 41. Risky Medi-Kit action; success allows either remove one Blood Marker from self or nearby friendly (1″), or stand an eligible downed nearby friendly up. Test choice, target state and failure; verify self stand-up eligibility against action rules, not a guessed case.
+- Gunslinger (up_gunsblazing) — R p. 56; upgrade. Two equipped PISTOL weapons allow consecutive Shoot actions (one per pistol); grant ASSAULT and IGNORE OFF-HAND WEAPON to pistol attacks. Test two distinct equipment instances, each automatic sequence, melee pistol selection and action limit.
+
+## C. Saint Methodius model abilities — roster 703595
+
+- Loudspeakers (ab_loudspeakers) — C3. Risky +2D; eligible friendly models within 8″ may each make a forced move of up to 3″ toward closest initially visible enemy, including engagement/charge and terrain rules; absent visible enemy, move normally. Test optional individual moves, charge outcome and choices.
+- Laying On Hands (ab_layingonhands) — C3. Ordinary success check; remove 1 Blood Marker on success or 3 on critical from a friendly within 6″, including self. Test failure, fewer markers, target legality.
+- Memento Mori (ab_mementomori) — U + C3. Vanga's first eligible Out of Action injury becomes NO EFFECT, not Minor Hit. Consume the per-model protection for the battle; War Prophet cannot have TOUGH. Test no kill/VP, non-OoA not consumed, second OoA, undo and reset. Preserve independent damage-trigger side effects where the rules require them (e.g. FIRE).
+- Enforced Orthodoxy (ab_enforcedorthodoxy) — C3. Risky +1D; success stands all eligible downed friendlies within 8″ without movement cost. Test multiple targets, no targets, failure and boundary.
+- Whip of God (ab_whipofgod) — C3, D. Allow a legal melee strike against a friendly within 1″; optionally reduce injury dice by one. Friendly OoA caused by this effect stores +1D for the next morale check, then clears. Test target ownership, optional modifier and morale consumption.
+- Blessed Stigmata (ab_blessedstigmata) — C3. When REGENERATE actually removes a Blood Marker, add one Blessing Marker for that Nun. Test zero blood, cap, voluntary regeneration and no trigger from healing.
+- Agile (ab_agile) — C3. +1D for the Nun's Risky climb, jump, diving charge and Dash rolls. Test precise action types and no blanket bonus to all Risky checks.
+
+## D. Additional Tanz equipment effects
+
+- Fixed Bayonets (ab_fixedbayonets) — R p. 36. Requires eligible Bayonet Lug ranged weapon. Bayonet is excluded from the melee-weapon quantity count; retain its hand and CUMBERSOME restrictions. Check the faction-specific lug and shield interaction on Vanga.
+- Dangerous (ab_dangerous) — R p. 36. Successful or critical Anti-Tank Hammer melee attack gives its wielder one Blood Marker. Test failure, critical, self marker and injury flow.
+- Manifold Blessings (ab_manifoldblessings) — C5, META. Hallowed Anchorite changes campaign promotion eligibility only; do not fabricate a blessing-generation action. Gipsy's absent UNPROMOTABLE is consistent with that effect.
+- Full Auto (ab_fullauto) — U + C4. Choose Bursts (AUTOMATIC 3) or Full Auto (AUTOMATIC 5, RISKY, RELOAD) at Shoot initiation. Both share base Auto Cannon range/modifiers. Test chosen profile, partial firing, each attack resolution, Risky failure, reload end, invalid mode and no mode leakage.
+- Divine Accuracy (ab_divineaccuracy) — C5. Sacred Geometry grants +1 ranged die to the Anchorite's characteristic. Gipsy's imported +1 is already modified; do not apply twice. Test normalization on import and unequipping restriction.
+- Liquid Fire (ab_liquidfire) — R p. 38. Incendiary Grenade critical hit adds IGNORE ARMOUR for its subsequent injury; normal success does not. FIRE remains independently applicable.
+- Unwieldy (ab_unwieldy) — R p. 36. Flail/Scourge loses its own +1D attack bonus when selected off-hand; other off-hand modifiers still apply. Test primary versus second weapon.
+- Despatch (ab_despatch) — R p. 37. Misericordia ignores armour when target is Down. Test standing and downed with armour/shield.
+
+## E. Explicit roster keywords (13) — verified core behavior
+
+- R pp. 24–27. Normalize NEGATE X as suppression of X’s effect, not removal of its identity from the attack. Derived keywords are effective tags with provenance, not independently stacking copies.
+- NEW ANTIOCH / PILGRIM — NEW ANTIOCH identifies faction for eligible effects. PILGRIM additionally constrains non-ELITE Dash toward an enemy visible at the start by a shortest legal route; no visible enemy permits ordinary Dash. Verify current variant exceptions.
+- ELITE — Classification for eligible roster choices and PILGRIM movement exception; no invented passive buff.
+- LEADER — Warband morale +1D if at least one qualifying standing Leader remains on field; never stack multiple Leaders.
+- TOUGH — First eligible OoA injury becomes Down; track battle use per model and keep blood, status, VP and undo coherent.
+- STRONG / NEGATE HEAVY — STRONG confers NEGATE HEAVY and allows one two-handed melee weapon as one-handed, subject to CUMBERSOME. Suppress heavy effects for eligible bearer, avoid double granting.
+- FEAR / NEGATE FEAR — Melee against target with FEAR incurs −1D unless attacker negates fear; FEAR itself grants immunity. Test aura and intrinsic sources.
+- NEGATE SHRAPNEL — Suppress additional Shrapnel Blood Marker, not injury or every effect of a Shrapnel attack.
+- NEGATE MINED — Preserve explicit metadata; no new mine behavior in this release.
+- REGENERATE 1 — At activation start optionally remove up to one Blood Marker before actions; test Blessed Stigmata interaction.
+- UNPROMOTABLE — Campaign promotion restriction; no combat handler (META).
+
+## F. Derived weapon and battlekit traits — do not rely on equipment-abilities arrays
+
+- R pp. 24–27 and 34–41; C4/C5/C6 where specific gear is outside the core book. This list covers traits surfaced by the scoped equipment. Treat each as an independent reusable effect with phase, modifiers, legality, scope, and source-based test. Distinguish attack flags from model tags.
+- ASSAULT — Permit the relevant charge/fight and shoot combination; not an extra Shoot action.
+- AUTOMATIC X — One Shoot action, sequential attacks up to profile count, target spacing governed by 6″ rule; each has independent dice/marker spend. Focused Fire restricts retargeting.
+- BLAST X / SCATTER — Use target/base geometry, radius, vertical and LOS checks and friendly splash rules; grenades target enemy models, not arbitrary points. SCATTER uses miss distance 7 minus result, opponent chooses valid displacement; no legal point = miss.
+- FUMBLE — Result ≤2 makes the attacker the hit target; retain grenade/attack-specific aftermath.
+- CRITICAL / DEADLY — Critical trait adds two injury dice rather than one on critical success; Deadly uses three retained injury dice rather than two.
+- HEAVY / CUMBERSOME / HELD — HEAVY restricts charge bonus, equipment quantity and heavy ranged/grenade use with movement; NEGATE HEAVY and scoped exceptions bypass effects as specified. CUMBERSOME preserves two-hand use; HELD reserves a hand. Enforce verified shield/hand combinations.
+- CONSUMABLE / INNATE — Record when a piece is actually used and whether its rule removes it from this battle or campaign later. INNATE forbids removal/loss in roster/campaign.
+- +/- DICE / +/- INJURY DICE / +/- INJURY MODIFIER — Separate Success dice, Injury dice and flat Injury modifier; apply once, ordered with attack modifiers and immunity.
+- IGNORE ARMOUR / IGNORE COVER / IGNORE LONG RANGE / IGNORE OFF-HAND WEAPON — Suppress only named modifier sources. IGNORE ARMOUR removes armour/shield contributions, not all injury modifiers; Ballistic Box Armour specifically survives.
+- PISTOL — Single ranged strike for a melee/free-strike substitution against enemy within 1″; no Automatic extra shots on that substitution.
+- FIRE / SHRAPNEL — Each relevant trait adds one Blood Marker following injury even when final injury is No Effect, unless specifically negated. Test OoA handling and Memento Mori.
+- FLAMETHROWER — Automatic ordinary success, no attack Success Roll/critical; continue injury process and manual injury dice.
+- RISKY / RELOAD — Risky modifies failure consequences at the actual check; RELOAD ends activation when the attack-granting action completes. Verify sequencing (Auto Cannon Full Auto, mace, wheel, hammer).
+- SHOTGUN — At long range apply −1 injury die instead of the usual −1 Success die.
+- COVER / INFILTRATOR — COVER goes through standard attack/defended-obstacle modifiers. INFILTRATOR is only for a confirmed selected upgrade; deploy after ordinary models and use current glossary distance/visibility and fallback. No implicit Trench Mole upgrade.
+- BLESSING MARKER / BLOOD MARKER — Use existing authoritative marker and spend flow; blessings add Success dice or subtract Injury dice for the relevant model. Verify maximum, spend timing, cancellation and undo against R pp. 10–14. Don't mix marker pools.
+
+## Reference index
+
+- C0 — Trench Companion 1.1 update notice — 10 December 2026; evidence of the current compendium revision.
+- C1 — New Antioch faction reference — Fireteams and faction framework.
+- C10 — Trench Companion Community FAQ — joint Fireteam activation when forced by Hold Your Fire!, and repeat discounted Bloodbaths.
+- C2 — Models Glossary — Model abilities and profiles; check the matching model and variant rather than a similarly named model.
+- C3 — War Pilgrimage of Saint Methodius — Variant framework, War Prophet, Castigator, Anchorites and Nuns.
+- C4 — Battlekit Glossary (ranged) — Auto Cannon.
+- C5 — Battlekit Glossary (special) — Hallowed Anchorite, Sacred Geometry, Piston Legs.
+- C6 — Battlekit Glossary — War-Cross.
+- C7 — New Antioch model entries in Prussia variant — Shared engineer and Shocktrooper abilities only. Do not import Prussian faction benefits.
+- C8 — New Antioch model entries in Éire variant — Shared Sniper Priest and engineer armour entries only. Older crawl; do not import Éire faction rules.
+- D — Community v1.1 changelog, p. 7 — Secondary cross-check; not the final variant authority.
+- N — Red Brigade listing, New Recruit (version not established) — Candidate only; do not implement on its authority.
+- C9 — The Red Brigade compendium entry — The retrieved text did not expose the special-rule details.
