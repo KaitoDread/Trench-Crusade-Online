@@ -430,3 +430,13 @@ test('Guided shooting keeps overrides accessible and groups them after clear sho
  assert.doesNotMatch($('targets').innerHTML,/Unavailable targets/);
  assert.match($('targets').innerHTML,/Override/);
 });
+
+test('Battle guide displays centralized descriptions, legacy notes and scoped variant references',()=>{
+ const {context}=table();
+ const model={abilities:['Strong','Laying On Hands'],kit:['Musical Instrument'],variant:'red',upgrades:['up_gunsblazing']};
+ const guide=context.keywordGuide(model);
+ assert.match(guide,/Wear and Tear/);assert.match(guide,/Gunslinger/);
+ assert.match(guide,/Legacy behavior:/);assert.match(guide,/All models within 4/);
+ assert.doesNotMatch(guide,/Pilgrim Dash restriction/);
+ assert.doesNotMatch(context.keywordGuide({abilities:['Unknown ability'],kit:[]}),/Unknown ability/);
+});

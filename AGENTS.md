@@ -39,6 +39,7 @@ do not recreate the pipeline or assume that Batch 06.1 was never done.
   definitions that the batch needs. Reuse the existing Auto Cannon mode
   handler and equipment instance IDs; do not create a second catalog, effect
   registry, importer or runtime database. Unsupported effects remain manual.
+- Batch 06.2: `data/glossary.json` is the shared reference layer. Edit existing entries by stable ID; reuse `public/glossary.js`. Keep descriptions separate from executable effects. See [glossary](data/README.md#batch-062--shared-rules-glossary).
 - Report which existing modules/tests were reused before proposing new
   infrastructure. No broader faction data migration is required to finish
   Batches 07–12. Run the catalog conversion tests as part of `npm test`.

@@ -1,4 +1,4 @@
-(function(root,factory){const api=factory();if(typeof module==='object')module.exports=api;else root.Geometry=api;})(typeof globalThis!=='undefined'?globalThis:this,()=>{
+(function(root,factory){const api=factory(typeof module==='object'?require('./glossary.js'):root.RuleGlossary);if(typeof module==='object')module.exports=api;else root.Geometry=api;})(typeof globalThis!=='undefined'?globalThis:this,glossary=>{
  const W=48,H=48,EPS=1e-8,dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
  const boardHeight=s=>s.high?36:H,zone=s=>s.high?10:6;
  const lookoutAt=(p,s)=>s.terrain.some(t=>t.lookout&&inside(p,t)&&level(p,s)===t.z);
@@ -406,17 +406,13 @@
  }
  function attackInfo(a,b,s){const los=visibility(a,b,s),d=baseRange(a,b,s),long=d>a.range/2,high=level(a,s)-level(b,s)>=3-EPS;return {...los,d,long,high,inRange:d<=a.range+EPS,mod:(a.ranged||0)+(a.gun?.hit||0)+(high?1:0)-(long?1:0)-(los.cover?1:0)-(a.status==='Down'?1:0)};}
  const elements=['Shrapnel','Gas','Fire'];
- const traits={
-   'Artificial Life':'Apply −1D to incoming injury rolls. Armour is separate.',
-   Tough:'The first Out of action injury becomes Down. Then Tough is spent.',
-   Strong:'One two-handed melee weapon uses one hand. Negates Heavy.',
-   'Negate Heavy':'Heavy does not restrict movement or shooting.',
-   Heavy:'Move or Dash prevents firing this weapon. Firing prevents Move and Dash until activation ends.',
-   'Ignore Armour':'Skip the target’s armour adjustment. Artificial Life still applies.',
-   'Mastery of the Elements':'Choose Fire, Gas or Shrapnel once at first activation.',
-   'Musical Instrument':'All models within 4″, including this model, gain +1D to Dash. Does not stack.',
-   ...Object.fromEntries(elements.map(x=>[x,'Add 1 Blood after injury, even on No effect. Matching Negate prevents it.']))
+ const legacyText=name=>{
+   const text=glossary.text(name,true);
+   if(!text)throw Error('Missing legacy glossary entry: '+name);
+   return text;
  };
+ const traits=Object.fromEntries(['Artificial Life','Tough','Strong','Negate Heavy','Heavy','Ignore Armour','Mastery of the Elements','Musical Instrument',...elements]
+   .map(name=>[name,legacyText(name)]));
  const elementsFor=(m,weapon,kind)=>[...new Set([weapon?.element,kind==='shoot'?m?.element:null].filter(x=>elements.includes(x)))];
  const negates=(m,x)=>hasTrait(m,'Negate '+x)||(x==='Shrapnel'&&hasTrait(m,'Combat Helmet'));
  const hasTrait=(m,name)=>[...(m?.abilities||[]),...(m?.kit||[])].some(x=>x.toLowerCase()===name.toLowerCase());
@@ -437,12 +433,12 @@
    name==='Trample'?v.side!==u.side&&v.status==='Down'&&baseRange(u,v,s)<=1+EPS:
    v.side===u.side&&(name!=='Medi-Kit'||v.blood>0)&&(v.id===u.id||baseRange(u,v,s)<=(name==='Medi-Kit'?1:6)+EPS)));
  const specials={
-   'Trample':{mod:0,risky:false,text:'Pass to roll a separate melee attack against a Down enemy within 1″. Ignore armour.'},
-   'Medi-Kit':{mod:0,risky:true,text:'Risky · Remove 1 Blood from yourself or a friendly model within 1″.'},
-   'Puppet Master':{mod:0,risky:true,text:'On success choose another visible model within 12″. Roll a D6 in the tray and apply forced movement manually.'},
-   'Laying On Hands':{mod:0,risky:false,text:'Remove 1 blood on a hit or 3 on a critical.'},
-   'Enforced Orthodoxy':{mod:1,risky:true,text:'Stand Down allies within 8″.'},
-   'Loudspeakers':{mod:2,risky:true,text:'On success manually move eligible allies within 8″ up to 3″ toward their nearest visible enemy.'}
+   'Trample':{mod:0,risky:false,text:legacyText('Trample')},
+   'Medi-Kit':{mod:0,risky:true,text:legacyText('Medi-Kit')},
+   'Puppet Master':{mod:0,risky:true,text:legacyText('Puppet Master')},
+   'Laying On Hands':{mod:0,risky:false,text:legacyText('Laying On Hands')},
+   'Enforced Orthodoxy':{mod:1,risky:true,text:legacyText('Enforced Orthodoxy')},
+   'Loudspeakers':{mod:2,risky:true,text:legacyText('Loudspeakers')}
  };
  const highDeeds=['Back to the Mud','Castle Raider','Death From Above','Down With You','King of the Hill','Victory or Death'];
  const onObjective=(m,t)=>inside(m,t)&&m.z>=t.z-EPS;
@@ -679,5 +675,5 @@ function deploymentSpot(m,s,click){
   if(!best)throw Error('No open space in this deployment zone.');
   return best;
 }
- return {finalPosition,placementSnap,elements,traits,elementsFor,negates,hasTrait,heavy,blockedShot,blockedMove,hands,music,specialTargets,boardHeight,zone,deploymentSpot,lookoutAt,objectiveControl,onObjective,highDeeds,vp,retreatPlan,retreatDrops,landingLegal,landingSpots,ascent,placement,previewMove,shots,canShoot,jumps,needed,exits,specials,deeds,engagedWith,supported,combat,reach,weapons,assault,chargePath,W,H,dist,inside,rectDist,surface,level,height,baseRange,hitsRect,rayBlocked,visibility,valid,planMove,attackInfo};
+ return {glossary,finalPosition,placementSnap,elements,traits,elementsFor,negates,hasTrait,heavy,blockedShot,blockedMove,hands,music,specialTargets,boardHeight,zone,deploymentSpot,lookoutAt,objectiveControl,onObjective,highDeeds,vp,retreatPlan,retreatDrops,landingLegal,landingSpots,ascent,placement,previewMove,shots,canShoot,jumps,needed,exits,specials,deeds,engagedWith,supported,combat,reach,weapons,assault,chargePath,W,H,dist,inside,rectDist,surface,level,height,baseRange,hitsRect,rayBlocked,visibility,valid,planMove,attackInfo};
 });

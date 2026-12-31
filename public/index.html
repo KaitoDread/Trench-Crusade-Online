@@ -389,6 +389,7 @@ body.inBattle .kit span{font-size:11px}
 </dialog>
 <script src="/builder.js?v=__SERVER_RUN__"></script><script src="/miniatures.js?v=__SERVER_RUN__"></script><script src="/companion.js?v=__SERVER_RUN__"></script><script src="/geometry.js?v=__SERVER_RUN__"></script><script>
 'use strict';
+const builderCatalog=/*BUILDER_CATALOG*/null;
 const $=id=>document.getElementById(id),G=Geometry;let state=null,selected=null,tool=null,points=[],rulerStart=null,rulerEnd=null,dialogMode='',shownResult=null,lastSeen=null,first=true,animating=false,modalKey=null,modalValues=null,busy=false,resultTimer=null,animationTimer=null;
 const actor=()=>$('playerSide').value,opposite=x=>x==='A'?'B':'A',canAct=x=>!x||actor()==='shared'||actor()===x;try{$('playerSide').value=sessionStorage.getItem('trenchSide')||'shared';}catch{}$('playerSide').onchange=()=>{try{sessionStorage.setItem('trenchSide',actor());}catch{}modalKey=null;modalValues=null;render();renderDialog();};
 const room=new URLSearchParams(location.search).get('room')||'demo',q='?room='+encodeURIComponent(room);$('room').textContent=' / '+room;const esc=s=>String(s).replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));const me=()=>state?.models.find(x=>x.id===selected)||state?.reserve?.find(x=>x.id===selected),mod=()=>Number($('modifier').value),signed=n=>n>0?'+'+n:String(n);
@@ -1009,20 +1010,57 @@ let method='safe';
 function weaponTraits(w){
  return [w.heavy?'Heavy':'',w.twoHanded?'2H':'',w.ignoreArmour?'Ignore armour':'',w.element].filter(Boolean).join(' · ');
 }
-function modelKeywords(m){
+function modelKeywords(m,includeReference=false){
  const weapons=[m.gun,...(m.blades||[])].filter(Boolean);
  const keys=new Set([...(m.abilities||[]),...(m.kit||[]),m.tough?'Tough':'',m.element]);
  for(const w of weapons){
    if(w.heavy)keys.add('Heavy');
    if(w.ignoreArmour)keys.add('Ignore Armour');
    if(w.element)keys.add(w.element);
+   if(includeReference){
+     if(w.assault)keys.add('Assault');
+     if(w.risky)keys.add('Risky');
+     if(w.shots>1)keys.add('Automatic');
+   }
  }
- return [...keys].filter(k=>k&&(Object.hasOwn(G.traits,k)||Object.hasOwn(G.specials,k)||m.abilities?.includes(k)||k===m.element));
+ return [...keys].filter(k=>k&&((includeReference?G.glossary.lookup(k):Object.hasOwn(G.traits,k)||Object.hasOwn(G.specials,k))||m.abilities?.includes(k)||k===m.element));
+}
+function catalogReferenceKeys(m){
+ if(!builderCatalog)return [];
+ const keys=[];
+ // Only use catalog model defaults for bound, non-imported models. Imports may override them.
+ if(m.catalogUnit&&!m.imported){
+   const model=builderCatalog.models.find(x=>x.id===m.modelId);
+   if(model)keys.push(...model.keywords,...model.abilities.filter(id=>
+     ['manual','supported'].includes(builderCatalog.abilities.find(x=>x.id===id)?.status)));
+ }
+ for(const e of m.equipment||[]){
+   const item=[...builderCatalog.weapons,...builderCatalog.battlekit].find(x=>x.id===e.id);
+   if(item)keys.push(item.id,...item.abilities,...item.keywords);
+ }
+ // Reference supplied import labels only when a stable ID is absent.
+ const imported=m.imported?.model;
+ for(const kind of ['ability','keyword','upgrade']){
+   const rows=imported?.[kind==='ability'?'abilities':kind+'s'];
+   if(Array.isArray(rows))for(const row of rows){
+     if(row&&typeof row==='object')keys.push(row[kind+'-id']??row[kind+'-name']);
+   }
+ }
+ return keys;
 }
 function keywordGuide(m){
- const lines=modelKeywords(m).filter(k=>Object.hasOwn(G.traits,k)||Object.hasOwn(G.specials,k))
-   .map(k=>'<div><b>'+esc(k)+'</b> · '+esc(G.traits[k]||G.specials[k].text)+'</div>');
- return lines.length?'<details><summary>Keyword guide</summary>'+lines.join('')+'</details>':'';
+ const entries=new Map();
+ for(const k of [...modelKeywords(m,true),...(m.upgrades||[]),...catalogReferenceKeys(m)]){
+   const entry=G.glossary.lookup(k);
+   if(entry)entries.set(entry.id,entry);
+ }
+ for(const entry of G.glossary.variant(m.variant))entries.set(entry.id,entry);
+ const lines=[...entries.values()].map(e=>'<div><b>'+esc(e.name)+'</b> · '+esc(e.description)+
+   (e.implementationNote?'<div><small>Legacy behavior: '+esc(e.implementationNote)+'</small></div>':'')+
+   (e.review==='reviewed'?' <small>'+esc(e.reviewSource)+'</small>':
+     ' <small>'+esc(e.review==='project-planned'?'Project target · check support':'Unverified reference')+'</small>')+
+   (e.reviewNote?'<div><small>'+esc(e.reviewNote)+'</small></div>':'')+'</div>');
+ return lines.length?'<details><summary>Keyword guide</summary><small>Reference only · verify rules with your opponent.</small>'+lines.join('')+'</details>':'';
 }
 function protectionUsed(m){
  return Object.values(m.effectState?.battle||{}).some(x=>x.effect==='mementoMori'&&x.used);
@@ -1768,7 +1806,6 @@ $('rollSuccess').onclick=()=>trayRoll({mod:mod()});
 $('rollRaw').onclick=()=>trayRoll({mode:'raw',count:Number($('count').value)});
 $('lastRoll').onclick=()=>{if(state?.lastRoll&&!state.injuryReview){clearResult();shownResult=state.lastRoll;dialogMode='history';renderDialog();}};$('undo').onclick=requestUndo;$('noteButton').onclick=async()=>{if(await cmd({type:'note',text:$('note').value}))$('note').value='';};$('addModel').onclick=()=>{if(!$('modelName').value.trim()){report('Enter a model name');return;}setTool('deploy');};$('terrainKind').onchange=()=>{$('tz').value=({wall:3.5,cover:.8,platform:3,difficult:0,open:0})[$('terrainKind').value];};$('addTerrain').onclick=()=>cmd({type:'terrain',name:$('terrainName').value,x:Number($('tx').value),y:Number($('ty').value),w:Number($('tw').value),h:Number($('th').value),z:Number($('tz').value),kind:$('terrainKind').value});$('removeTerrain').onclick=()=>cmd({type:'removeTerrain',id:$('terrainList').value});$('newRoom').onclick=()=>{location.href='/?room='+Array.from(crypto.getRandomValues(new Uint8Array(8)),v=>v.toString(16).padStart(2,'0')).join('');};$('share').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('share').textContent='Copied';}catch{prompt('Copy room URL',location.href);}};
 function startLibrary(){
- const builderCatalog=/*BUILDER_CATALOG*/null;
  const key='trench-library-v1',stats=[
    ['cost','Ducats incl. kit',0,10000,50],['m','Move ″',1,24,6],['melee','Melee dice',-6,6,0],['ranged','Ranged dice',-6,6,0],
    ['armour','Armour',0,3,0],['base','Base mm',10,100,32],['height','Height mm',10,150,40]];

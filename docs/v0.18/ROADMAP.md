@@ -91,11 +91,18 @@ unsupported modes, no live catalog mutations, no overwrite and synthetic
 regressions. Run npm test; private fixtures can remain unavailable. No
 runtime dependency, version bump or gameplay changes.
 
+## Batch 06.2 — Shared glossary (reference only)
+
+Centralize existing summaries in `data/glossary.json`. Reuse catalog IDs,
+shared lookup, variant notes and legacy behavior notes. Builder and battle
+guides share the same data; keep executable rules in existing handlers.
+See [glossary](../../data/README.md#batch-062--shared-rules-glossary).
+
 ## Batch 07 — Weapon profiles and weapon actions
 
 $web-game-foundations $trench-rules $trench-playtest
 
-Prerequisite: follow the catalog continuity gate in AGENTS.md. Reuse the verified Batch 06.1 local review pipeline and existing live catalog; do not rebuild the importer, migrate the full upstream dataset or create a parallel registry. Review and promote only the in-scope definitions needed for this batch.
+Prerequisite: follow the catalog continuity gate in AGENTS.md. Reuse the verified Batch 06.1 local review pipeline and existing live catalog; do not rebuild the importer, migrate the full upstream dataset or create a parallel registry. Review and promote only the in-scope definitions needed for this batch. Update the shared glossary when rules need descriptions; do not rebuild its lookup.
 
 Complete applicable weapon traits and selection from ../RULES.md and ../EQUIPMENT.md. Verify Aim, Quick Bursts, Heavy Explosive, Tungsten-orichalcum Alloy Shot, Focused Fire, Fixed Bayonets, Dangerous, Full Auto, Divine Accuracy, Liquid Fire, Unwieldy, Despatch and Gunslinger. Use separate item instances, per-action usage and correct automatic vs separate action sequencing; preserve approved hand/shield/Heavy/Assault restrictions. Cover pistols, duplicate clubs, guns + grenades, flamethrowers, War-Cross, mace and wheel. Reuse proof-slice mode handler.
 

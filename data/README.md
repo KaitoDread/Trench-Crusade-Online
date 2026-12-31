@@ -43,7 +43,7 @@ The local armouries.json snapshot holds recruitment, upgrades and 119 offers acr
 
 Equipment without a profile appears as manual kit. User additions live in trench-manual-items-v1 and travel on equipment entries as a manual object containing id, name, category, ducats and glory. Local IDs begin with local_. The server validates this data and keeps manualEquipment outside the executable equipment list. Browser storage is per origin and does not sync across players. Structural limits remain 16 distinct entries, eight copies per entry and 32 total per model.
 
-Use createWarbandBuilder(catalog) in public/builder.js for shared draft validation. Keep variant pools, access exceptions and quantity rules there. Add tests to builder.test.cjs for both validation and actual loadBand before widening access. The catalog UI reads the server snapshot. Add short summaries to public/builder-ui.js when extending it. The server independently resolves IDs into fresh kit instances and effective stats. Only the resulting internal objects receive catalog bindings through data/resolve.cjs. This avoids accepting client-provided effects. Local edits never send room changes until Load into room.
+Use createWarbandBuilder(catalog) in public/builder.js for shared draft validation. Keep variant pools, access exceptions and quantity rules there. Add tests to builder.test.cjs for both validation and actual loadBand before widening access. The catalog UI reads the server snapshot. Add or update reference summaries in glossary.json, not in the UI. The server independently resolves IDs into fresh kit instances and effective stats. Only the resulting internal objects receive catalog bindings through data/resolve.cjs. This avoids accepting client-provided effects. Local edits never send room changes until Load into room.
 
 The original trench-library-v1 stays separate. The recovery control backs up the previous raw value under trench-library-v1-backup before replacing it. Malformed libraries are protected from ordinary saves. V1 backup files are local library objects, distinct from companion exports.
 
@@ -128,3 +128,36 @@ matches (all group counts), 16 rows with direct field differences. No
 invalid source IDs; every candidate remains review-required. The
 converter does not assert the upstream data is current or licensed.
 No active definitions or gameplay files were changed.
+
+
+## Batch 06.2 — Shared rules glossary
+
+Edit `data/glossary.json` for player-facing rule summaries. This is a
+reference layer, not another catalog or effects registry. It covers all
+current catalog keywords, abilities, upgrades, weapon-profile traits,
+selected kit, legacy special actions and scoped warband rules.
+
+- Use the exact existing catalog ID where one exists; otherwise use
+  a stable `ref_...` ID. Keep IDs stable when changing a display name.
+  Use `aliases` for old labels or profile trait spellings.
+- Each record has `id`, `name`, `category`, `description` and `review`.
+  Categories: keyword, ability, special-action, warband, equipment, upgrade.
+  Review values: legacy-unverified (migrated text), project-planned
+  (project target, not a claim of implementation), reviewed (short summary checked against the cited source, not complete rule coverage).
+  A reviewed entry must include `reviewSource`; optional `reviewNote` identifies scope or project-specific exceptions.
+- Optional `implementationNote` records a differing legacy behavior.
+  The builder and battle guide use the description; existing legacy action
+  prompts use that note when present. Optional `variantIds` links general
+  reference notes to scoped warbands. These links never grant an effect.
+- `public/glossary.js` validates and indexes the data; the server embeds the
+  same JSON into the served geometry asset. Builder tooltips, searchable
+  Rules glossary, and the selected model’s Keyword guide share the lookup.
+  Unknown rules remain manual; variant notes only appear for known IDs.
+- Dice, action eligibility, timing, modifiers and automatic effects still
+  live in existing profile JSON, geometry, engine and effect handlers.
+  Descriptions do not implement rules. Confirm changes in those modules
+  separately when required. Do not import external rule prose in bulk.
+
+Run `npm test` after edits, and restart the server between matches to
+reload the JSON. The current collection is scoped, not a comprehensive rulebook. The 1.1 PDF audit checked 55 of 94 existing summaries; 39 remain unverified or project-planned, including four partial source comparisons. See [audit](../docs/v0.18/GLOSSARY-AUDIT.md). Keep the glossary test and browser search check
+when extending it.

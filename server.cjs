@@ -4,7 +4,9 @@ const run=require('node:crypto').randomUUID();
 const {W,boardHeight}=require('./public/geometry.js');
 const miniatures=fs.readFileSync(path.join(__dirname,'public','miniatures.js'));
 const companion=fs.readFileSync(path.join(__dirname,'public','companion.js'));
-const geometry=fs.readFileSync(path.join(__dirname,'public','geometry.js'));
+const glossaryScript=fs.readFileSync(path.join(__dirname,'public','glossary.js'),'utf8')
+  .replace('/*GLOSSARY_DATA*/null',()=>JSON.stringify(require('./data/glossary.json')).replaceAll('<','\\u003c'));
+const geometry=glossaryScript+'\n;\n'+fs.readFileSync(path.join(__dirname,'public','geometry.js'),'utf8');
 const builderScripts=['builder.js','builder-ui.js'].map(file=>fs.readFileSync(path.join(__dirname,'public',file),'utf8')).join('\n;\n');
 const page=fs.readFileSync(path.join(__dirname,'public','index.html'),'utf8').replaceAll('__SERVER_RUN__',run)
   .replace('/*BUILDER_CATALOG*/null',()=>JSON.stringify({...require('./data/index.cjs'),armouries:require('./data/armouries.json')}).replaceAll('<','\\u003c'))

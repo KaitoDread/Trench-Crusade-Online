@@ -32,6 +32,11 @@ function startCatalogBuilder(catalog,presets,backup,restore){
       <div class="row"><label class="wide">Model and starting equipment<select id="buildSample"></select></label>
         <button id="buildAdd">Add unit</button></div>
       <div id="buildEdit"></div>
+      <details id="buildGlossary"><summary>Rules glossary</summary>
+        <small>Reference only. Existing summaries may be outdated; planned rules are not automatically enforced.</small>
+        <label>Search rules<input id="buildGlossarySearch" type="search" placeholder="Keyword, ability or rule"></label>
+        <div id="buildGlossaryResults"></div>
+      </details>
     </section></div><div id="buildHint" role="tooltip" hidden></div>`;
   $('buildVariant').innerHTML=catalog.variants.map(v=>option(v.id,catalog.factions.find(f=>f.id===v.faction).name+' / '+v.name)).join('');
   function picker(){
@@ -137,75 +142,22 @@ function startCatalogBuilder(catalog,presets,backup,restore){
     if(storageError)$('buildStatus').textContent+=' Local drafts unavailable. Saving disabled.';
     $('buildSave').disabled=!valid||storageError;
   }
-  const tips={
-    'Hold Your Fire!':'End activation to nominate an eligible visible enemy to activate next.',
-    'Battlefield Demolition':'Ignore Heavy movement limits for one Satchel Charge.',
-    'Fortify':'Risky. Gain Cover until moving.',
-    'Defuse Mine':'Mine actions are outside this scenario.',
-    'Set Mine':'Mine actions are outside this scenario.',
-    'Aim':'Risky +2 dice. Success grants +2 ranged dice this activation.',
-    'Absolute Faith':'Opponents cannot spend Blood against ranged success rolls.',
-    'Shock Charge':'Roll two charge bonus dice and use the higher.',
-    'Assault Drill':'Ignore Heavy movement limits for one melee weapon.',
-    'Onward, Christian Soldiers!':'Friendly New Antioch models within 8″ negate Fear.',
-    'God is With Us!':'Risky. Grant one Blessing to self or a friendly within 6″.',
-    'Dug In':'Start in open terrain with Cover until leaving.',
-    'Quick Bursts':'Two separate Shoot actions using the same SMG.',
-    'Heavy Explosive':'Expend the Satchel Charge after one use.',
-    'Tungsten-orichalcum Alloy Shot':'One extra injury die at short range.',
-    'Ropes and Pitons':'+1 die for Risky climbs on sheer surfaces.',
-    'Focused Fire':'Both rifle shots target the same enemy.',
-    'Loudspeakers':'Risky +2 dice. Direct friendly moves up to 3″ within 8″.',
-    'Laying On Hands':'Heal 1 Blood within 6″, or 3 on a critical.',
-    'Enforced Orthodoxy':'Risky +1 die. Stand eligible allies within 8″.',
-    'Whip of God':'Strike a friendly within 1″. Taking them out improves the next morale check.',
-    'Blessed Stigmata':'Gain a Blessing when Regenerate removes Blood.',
-    'Agile':'+1 die on Risky climbs, jumps, diving charges and Dashes.',
-    'Fixed Bayonets':'A mounted bayonet needs a lug and uses no melee capacity.',
-    'Dangerous':'A successful hammer attack gives its wielder one Blood.',
-    'Advanced Design':'Optional Dash bonus. Take Blood after the Dash, even on failure.',
-    'Divine Accuracy':'Sacred Geometry adds one ranged die, included above.',
-    'Liquid Fire':'A critical hit ignores armour.',
-    'Unwieldy':'Off-hand use loses the weapon’s attack bonus.',
-    'Despatch':'Ignore armour against Down targets.',
-    'No Retreat':'Forced movement is legal. Voluntary retreat is forbidden.',
-    'Trench Mole':'Optional Infiltrator upgrade. Check selection before deployment.',
-    'Path of Righteousness':'The Castigator lifts the friendly Pilgrim Dash restriction.',
-    'Grind To Dust':'Separate action against a Down enemy within 1″ on a base up to 32 mm.',
-    'ELITE':'Roster classification. Exempt from the Pilgrim Dash restriction.',
-    'LEADER':'A standing Leader adds one morale die. Does not stack.',
-    'PILGRIM':'Check Dash direction toward visible enemies and variant exemptions.',
-    'NEW ANTIOCH':'Faction tag for effects such as the Cleric’s aura.',
-    'NEGATE SHRAPNEL':'Ignore Shrapnel effects.',
-    'NEGATE FEAR':'Ignore Fear effects.',
-    'NEGATE MINED':'Ignore Mined effects.',
-    'FEAR':'Check Fear when resolving enemy melee attacks.',
-    'REGENERATE 1':'May remove one Blood through regeneration.',
-    'UNPROMOTABLE':'Cannot gain a campaign promotion.',
-    'Trench Shield':'−1 injury. Reserves one hand per pool unless Shield Combo applies.',
-    'Combat Helmet':'Negates Shrapnel.',
-    'Medi-Kit':'Enables Treat within 1″.',
-    'Musical Instrument':'Held. Grants Fanfare within 4″.',
-    'Mountaineer Kit':'Helps with sheer climbs.',
-    'Holy Diesel Engine':'Optional Dash boost at the cost of Blood.',
-    'Piston Legs':'Grind To Dust against small Down targets.',
-    'Memento Mori':'Replace the first Out of Action with No Effect once per battle.',
-    'Gunslinger':'Two pistols allow consecutive shots. Resolve manually.',
-    'Fanfare':'Friendly models within 4″, including the bearer, gain +1 die to Dash.',
-    'Treat':'Risky action within 1″. Remove one Blood or stand a friendly model.',
-    'Ballistic Box Armour':'The wearer always has Cover.',
-    'Full Auto':'Five Risky shots with Reload. A failure ends activation.',
-    'STRONG':'One two-handed melee weapon costs one hand unless Cumbersome.',
-    'NEGATE HEAVY':'Ignore Heavy restrictions.',
-    'TOUGH':'The first qualifying Out of Action becomes Down.',
-    'Sacred Geometry':'Adds one ranged die to this profile.'
-  };
   function tip(x){
     const profiles=x.profiles?.map(p=>p.id+' · '+p.rangeIn+'″ × '+p.shots+' · hit '+signed(p.dice)+' · injury '+signed(p.injuryDice)+' '+p.traits.join(', ')).join(' / ');
-    const note=tips[x.name]||profiles||(x.armour?'Armour '+x.armour:x.category||'Check the rule with your opponent');
-    const status=x.status;
+    const note=(Geometry.glossary.text(x.id)||Geometry.glossary.text(x.name))||profiles||(x.armour?'Armour '+x.armour:x.category||'Check the rule with your opponent');
+    const entry=Geometry.glossary.lookup(x.id)||Geometry.glossary.lookup(x.name);
+    const status=[x.status,entry?.review==='reviewed'?entry.reviewSource:entry?'Reference not fully verified':null].filter(Boolean).join(' · ');
     return '<button data-tip="'+esc(note+(status?' · '+status:''))+'" aria-describedby="buildHint">'+esc(x.name)+'</button>';
   }
+  const glossary=Geometry.glossary;
+  function renderGlossary(){
+    const results=glossary.search($('buildGlossarySearch').value);
+    $('buildGlossaryResults').innerHTML=results.map(e=>'<div><b>'+esc(e.name)+'</b> · '+esc(e.description)+
+      ' <small>('+esc(e.review)+(e.reviewSource?' · '+esc(e.reviewSource):'')+')</small>'+
+      (e.reviewNote?'<div><small>'+esc(e.reviewNote)+'</small></div>':'')+(e.implementationNote?'<div><small>Legacy behavior: '+esc(e.implementationNote)+'</small></div>':'')+'</div>').join('')||'No matching rules.';
+  }
+  $('buildGlossarySearch').oninput=renderGlossary;
+  $('buildGlossary').ontoggle=()=>{if($('buildGlossary').open)renderGlossary();};
   const hint=$('buildHint');
   function show(e){
     const el=e.target.closest('[data-tip]');

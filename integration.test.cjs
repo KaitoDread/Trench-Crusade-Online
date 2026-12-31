@@ -56,6 +56,7 @@ test('HTTP page, geometry asset and 48-inch room share a fresh server version',a
    const js=await fetch(host+src);
    assert.equal(js.headers.get('cache-control'),'no-store');
    const context={};require('node:vm').runInNewContext(await js.text(),context);
+   assert.equal(JSON.stringify(context.Geometry.glossary.entries),JSON.stringify(require('./public/glossary').entries));
    assert.equal(context.Geometry.W,state.board.width);
    assert.equal(context.Geometry.boardHeight(state),state.board.height);
    assert.ok(state.terrain.every(t=>t.x+t.w<=state.board.width&&t.y+t.h<=state.board.height));

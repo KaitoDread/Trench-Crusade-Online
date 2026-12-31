@@ -427,6 +427,14 @@ def check_catalog_builder(browser, base):
             page.click('#buildOpen')
         editor()
         page.select_option('#buildVariant', variant)
+        page.click('#buildGlossary summary')
+        page.fill('#buildGlossarySearch', 'Wear and Tear')
+        expect(page.locator('#buildGlossaryResults')).to_contain_text('200 deployed Ducats')
+        page.fill('#buildGlossarySearch', 'not-a-real-rule')
+        expect(page.locator('#buildGlossaryResults')).to_have_text('No matching rules.')
+        page.fill('#buildGlossarySearch', 'Tough')
+        expect(page.locator('#buildGlossaryResults')).to_contain_text('Legacy behavior')
+        page.click('#buildGlossary summary')
         if side == 'A':
             for i in range(count):
                 page.select_option('#buildSample', str(i))

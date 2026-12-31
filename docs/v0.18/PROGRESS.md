@@ -13,6 +13,7 @@ Start with 00. Audit existing code before assigning implementation credit. Recor
 | 05.1 — Pricing and armouries | Verified | Pacific Rim retains 703595 and legacy bindings. 119 offers, 11 templates, 56 additional manual items, two upgrades. All 18 costs matched. 226 tests and full Chrome smoke passed including 720/885, manual entry persistence, warnings and deployment. Manual rules, campaign checks and unsupported profiles remain player-resolved. Expand templates after UI and gameplay polish. |
 | 06 — Trench Companion JSON importer | Verified | 236/236 npm tests including both private snapshots on A and B, preset and builder field/effect parity, changed Priest, mixed coverage, unknown IDs, campaign records, manual weapons, invalid values and isolated reimport. Chrome smoke passed at 720/885 with file review, save, reload, two-seat load and replacement before placement. Unknown rules remain manual. One active gun and two blades, 24 models and existing room command size limit. |
 | 06.1 — External catalog review pipeline | Verified (tooling only) | [Catalog review](../../data/README.md#batch-061--review-external-catalog-candidates). Converter reviewed 527 definitions, 340 offers, 157 recruitment rows; 53 typed matches, 16 direct field-conflict rows. Five synthetic tests passed; npm test 239 pass, 0 fail, 2 skipped (private exports absent). No active catalog edits, new effects, UI changes or upstream content committed. All candidates need review before promotion. |
+| 06.2 — Centralized glossary | Verified (reference layer) | [Glossary](../../data/README.md#batch-062--shared-rules-glossary): 94 entries; 55 reference summaries checked against the v1.1 PDF, 39 pending/partial/project notes. 244 tests pass, 2 private-fixture skips. [PDF audit](GLOSSARY-AUDIT.md). Browser/Node asset parity and simulated guide checks pass. Chromium executable missing in this environment; real browser smoke remains pending. No executable effect changes or external prose. |
 | 07 — Weapon profiles and weapon actions | Pending audit | — |
 | 08 — Injury, defense and recovery | Pending audit | — |
 | 09 — Deployment, movement and terrain actions | Pending audit | — |
@@ -23,7 +24,7 @@ Start with 00. Audit existing code before assigning implementation credit. Recor
 
 ## Handoff for the next Codex session
 
-Batch 06.1 is complete as tooling, not broad catalog coverage. Before Batch 07, check the continuity gate in AGENTS.md and use the existing catalog, resolver and effect hooks. If the converter is missing from the current branch, integrate the existing Batch 06.1 branch rather than recreating it.
+Batch 06.1 is complete as tooling, not broad catalog coverage. Batch 06.2 centralizes reference text in data/glossary.json; extend it instead of adding UI or geometry description maps. Do not treat glossary text as executable effects. Before Batch 07, check the continuity gate in AGENTS.md and use the existing catalog, resolver and effect hooks. If the converter is missing from the current branch, integrate the existing Batch 06.1 branch rather than recreating it.
 
 ## Legacy Companion import fix · v0.17.1
 
