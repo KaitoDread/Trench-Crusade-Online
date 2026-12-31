@@ -3,7 +3,7 @@ name: trench-release
 description: Verify a Trench Tabletop change, prepare a release or publish an authorized update to the game repository.
 ---
 
-Read AGENTS.md and the current project handoff. Check git status and upstream history. Preserve unrelated work and never overwrite a newer remote.
+Use AGENTS.md and only the current progress row / relevant release notes. Check git status and upstream history. Preserve unrelated work and never overwrite a newer remote.
 
 1. Classify the change. Synchronize package.json, visible labels and documentation for gameplay changes. Keep the gameplay version for workflow-only updates.
 2. Run `npm test`. Use trench-playtest for UI or multiplayer changes and trench-rules for rule changes. Investigate failures before publishing.

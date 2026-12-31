@@ -3,7 +3,7 @@ name: trench-ui
 description: Design, critique or change the Trench Tabletop interface, battlefield, miniatures, action panels or input flow.
 ---
 
-Read AGENTS.md and DESIGN.md at the repository root. Reproduce the player's task before editing. Record the seat, viewport, action, scroll position and first confusing moment.
+Use the AGENTS.md reading map and only relevant sections of DESIGN.md (including playtest invariants for affected surfaces). Reproduce the player's task before editing. Record the seat, viewport, action, scroll position and first confusing moment.
 
 1. Capture the baseline with the trench-playtest workflow. Identify which decision must stay visible. Count required clicks and scrolls to reach it.
 2. For visual hierarchy, consult the installed impeccable/reference/audit.md or critique.md. For accessibility or interaction questions, consult ui-ux-pro-max/data/ux-guidelines.csv. These optional references live beside this skill. Use DESIGN.md when absent. Keep any external recommendations consistent with this game's existing style and dependencies.

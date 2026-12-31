@@ -1,6 +1,6 @@
 # Development roadmap
 
-Last reviewed at v0.17.1. Milestones after this release are proposals and can be reordered by the user. Prioritize completing reliable, repeatable matches and the current playtest bug reports.
+Historical release notes and longer-term backlog (last reviewed at v0.17.1). For active v0.18 work, use only the requested batch in [execution plan](docs/v0.18/ROADMAP.md) and its [progress row](docs/v0.18/PROGRESS.md). Older proposals do not override the current plan.
 
 ## Playtest presets
 

@@ -110,6 +110,6 @@ The board stores real horizontal coordinates and elevation. Camera projection is
 
 ## Project handoff
 
-Read [AGENTS.md](AGENTS.md), this overview, [RULES.md](RULES.md) and [ROADMAP.md](ROADMAP.md) when starting a new implementation session. The current branch and tests are the source of truth for what the application does. [README.md](README.md) is the player-facing usage guide.
+Start with [AGENTS.md](AGENTS.md). Follow its task-specific reading table; this overview and the detailed rules/backlog are references, not mandatory startup reads. The current branch and tests establish implementation status. [README.md](README.md) is the player-facing guide.
 
 Treat later user playtest feedback as a new requirement. Keep the status documents in sync when a feature changes. Do not publish uploaded reference books, copied artwork, credentials or other private materials with the repository.

@@ -1,6 +1,6 @@
 # v0.18 execution plan
 
-Run one heading per task in order. Check [progress](PROGRESS.md) first. Batch 11 is optional. Use [roster checks](ROSTERS.md) and [project decisions](../DECISIONS.md). Keep existing manual rolls, undo, validation and online play. Use installed skills where available. Follow [testing](../TESTING.md) and report gaps before stopping.
+Read only the requested batch and its [progress row](PROGRESS.md); do not reread completed batches. Follow [AGENTS.md](../../AGENTS.md) for targeted references, invariants and tests. Batch 11 is optional. Consult [roster checks](ROSTERS.md) and [decisions](../DECISIONS.md) when relevant.
 
 ## Batch 00 — Freeze rules and prepare fixtures
 

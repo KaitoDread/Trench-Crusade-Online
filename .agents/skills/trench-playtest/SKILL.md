@@ -5,7 +5,7 @@ description: Reproduce a tabletop bug, run deterministic game and multiplayer ch
 
 Work from the repository root. Never use a live match for a destructive test.
 
-1. Read AGENTS.md and identify the affected scenario. Write down model IDs, side, base, position, elevation, camera, current action, spend and expected outcome.
+1. Use the AGENTS.md reading map and identify the affected scenario. Write down model IDs, side, base, position, elevation, camera, current action, spend and expected outcome.
 2. Run `npm test`. Narrow failures with `node --test --test-name-pattern="pattern" high-ground.test.cjs` or the relevant test file.
 3. With Python Playwright and Chromium installed, run `TRENCH_SCREENSHOTS=.visual-checks/before python browser_smoke.py` in Git Bash. The script starts its own disposable server. After edits repeat with a fresh output folder such as .visual-checks/after.
 4. Run `python tools/compare_ui.py .visual-checks/before .visual-checks/after` and open `.visual-checks/comparison.html`. Compare deployment, prone, actions, xray and ledge PNGs at actual size. Check clipping, missing controls, legibility, wrong camera cues and private information. The captures support manual review. They do not automatically certify a pixel match.

@@ -46,3 +46,16 @@ Use [RULES.md](RULES.md) for mechanics. A visual preference cannot change distan
 Test Fit with both roster states, at least one cramped desktop and one large desktop. At 1536 × 885, Move choices should begin within the top 200 pixels. At 390 × 844 verify that the board fits and the controls remain reachable. Check keyboard focus, reduced motion, legible text and adequate contrast. Aim for 4.5:1 for normal text and 3:1 for essential graphical controls. Record any unverified accessibility claims.
 
 Run the [playtest workflow](.agents/skills/trench-playtest/SKILL.md) to capture matching positions. Compare the same seat, camera, zoom and viewport. Report what the player can now see or do, along with any remaining limitations.
+
+## Playtest invariants
+
+Read this section only for changes that affect movement, maps, deployment,
+model dimensions, camera or action-panel behavior. It preserves the previous
+AGENTS.md playtest memory; the implemented mechanics remain in RULES.md.
+
+- High Ground terrain: faction-neutral markings, equivalent left/right lanes and shelter, at least 3″ clearance between independent terrain pieces and at board edge. Joined L-shaped sandbag returns outside deployment; both cross lanes must accommodate 60 mm bases. Orient sandbags for left/right fire. Verify actual sight lines. All objectives, redoubts and deployment ruins remain 3″ high, with no adjacent terraces or towers; lookout ladders are legacy, open-step exception retired.
+- Drag and deployment: local preview until confirm; shared snapping; inline roster activation and compact map labels. Clear same-level Move/Dash commits on release; Shift retains preview; crossing, capped move and reaction choices stay explicit. Dropping on an enemy proposes a charge, never an automatic roll.
+- Height samples: 25 mm base → 36 mm, 32 → 40, 50 → 70 if used, both 60 mm Anchorites → 100. Retain editable custom heights.
+- Fixed horizontal/vertical views, local 90° Q/E turns, top-down exits 3D, refit and recalculate x-ray on turns. Preserve camera-independent LOS, full-base support, actual collision and engagement checks. Decorative terrain cannot affect movement or sight; Down figures are prone with only the base clickable.
+- Mid-action choices: compact on-board decision bar for ledges, movement and Free Strikes; keep map visible, allowance, consequences, alternatives and Undo. Preserve opponent ownership and explicit rolls. Action choices above reference text; verify desktop heights 720 and 885 pixels.
+- Shared ledge house rule for Move/Dash/Disengage: stop, 6″ safe crossing or 3″ risky Climb either direction; optional 0″ risky Jump down. Failed Climb stays at starting ledge; failed Jump lands Down; both end activation. Clear descent alignment up to 0.35″ still allows the full 6″ safe option without waiving collision or engagement checks. See [shared ledge rules](RULES.md#shared-ledge-house-rules).

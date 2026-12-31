@@ -3,7 +3,7 @@ name: trench-rules
 description: Audit tabletop rules, homebrew interactions, movement geometry, action resolution, marker spending, visibility, scoring or undo.
 ---
 
-Read AGENTS.md and RULES.md. Identify the scenario and classify the behavior as homebrew, automated, partial or manual. Apply current user decisions. Cite a rule source only if actually checked.
+Use the AGENTS.md reading map; inspect only relevant sections of RULES.md and applicable approved rules/decisions. Identify the scenario and classify the behavior as homebrew, automated, partial or manual. Apply current user decisions. Cite a rule source only if actually checked.
 
 - Trace input from public/index.html through room.cjs to engine.cjs. Check public/geometry.js for shared projections and high-ground.cjs for scenario logic.
 - Build the smallest deterministic fixture using injected dice. Check exact cost, one step short, failure, cancellation and grouped undo. For example, a model at the lip with 6″ available must be able to descend without rolling.
