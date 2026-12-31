@@ -4,15 +4,23 @@ Original, unofficial tabletop helper. Do not copy protected assets, rulebooks, l
 
 ## Start each task
 
-1. Check git status, branch, current code and relevant tests. User decisions override older plans; actual code/tests establish implementation status.
+1. Check git status, branch, current code and relevant tests. Use code and tests to verify implementation status.
 2. For v0.18, read only the requested heading in [execution plan](docs/v0.18/ROADMAP.md) and its [progress row](docs/v0.18/PROGRESS.md). Do not reread completed batches or the entire documentation set. Locate sections by heading or rule ID (e.g. `rg -n`).
 3. Use the relevant local skill below. Read its SKILL.md once for the task. Do not invoke unrelated skills or assume missing ones exist.
-4. Reuse existing architecture, implement only requested scope, test, update the relevant progress row and stop.
+4. Test the change. Update the relevant progress row only when batch status or evidence changes.
+
+## Decision Policy
+
+- Treat explicit user requirements and approved gameplay rulings as binding. Never silently override a ruling or expand scope. Distinguish preferences, fallback defaults, proposals and open questions from requirements.
+- Resolve ambiguity using code, tests and approved decisions. For low-risk, reversible design and implementation choices, pick the best fit for project vision, maintainability and existing architecture. Briefly explain why and proceed.
+- Ask only when competing interpretations materially affect gameplay, compatibility, architecture, security or irreversible changes. Continue unaffected work while waiting.
+- Record consequential decisions in the relevant canonical document. Put approved rulings in [decisions](docs/DECISIONS.md) with their scope and flag uncertainties.
 
 ## Read on demand
 
 | Task | Relevant documentation (targeted sections) | Skill |
 |---|---|---|
+| Documentation audit or maintenance | Affected sections and supporting code/tests | [$trench-docs](.agents/skills/trench-docs/SKILL.md) |
 | Current architecture / setup | [PROJECT.md](PROJECT.md), [architecture](docs/ARCHITECTURE.md) | As needed |
 | Catalog, importer, builder, pricing | [data guide](data/README.md), [equipment](docs/EQUIPMENT.md) | $web-game-foundations |
 | Combat, effects, faction mechanics | [implemented rules](RULES.md), [effect targets](docs/RULES.md), [decisions](docs/DECISIONS.md), [effect hooks](docs/ARCHITECTURE.md#effect-hooks) | [$trench-rules](.agents/skills/trench-rules/SKILL.md) |
@@ -31,7 +39,7 @@ Batch 06.2 is published on main (4071ebed). Before adding rule text, locate `dat
 
 - Keep Node/CommonJS and vanilla browser JS; avoid needless dependencies.
 - Server validates actions, actors, stage and revisions; `engine.cjs` uses injected RNG. Keep revisions increasing (including Undo), grouped checkpoints, SSE parity and private scenario choices. Side selection is not authentication; public hosting needs access controls.
-- Keep player-initiated dice, opponent marker decision before the owner's Success Roll, then existing injury flow. Preserve manual adjudication and approved house rules; record scoped decisions in RULES.md or docs/DECISIONS.md and report uncertainties.
+- Keep player-initiated dice, opponent marker decision before the owner's Success Roll, then existing injury flow. Preserve manual adjudication and approved house rules.
 - Use shared inch geometry, true bases and separate camera projection; keep live LOS, confirm/cancel/retry, private deployment previews, accessible action choices and visible kit.
 - For movement/terrain/UI changes, consult the targeted [design invariants](DESIGN.md#playtest-invariants) and implemented movement rules. They retain exact dimensions, ledges, camera, drag and layout behavior.
 
