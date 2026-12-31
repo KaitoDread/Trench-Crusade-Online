@@ -72,9 +72,30 @@ Extend existing companion converter to the same catalog-backed roster representa
 
 Both exact snapshots round-trip JSON → review → save → deploy; imported/manual/preset battle fields and effect coverage match. Test malformed input, unknown IDs, duplicates, grenade-only and multi-weapon loadouts, armor/Sacred Geometry not double-counted. No network code.
 
+## Batch 06.1 — External catalog review pipeline
+
+$web-game-foundations $trench-rules
+
+Keep the existing catalog authoritative. Provide a local-only normalization
+and review command for authorized structured source files, typed ID matches,
+partial candidate fields and conflict reports. Never automatically merge
+unverified entries or copy protected text, raw external data or private exports.
+Document manual promotion and ordinary JSON edits. Broad faction automation
+remains post-v0.18.
+
+**Acceptance**
+
+Run the converter against an authorized local dataset; report counts and
+unresolved fields. Verify schema mapping, conflicts, duplicate IDs,
+unsupported modes, no live catalog mutations, no overwrite and synthetic
+regressions. Run npm test; private fixtures can remain unavailable. No
+runtime dependency, version bump or gameplay changes.
+
 ## Batch 07 — Weapon profiles and weapon actions
 
 $web-game-foundations $trench-rules $trench-playtest
+
+Prerequisite: follow the catalog continuity gate in AGENTS.md. Reuse the verified Batch 06.1 local review pipeline and existing live catalog; do not rebuild the importer, migrate the full upstream dataset or create a parallel registry. Review and promote only the in-scope definitions needed for this batch.
 
 Complete applicable weapon traits and selection from ../RULES.md and ../EQUIPMENT.md. Verify Aim, Quick Bursts, Heavy Explosive, Tungsten-orichalcum Alloy Shot, Focused Fire, Fixed Bayonets, Dangerous, Full Auto, Divine Accuracy, Liquid Fire, Unwieldy, Despatch and Gunslinger. Use separate item instances, per-action usage and correct automatic vs separate action sequencing; preserve approved hand/shield/Heavy/Assault restrictions. Cover pistols, duplicate clubs, guns + grenades, flamethrowers, War-Cross, mace and wheel. Reuse proof-slice mode handler.
 

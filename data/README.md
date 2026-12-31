@@ -54,3 +54,77 @@ Use reviewCompanion(source, profiles, catalog, complete) in public/companion.js 
 companionPayload selects room fields. The local library keeps the full source. The server resolves the submitted snapshot again, uses the same draftUnit adapter as manual and preset units, and takes stats and whole-model costs from the export. Builder prices and modifiers are comparison values only. Reference data stays on imported.model, with named notes and manual kit visible in play. Do not add client-provided executable effects or apply upgrades from display names. The existing limits include 24 models, 64 equipment copies per model and a 65,536 character room command.
 
 Run companion.test.cjs and browser_smoke.py with the ignored local exports to exercise both private snapshots. The synthetic tests do not need private data.
+
+## Batch 06.1 — Review external catalog candidates
+
+The live master remains `data/index.cjs` and its existing JSON modules. The
+development-only converter has no network or runtime dependency and never
+changes a live catalog entry. It accepts a local, authorized copy of the
+six player JSON files (models, equipment, factions, variants, addons, upgrades)
+or a checkout with the `data/data/player/` layout.
+
+From Git Bash in the game repository:
+
+```sh
+# Obtain a local copy of the source only if you have permission to use it.
+npm run catalog:review -- ../trenchcrusadedata review-01
+npm test
+```
+
+Use a different run ID on every run. Open
+`data/catalog-review/review-01/` in VS Code. The directory is ignored by
+Git. The tool refuses to overwrite previous review files. It writes one
+file per input group, plus `armoury-offers.json`, `recruitment.json` and
+`report.json`. Do not commit the review files or raw external data.
+
+Every entry is explicitly review-required. Its `definition` contains
+normalized candidate fields, `matched` identifies an existing definition
+if the typed ID resolves, `differences` lists directly comparable field
+values, and `issues` identifies manual work. The comparison is not a
+rule verification or proof of completeness. Model links and variant
+membership are reference data only. No rule prose or executable handler
+is imported. In equipment, simple integer ranges, hand counts, attack
+counts and unconditional numeric modifiers become candidate fields.
+Unrecognized tags, conditional modifiers, multiple base dimensions,
+missing stats, variant inheritance, armour, height, and alternative
+weapon modes require review. An existing multi-mode profile is shown
+without flattening it. Counts of offers/recruits include separate contexts
+and are not counts of unique purchasable units.
+
+To promote one verified record into your game:
+
+1. Review current rules/project rulings and rights to redistribute the
+   particular fields. An external public repository is not itself a
+   license. Keep names and text concise and do not copy rulebook prose.
+2. Resolve the appropriate faction/variant and typed ID. Existing
+   definitions are authoritative until explicitly corrected. Do not
+   assign default-faction models to a specific variant by name or ID.
+3. Edit the matching live JSON record, or add a complete new definition
+   following the schema documented above. Candidate definitions are
+   intentionally incomplete (e.g., missing source, height, links,
+   effects, or alternate modes). Add a reviewed source ID to
+   `index.cjs` and the necessary typed ID mapping in `external.json`.
+   Never paste the review envelope into a catalog module.
+4. Verify item category, recruitment, access, included gear and offer
+   conditions in `armouries.json`. The external offer's cost and source
+   limit are evidence only; zero limits, restrictions and faction
+   inheritance may have different semantics. Duplicate equipment grants
+   are kept in candidate recruitment rows.
+5. Record supported/partial/manual behavior separately. New effect
+   handlers require their own implementation and tests. Run `npm test`;
+   extend scope-count and roster tests intentionally when adding approved
+   definitions. Restart the game server between matches, not mid-battle.
+
+For ordinary edits after promotion, open the appropriate file
+(`models.json`, `weapons.json`, `battlekit.json`, `armouries.json`),
+change the supported numeric field or label, and run the tests. Imported
+effective model stats and whole-model costs still take precedence for
+that snapshot. A new rule or mode does not become executable just from
+adding a string to JSON.
+
+Audit at upstream commit `5a9e8d8181eb7baadba01f1e9cfc75b0f027b0c7`:
+527 candidate definition rows, 340 offers, 157 recruitment rows, 53 typed
+matches (all group counts), 16 rows with direct field differences. No
+invalid source IDs; every candidate remains review-required. The
+converter does not assert the upstream data is current or licensed.
+No active definitions or gameplay files were changed.

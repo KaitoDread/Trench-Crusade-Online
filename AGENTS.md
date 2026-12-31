@@ -18,6 +18,31 @@ Open the requested batch in [the execution plan](docs/v0.18/ROADMAP.md) and its 
 - [Roster checks](docs/v0.18/ROSTERS.md) cover the two acceptance fixtures. Keep private inputs local.
 - Stop after the requested batch. Update progress with evidence and remaining gaps. Do not publish gameplay changes without approval.
 
+## Catalog continuity gate (Batch 06.1)
+
+**Before planning Batch 07 or any importer/catalog change**, confirm that
+`tools/import-catalog.cjs` and `catalog-import.test.cjs` exist on the current
+branch. Read `data/README.md` (Batch 06.1), the current progress row and
+`data/catalog.cjs`. If the files are absent, check the existing
+`batch-06.1-catalog-pipeline` branch/handoff and ask the user to integrate it;
+do not recreate the pipeline or assume that Batch 06.1 was never done.
+
+- Batch 06.1 is verified development tooling, not a replacement for the
+  player-facing `public/companion.js` importer or `public/builder.js`.
+  `data/index.cjs` and its JSON modules remain the only runtime master data.
+- Use `npm run catalog:review -- <local-authorized-source> <new-run-id>`
+  to generate ignored candidates under `data/catalog-review/`. Check
+  existing definitions first; never treat candidates as active or overwrite
+  reviewed data. Do not publish raw source or private exports.
+- For Batch 07, extend existing verified profile fields, effect hooks and
+  shared resolver. Import or manually promote only reviewed, scoped
+  definitions that the batch needs. Reuse the existing Auto Cannon mode
+  handler and equipment instance IDs; do not create a second catalog, effect
+  registry, importer or runtime database. Unsupported effects remain manual.
+- Report which existing modules/tests were reused before proposing new
+  infrastructure. No broader faction data migration is required to finish
+  Batches 07–12. Run the catalog conversion tests as part of `npm test`.
+
 ## Project skills
 
 Read the relevant local SKILL.md before working on each task. These files also work as checklists in clients without skill discovery.

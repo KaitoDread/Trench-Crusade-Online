@@ -12,6 +12,7 @@ Start with 00. Audit existing code before assigning implementation credit. Recor
 | 05 — Manual warband builder | Verified | 223/223 npm tests. builder.test.cjs compares both sides, costs, kit and profiles, 700D placement, validation and independence. Chrome check_catalog_builder built 11/968D manually at 720px and edited 7/997D from the snapshot at 885px. Both saved, reloaded and loaded into reserves. Hover, keyboard, touch, v1 export/restore and full smoke passed. Local check02 matched both exports on A/B. [Limits](../../data/README.md#manual-drafts) include agreed custom prices, manual wider faction legality and one active ranged profile. |
 | 05.1 — Pricing and armouries | Verified | Pacific Rim retains 703595 and legacy bindings. 119 offers, 11 templates, 56 additional manual items, two upgrades. All 18 costs matched. 226 tests and full Chrome smoke passed including 720/885, manual entry persistence, warnings and deployment. Manual rules, campaign checks and unsupported profiles remain player-resolved. Expand templates after UI and gameplay polish. |
 | 06 — Trench Companion JSON importer | Verified | 236/236 npm tests including both private snapshots on A and B, preset and builder field/effect parity, changed Priest, mixed coverage, unknown IDs, campaign records, manual weapons, invalid values and isolated reimport. Chrome smoke passed at 720/885 with file review, save, reload, two-seat load and replacement before placement. Unknown rules remain manual. One active gun and two blades, 24 models and existing room command size limit. |
+| 06.1 — External catalog review pipeline | Verified (tooling only) | [Catalog review](../../data/README.md#batch-061--review-external-catalog-candidates). Converter reviewed 527 definitions, 340 offers, 157 recruitment rows; 53 typed matches, 16 direct field-conflict rows. Five synthetic tests passed; npm test 239 pass, 0 fail, 2 skipped (private exports absent). No active catalog edits, new effects, UI changes or upstream content committed. All candidates need review before promotion. |
 | 07 — Weapon profiles and weapon actions | Pending audit | — |
 | 08 — Injury, defense and recovery | Pending audit | — |
 | 09 — Deployment, movement and terrain actions | Pending audit | — |
@@ -19,6 +20,10 @@ Start with 00. Audit existing code before assigning implementation credit. Recor
 | 10B — Support actions, auras and Pilgrim rules | Pending audit | — |
 | 11 — Optional authorized warband URL import | Pending audit | — |
 | 12 — Full regression and two-roster acceptance | Pending audit | — |
+
+## Handoff for the next Codex session
+
+Batch 06.1 is complete as tooling, not broad catalog coverage. Before Batch 07, check the continuity gate in AGENTS.md and use the existing catalog, resolver and effect hooks. If the converter is missing from the current branch, integrate the existing Batch 06.1 branch rather than recreating it.
 
 ## Legacy Companion import fix · v0.17.1
 
