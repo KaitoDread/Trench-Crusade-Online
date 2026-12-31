@@ -41,7 +41,7 @@ Blue numbers indicate Blessing and red numbers indicate Blood. Independent tray 
 | Feature | Status | Current implementation |
 | --- | --- | --- |
 | Move | Automatic / partial routing | A drag or confirmed waypoint path uses the model's remaining allowance and stops at the furthest reachable legal point if needed. Choosing a nearer spot does not force full movement. |
-| Dash | Automatic | A successful risky check enables a separate movement allowance. Side B's supplied roster has +1 die on Dash; custom models have a configurable Dash bonus. Move stays available. |
+| Dash | Automatic | A successful risky check enables a separate movement allowance. Say It With Me has +1 die on Dash on either seat; custom models have a configurable Dash bonus. Move stays available. |
 | Waypoints | Automatic | New click replaces a destination; Shift-click appends a point. Cancel/reset or retry without committing. Complex routes may need explicit waypoints. |
 | Manual place | Automatic validation | Drag the selected base or click to correct its location without spending movement. Shift opens a review. A nearby legal tangent on the same surface can snap within 0.35″. The server checks the submitted footprint, board limits and elevation. |
 | Friendly models | Automatic | Transit through friendly bases is permitted; final overlap is rejected. |
@@ -64,9 +64,17 @@ Both maps use these house rules for Move, Dash and Disengage. Stop at the edge o
 
 ## Playtest presets
 
-Tanz and Say It With Me use the existing sample profiles, including the latter's Dash bonus even on side A. OP uses the player-supplied House of Wisdom list and displayed Companion 1.1 profile statistics. Provisional base and height pairs in mm are 32/40 for the Alchemists and Fāris, 60/100 for the Brazen Bull and 50/70 for the Homunculi. Confirm before placement.
+Pacific Rim (703595, 7 models, 997D) and Blood then Executed (707674, 11 models, 968D) use final equipped values. Say It With Me retains its Dash bonus on either seat. A 700D cap limits placement without pruning reserves. The War Prophet’s SMG-mounted bayonet occupies no recruitment hand. The legacy attack UI still uses a primary gun and up to two melee choices. Resolve secondary ranged kit and Gunslinger manually. OP uses the player-supplied House of Wisdom list and displayed Companion 1.1 profile statistics. Provisional base and height pairs in mm are 32/40 for the Alchemists and Fāris, 60/100 for the Brazen Bull and 50/70 for the Homunculi. Confirm before placement.
 
 The Halberd-Gun occupies both slots to offer shooting and melee with the same item. The Flame Cannon's 12″ range is a measuring aid. Resolve its area attack manually. Existing Tough, Assault and pistol shot support apply. Adjudicate weapon-specific bonus injury dice, area attacks and other unsupported rules manually. Both Homunculi list their five choices under Reference. Use the supplied final stats without reapplying upgrades.
+
+## Catalog protections and shooting
+
+Both maps use these rules for the matching catalog models and equipment. Legacy or edited loadouts without catalog bindings still require manual resolution. A display name alone never enables either effect.
+
+- Memento Mori changes the first rolled Out of action injury on the War Prophet to No effect for that battle. Keep the raw result for review. Apply no ordinary injury Blood, status change, kill or scoring for that outcome. Resolve independent elements such as Fire normally. Manual injury and status edits do not spend protection. Tough cannot be added alongside it.
+- Select a target with Gipsy Danger, then choose Bursts (up to three normal shots) or Full Auto (up to five Risky shots with Reload). Each shot has its own marker decisions, explicit roll and injury sequence. Subsequent targets must be within 6″ of all earlier targets. Stop shooting to finish early. A failed Risky shot ends activation immediately. Reload ends activation on stopping or after resolving the last hit, including a manual injury handoff.
+- Cancelling an unrolled first shot refunds reservations and allows a fresh mode choice. Cancelling a follow-up keeps the committed shots and mode. Undo groups the volley. Modes do not change saved weapon profiles.
 
 ## Keyword resolution in v0.17.0
 
@@ -129,3 +137,9 @@ A/B opponents accept or decline an Undo request. Shared/hotseat can confirm loca
 ## Change discipline
 
 When implementing a new mechanic, distinguish the user's house rule, default scenario exception, general engine behavior and any manual fallback. Add deterministic tests for the ordinary case, failure, relevant modifiers and undo. Update this document to describe the verified new behavior. Open fidelity questions should be recorded in [ROADMAP.md](ROADMAP.md); this document should not silently turn guesses into rules.
+
+## Manual catalog rosters
+
+The two scoped variants use the [equipment checks](docs/EQUIPMENT.md) for hand capacity, equipment counts, integrated kit, variant limits and named exceptions. The variant supplies its armoury by default. The builder adds recruitment, purchased copies and upgrades and exempts included copies. Recognized loadouts may deploy despite advisory restrictions. Check unusual combinations, campaign prerequisites, manual gear hand usage and cross-variant prices with the opponent. Unknown IDs require an entry first. Manual items carry names and prices without executable rules. Trench Mole costs 10D per Red Brigade Yeoman with an advisory maximum of two. Resolve Infiltrator manually. Reserves may exceed the cap when at least one unit fits. Actual placements still enforce the cap.
+
+This editor retains the current battle controls. Choose one active ranged or grenade profile for deployment. Additional ranged choices stay on the kit. A shovel supplies a melee option when there is no separate melee weapon. Handle other alternatives and manual skills by agreement. Editing a roster does not unlock new battle actions.

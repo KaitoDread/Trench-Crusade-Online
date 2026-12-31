@@ -24,7 +24,17 @@ One PC hosts the game. Your friend needs a browser and [Tailscale](https://tails
 
 ### Pick a playtest roster
 
-Before the first placement, choose a side and open **Warbands**. Pick **Tanz** (1,000D), **Say It With Me** (995D) or **OP · House of Wisdom** (1,000D). Check Deploy as and click **Load into room**. Wait for both selections before placing a model. Either side can use any preset. Edits stay in a browser draft. Picking the original again restores a clean copy without overwriting changes.
+In the Pacific Rim preset, select a target for Gipsy Danger to choose Bursts or Full Auto. Full Auto ends activation on a miss or when shooting finishes. Vanga’s first rolled Out of action becomes No effect. The injury review shows both results.
+
+**Warbands → Catalog builder** opens the Red Brigade and Saint Methodius editor. Choose a faction and variant, then start from a roster or add equipped models individually. Select a row to rename, copy or remove it. Use + and − for quantities. Hover, focus or tap underlined names for profiles and rule summaries. Choose the active gun if carrying alternatives. Extra weapons remain listed for manual play.
+
+Expand **Cost breakdown** to check recruitment, equipment and upgrades. Older catalog drafts are repriced when opened. Armoury restrictions appear as warnings and allow manual play. The room’s deployment budget still applies.
+
+For missing gear, choose **Add a missing item for manual play**, enter a name, category and prices, then **Save & equip**. The item stays in the manual library for this browser and site until site data is cleared. The deployed model carries a copy visible to both players. Use dice and manual status controls for its effects. New model templates remain outside this catalog. The original editor still supports custom profiles.
+
+ **Save draft** stores a local copy by name. Changing the name saves a separate copy. **Export v1** downloads the original library. **Restore v1** accepts that library file and backs up the previous value locally. Use **Back to library** to edit those drafts.
+
+Before the first placement, choose a side and open **Warbands**. Pick **Pacific Rim** (997D), **Blood then Executed** (968D), **Say It With Me** (995D) or **OP · House of Wisdom** (1,000D). Check Deploy as and click **Load into room**. Wait for both selections before placing a model. Either side can use any preset. Edits stay in a browser draft. Picking the original again restores a clean copy without overwriting changes.
 
 OP uses provisional base sizes. Review these before deployment. Select the fresh OP preset to pick up new weapon flags. Existing local drafts stay unchanged. Resolve area attacks and unsupported equipment manually.
 
@@ -36,9 +46,11 @@ In **Warbands → Create a weapon**, set Heavy on ranged weapons, two-handed on 
 
 ### Import a Trench Companion roster
 
-Open Warbands → Import JSON. Choose a file up to 512 KiB or paste one export with 1–24 models. Preview the list and check each base and height. The export does not specify sizes or gun profiles. Range and shots apply to all copies of the same primary gun. A single matching local profile supplies its other settings. Blank ranges keep that weapon as manual kit. Review custom weapons in the editor.
+Open **Warbands → Import JSON**. Select a file up to 512 KiB or paste an export with 1–24 models. Preview the models, campaign notes, equipment, unknown IDs and conflicts. Exported costs and effective stats take precedence over catalog calculations. Enter missing dimensions and required stats. For unsupported weapons, leave the optional profile blank to use manual dice, or enter ranged distance and shots or a melee injury modifier. One gun and up to two melee profiles can be active. Resolve additional weapons and unsupported abilities manually.
 
-Add to library creates a separate browser draft. Load into room shares the playable profiles and reference notes, including injuries and advancements, with the other player. Verify the cap before deploying. No account, source URL or raw file is sent to the game server. Retain the original export for campaign records.
+**Add to library** saves a separate snapshot in this browser. Use **Review imported profiles** to revise completion fields. Import an updated file to change names, loadouts or the roster. Select the desired draft and side, then **Load into room** before the first placement. Loading replaces only that side’s reserve. The existing room command limit is 65,536 characters including the selected roster and completion fields.
+
+The original export stays in local storage and is included in library backups. Loading sends roster fields, equipment and campaign records to the room, where other players can inspect them. Top-level account fields and the warband URL stay local. Review the source before sharing. No third-party connection is needed.
 
 ### Build a warband before deployment
 
@@ -58,7 +70,7 @@ Ledge and Free Strike choices appear in a compact bar over the board. At ordinar
 
 ### Miniatures
 
-Select a model in the roster or on the field to see its illustration. Horizontal and Vertical show upright SVG figures. Top down retains the ID discs for precise placement. The 18 sample models use original drawings with equipment, armour, facing and insignia variations. Check Battlekit for the full loadout. Custom models reuse the closest available kit shapes.
+Select a model in the roster or on the field to see its illustration. Horizontal and Vertical show upright SVG figures. Top down retains the ID discs for precise placement. The 16 default models use original drawings with equipment, armour, facing and insignia variations. Check Battlekit for the full loadout. Custom models reuse the closest available kit shapes.
 
 Historical visual references include a [Brodie helmet](https://commons.wikimedia.org/wiki/File:World_War_I_British_Mark_1_Brodie_Combat_Helmet.jpg) and a [Western Front uniform photograph](https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_183-R05148,_Westfront,_deutscher_Soldat_crop.jpg). The game loads all art locally.
 
@@ -93,13 +105,13 @@ Use the deed checkboxes for falls and exceptions. The helper tracks visits on co
 - Open Warbands to build or duplicate a roster, save a weapon and equip it, or copy a selected model. Save each unit before switching. Load a side before the first placement. Saved rosters live in this browser on this site. Only loaded units are shared with the room.
 - Each custom model supports one ranged weapon and two melee weapons. Enter the total cost including kit and set shots per Shoot for Automatic weapons. The editor does not enforce faction legality or automate arbitrary abilities.
 
-Both players open the same room link. Choose A (Tanz, left) and B (Say It With Me, right) or use Shared for hotseat. A starts. Drag an unplaced roster entry into your shaded strip, or select it and click there. Drag the gold base again to adjust it. Clear or Escape discards the preview. Only **Confirm placement** sends it to the other player. Click the front line to place the base flush against it. Occupied front positions slide to the nearest open space on the line. Clicks up to one base radius past the line also snap back inside. Alternate until neither side can afford another model or both have finished. Finish deployment leaves the rest off the board. Undo works during setup.
+Both players open the same room link. Choose A (Pacific Rim, left) and B (Say It With Me, right) or use Shared for hotseat. A starts. Drag an unplaced roster entry into your shaded strip, or select it and click there. Drag the gold base again to adjust it. Clear or Escape discards the preview. Only **Confirm placement** sends it to the other player. Click the front line to place the base flush against it. Occupied front positions slide to the nearest open space on the line. Clicks up to one base radius past the line also snap back inside. Alternate until neither side can afford another model or both have finished. Finish deployment leaves the rest off the board. Undo works during setup.
 
 The default cap is 1,000 ducats per side. The supplied lists total 1,000 and 995. A can choose a 700-ducat cap before placing anything. Only cost is checked, so agree on roster legality. Use ?room=sandbox-practice for the previous sandbox.
 
 On Five Heights, five raised objectives are 3 inches high. Sandbags can be crossed without penalty. Agree on control and scoring manually. Move and Dash include travel toward the ledge, the climb and movement on top. Spend any remaining movement after landing or choose Stop here. The remaining distance stays part of the same Move or Dash for Undo. A gap of up to 0.25 inches at the start counts as touching for ascent. Aim inside the block to climb. Click alongside it to skirt the edge. Under Move or after passing Dash, choose a reachable edge and click Jump down to open the risky check immediately. The nearest clear edge is selected by default. On success only the approach costs movement. Pick a fresh destination after landing or stop there. Routes support one crossing per movement with full-base landings. Safe ascent and descent cost 6 inches. Approach the edge first if needed. Risky ascent costs 3 on success, otherwise stop below and end activation. Jump down costs zero on success, otherwise land Down and end activation. Horizontal travel still counts. The opponent can spend blood before each check. B gets one extra Dash die automatically.
 
-The supplied profiles and individual equipment names are in bands.json. Base diameters use Trench Companion profiles (25, 32 and 60 mm). Models on 25 mm bases are 36 mm tall. Models on 32 mm bases are 40 mm tall. Both Anchorites on 60 mm bases are 100 mm tall. Weapon reach remains approximate. Use Special for named checks. Healing and standing effects are automated. Apply forced movement and exceptional weapon effects manually.
+See the [catalog guide](data/README.md) for the supplied profiles. The 40 mm heavy infantry model is 50 mm tall. Models on 25 mm bases are 36 mm tall. Models on 32 mm bases are 40 mm tall. Both Anchorites on 60 mm bases are 100 mm tall. Weapon reach remains approximate. Use Special for named checks. Healing and standing effects are automated. Apply forced movement and exceptional weapon effects manually.
 
 ## Playing the board
 Select Horizontal or Vertical for a raised view. Top down is the measurement reference. On Five Heights the five 8 × 10 × 3 inch blocks have solid edges. A sight ray from the upper body determines visibility over an edge. Low cover must intervene and obscure the nearby target. Use Move → Waypoints to turn corners. Click to replace the preview, Shift-click or use Add point to extend it, then confirm. Reset clears the route. Dash has the same tools. Friendly bases allow transit but cannot be landing positions. Local detours spend distance around enemy bubbles. Tight formations may need extra waypoints.

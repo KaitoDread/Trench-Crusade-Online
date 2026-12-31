@@ -1,0 +1,14 @@
+[
+  {"id":"eq_standardarmour","name":"Standard Armour","source":"equipment","category":"armour","hands":0,"abilities":[],"keywords":[],"profiles":[],"armour":-1},
+  {"id":"eq_combathelmet","name":"Combat Helmet","source":"equipment","category":"headgear","hands":0,"abilities":[],"keywords":["kw_negate_kw_shrapnel"],"profiles":[],"armour":0},
+  {"id":"eq_engineerbodyarmour","name":"Engineer Body Armour","source":"equipment","category":"armour","hands":0,"abilities":["ab_ballisticboxarmour"],"keywords":["kw_negate_kw_shrapnel"],"profiles":[],"armour":-2},
+  {"id":"eq_shovel","name":"Shovel","source":"equipment","category":"equipment","hands":0,"abilities":["ab_shovel"],"keywords":[],"profiles":[{"id":"strike","rangeIn":1,"shots":1,"dice":0,"injuryDice":0,"blastIn":0,"traits":[],"hands":2}],"armour":0},
+  {"id":"eq_reinforcedarmour","name":"Reinforced Armour","source":"equipment","category":"armour","hands":0,"abilities":[],"keywords":[],"profiles":[],"armour":-2},
+  {"id":"eq_mountaineerkit","name":"Mountaineer Kit","source":"equipment","category":"equipment","hands":0,"abilities":["ab_mountaineer"],"keywords":[],"profiles":[],"armour":0},
+  {"id":"eq_musicalinstrument","name":"Musical Instrument","source":"equipment","category":"equipment","hands":1,"abilities":["ab_fanfare"],"keywords":[],"profiles":[],"armour":0},
+  {"id":"eq_medikit","name":"Medi-Kit","source":"equipment","category":"equipment","hands":0,"abilities":["ab_treat"],"keywords":[],"profiles":[],"armour":0},
+  {"id":"eq_trenchshield","name":"Trench Shield","source":"equipment","category":"shield","hands":1,"abilities":[],"keywords":[],"profiles":[],"armour":-1},
+  {"id":"eq_holydieselengine","name":"Holy Diesel Engine","source":"equipment","category":"special","hands":0,"abilities":["ab_advanceddesign"],"keywords":[],"profiles":[],"armour":0},
+  {"id":"eq_sacredgeometry","name":"Sacred Geometry","source":"equipment","category":"special","hands":0,"abilities":["ab_divineaccuracy"],"keywords":[],"profiles":[],"armour":0},
+  {"id":"eq_pistonlegs","name":"Piston Legs","source":"equipment","category":"special","hands":0,"abilities":["ab_grindtodust"],"keywords":[],"profiles":[],"armour":0}
+]

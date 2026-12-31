@@ -231,6 +231,100 @@ def check_crowded_charge(browser, url):
     page.close()
 
 
+def check_cannon(browser):
+    # Isolate fixed dice from all ordinary smoke rooms.
+    boot = """const R=require('./room.cjs'),run=R.applyCommand;
+    let roll=0;
+    R.applyCommand=(r,c)=>{
+      if(c.type==='resolveRoll')roll++;
+      return run(r,c,()=>roll<=2?6:1);
+    };
+    require('./server.cjs')"""
+    with subprocess.Popen(['node','-e',boot],env=dict(os.environ,PORT='0'),
+                          stdout=subprocess.PIPE,text=True) as server:
+        try:
+            url=server.stdout.readline().strip().split()[-1].split('?')[0]+'?room=cannon'
+            a,b=[browser.new_page(viewport={'width':1280,'height':h}) for h in (720,885)]
+            for page,side in [(a,'A'),(b,'B')]:
+                page.set_default_timeout(7000)
+                page.add_init_script(f"sessionStorage.setItem('trenchSide','{side}')")
+                page.goto(url)
+                page.wait_for_function('state?.deploy==="A"')
+            def send(page, **command):
+                assert page.evaluate('c=>cmd(c)',command),command
+                rev=page.evaluate('state.rev')
+                for client in (a,b):
+                    client.wait_for_function('rev=>state.rev===rev&&!busy',arg=rev)
+            send(b,type='loadBand',side='B',presetId=703595)
+            send(a,type='deploy',id='a2',x=3,y=3)
+            send(b,type='deploy',id='b1',x=45,y=3)
+            send(a,type='finishDeployment')
+            send(b,type='finishDeployment')
+            for page,side,hill in [(a,'A','hill1'),(b,'B','hill2')]:
+                send(page,type='priority',side=side,objective=hill)
+            send(a,type='activate',id='a2')
+            a.on('dialog',lambda dialog:dialog.accept())
+            def target():
+                a.click('[data-id="a2"]')
+                a.click('#tabShoot')
+                button=a.locator('#targets [data-target="b1"]')
+                if not button.is_visible():
+                    a.click('#exceptions summary')
+                button.click()
+            target()
+            expect(b.locator('#decisionBar')).to_contain_text('Waiting')
+            expect(b.locator('[data-cannon]')).to_have_count(0)
+            a.click('#cancelCannon')
+            a.wait_for_function('!state.pending&&!busy')
+            target()
+            a.wait_for_function('state.pending?.stage==="weaponMode"')
+            a.reload()
+            expect(a.locator('[data-cannon]')).to_have_count(2)
+            capture(a,'cannon-choice')
+            a.click('[data-cannon="bursts"]')
+            expect(a.locator('#dialog')).to_contain_text('Bursts 1/3')
+            a.click('#cancelRoll')
+            a.wait_for_function('!state.pending&&!busy')
+            target()
+            a.click('[data-cannon="full-auto"]')
+            expect(a.locator('#dialog')).to_contain_text('Full Auto 1/5')
+            expect(b.locator('#doRoll')).to_have_count(0)
+            a.click('#doRoll')
+            a.click('#confirmInjurySpend')
+            a.click('#doRoll')
+            for page in (a,b):
+                expect(page.locator('#dialog .result span')).to_have_text('No effect')
+                expect(page.locator('#dialog')).to_contain_text('Rolled Out of action')
+                expect(page.locator('#dialog')).to_contain_text('Memento Mori used')
+                expect(page.locator('#dialog')).to_contain_text('Full Auto')
+                assert page.evaluate('state.models.find(m=>m.id==="b1").status')=='Ready'
+            capture(b,'memento-review')
+            a.click('#continueRoll')
+            a.wait_for_function('!state.injuryReview&&!busy')
+            a.click('[data-id="a2"]')
+            a.click('#tabShoot')
+            a.click('#stopShooting')
+            b.wait_for_function('!state.active')
+            assert b.evaluate('state.models.find(m=>m.id==="a2").activated')
+            b.click('[data-id="b1"]')
+            expect(b.locator('#profile')).to_contain_text('Memento Mori used')
+            send(a,type='requestUndo')
+            send(b,type='confirmUndo')
+            assert a.evaluate('state.models')==b.evaluate('state.models')
+            assert a.evaluate('state.active==="a2" && !state.models.some(m=>m.effectState||m.volley)')
+            target()
+            a.click('[data-cannon="full-auto"]')
+            a.click('#doRoll')
+            for page in (a,b):
+                page.wait_for_function('state.lastRoll?.result==="Failure" && !state.active')
+                assert page.evaluate('state.models.find(m=>m.id==="a2").activated')
+                assert not page.evaluate('state.models.some(m=>m.cannonVolley)')
+            a.close()
+            b.close()
+        finally:
+            server.terminate()
+
+
 def check_injury_review(browser, url):
     roller, watcher = browser.new_page(), browser.new_page()
     for page, side in [(roller,'A'),(watcher,'B')]:
@@ -274,6 +368,176 @@ def check_injury_review(browser, url):
         page.close()
 
 
+def check_roster_recovery(browser, url):
+    page = browser.new_page(viewport={'width': 1280, 'height': 720})
+    page.goto(url)
+    page.wait_for_function('state?.deploy==="A"')
+    # A saved draft keeps the previous preset name after the rename.
+    page.evaluate("""localStorage.setItem('trench-library-v1', JSON.stringify({
+        bands:[{name:'Tanz',units:[{name:'Saved scout',role:'Scout',m:6,melee:0,ranged:1,
+        armour:0,cost:42,base:25,height:36,dashBonus:0,tough:false,abilities:[],
+        gear:[],blades:[],gun:null}]}],weapons:[]}))""")
+    page.reload()
+    page.wait_for_function('state?.deploy==="A"')
+    page.click('#libOpen')
+    expect(page.locator('#libList')).to_contain_text('Saved scout')
+    page.click('#buildOpen')
+    with page.expect_download() as download:
+        page.click('#v1Export')
+    data = download.value.path().read_bytes()
+    assert b'Saved scout' in data
+    page.evaluate("localStorage.setItem('trench-library-v1','bad')")
+    page.once('dialog', lambda dialog: dialog.accept())
+    page.set_input_files('#v1File', dict(name='backup.json', mimeType='application/json', buffer=data))
+    expect(page.locator('#buildStatus')).to_contain_text('Restored')
+    assert page.evaluate("localStorage.getItem('trench-library-v1-backup')") == 'bad'
+    page.click('#buildOpen')
+    page.click('[data-preset="0"]')
+    expect(page.locator('#libTotal')).to_contain_text('7 units · 997D')
+    expect(page.locator('#libList')).to_contain_text('Trưng Trắc')
+    page.click('[data-preset="3"]')
+    expect(page.locator('#libTotal')).to_contain_text('11 units · 968D')
+    page.click('#unitForm .primary')
+    page.select_option('#libSide','B')
+    capture(page,'blood-preset')
+    page.click('#libUse')
+    page.wait_for_function('state.reserve.filter(m=>m.side==="B").length===11')
+    assert page.evaluate('state.reserve.find(m=>m.id==="b1").upgrades[0]')=='up_gunsblazing'
+    page.reload()
+    page.wait_for_function('state?.deploy==="A"')
+    page.click('#libOpen')
+    page.select_option('#libPick','0')
+    page.select_option('#libSide','A')
+    page.click('#libUse')
+    page.wait_for_function('state.reserve.find(m=>m.id==="a1").name==="Saved scout"')
+    page.close()
+
+
+def check_catalog_builder(browser, base):
+    for variant, height, count, cost, side in [('red',720,11,968,'A'), ('methodius',885,7,997,'B')]:
+        page = browser.new_page(viewport={'width':1280,'height':height}, has_touch=True)
+        errors = []
+        page.on('pageerror', lambda e: errors.append(str(e)))
+        page.set_default_timeout(4000)
+        page.goto(base+'?room=manual-'+variant)
+        def editor():
+            page.wait_for_function('state?.deploy==="A"')
+            page.select_option('#playerSide', side)
+            page.click('#libOpen')
+            page.click('#buildOpen')
+        editor()
+        page.select_option('#buildVariant', variant)
+        if side == 'A':
+            for i in range(count):
+                page.select_option('#buildSample', str(i))
+                page.click('#buildAdd')
+            page.click('[data-row="0"]')
+            page.click('[data-plus="0"]')
+            expect(page.locator('#buildUse')).to_be_enabled()
+            expect(page.locator('#buildStatus')).to_contain_text('ranged hands')
+            page.click('[data-minus="0"]')
+        else:
+            page.click('#buildStart')
+            page.click('[data-row="1"]')
+        if side == 'A':
+            page.click('[data-row="7"]')
+            page.click('#upgrade')
+            expect(page.locator('#buildTotal')).to_contain_text('978D')
+            page.click('#upgrade')
+            page.click('#manualLibrary summary')
+            page.fill('#manualName','Field telescope')
+            page.fill('#manualD','6')
+            page.click('#manualSave')
+            expect(page.locator('#buildTotal')).to_contain_text('974D')
+            page.click('[data-minus="1"]')
+            page.click('[data-row="0"]')
+        page.fill('#buildName','Test '+variant)
+        page.fill('#buildUnit','Officer')
+        page.click('#buildSave')
+        expect(page.locator('#buildStatus')).to_contain_text('Saved locally')
+        page.reload()
+        editor()
+        page.select_option('#buildSaved','0')
+        expect(page.locator('#buildTotal')).to_contain_text(f'{count} units · {cost}D')
+        expect(page.locator('#buildList')).to_contain_text('Officer')
+        tip=page.locator('[data-tip]').first
+        for action in [tip.hover,tip.focus,tip.tap]:
+            page.mouse.move(1,1)
+            page.focus('#buildUnit')
+            action()
+            expect(page.locator('#buildHint')).to_be_visible()
+            page.keyboard.press('Escape')
+            expect(page.locator('#buildHint')).to_be_hidden()
+        capture(page,'builder-'+variant)
+        if side == 'A':
+            page.select_option('#buildItem',label='Field telescope')
+            page.click('#equipItem')
+            expect(page.locator('#buildTotal')).to_contain_text('974D')
+            expect(page.locator('#buildStatus')).to_contain_text('manual resolution')
+        page.click('#buildUse')
+        page.wait_for_function('side=>state.reserve.some(m=>m.side===side&&m.name==="Officer")',arg=side)
+        if side == 'A':
+            assert page.evaluate("state.reserve.find(m=>m.id==='a1').manualEquipment[0].name") == 'Field telescope'
+        assert not errors, errors
+        page.close()
+
+
+def check_companion_files(browser, base):
+    # Private fixtures stay local. No screenshots of imported roster content.
+    for side, height, file, roster, count, total in [
+        ('A',720,'pacificrim','Pacific Rim',7,997),
+        ('B',885,'blood-then-executedf','Blood then Executed',11,968)
+    ]:
+        path=Path('local-fixtures')/(file+'.json')
+        if not path.exists():
+            continue
+        page=browser.new_page(viewport={'width':1280,'height':height})
+        peer=browser.new_page()
+        errors=[]
+        page.on('pageerror',lambda e: errors.append(str(e)))
+        for p in [page,peer]:
+            p.goto(base+'?room=companion-'+side)
+            p.wait_for_function('state?.deploy==="A"')
+        page.select_option('#playerSide',side)
+        page.click('#libOpen')
+        page.click('#importOpen')
+        page.set_input_files('#importFile',str(path))
+        page.click('#importPreview')
+        expect(page.locator('#importSummary')).to_contain_text(f'{count} models · {total}D')
+        expect(page.locator('#importWarnings')).not_to_contain_text('conflict')
+        page.click('#importReview .primary')
+        page.reload()
+        page.wait_for_function('state?.deploy==="A"')
+        page.select_option('#playerSide',side)
+        page.click('#libOpen')
+        page.select_option('#libPick','1')
+        page.click('#importReopen')
+        page.click('#importReview .primary')
+        page.click('#libUse')
+        peer.wait_for_function('side=>state.reserve.some(m=>m.side===side&&m.imported)',arg=side)
+        units=peer.evaluate('side=>state.reserve.filter(m=>m.side===side)',side)
+        assert len(units)==count and sum(u['cost'] for u in units)==total
+        assert all(u['imported']['model']['name']==u['name'] for u in units)
+        other=peer.evaluate('side=>state.reserve.filter(m=>m.side!==side)',side)
+        page.click('#libOpen')
+        page.click('#importOpen')
+        import json
+        changed=json.loads(path.read_text(encoding='utf-8-sig'))
+        changed['models'][0]['name']='Replacement'
+        changed['models'].pop()
+        page.fill('#importText',json.dumps(changed))
+        page.click('#importPreview')
+        page.click('#importReview .primary')
+        assert peer.evaluate('side=>state.reserve.filter(m=>m.side===side)',side)==units
+        page.click('#libUse')
+        peer.wait_for_function('side=>state.reserve.some(m=>m.side===side&&m.name==="Replacement")',arg=side)
+        assert peer.evaluate('side=>state.reserve.filter(m=>m.side!==side)',side)==other
+        assert peer.evaluate('side=>state.reserve.filter(m=>m.side===side).length',side)==count-1
+        assert not errors, errors
+        page.close()
+        peer.close()
+
+
 def check_builder(browser, url):
     host = browser.new_page(viewport={'width': 1280, 'height': 720})
     peer = browser.new_page()
@@ -282,7 +546,7 @@ def check_builder(browser, url):
         page.wait_for_function('state?.deploy==="A"')
         page.select_option('#playerSide', side)
     host.click('#libOpen')
-    expect(host.locator('#libTemplate option')).to_have_count(19)
+    expect(host.locator('#libTemplate option')).to_have_count(35)
     for index in ['1', '0']:
         host.select_option('#libTemplate', index)
         host.click('#libStart')
@@ -310,13 +574,16 @@ def check_builder(browser, url):
     host.set_input_files('#importFile', {'name':'test.json','mimeType':'application/json','buffer':sample})
     host.click('#importPreview')
     expect(host.locator('#importSummary')).to_contain_text('50D')
+    expect(host.locator('#importWarnings')).to_contain_text('Manual equipment')
     host.locator('#importFields input').first.fill('23')
+    host.fill('#importFields [data-field="base"]','32')
+    host.fill('#importFields [data-field="height"]','40')
     host.click('#importReview .primary')
     expect(host.locator('#libPick option')).to_have_count(2)
     host.click('#libUse')
     peer.wait_for_function('state.reserve.length===10')
     assert peer.evaluate('state.reserve.find(x=>x.id==="a1").gun.range') == 23
-    for player, other, side, preset, name in [(peer,host,'B',2,'OP'),(host,peer,'A',0,'Tanz')]:
+    for player, other, side, preset, name in [(peer,host,'B',2,'OP'),(host,peer,'A',0,'Pacific Rim')]:
         player.click('#libOpen')
         player.click(f'[data-preset="{preset}"]')
         expect(player.locator('#libName')).to_have_value(name)
@@ -324,13 +591,11 @@ def check_builder(browser, url):
             capture(player, 'presets')
         player.click('#libUse')
         other.wait_for_function(f'state.names?.{side}==="{name}"')
-    assert len(peer.evaluate('state.reserve')) == 16
+    assert len(peer.evaluate('state.reserve')) == 14
     assert host.evaluate('state.reserve') == peer.evaluate('state.reserve')
-    # Deploy Tanz vs OP, then verify the caster's first-activation choice on both seats.
-    for i in range(1,10):
+    # Deploy Pacific Rim vs OP, then verify the caster's first-activation choice on both seats.
+    for i in range(1,8):
         for page, side, x in [(host,'a',3),(peer,'b',45)]:
-            if side=='b' and i>7:
-                continue
             page.wait_for_function('side=>state.deploy===side',arg=side.upper())
             assert page.evaluate("p=>cmd({type:'deploy',...p})",dict(id=side+str(i),x=x,y=4*i-2))
     for page, side, choice in [(host,'A','hill1'),(peer,'B','hill2')]:
@@ -425,7 +690,7 @@ def check_ledge(page):
     page.keyboard.down('Tab')
     overlay=page.locator('#muster')
     expect(overlay).to_be_visible()
-    expect(overlay.locator('tbody tr')).to_have_count(18)
+    expect(overlay.locator('tbody tr')).to_have_count(16)
     expect(overlay).to_contain_text('Down')
     expect(overlay).to_contain_text('Loudspeakers')
     expect(overlay.locator('tfoot tr').first.locator('td')).to_have_text(['','1','1',''])
@@ -485,7 +750,7 @@ def check_ledge(page):
     page.click('#angle')
     expect(page.locator('[data-model="a1"] .xray')).to_be_visible()
     capture(page, 'xray')
-    expect(page.locator('#board .standee')).to_have_count(18)
+    expect(page.locator('#board .standee')).to_have_count(16)
     expect(page.locator('#profile .portrait')).to_be_visible()
     page.keyboard.press('e')
     page.wait_for_function('!turnFrame')
@@ -620,6 +885,8 @@ def match(browser, url, shared):
             assert abs(rect['width'] * height / 48 - rect['height']) < .1
     for i in range(1, 10):
         for page, side, x in [(a, 'a', 10), (b, 'b', 38)]:
+            if side=='a' and i>7:
+                continue
             page.wait_for_function('side => state.deploy === side', arg=side.upper())
             if i!=1 or side!='a':
                 page.click(f'[data-id="{side}{i}"]')
@@ -696,6 +963,9 @@ if __name__ == '__main__':
             base = server.stdout.readline().strip().split()[-1].split('?')[0]
             with sync_playwright() as pw:
                 browser = pw.chromium.launch(executable_path=shutil.which('chromium'))
+                check_companion_files(browser, base)
+                check_catalog_builder(browser, base)
+                check_cannon(browser)
                 check_sidebars(browser, base + '?room=sandbox-panels')
                 check_camera(browser, base + '?room=sandbox-camera')
                 check_manual_place(browser, base + '?room=sandbox-manual')
@@ -704,6 +974,7 @@ if __name__ == '__main__':
                 match(browser, base + '?room=pair', False)
                 check_crowded_charge(browser, base + '?room=sandbox-crowded')
                 check_builder(browser, base + '?room=builder')
+                check_roster_recovery(browser, base + '?room=recovery')
                 browser.close()
             print('Fit, hotseat and two-seat checks passed')
         finally:

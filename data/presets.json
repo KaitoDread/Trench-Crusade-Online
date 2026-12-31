@@ -1,0 +1,487 @@
+[
+  {
+    "id": "blood",
+    "name": "Blood then Executed",
+    "source": "rosters",
+    "variant": "red",
+    "units": [
+      {
+        "id": "blood-1",
+        "name": "The Good",
+        "template": "md_lieutenant",
+        "ducats": 139,
+        "glory": 0,
+        "overrides": {
+          "armour": -1
+        },
+        "equipment": [
+          {
+            "id": "eq_automaticpistol",
+            "quantity": 2
+          },
+          {
+            "id": "eq_swordaxe",
+            "quantity": 1
+          },
+          {
+            "id": "eq_standardarmour",
+            "quantity": 1
+          },
+          {
+            "id": "eq_combathelmet",
+            "quantity": 1
+          }
+        ],
+        "upgrades": [
+          "up_gunsblazing"
+        ]
+      },
+      {
+        "id": "blood-2",
+        "name": "He",
+        "template": "md_combatengineer",
+        "ducats": 125,
+        "glory": 0,
+        "overrides": {
+          "armour": -2
+        },
+        "equipment": [
+          {
+            "id": "eq_engineerbodyarmour",
+            "quantity": 1
+          },
+          {
+            "id": "eq_shovel",
+            "quantity": 1
+          },
+          {
+            "id": "eq_submachinegun",
+            "quantity": 1
+          },
+          {
+            "id": "eq_satchelcharge",
+            "quantity": 1
+          }
+        ],
+        "upgrades": []
+      },
+      {
+        "id": "blood-4",
+        "name": "Chad",
+        "template": "md_mechanisedheavyinfantry",
+        "ducats": 105,
+        "glory": 0,
+        "overrides": {
+          "armour": -2
+        },
+        "equipment": [
+          {
+            "id": "eq_reinforcedarmour",
+            "quantity": 1
+          },
+          {
+            "id": "eq_heavyshotgun",
+            "quantity": 1
+          }
+        ],
+        "upgrades": []
+      },
+      {
+        "id": "blood-3",
+        "name": "Him",
+        "template": "md_combatengineer",
+        "ducats": 125,
+        "glory": 0,
+        "overrides": {
+          "armour": -2
+        },
+        "equipment": [
+          {
+            "id": "eq_engineerbodyarmour",
+            "quantity": 1
+          },
+          {
+            "id": "eq_shovel",
+            "quantity": 1
+          },
+          {
+            "id": "eq_submachinegun",
+            "quantity": 1
+          },
+          {
+            "id": "eq_satchelcharge",
+            "quantity": 1
+          }
+        ],
+        "upgrades": []
+      },
+      {
+        "id": "blood-5",
+        "name": "The Bad",
+        "template": "md_sniperpriest",
+        "ducats": 98,
+        "glory": 0,
+        "overrides": {
+          "armour": 0
+        },
+        "equipment": [
+          {
+            "id": "eq_mountaineerkit",
+            "quantity": 1
+          },
+          {
+            "id": "eq_automaticrifle",
+            "quantity": 1
+          },
+          {
+            "id": "eq_combathelmet",
+            "quantity": 1
+          }
+        ],
+        "upgrades": []
+      },
+      {
+        "id": "blood-6",
+        "name": "Vân Song Chùy",
+        "template": "md_shocktrooper",
+        "ducats": 58,
+        "glory": 0,
+        "overrides": {
+          "armour": 0
+        },
+        "equipment": [
+          {
+            "id": "eq_grenades",
+            "quantity": 1
+          },
+          {
+            "id": "eq_trenchclub",
+            "quantity": 2
+          }
+        ],
+        "upgrades": []
+      },
+      {
+        "id": "blood-7",
+        "name": "Vũ Đại Đao",
+        "template": "md_shocktrooper",
+        "ducats": 64,
+        "glory": 0,
+        "overrides": {
+          "armour": 0
+        },
+        "equipment": [
+          {
+            "id": "eq_grenades",
+            "quantity": 1
+          },
+          {
+            "id": "eq_greatswordaxe",
+            "quantity": 1
+          }
+        ],
+        "upgrades": []
+      },
+      {
+        "id": "blood-8",
+        "name": "Hỏa Ca",
+        "template": "md_yeoman",
+        "ducats": 60,
+        "glory": 0,
+        "overrides": {
+          "armour": 0
+        },
+        "equipment": [
+          {
+            "id": "eq_flamethrower",
+            "quantity": 1
+          }
+        ],
+        "upgrades": []
+      },
+      {
+        "id": "blood-9",
+        "name": "Hỏa Đệ",
+        "template": "md_yeoman",
+        "ducats": 60,
+        "glory": 0,
+        "overrides": {
+          "armour": 0
+        },
+        "equipment": [
+          {
+            "id": "eq_flamethrower",
+            "quantity": 1
+          }
+        ],
+        "upgrades": []
+      },
+      {
+        "id": "blood-10",
+        "name": "Michael Jackson",
+        "template": "md_yeoman",
+        "ducats": 57,
+        "glory": 0,
+        "overrides": {
+          "armour": 0
+        },
+        "equipment": [
+          {
+            "id": "eq_grenades",
+            "quantity": 1
+          },
+          {
+            "id": "eq_musicalinstrument",
+            "quantity": 1
+          },
+          {
+            "id": "eq_medikit",
+            "quantity": 1
+          }
+        ],
+        "upgrades": []
+      },
+      {
+        "id": "blood-11",
+        "name": "The Ugly",
+        "template": "md_trenchcleric",
+        "ducats": 77,
+        "glory": 0,
+        "overrides": {
+          "armour": 0
+        },
+        "equipment": [
+          {
+            "id": "eq_boltactionrifle",
+            "quantity": 1
+          },
+          {
+            "id": "eq_grenades",
+            "quantity": 1
+          }
+        ],
+        "upgrades": []
+      }
+    ]
+  },
+  {
+    "id": "tanz",
+    "name": "Pacific Rim",
+    "source": "rosters",
+    "variant": "methodius",
+    "units": [
+      {
+        "id": "tanz-1",
+        "name": "Vanga",
+        "template": "md_warprophet",
+        "ducats": 207,
+        "glory": 0,
+        "overrides": {
+          "armour": -3
+        },
+        "equipment": [
+          {
+            "id": "eq_trenchshield",
+            "quantity": 1
+          },
+          {
+            "id": "eq_reinforcedarmour",
+            "quantity": 1
+          },
+          {
+            "id": "eq_submachinegun",
+            "quantity": 1
+          },
+          {
+            "id": "eq_bayonet",
+            "quantity": 1
+          },
+          {
+            "id": "eq_antitankhammer",
+            "quantity": 1
+          }
+        ],
+        "upgrades": []
+      },
+      {
+        "id": "tanz-2",
+        "name": "Gipsy Danger",
+        "template": "md_anchoriteshrine_saintmethodius",
+        "ducats": 215,
+        "glory": 0,
+        "overrides": {
+          "armour": -3,
+          "ranged": 1
+        },
+        "equipment": [
+          {
+            "id": "eq_combathelmet",
+            "quantity": 1
+          },
+          {
+            "id": "eq_bonebreakermace",
+            "quantity": 1
+          },
+          {
+            "id": "eq_autocannon",
+            "quantity": 1
+          },
+          {
+            "id": "eq_sacredgeometry",
+            "quantity": 1
+          },
+          {
+            "id": "eq_holydieselengine",
+            "quantity": 1
+          }
+        ],
+        "upgrades": []
+      },
+      {
+        "id": "tanz-3",
+        "name": "Cherno Alpha",
+        "template": "md_anchoriteshrine_saintmethodius",
+        "ducats": 150,
+        "glory": 0,
+        "overrides": {
+          "armour": -3
+        },
+        "equipment": [
+          {
+            "id": "eq_combathelmet",
+            "quantity": 1
+          },
+          {
+            "id": "eq_bonebreakermace",
+            "quantity": 1
+          },
+          {
+            "id": "eq_pistonlegs",
+            "quantity": 1
+          },
+          {
+            "id": "eq_catherinewheel",
+            "quantity": 1
+          }
+        ],
+        "upgrades": []
+      },
+      {
+        "id": "tanz-4",
+        "name": "Castigator",
+        "template": "md_castigator",
+        "ducats": 100,
+        "glory": 0,
+        "overrides": {
+          "armour": -2
+        },
+        "equipment": [
+          {
+            "id": "eq_trenchshield",
+            "quantity": 1
+          },
+          {
+            "id": "eq_incendiarygrenades",
+            "quantity": 1
+          },
+          {
+            "id": "eq_musicalinstrument",
+            "quantity": 1
+          },
+          {
+            "id": "eq_standardarmour",
+            "quantity": 1
+          }
+        ],
+        "upgrades": []
+      },
+      {
+        "id": "tanz-5",
+        "name": "Trưng Trắc",
+        "template": "md_stigmaticnun_saintmethodius",
+        "ducats": 110,
+        "glory": 0,
+        "overrides": {
+          "armour": -2
+        },
+        "equipment": [
+          {
+            "id": "eq_automaticpistol",
+            "quantity": 1
+          },
+          {
+            "id": "eq_standardarmour",
+            "quantity": 1
+          },
+          {
+            "id": "eq_trenchshield",
+            "quantity": 1
+          },
+          {
+            "id": "eq_scourgewhipflail",
+            "quantity": 1
+          }
+        ],
+        "upgrades": []
+      },
+      {
+        "id": "tanz-6",
+        "name": "Trưng Nhị",
+        "template": "md_stigmaticnun_saintmethodius",
+        "ducats": 110,
+        "glory": 0,
+        "overrides": {
+          "armour": -2
+        },
+        "equipment": [
+          {
+            "id": "eq_automaticpistol",
+            "quantity": 1
+          },
+          {
+            "id": "eq_standardarmour",
+            "quantity": 1
+          },
+          {
+            "id": "eq_trenchshield",
+            "quantity": 1
+          },
+          {
+            "id": "eq_scourgewhipflail",
+            "quantity": 1
+          }
+        ],
+        "upgrades": []
+      },
+      {
+        "id": "tanz-7",
+        "name": "Bà Triệu",
+        "template": "md_stigmaticnun_saintmethodius",
+        "ducats": 105,
+        "glory": 0,
+        "overrides": {
+          "armour": -2
+        },
+        "equipment": [
+          {
+            "id": "eq_standardarmour",
+            "quantity": 1
+          },
+          {
+            "id": "eq_trenchshield",
+            "quantity": 1
+          },
+          {
+            "id": "eq_warcross",
+            "quantity": 1
+          },
+          {
+            "id": "eq_misericordia",
+            "quantity": 1
+          }
+        ],
+        "upgrades": []
+      }
+    ]
+  }
+]

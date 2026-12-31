@@ -4,13 +4,14 @@ Start with 00. Audit existing code before assigning implementation credit. Recor
 
 | Batch | Status | Evidence or blocker |
 |---|---|---|
-| 00 — Freeze rules and prepare fixtures | Pending audit | — |
-| 01 — Data catalog and schema | Pending audit | — |
-| 02 — Migrate presets and roster resolution | Pending audit | — |
-| 03 — Shared effect resolution hooks | Pending audit | — |
-| 04 — Proof slice — Memento Mori and Auto Cannon | Pending audit | — |
-| 05 — Manual warband builder | Pending audit | — |
-| 06 — Trench Companion JSON importer | Pending audit | — |
+| 00 — Freeze rules and prepare fixtures | Verified | [Audit](BATCH00.md) · Both local fixtures pass, 18 models, 11 templates, 32 items, 39 abilities (2 excluded), 13 keywords and Gunslinger. U settled Dash timing and stacking, Anchorite Charge and 40 mm base height. Local R1.1 and [source checks](../RULES.md#batch-00-source-checks) recorded. Red Brigade page unavailable, U governs. Engineer and Priest targets need independent verification before implementation. Planning only. |
+| 01 — Data catalog and schema | Verified | [Catalog v1](../../data/README.md) · catalog.test.cjs and npm test passed 183/183 including legacy preset loading. Local check01 compared 18 units against both exports with public Castigator label. No runtime migration, legality checks or executable effects. Browser draft recovery was not exercised. |
+| 02 — Migrate presets and roster resolution | Verified | [Resolver](../../data/README.md#deployment-adapter) · 196/196 tests passed. Local check02 matched 703595 (7/997D) and 707674 (11/968D) on both seats. Tested both caps, per-copy identity, Undo, retained Say It With Me Dash and OP. Chrome smoke passed hotseat, two clients and same-name v1 draft recovery. Legacy primary weapon controls remain. Secondary ranged choices, alternate modes and upgrade actions still need manual resolution. |
+| 03 — Shared effect resolution hooks | Verified | [Engine hooks](../ARCHITECTURE.md#effect-hooks) · 205/205 tests and Chrome hotseat/two-seat smoke passed. Tough parity covers replacement before scoring, independent Fire, manual correction, state expiry, stale commands and grouped Undo on two SSE clients. Other hook families exercised with test-only definitions. No new modes, Memento Mori, Fireteams or deployment choices enabled. |
+| 04 — Proof slice — Memento Mori and Auto Cannon | Verified | 215/215 npm tests, including proof.test.cjs for replacement, prevented diving VP, Fire, second Out, reset, both modes, stale item, refunds, Reload and grouped Undo. Chrome check_cannon passed with two seats, reconnect, cancel, injury review, stop, agreed Undo and Risky failure. Full smoke passed. Requires catalog-bound profiles. Legacy imports remain manual. |
+| 05 — Manual warband builder | Verified | 223/223 npm tests. builder.test.cjs compares both sides, costs, kit and profiles, 700D placement, validation and independence. Chrome check_catalog_builder built 11/968D manually at 720px and edited 7/997D from the snapshot at 885px. Both saved, reloaded and loaded into reserves. Hover, keyboard, touch, v1 export/restore and full smoke passed. Local check02 matched both exports on A/B. [Limits](../../data/README.md#manual-drafts) include agreed custom prices, manual wider faction legality and one active ranged profile. |
+| 05.1 — Pricing and armouries | Verified | Pacific Rim retains 703595 and legacy bindings. 119 offers, 11 templates, 56 additional manual items, two upgrades. All 18 costs matched. 226 tests and full Chrome smoke passed including 720/885, manual entry persistence, warnings and deployment. Manual rules, campaign checks and unsupported profiles remain player-resolved. Expand templates after UI and gameplay polish. |
+| 06 — Trench Companion JSON importer | Verified | 236/236 npm tests including both private snapshots on A and B, preset and builder field/effect parity, changed Priest, mixed coverage, unknown IDs, campaign records, manual weapons, invalid values and isolated reimport. Chrome smoke passed at 720/885 with file review, save, reload, two-seat load and replacement before placement. Unknown rules remain manual. One active gun and two blades, 24 models and existing room command size limit. |
 | 07 — Weapon profiles and weapon actions | Pending audit | — |
 | 08 — Injury, defense and recovery | Pending audit | — |
 | 09 — Deployment, movement and terrain actions | Pending audit | — |
@@ -18,3 +19,9 @@ Start with 00. Audit existing code before assigning implementation credit. Recor
 | 10B — Support actions, auras and Pilgrim rules | Pending audit | — |
 | 11 — Optional authorized warband URL import | Pending audit | — |
 | 12 — Full regression and two-roster acceptance | Pending audit | — |
+
+## Legacy Companion import fix · v0.17.1
+
+Verified independently of Batches 02 and 06. Tanz model 2 failed on a 52-character type. Nun types also exceeded 48. Blood model 11 exposed an embedded comma in the Cleric ability. The importer and loadBand now share identity validation. Types allow 128 characters, custom names retain 48 and an unnamed model can display its full type. External model IDs survive draft edits separately from room IDs. The Cleric ability stays intact through the comma-separated editor.
+
+On main, npm test passed 185/185 including duplicate, boundary and malformed input checks. Disposable Chrome preview, edit and load passed for Tanz (7 at 1280×720) and Blood (11 at 1280×885), including both Anchorites and repeated Engineers. Full browser smoke passed before and after. No blockers for these two files. Legacy size defaults, manual weapon review, other comma-containing items and unsupported effects remain unchanged. Private inputs and captures stay local.

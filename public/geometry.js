@@ -423,7 +423,14 @@
  const heavy=m=>!!m.gun?.heavy&&!hasTrait(m,'Strong')&&!hasTrait(m,'Negate Heavy');
  const blockedShot=m=>heavy(m)&&m.spent.some(x=>x==='Move'||x==='Dash');
  const blockedMove=m=>heavy(m)&&m.spent.includes('Shoot');
- const hands=m=>m.blades.reduce((n,w)=>n+(w.twoHanded?2:1),0)-Number(hasTrait(m,'Strong')&&m.blades.some(w=>w.twoHanded));
+ function hands(m){
+   // The scoped Prophet SMG has a lug. Its attached bayonet stays selectable.
+   const mounted=m.modelId==='md_warprophet'&&m.gun?.name==='Submachine Gun'
+     ?m.blades.findIndex(w=>w.name==='Bayonet'):-1;
+   const carried=m.blades.filter((_,i)=>i!==mounted);
+   return carried.reduce((n,w)=>n+(w.twoHanded?2:1),0)
+     -Number(hasTrait(m,'Strong')&&carried.some(w=>w.twoHanded));
+ }
  const music=(m,s)=>s.models.some(v=>v.status!=='Out'&&hasTrait(v,'Musical Instrument')&&
    (v.id===m.id||baseRange(m,v,s)<=4+EPS));
  const specialTargets=(name,u,s)=>s.models.filter(v=>v.status!=='Out'&&(
@@ -457,7 +464,7 @@
    return a.control+a.dives+a.points+(final?a.priority+a.deeds.filter(i=>i!==5).length:0);
  }
  const deeds=['Fatal fall from an objective','Defended melee kill on an objective','Diving melee kill','Ranged kill on a higher objective','One model visits all five','Campaign victory · 0 VP'];
- const shots=u=>u.gun?.shots??(u.kit?.includes('Automatic Pistol')?2:1);
+ const shots=u=>u.cannonVolley?.shots??u.gun?.shots??(u.kit?.includes('Automatic Pistol')?2:1);
  const canShoot=(u,v,s)=>!u.spent.includes('Shoot')||!!u.volley&&u.volley.length<shots(u)&&u.volley.every(t=>baseRange(t,v,s)<=6+EPS);
  const assault=u=>u.gun?.assault??u.kit?.some(k=>['Submachine Gun','Automatic Pistol','War-Cross'].includes(k));
  const weapons=u=>u.blades?u.blades.map(w=>w.name):u.kit?u.kit.filter(k=>['Polearm','Bonebreaker Mace','Catherine Wheel','Flail / Scourge','Trench Club','Sacrificial Blade','Bayonet','Boarding Axe'].includes(k)):['Melee weapon'];

@@ -33,6 +33,8 @@ function applyCommand(r,c,rng){
  }else{
    if(s.injuryReview)throw Error('Wait for the roller to close the injury result.');
    if(s.undoRequest)throw Error('Resolve the undo request first.');
+   const volley=s.models.find(m=>m.id===s.active&&m.cannonVolley);
+   const followUp=volley&&c.id===volley.id&&['shoot','stopShooting','end'].includes(c.type);
    const inAction=!!s.resume||!!s.pending||s.models.some(m=>m.id===s.active&&m.dashReady);
    if(inAction&&!s.resume&&!s.pending&&!(['move','jumpDown'].includes(c.type)&&c.action==='Dash')&&!['skipDash','end','status'].includes(c.type))throw Error('Finish or skip Dash movement first.');
    const secrets={...r.secrets};
@@ -40,9 +42,9 @@ function applyCommand(r,c,rng){
    if(c.type==='resolveRoll'&&s.pending?.kind==='injury'){
      next.injuryReview={key:s.pending.key,side:s.pending.rollerSide};
    }
-   if(!inAction){r.history.push({label:LABEL[c.type]||c.type,state:structuredClone(s),secrets:r.secrets});if(r.history.length>100)r.history.shift();}
+   if(!inAction&&!followUp){r.history.push({label:LABEL[c.type]||c.type,state:structuredClone(s),secrets:r.secrets});if(r.history.length>100)r.history.shift();}
    r.secrets=secrets;
-   if(c.type==='cancelRoll'&&inAction&&!s.pending?.offer&&s.pending?.action!=='Dash')r.history.pop(); // no roll occurred, reserved markers refunded
+   if(c.type==='cancelRoll'&&inAction&&!s.pending?.offer&&s.pending?.action!=='Dash'&&!(volley&&s.pending?.cannon))r.history.pop();
  }
  meta(r,next);r.state=next;return next;
 }

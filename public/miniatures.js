@@ -42,7 +42,7 @@
      'M-22 -55H-16V-48H-12V-43H-16V-33H-22V-43H-26V-48H-22Z',
      'M-26 -45L-19 -54 -12 -45 -19 -35Z'
    ][variant%3];
-   if(m.role==='Anchorite Shrine')return shrine(has('Auto Cannon'));
+   if(m.modelId==='md_anchoriteshrine_saintmethodius'||m.role==='Anchorite Shrine')return shrine(has('Auto Cannon'));
    const boots=both(path('M4 -38L14 -36 18 -7 23 -5 23 -1H7L6 -10Z',iron)+
      line('M8 -18L16 -19M9 -12L17 -13',leather,3)+line('M10 -6H17',steel));
    const coat=path('M-17 -62L16 -65 13 -49 25 -19 10 -21 3 -16 -5 -22 -24 -18 -14 -47Z',dark)+

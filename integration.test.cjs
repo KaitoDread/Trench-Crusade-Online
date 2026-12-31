@@ -19,14 +19,14 @@ test('Two seats deploy both full rosters and receive the same battle',async()=>{
   const send=async(actor,c,rev=state.rev)=>fetch(host+'/command',{method:'POST',body:JSON.stringify({actor,rev,...c})});
   let state=await read();
   assert.equal(state.cap,1000);
-  for(let i=1;i<=9;i++)for(const actor of ['A','B']){
+  for(let i=1;i<=9;i++)for(const actor of i<=7?['A','B']:['B']){
    const c={type:'deploy',id:actor.toLowerCase()+i,x:actor==='A'?3:45,y:i*4-2};
    assert.equal(state.deploy,actor);
    assert.equal((await send(actor,c,state.rev-1)).status,409);
    const r=await send(actor,c);assert.equal(r.status,200);
    state=await r.json();assert.deepEqual(await read(),state);
   }
-  assert.equal(state.models.length,18);assert.equal(state.deploy,null);
+  assert.equal(state.models.length,16);assert.equal(state.deploy,null);
   assert.ok(state.models.filter(m=>m.side==='B').every(m=>m.dashBonus===1));
   assert.equal((await send('B',{type:'activate',id:'b1'})).status,400);
   for(const side of ['A','B']){
@@ -112,4 +112,64 @@ test('Private playtest requires a Tailscale address and gates every room route',
     body:JSON.stringify({rev:state.rev,actor:'A',type:'deploy',id:'a1',x:3,y:2})});
   assert.equal(response.status,200);
   assert.equal((await response.json()).deploy,'B');
+});
+
+test('both SSE seats see the same Tough source, consumed battle state, review and grouped takeback',{timeout:15000},async()=>{
+ // Inject dice only in this disposable server through the room's existing RNG argument.
+ const boot="const r=require('./room.cjs'),apply=r.applyCommand;r.applyCommand=(room,c)=>apply(room,c,()=>6);require('./server.cjs')";
+ const child=spawn(process.execPath,['-e',boot],{env:{...process.env,PORT:'0'}});
+ const readers=[];
+ try{
+   const line=await new Promise((resolve,reject)=>{
+     child.stdout.once('data',resolve);child.once('error',reject);
+     child.once('exit',code=>reject(Error('Server exited '+code)));
+   });
+   const base='http://127.0.0.1:'+String(line).match(/localhost:(\d+)/)[1];
+   const room='?room=sandbox-effect';
+   for(let i=0;i<2;i++)readers.push((await fetch(base+'/events'+room)).body.getReader());
+   async function sync(){
+     const states=await Promise.all(readers.map(async reader=>{
+       let body='';
+       while(!body.includes('\n\n')){
+         const {value,done}=await reader.read();
+         assert.ok(!done);
+         body+=Buffer.from(value).toString();
+       }
+       return JSON.parse(body.match(/data: (.*)/)[1]);
+     }));
+     assert.deepEqual(states[0],states[1]);
+     return states[0];
+   }
+   let state=await sync();
+   async function send(command,status=200,rev=state.rev){
+     const res=await fetch(base+'/command'+room,{method:'POST',body:JSON.stringify({...command,rev})});
+     assert.equal(res.status,status,await res.text());
+     if(status===200)state=await sync();
+   }
+   const target=state.models.find(m=>m.id==='b1');
+   await send({type:'edit',id:target.id,name:target.name,m:target.m,range:target.range,r:target.r,tough:true});
+   await send({type:'activate',actor:'A',id:'a1'});
+   await send({type:'shoot',actor:'A',id:'a1',target:'b1',override:true});
+   await send({type:'resolveRoll',actor:'A',key:state.pending.key});
+   const key=state.pending.key;
+   await send({type:'chooseInjurySpend',actor:'A',key});
+   const rev=state.rev,roll={type:'resolveRoll',actor:'A',key};
+   await send({...roll,effectId:'tough'},400);
+   await send(roll);
+   const source=state.lastRoll.replacement;
+   assert.equal(source.effect,'tough');
+   assert.equal(state.injuryReview.key,key);
+   assert.ok(state.models.find(m=>m.id==='b1').effectState.battle[source.key].used);
+   await send(roll,409,rev);
+   await send({type:'closeInjury',actor:'A',key});
+   await send({type:'requestUndo',actor:'A'});
+   await send({type:'confirmUndo',actor:'B'});
+   assert.equal(state.models.find(m=>m.id==='b1').effectState,undefined);
+   assert.equal(state.active,'a1');
+   assert.equal(state.lastRoll,null);
+   await send(roll,400);
+ }finally{
+   for(const reader of readers)await reader.cancel();
+   child.kill();
+ }
 });

@@ -86,7 +86,7 @@ Deterministic selection, target/spacing, range, melee/off-hand, injury traits, g
 
 $trench-rules $web-game-foundations $game-playtest
 
-Complete Ballistic Box Armour, Absolute Faith, Blessed Stigmata, Manifold Blessings (metadata), Memento Mori, Laying On Hands and Treat. Verify Tough, Regenerate 1, Fear/Negate Fear, Negate Shrapnel, armour/shields, Combat Helmet, blood and blessing spending; classify Strong/Negate Heavy with relevant weapon rules. Preserve NEGATE MINED as metadata or existing behavior; no new mine system.
+Complete Ballistic Box Armour, Absolute Faith, Blessed Stigmata, Memento Mori, Laying On Hands and Treat. Verify Tough, Regenerate 1, Fear/Negate Fear, Negate Shrapnel, armour/shields, Combat Helmet, blood and blessing spending; classify Strong/Negate Heavy with relevant weapon rules. Preserve NEGATE MINED as metadata or existing behavior; no new mine system.
 
 **Acceptance**
 
@@ -96,7 +96,7 @@ Normal/critical injury, Down/OoA replacement, separate damage tags, marker spend
 
 $web-game-foundations $trench-rules $trench-playtest
 
-Complete Dug In, Battlefield Demolition, Fortify, Ropes and Pitons, Shock Charge, Assault Drill, Trench Mole (unselected; metadata only in these rosters), Agile and Grind To Dust (separate legal special action even after both weapon attacks). Integrate each at its approved hook; reuse existing geometry, deployment and action flow. Serialize any state changes and expiry. No Set Mine, Defuse Mine, map rewrite or new house rules.
+Complete Dug In, Battlefield Demolition, Fortify, Ropes and Pitons, Shock Charge, Assault Drill, Trench Mole (unselected; metadata only in these rosters), Agile, Advanced Design and Grind To Dust (separate legal special action even after both weapon attacks). Integrate each at its approved hook; reuse existing geometry, deployment and action flow. Serialize any state changes and expiry. No Set Mine, Defuse Mine, map rewrite or new house rules.
 
 **Acceptance**
 

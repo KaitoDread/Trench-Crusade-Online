@@ -9,7 +9,7 @@ The player should be able to complete the ordinary sequence of an activation wit
 ## Current baseline
 
 - Release: v0.17.1.
-- Default: a 48″ × 36″ board with five 3″ objectives, two redoubts, four faction-neutral deployment ruins and L-shaped sandbag lines, two sample warbands (Tanz and Say It With Me) and a 1,000-ducat cap. Players can switch to the original Five Heights test map or choose the 700-ducat cap before deployment.
+- Default: a 48″ × 36″ board with five 3″ objectives, two redoubts, four faction-neutral deployment ruins and L-shaped sandbag lines, two sample warbands (Pacific Rim and Say It With Me) and a 1,000-ducat cap. Players can switch to the original Five Heights test map or choose the 700-ducat cap before deployment.
 - Two seats (A and B) and Shared / hotseat. Hotseat is the main manual testing workflow.
 - Top-down and fixed quarter-turn 3D views, alternating deployment, drag previews, LOS, staged dice, basic combat, undo, editable warbands and automatic scoring for the default scenario.
 - 129 Node tests plus optional Chromium checks. A full tactical playtest remains open.
@@ -17,11 +17,11 @@ The player should be able to complete the ordinary sequence of an activation wit
 
 Private remote testing uses [Tailscale and a temporary shared password](README.md#private-online-play-with-a-friend). Run `npm run playtest` on main between sessions for a fast-forward update and launch, or `npm run online` for the installed build. The normal LAN server remains unauthenticated.
 
-The server embeds the existing sample profiles from bands.json into the Warbands editor. Drafts keep their local v1 storage key. Optional hit, risky and focus fields default to neutral for older drafts. The server validates submitted loadouts in ridge.cjs before deployment.
+The server embeds four resolved presets in the Warbands editor. The unit picker uses the same profiles. Drafts keep their local v1 storage key. Optional hit, risky and focus fields default to neutral for older drafts. The server validates submitted loadouts in ridge.cjs before deployment.
 
-public/companion.js converts Trench Companion JSON locally. Model and equipment IDs group editor settings only. Each array entry receives its own seat-specific model ID on load. Keep private exports outside the repository.
+public/companion.js converts Trench Companion JSON locally. The browser and server both use reviewCompanion to resolve typed IDs and validate individual completions. The shared builder supplies catalog profiles. An import retains the supplied effective values and separates unrecognized reference data from executable effects. Each array entry receives its own seat-specific model ID on load. Keep private exports outside the repository.
 
-presets.cjs builds two editable presets from bands.json and the OP House of Wisdom list. server.cjs embeds them alongside the unit catalog. Selecting a preset affects local drafts only. Loading still uses the validated loadBand command.
+data/resolve.cjs builds Pacific Rim and Blood then Executed from catalog v1 and adapts Say It With Me and OP through data/legacy.cjs. Default reserves and loadBand use the same resolver. Selecting a preset affects local drafts only. Loading still uses the validated loadBand command.
 
 The shared geometry module exposes keyword descriptions, hand and Heavy checks, aura range and special target eligibility. ridge.cjs validates submitted weapon traits. engine.cjs stages first-activation choices and combat rolls. Store new weapon behavior as validated fields and keep the player-facing guide aligned with the engine.
 
@@ -82,7 +82,8 @@ Open `.visual-checks/comparison.html` locally. Each capture run replaces the PNG
 | `public/geometry.js` | Shared inch-based geometry for client previews and engine decisions. Also holds several rules-assistance helpers. |
 | `public/miniatures.js` | Original equipment-based SVG standees and profile portraits, served locally. |
 | `public/index.html` | Current browser interface, SVG board, orthographic camera and inverse pointer projection, pointer and keyboard handling, role-specific prompts, dice animation, roster and local library editor. |
-| `bands.json` | Sample roster instances and their individual kit. |
+| `data/`, `presets.cjs` | Versioned definitions, validated resolver and editable presets. See [catalog guide](data/README.md). |
+| `bands.json` | Legacy sample records. Only Say It With Me and the existing Castigator display name are read for current rosters. |
 | `engine.test.cjs` | Deterministic rules, geometry and undo regressions. |
 | `integration.test.cjs` | Real HTTP/SSE room isolation, stale requests and two-seat synchronization. |
 | `preview.test.cjs` | Page-script and pointer workflow tests using a simulated DOM and room transport. |

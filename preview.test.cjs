@@ -355,10 +355,10 @@ test('Quarter turns update x-ray and top down clears all projection',()=>{
  $('topView').onclick();assert.doesNotMatch($('board').innerHTML,/behind-terrain|id="world"/);
 });
 
-test('All 18 sample standees have distinct SVGs, with no player text or network references',()=>{
+test('All 16 default standees have distinct SVGs, with no player text or network references',()=>{
  const miniature=require('./public/miniatures.js'),models=R.newRoom('high').state.reserve;
  const drawings=models.map(m=>miniature(m));
- assert.equal(new Set(drawings).size,18);
+ assert.equal(new Set(drawings).size,16);
  for(const m of models){
    const svg=miniature({...m,name:'<script>',role:'<invalid>',kit:['<invalid>']});
    assert.doesNotMatch(svg,/script|invalid|href|https?:|NaN|undefined/);

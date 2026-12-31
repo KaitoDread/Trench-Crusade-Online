@@ -1,0 +1,4 @@
+[
+  {"id":"red","name":"Red Brigade","source":"decisions","faction":"antioch","abilities":["rl_noretreat"]},
+  {"id":"methodius","name":"Saint Methodius","source":"decisions","faction":"pilgrims","abilities":[]}
+]

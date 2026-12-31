@@ -2,7 +2,7 @@ const test=require('node:test'),assert=require('node:assert/strict');
 const R=require('./room.cjs'),G=require('./public/geometry.js');
 function game(second='hill3'){
  const r=R.newRoom('high'),s=r.state;
- s.models=['a4','b1','a1','b4'].map((id,i)=>({...s.reserve.find(m=>m.id===id),x:i%2?45:3,y:i*5+4,z:0}));
+ s.models=['a5','b1','a1','b4'].map((id,i)=>({...s.reserve.find(m=>m.id===id),x:i%2?45:3,y:i*5+4,z:0}));
  s.deploy=null;s.reserve=[];
  const send=(c,face=4)=>R.applyCommand(r,c,()=>face);
  send({type:'priority',side:'A',objective:'hill1'});

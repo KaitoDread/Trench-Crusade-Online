@@ -40,7 +40,7 @@ const ridgeRoom=require('./room.cjs');
 test('zone, whole base, seat, cost, kit, undo and early finish',()=>{
  const r=ridgeRoom.newRoom(true),send=c=>ridgeRoom.applyCommand(r,c);
  const put=(id,x,y,actor=id[0].toUpperCase())=>send({type:'deploy',actor,id,x,y});
- assert.equal(r.state.reserve.length,18);
+ assert.equal(r.state.reserve.length,16);
  send({type:'limit',actor:'A',cap:700});
  assert.ok(r.state.reserve.find(m=>m.id==='a2').kit.includes('Auto Cannon'));
  assert.ok(!r.state.reserve.find(m=>m.id==='a3').kit.includes('Auto Cannon'));
@@ -48,9 +48,9 @@ test('zone, whole base, seat, cost, kit, undo and early finish',()=>{
  assert.throws(()=>send({type:'turn'}));
  put('a1',3,3);assert.throws(()=>put('a2',3,6));assert.throws(()=>put('b1',24,3));
  put('b1',45,3);assert.throws(()=>put('a2',NaN,3));
- put('a2',3,6);put('b2',45,6);put('a3',3,10);put('b3',45,10);
+ put('a3',3,6);put('b2',45,6);put('a5',3,10);put('b3',45,10);
  put('a4',3,13);put('b4',45,13);
- assert.throws(()=>put('a5',3,17),/limit/);
+ assert.throws(()=>put('a2',3,17),/limit/);
  send({type:'finishDeployment',actor:'A'});send({type:'finishDeployment',actor:'B'});
  assert.equal(r.state.deploy,null);send({type:'requestUndo',confirm:true});
  assert.equal(r.state.deploy,'B');
@@ -357,7 +357,7 @@ test('Scenario sizes and synchronized deed toggle with VP undo',()=>{
  const r=ridgeRoom.newRoom(true);
  assert.equal(r.state.terrain.filter(t=>t.kind==='platform'&&t.w===8&&t.h===10&&t.z===3).length,5);
  const mm=id=>Math.round(r.state.reserve.find(m=>m.id===id).r*50.8);
- assert.deepEqual(['a1','a2','a4','b4'].map(mm),[32,60,25,25]);
+ assert.deepEqual(['a1','a2','a5','b4'].map(mm),[32,60,25,25]);
  r.state.deploy=null;const send=c=>ridgeRoom.applyCommand(r,c);
  const c={type:'score',side:'B',actor:'B',deed:2};
  assert.throws(()=>send({...c,actor:'A'}));send(c);send(c);
@@ -418,7 +418,7 @@ test('Charge threshold uses actual melee reach, including half movement and uphi
 
 test('Front rank snaps flush on both sides and slides along occupied lines',()=>{
  const r=ridgeRoom.newRoom(true);
- for(const [id,x] of [['a1',6],['b1',42],['a2',6.1],['b4',41.95],['a4',6],['b2',42]]){
+ for(const [id,x] of [['a1',6],['b1',42],['a2',6.1],['b4',41.95],['a5',6],['b2',42]]){
    const s=ridgeRoom.applyCommand(r,{type:'deploy',actor:'shared',id,x,y:17});
    const m=s.models.at(-1);
    approx(m.side==='A'?m.x+m.r:m.x-m.r,m.side==='A'?6:42);
@@ -480,11 +480,11 @@ test('Dash to the rim with 1″ left offers a free risky descent, including a fa
 });
 function crown(x,y,z){
  const s=ridgeRoom.newRoom(true).state;
- s.models=['a4','b1'].map((id,i)=>({...s.reserve.find(m=>m.id===id),...(i?{x:21.55,y:21.3,z:3}:{x,y,z})}));
- s.deploy=null;s.active='a4';return s;
+ s.models=['a5','b1'].map((id,i)=>({...s.reserve.find(m=>m.id===id),...(i?{x:21.55,y:21.3,z:3}:{x,y,z})}));
+ s.deploy=null;s.active='a5';return s;
 }
 test('Crown charge is available in both directions even with a slightly overhanging base',()=>{
- for(const [id,target] of [['a4','b1'],['b1','a4']]){
+ for(const [id,target] of [['a5','b1'],['b1','a5']]){
    const s=crown(20.32,23.5,3);s.active=id;
    dispatch(s,{id,target,type:'charge',method:'safe'});resolve(s);
    assert.ok(require('./public/geometry').engagedWith(s.models[0],s).length);
@@ -492,7 +492,7 @@ test('Crown charge is available in both directions even with a slightly overhang
 });
 test('Trung Trac can Dash past an occupied landing, take either ascent, then charge Dr Doom',()=>{
  for(const choice of ['safe','risk']){
-   const s=crown(19.5,21.3,0),id='a4';
+   const s=crown(19.5,21.3,0),id='a5';
    dispatch(s,{type:'dash',id});resolve(s);
    dispatch(s,{type:'move',id,action:'Dash',points:[{x:22,y:22}]});
    const p=s.pending;assert.ok(p.safeEnd&&p.riskyEnd);approx(p.remaining,8);
@@ -533,7 +533,7 @@ test('Saved roster is seat-specific, validated, undoable and locked after first 
  assert.throws(()=>send({...load,units:[{...m,m:999}]}));
  const s=send({...load,actor:'B'});
  assert.equal(s.reserve.find(u=>u.id==='b1').gun.shots,2);
- assert.equal(send({type:'requestUndo',confirm:true}).names,undefined);
+ assert.deepEqual(send({type:'requestUndo',confirm:true}).names,{A:'Pacific Rim',B:'Say It With Me'});
  send(load);send({type:'deploy',id:'a1',x:2,y:6});assert.throws(()=>send(load),/first placement/);
 });
 test('Crown north rim jump asks for opponent blood and restores the full Dash on undo',()=>{
@@ -585,7 +585,7 @@ test('East watch: slide 3″ along a wall and spend the last 3″ climbing, fail
  }
 });
 test('Planned climb retains unspent distance, checks Blood, and cannot bypass the roll',()=>{
- const s=crown(19.5,25,0),id='a4';
+ const s=crown(19.5,25,0),id='a5';
  const u=s.models[0];u.blood=1;
  const points=[{x:21,y:25}],plan=E.previewMove(u,points[0],s,'Move');
  dispatch(s,{type:'move',id,action:'Move',points,planTop:true,ascent:'risk'});
@@ -600,9 +600,9 @@ test('Planned climb retains unspent distance, checks Blood, and cannot bypass th
 test('Crown corner: Doom lands clear of the corner, can choose a custom spot and undo the whole charge',()=>{
  const r=ridgeRoom.newRoom(true),s=r.state;
  s.deploy=null;s.active='b1';
- s.models=['b1','a4'].map((id,i)=>({...s.reserve.find(m=>m.id===id),x:i?19.37:20.63,y:i?19.65:19.64,z:i?0:3}));
+ s.models=['b1','a5'].map((id,i)=>({...s.reserve.find(m=>m.id===id),x:i?19.37:20.63,y:i?19.65:19.64,z:i?0:3}));
  const send=c=>ridgeRoom.applyCommand(r,{actor:'B',...c},rng(4));
- const die=send({type:'charge',id:'b1',target:'a4'}).pending;
+ const die=send({type:'charge',id:'b1',target:'a5'}).pending;
  const dive=send({type:'resolveRoll',key:die.key}).pending;
  assert.equal(dive.kind,'dive');
  const after=send({type:'resolveRoll',key:dive.key}),[a,b]=after.models;
@@ -789,6 +789,49 @@ test('Companion keeps repeated profiles separate, signed stats, campaign notes a
    assert.throws(()=>parse({...src,models}));
 });
 
+test('Companion preserves long types, independent duplicates and external IDs through loadBand',()=>{
+ const parse=require('./public/companion.js');
+ const role='Anchorite Shrine '.padEnd(128,'x'),id='md_anchoriteshrine_saintmethodius';
+ const model={'model-id':id,'model-name':role,'stat-move':'6"/Infantry','stat-melee':2,
+   'stat-ranged':0,'stat-armour':-3,cost:{ducats:150}};
+ const source={'warband-name':'Trial',models:[{...model,name:'Gipsy Danger'},{...model,name:'Cherno Alpha'},
+   {...model,'model-id':'md_'+ 'x'.repeat(125),'model-name':'Nun'.padEnd(49,'x')}]};
+ const {band,sizes}=parse(source);
+ assert.equal(sizes.size,2);
+ assert.equal(sizes.get(id).units.length,2);
+ assert.equal(band.units[2].name,source.models[2]['model-name']);
+ const load=units=>ridgeRoom.applyCommand(ridgeRoom.newRoom('high'),{type:'loadBand',side:'B',actor:'B',...band,units});
+ const [a,b,c]=load(band.units).reserve.filter(m=>m.side==='B');
+ assert.deepEqual([a.role,b.role,a.modelId,b.modelId],[role,role,id,id]);
+ assert.deepEqual([a.name,b.name],['Gipsy Danger','Cherno Alpha']);
+ assert.notEqual(a.id,b.id);
+ assert.equal(c.modelId,source.models[2]['model-id']);
+ for(const [field,raw,value,error] of [
+   ['role','model-name','x'.repeat(129),/model type/],
+   ['role','model-name','Type\nBreak',/model type/],
+   ['name','name','x'.repeat(49),/custom model name/],
+   ['name','name','Bad\rName',/custom model name/],
+   ['modelId','model-id','x'.repeat(129),/external ID/],
+   ['modelId','model-id','bad\nid',/external ID/],
+   ['modelId','model-id','<id>',/external ID/]
+ ]){
+   assert.throws(()=>parse({...source,models:[{...source.models[0],[raw]:value}]}),error);
+   assert.throws(()=>load([{...band.units[0],[field]:value}]),error);
+ }
+ assert.throws(()=>parse({...source,models:[model,{...model,'model-name':'Conflict'}]}),/Conflicting names/);
+});
+
+test('Companion Cleric ability survives comma-separated draft edits without admitting arbitrary commas',()=>{
+ const parse=require('./public/companion.js');
+ const model={'model-id':'md_trenchcleric','model-name':'Trench Cleric','stat-move':'6"',
+   'stat-melee':1,'stat-ranged':1,'stat-armour':0,cost:{ducats:77}};
+ const convert=ability=>parse({'warband-name':'Trial',models:[{...model,abilities:
+   [ability,'No Retreat'].map(name=>({'ability-name':name}))}]});
+ const abilities=convert('Onward, Christian Soldiers!').band.units[0].abilities;
+ assert.deepEqual(parse.companionAbilities(abilities.join(', ')),['Onward, Christian Soldiers!','No Retreat']);
+ assert.throws(()=>convert('Bad, Item'),/comma/);
+});
+
 test('Every playtest preset loads on either seat with original cost and independent profiles',()=>{
  const presets=require('./presets.cjs');
  for(const side of ['A','B'])for(const [i,preset] of presets.entries()){
@@ -797,13 +840,13 @@ test('Every playtest preset loads on either seat with original cost and independ
    const s=ridgeRoom.applyCommand(r,load);
    const units=s.reserve.filter(m=>m.side===side);
    assert.equal(s.names[side],preset.name);
-   assert.equal(units.length,[9,9,7][i]);
-   assert.equal(units.reduce((n,u)=>n+u.cost,0),[1000,995,1000][i]);
+   assert.equal(units.length,[7,9,7,11][i]);
+   assert.equal(units.reduce((n,u)=>n+u.cost,0),[997,995,1000,968][i]);
    assert.ok(units.every(u=>u.dashBonus===Number(i===1)));
-   if(i<2){
+   if(i===1){
      const originals=require('./bands.json').slice(i*9,i*9+9);
      units.forEach((m,k)=>assert.deepEqual([...m.kit].sort(),[...originals[k].kit].sort()));
-   }else{
+   }else if(i===2){
      assert.equal(units[1].range,48);
      assert.equal(units[2].gun.name,units[2].blades[0].name);
      assert.ok(units.slice(4).every(m=>m.tough));
@@ -811,15 +854,15 @@ test('Every playtest preset loads on either seat with original cost and independ
    }
  }
 });
-test('Tanz and OP deploy all sixteen models at the default cap',()=>{
+test('Pacific Rim and OP deploy all fourteen models at the default cap',()=>{
  const r=ridgeRoom.newRoom('high'), presets=require('./presets.cjs');
  const send=c=>ridgeRoom.applyCommand(r,c);
  for(const [side,preset] of [['A',presets[0]],['B',presets[2]]])
    send({type:'loadBand',side,actor:side,...preset});
- for(let i=1;i<=9;i++)for(const actor of i<=7?['A','B']:['A'])
+ for(let i=1;i<=7;i++)for(const actor of ['A','B'])
    send({type:'deploy',actor,id:actor.toLowerCase()+i,x:actor==='A'?3:45,y:i*4-2});
  assert.equal(r.state.deploy,null);
- assert.equal(r.state.models.length,16);
+ assert.equal(r.state.models.length,14);
 });
 
 test('Mastery binds once, respects seats and Negate, and adds Blood even on No effect',()=>{
