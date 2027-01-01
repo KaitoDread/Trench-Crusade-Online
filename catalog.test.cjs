@@ -105,7 +105,7 @@ test('catalog v1 covers the revised Batch 00 public snapshots',()=>{
   const c=loadCatalog(JSON.parse(JSON.stringify(catalog)));
   assert.equal(c.version,VERSION);
   assert.deepEqual([c.models.length,c.weapons.length+c.battlekit.length,c.abilities.length,c.keywords.length,c.upgrades.length],
-    [11,32,39,13,1]);
+    [11,32,39,14,1]);
   assert.deepEqual(c.abilities.filter(a=>a.status==='excluded').map(a=>a.id),['ab_demineengineer','ab_setmineengineer']);
   assert.equal(c.abilities.find(a=>a.id==='ab_trenchmole').status,'optional');
   for(const [external,count,cost] of [['707674',11,968],['703595',7,997]]){

@@ -13,12 +13,12 @@ Compare with [implemented behavior](../RULES.md). Use [project decisions](DECISI
 - Absolute Faith (ab_absolutefaith) — C8. Disable the opponent's Blood Marker penalty option on the Priest's ranged attack success check; other legitimate modifiers remain. Test opponent spending and injury-stage independence.
 - Shock Charge (ab_shockcharge) — C2, C7. Use the higher of two D6 for the normal charge bonus. Test both die orders and when a separate rule alters/suppresses the bonus.
 - Assault Drill (ab_assaultdrill) — C2. Ignore HEAVY for one melee weapon on the Shocktrooper, without increasing the number of heavy items allowed. Test the Greatsword/Axe and duplicate clubs.
-- Onward, Christian Soldiers! (ab_onwardschristiansoldiers) — C2. Friendly NEW ANTIOCH within 8″ gain NEGATE FEAR through an aura. Test radius, leaving range, overlapping sources and removal of bearer.
+- Onward, Christian Soldiers! (ab_onwardschristiansoldiers) — C2. Friendly NEW ANTIOCH within 8″ (including the Cleric) gain NEGATE FEAR through an aura. Test radius, leaving range, overlapping sources and removal of bearer.
 - God is With Us! (ab_godiswithus) — C2, C8. Risky support action; success grants one Blessing Marker to the Cleric or friendly within 6″. Test range, cap, ownership and failure.
 
 ## B. Shared and New Antioch equipment effects — 707674 / 703595
 
-- Ballistic Box Armour (ab_ballisticboxarmour) — U supersedes C8. Always grants Cover, including after movement and in open ground. Test Ignore Cover separately from Ignore Armour. No extra Shrapnel injury die reduction. Keep Negate Shrapnel independent.
+- Ballistic Box Armour (ab_ballisticboxarmour) — [U ruling](DECISIONS.md#ruling-consolidation). Test Shrapnel with and without Ignore Armour, ordinary hits, independent marker protection and no Cover source.
 - Dug In (ab_shovel) — R p. 41. Initial open-terrain placement with Shovel provides COVER until departure; Shovel also supplies a two-handed melee option. Test start terrain, moving out, returning and independent Fortify source.
 - Quick Bursts (ab_quickbursts) — R p. 35. SMG has two separate Shoot actions in the same activation, both using that SMG; other permissible actions can intervene. Do not implement as AUTOMATIC 2. Test interleaving, an alternative weapon and activation limit.
 - Heavy Explosive (ab_heavyexplosive) — R p. 38. Satchel Charge is expended from the battle loadout after use; remove subsequent action availability and relevant effects. Test use, miss, undo and fresh battle.
@@ -27,7 +27,7 @@ Compare with [implemented behavior](../RULES.md). Use [project decisions](DECISI
 - Focused Fire (ab_focusedfire) — R p. 34. Both Automatic Rifle attacks must use the same enemy target. Test unavailable target after first resolution, no illegal retarget, and stopping after first per approved project workflow.
 - Fanfare (ab_fanfare) — U. Add +1D to a legal friendly Dash check within 4″ of a Musical Instrument, including the bearer. Multiple instruments do not stack. Advanced Design stacks for +3D total from these two sources. Test enemies, exactly 4″, just beyond, Out sources and Heavy movement restrictions.
 - Treat (ab_treat) — U. Risky Medi-Kit action. Failure immediately ends activation. On success or critical choose one benefit at most. Remove one Blood from self or a friendly within 1″, or stand a Down friendly within 1″. Only removal explicitly includes self. Test both outcomes, wrong side, range, state and failure.
-- Gunslinger (up_gunsblazing) — R p. 56; upgrade. Each pistol gains Assault and Ignore Off-Hand Weapon even with one pistol. Two distinct pistols unlock two immediately consecutive Shoot actions, one per pistol. Test two distinct equipment instances, each automatic sequence, melee pistol selection and action limit.
+- Gunslinger (up_gunsblazing) — U applies the R p. 56 campaign skill to this upgrade. Each pistol gains Assault and Ignore Off-Hand Weapon even with one pistol. Two distinct pistols unlock two immediately consecutive Shoot actions, one per pistol. Test two distinct equipment instances, each automatic sequence, melee pistol selection and action limit.
 
 ## C. Saint Methodius model abilities — roster 703595
 
@@ -43,9 +43,9 @@ Compare with [implemented behavior](../RULES.md). Use [project decisions](DECISI
 
 - Fixed Bayonets (ab_fixedbayonets) — U. Require a ranged weapon with Bayonet Lug. Attached bayonet costs zero melee hands and is excluded from the melee weapon count. Vanga’s SMG qualifies by U. Retain Cumbersome for use [R25,36].
 - Dangerous (ab_dangerous) — R p. 36. Successful or critical Anti-Tank Hammer melee attack gives its wielder one Blood Marker. Test failure, critical, self marker and injury flow.
-- Advanced Design (ab_advanceddesign) — [C5](https://trench-companion.com/compendium/battlekit). On each eligible Anchorite Dash, the owner may choose +2D to the Risky check and incur one Blood Marker on the bearer even on failure. Declining gives neither. Test both choices, cap, marker order, cancellation and grouped undo. U places the Blood once after Dash completion, including failure. Never offer it for spending during that Dash.
+- Advanced Design (ab_advanceddesign) — [C5](https://trench-companion.com/compendium/battlekit). When declaring each eligible Anchorite Dash, the owner may choose +2D to the Risky check and incur one Blood Marker on the bearer even on failure. Declining gives neither. Test both choices, cap, marker order, cancellation and grouped undo. U places the Blood once after Dash completion, including failure. Never offer it for spending during that Dash.
 - Full Auto (ab_fullauto) — U + C4. Choose Bursts (AUTOMATIC 3) or Full Auto (AUTOMATIC 5, RISKY, RELOAD) at Shoot initiation. Both share base Auto Cannon range/modifiers. Test chosen profile, partial firing, each attack resolution, Risky failure, reload end, invalid mode and no mode leakage.
-- Divine Accuracy (ab_divineaccuracy) — C5. Sacred Geometry grants +1 ranged die to the Anchorite's characteristic. Gipsy's imported +1 is already modified; do not apply twice. Test normalization on import and unequipping restriction.
+- Divine Accuracy (ab_divineaccuracy) — C5. Sacred Geometry grants +1 ranged die to the Anchorite's characteristic. Use the [single application rule](DECISIONS.md#ruling-consolidation) for any adjusted import, including Gipsy. Test normalization on import and unequipping restriction.
 - Liquid Fire (ab_liquidfire) — R p. 38. Incendiary Grenade critical hit adds IGNORE ARMOUR for its subsequent injury; normal success does not. FIRE remains independently applicable.
 - Unwieldy (ab_unwieldy) — R p. 36. Flail/Scourge loses its own +1D attack bonus when selected off-hand; other off-hand modifiers still apply. Test primary versus second weapon.
 - Despatch (ab_despatch) — R p. 37. Misericordia ignores armour when target is Down. Test standing and downed with armour/shield.
@@ -53,7 +53,7 @@ Compare with [implemented behavior](../RULES.md). Use [project decisions](DECISI
 ## E. Explicit roster keywords (13) — verified core behavior
 
 - R pp. 24–27. Normalize NEGATE X as suppression of X’s effect, not removal of its identity from the attack. Derived keywords are effective tags with provenance, not independently stacking copies.
-- NEW ANTIOCH / PILGRIM — NEW ANTIOCH identifies faction for eligible effects. PILGRIM additionally constrains non-ELITE Dash toward an enemy visible at the start by a shortest legal route; no visible enemy permits ordinary Dash. R26 permits shortest detours around optional climbs, jumps and dangerous terrain. C3 exempts Saint Methodius Shrines and the global Castigator condition exempts friendly Pilgrims.
+- NEW ANTIOCH / PILGRIM — NEW ANTIOCH identifies faction for eligible effects. PILGRIM additionally constrains non-ELITE Dash toward an enemy visible at the start by a shortest legal route; no visible enemy permits ordinary Dash. R26 permits shortest detours around optional climbs, jumps and dangerous terrain. Apply [Shrine and Castigator exceptions](DECISIONS.md#model-exceptions). Test standard Shrines and losing the last Castigator.
 - ELITE — Classification for eligible roster choices and PILGRIM movement exception; no invented passive buff.
 - LEADER — Warband morale +1D if at least one qualifying standing Leader remains on field; never stack multiple Leaders.
 - TOUGH — First eligible OoA injury becomes Down; track battle use per model and keep blood, status, VP and undo coherent.
@@ -75,7 +75,7 @@ Compare with [implemented behavior](../RULES.md). Use [project decisions](DECISI
 - HEAVY / CUMBERSOME / HELD / SHIELD COMBO / BAYONET LUG — R26 bars attacking with a Heavy ranged weapon or grenade in the same activation as Move, Dash, Charge or Retreat, in either order, even on a miss. Carrying it alone does not prevent movement. Heavy melee alone does not trigger that firing restriction. Apply [equipment exceptions](EQUIPMENT.md#batch-00-equipment-rulings). U caps Charge at 6″ without bonus dice while Heavy applies. Strong and Negate Heavy remove this cap. All scoped Anchorites have Negate Heavy. Cumbersome always requires two hands despite Strong. See [hand budgets](DECISIONS.md#batch-00-clarifications).
 - CONSUMABLE / INNATE — Record when a piece is actually used and whether its rule removes it from this battle or campaign later. INNATE forbids removal/loss in roster/campaign.
 - +/- DICE / +/- INJURY DICE / +/- INJURY MODIFIER — Separate Success dice, Injury dice and flat Injury modifier; apply once, ordered with attack modifiers and immunity.
-- IGNORE ARMOUR / IGNORE COVER / IGNORE LONG RANGE / IGNORE OFF-HAND WEAPON — Suppress only named sources. Ignore Armour bypasses armour and shield modifiers. Ignore Cover bypasses Cover from Ballistic Box Armour.
+- IGNORE ARMOUR / IGNORE COVER / IGNORE LONG RANGE / IGNORE OFF-HAND WEAPON — Suppress only named sources. Ignore Armour bypasses armour and shield modifiers. Ignore Cover bypasses terrain and granted Cover.
 - PISTOL — Single ranged strike for a melee/free-strike substitution against enemy within 1″; no Automatic extra shots on that substitution.
 - FIRE / SHRAPNEL — Each relevant trait adds one Blood Marker following injury even when final injury is No Effect, unless specifically negated. Test OoA handling and Memento Mori.
 - FLAMETHROWER — Automatic ordinary success, no attack Success Roll/critical; continue injury process and manual injury dice.
@@ -90,7 +90,7 @@ Compare with [implemented behavior](../RULES.md). Use [project decisions](DECISI
 - [Battlekit](https://trench-companion.com/compendium/battlekit) and [ranged profiles](https://trench-companion.com/compendium/battlekit/ranged) support the optional engine boost and per-action Cannon mode. U controls delayed Blood. R27 triggers Reload after an action that actually made an attack, never on cancelled selection.
 - [New Antioch](https://trench-companion.com/compendium/warbands/new-antioch) and [Community FAQ](https://trench-companion.com/compendium/errata-faq/community-faq) corroborate the two-pair limit, optional partner when activation is compelled, and repeated same-target discounts during a joint activation. U controls setup timing.
 - [Model glossary](https://trench-companion.com/compendium/comprehensive-rules/model) confirms Shock Charge, Assault Drill and optional Trench Mole. [Saint Methodius](https://trench-companion.com/compendium/warbands/trench-pilgrims/war-pilgrimage-of-saint-methodius) supports the global Path exception and [variant restrictions](EQUIPMENT.md#batch-00-equipment-rulings).
-- [Red Brigade](https://trench-companion.com/compendium/warbands/new-antioch/the-red-brigade) returned a faction display error. Use U for variant identity, Wear and Tear and No Retreat. The glossary did not independently establish all Engineer and Priest entries. Retain recorded targets for Battlefield Demolition, Fortify, Aim and Absolute Faith pending direct confirmation before implementation. C7/C8, D and N are historical leads only. U Cover governs Ballistic Box Armour.
+- [Red Brigade](https://trench-companion.com/compendium/warbands/new-antioch/the-red-brigade) returned a faction display error. Use U for variant identity, Wear and Tear and No Retreat. The glossary did not independently establish all Engineer and Priest entries. Engineer and Priest summaries have project approval. Mine actions remain deferred.
 
 ## Reference index
 

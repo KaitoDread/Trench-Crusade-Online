@@ -7,13 +7,13 @@ or its prose. Only concise project summaries and page references are stored.
 
 ## Result
 
-94 existing entries: 55 reviewed summaries, 34 legacy-unverified, five
+At PDF review time, before [project approval](../DECISIONS.md#ruling-consolidation), 94 entries: 55 reviewed summaries, 34 legacy-unverified, five
 project-planned. Four of the latter 39 have partial source comparisons
 (Fireteam, Pilgrim Dash variant, Shield Combo and Gunslinger).
 The PDF covers shared rules and standard equipment, not the separate
 Red Brigade and Saint Methodius warband compendia. Do not mark variant
 abilities reviewed based solely on name matches or previous project notes.
-All 13 catalog keywords are reviewed.
+The original 13 catalog keywords and the subsequently linked Innate reference were checked.
 
 Main corrections: Heavy scope and charge restriction; Strong and Cumbersome;
 Fear and Regenerate timing; Pilgrim Dash core direction; Held and Shield

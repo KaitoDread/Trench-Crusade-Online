@@ -3,57 +3,57 @@
     "id": "ab_absolutefaith",
     "name": "Absolute Faith",
     "category": "ability",
-    "description": "Opponents cannot spend Blood against ranged success rolls.",
-    "review": "legacy-unverified"
+    "description": "Opponents cannot spend Blood against ranged Success Rolls. Injury Rolls are unaffected.",
+    "review": "project-approved"
   },
   {
     "id": "ab_advanceddesign",
     "name": "Advanced Design",
     "category": "ability",
-    "description": "Optional Dash bonus. Take Blood after the Dash, even on failure.",
-    "review": "legacy-unverified"
+    "description": "At Dash declaration, optionally add +2 Success Dice. Stacks with Fanfare. If chosen, take one Blood after resolution, even on failure.",
+    "review": "project-approved"
   },
   {
     "id": "ab_agile",
     "name": "Agile",
     "category": "ability",
     "description": "+1 die on Risky climbs, jumps, diving charges and Dashes.",
-    "review": "legacy-unverified"
+    "review": "project-approved"
   },
   {
     "id": "ab_aim",
     "name": "Aim",
     "category": "special-action",
     "description": "Risky +2 dice. Success grants +2 ranged dice this activation.",
-    "review": "legacy-unverified"
+    "review": "project-approved"
   },
   {
     "id": "ab_assaultdrill",
     "name": "Assault Drill",
     "category": "ability",
     "description": "Ignore Heavy movement limits for one melee weapon.",
-    "review": "legacy-unverified"
+    "review": "project-approved"
   },
   {
     "id": "ab_ballisticboxarmour",
     "name": "Ballistic Box Armour",
     "category": "ability",
-    "description": "The wearer always has Cover.",
-    "review": "legacy-unverified"
+    "description": "Subtract one Injury Die against Shrapnel, even with Ignore Armour. Grants no Cover.",
+    "review": "project-approved"
   },
   {
     "id": "ab_battlefielddemolition",
     "name": "Battlefield Demolition",
     "category": "ability",
     "description": "Ignore Heavy movement limits for one Satchel Charge.",
-    "review": "legacy-unverified"
+    "review": "project-approved"
   },
   {
     "id": "ab_blessedstigmata",
     "name": "Blessed Stigmata",
     "category": "ability",
     "description": "Gain a Blessing when Regenerate removes Blood.",
-    "review": "legacy-unverified"
+    "review": "project-approved"
   },
   {
     "id": "ab_dangerous",
@@ -82,15 +82,15 @@
     "id": "ab_divineaccuracy",
     "name": "Divine Accuracy",
     "category": "ability",
-    "description": "Sacred Geometry adds one ranged die, included above.",
-    "review": "legacy-unverified"
+    "description": "Add one ranged die once. Skip this adjustment if already included in the imported Ranged value.",
+    "review": "project-approved"
   },
   {
     "id": "ab_enforcedorthodoxy",
     "name": "Enforced Orthodoxy",
     "category": "special-action",
-    "description": "Risky +1 die. Stand eligible allies within 8″.",
-    "review": "legacy-unverified",
+    "description": "Risky +1 die. All eligible Down allies within 8″ become Ready without movement cost.",
+    "review": "project-approved",
     "implementationNote": "Stand Down allies within 8″."
   },
   {
@@ -123,28 +123,28 @@
     "name": "Fortify",
     "category": "special-action",
     "description": "Risky. Gain Cover until moving.",
-    "review": "legacy-unverified"
+    "review": "project-approved"
   },
   {
     "id": "ab_fullauto",
     "name": "Full Auto",
     "category": "ability",
-    "description": "Five Risky shots with Reload. A failure ends activation.",
-    "review": "legacy-unverified"
+    "description": "Choose three ordinary Auto Cannon shots or five Risky shots with Reload. A failed Risky shot ends activation immediately.",
+    "review": "project-approved"
   },
   {
     "id": "ab_godiswithus",
     "name": "God is With Us!",
     "category": "special-action",
     "description": "Risky. Grant one Blessing to self or a friendly within 6″.",
-    "review": "legacy-unverified"
+    "review": "project-approved"
   },
   {
     "id": "ab_grindtodust",
     "name": "Grind To Dust",
     "category": "special-action",
     "description": "Separate action against a Down enemy within 1″ on a base up to 32 mm.",
-    "review": "legacy-unverified"
+    "review": "project-approved"
   },
   {
     "id": "ab_heavyexplosive",
@@ -159,14 +159,14 @@
     "name": "Hold Your Fire!",
     "category": "special-action",
     "description": "End activation to nominate an eligible visible enemy to activate next.",
-    "review": "legacy-unverified"
+    "review": "project-approved"
   },
   {
     "id": "ab_layingonhands",
     "name": "Laying On Hands",
     "category": "special-action",
-    "description": "Heal 1 Blood within 6″, or 3 on a critical.",
-    "review": "legacy-unverified",
+    "description": "Ordinary check. Remove one Blood from a friendly within 6″ (including self), or three on a critical.",
+    "review": "project-approved",
     "implementationNote": "Remove 1 blood on a hit or 3 on a critical."
   },
   {
@@ -181,8 +181,8 @@
     "id": "ab_loudspeakers",
     "name": "Loudspeakers",
     "category": "special-action",
-    "description": "Risky +2 dice. Direct friendly moves up to 3″ within 8″.",
-    "review": "legacy-unverified",
+    "description": "Risky +2 dice. Allies within 8″ may move up to 3″ toward their nearest visible enemy, freely if none is visible.",
+    "review": "project-approved",
     "implementationNote": "On success manually move eligible allies within 8″ up to 3″ toward their nearest visible enemy."
   },
   {
@@ -190,7 +190,7 @@
     "name": "Memento Mori",
     "category": "ability",
     "description": "Replace the first Out of Action with No Effect once per battle.",
-    "review": "legacy-unverified"
+    "review": "project-approved"
   },
   {
     "id": "ab_mountaineer",
@@ -204,15 +204,15 @@
     "id": "ab_onwardschristiansoldiers",
     "name": "Onward, Christian Soldiers!",
     "category": "ability",
-    "description": "Friendly New Antioch models within 8″ negate Fear.",
-    "review": "legacy-unverified"
+    "description": "Friendly New Antioch models within 8″, including the bearer, negate Fear.",
+    "review": "project-approved"
   },
   {
     "id": "ab_pathofrightousness",
     "name": "Path of Righteousness",
     "category": "ability",
-    "description": "The Castigator lifts the friendly Pilgrim Dash restriction.",
-    "review": "legacy-unverified"
+    "description": "Friendly Pilgrims ignore Dash direction at any distance while a Castigator is not Out of Action.",
+    "review": "project-approved"
   },
   {
     "id": "ab_quickbursts",
@@ -234,7 +234,7 @@
     "name": "Shock Charge",
     "category": "ability",
     "description": "Roll two charge bonus dice and use the higher.",
-    "review": "legacy-unverified"
+    "review": "project-approved"
   },
   {
     "id": "ab_shovel",
@@ -256,8 +256,8 @@
     "id": "ab_trenchmole",
     "name": "Trench Mole",
     "category": "ability",
-    "description": "Optional Infiltrator upgrade. Check selection before deployment.",
-    "review": "legacy-unverified"
+    "description": "Optional Yeoman upgrade granting Infiltrator for 10D. Maximum two purchases per warband.",
+    "review": "project-approved"
   },
   {
     "id": "ab_tungstenorichalcumalloyshot",
@@ -280,7 +280,7 @@
     "name": "Whip of God",
     "category": "special-action",
     "description": "Strike a friendly within 1″. Taking them out improves the next morale check.",
-    "review": "legacy-unverified"
+    "review": "project-approved"
   },
   {
     "id": "eq_combathelmet",
@@ -294,8 +294,8 @@
     "id": "eq_holydieselengine",
     "name": "Holy Diesel Engine",
     "category": "equipment",
-    "description": "Optional Dash boost at the cost of Blood.",
-    "review": "legacy-unverified"
+    "description": "Grants Advanced Design only.",
+    "review": "project-approved"
   },
   {
     "id": "eq_medikit",
@@ -327,15 +327,15 @@
     "id": "eq_pistonlegs",
     "name": "Piston Legs",
     "category": "equipment",
-    "description": "Grind To Dust against small Down targets.",
-    "review": "legacy-unverified"
+    "description": "Grants Grind To Dust only.",
+    "review": "project-approved"
   },
   {
     "id": "eq_sacredgeometry",
     "name": "Sacred Geometry",
     "category": "equipment",
-    "description": "Adds one ranged die to this profile.",
-    "review": "legacy-unverified"
+    "description": "Grants Divine Accuracy only.",
+    "review": "project-approved"
   },
   {
     "id": "eq_trenchshield",
@@ -459,7 +459,7 @@
     "name": "Artificial Life",
     "category": "keyword",
     "description": "Apply −1D to incoming injury rolls. Armour is separate.",
-    "review": "legacy-unverified"
+    "review": "project-approved"
   },
   {
     "id": "ref_assault",
@@ -503,7 +503,7 @@
     "name": "Concentrated Attack",
     "category": "warband",
     "description": "During a joint activation, a hit on a target already hit by the partner can qualify for a three-Blood Bloodbath.",
-    "review": "project-planned",
+    "review": "project-approved",
     "variantIds": [
       "red"
     ]
@@ -553,8 +553,8 @@
     "id": "ref_fireteam",
     "name": "Fireteam",
     "category": "warband",
-    "description": "After deployment, choose up to two disjoint friendly pairs. A pair may activate jointly; ending either member’s joint activation ends both.",
-    "review": "project-planned",
+    "description": "After deployment, choose up to two disjoint friendly pairs. A pair may activate jointly; ending either member’s joint activation ends both. Pairs are fixed for the battle.",
+    "review": "project-approved",
     "variantIds": [
       "red"
     ],
@@ -650,19 +650,19 @@
     "name": "Mastery of the Elements",
     "category": "keyword",
     "description": "Choose Fire, Gas or Shrapnel once at first activation.",
-    "review": "legacy-unverified"
+    "review": "project-approved"
   },
   {
     "id": "ref_pilgrim_dash",
     "name": "Pilgrim Dash restriction",
     "category": "warband",
-    "description": "Check Dash direction toward visible enemies, with ELITE and Anchorite exemptions. The Castigator grants the project’s roster-wide Pilgrim exemption.",
-    "review": "project-planned",
+    "description": "Non-Elite Pilgrims Dash toward a visible enemy by a shortest legal route when possible. Only Saint Methodius Shrines have an inherent Shrine exemption. See Path of Righteousness.",
+    "review": "project-approved",
     "variantIds": [
       "methodius"
     ],
     "reviewSource": "Digital Rulebook v1.1, p. 26",
-    "reviewNote": "Core Pilgrim Dash restriction confirmed; Anchorite and Castigator exceptions require the variant compendium."
+    "reviewNote": "Core direction checked against v1.1. Variant exceptions are project rulings."
   },
   {
     "id": "ref_pistol",
@@ -677,7 +677,7 @@
     "name": "Puppet Master",
     "category": "special-action",
     "description": "On success choose another visible model within 12″. Roll a D6 in the tray and apply forced movement manually.",
-    "review": "legacy-unverified"
+    "review": "project-approved"
   },
   {
     "id": "ref_reload",
@@ -708,8 +708,8 @@
     "id": "ref_shield_combo",
     "name": "Shield Combo",
     "category": "keyword",
-    "description": "Waives both hand costs of the shield under the project equipment ruling.",
-    "review": "project-planned",
+    "description": "Both shield and two-handed weapon need Shield Combo. The qualifying shield costs no hands in either pool.",
+    "review": "project-approved",
     "aliases": [
       "shieldCombo"
     ],
@@ -737,14 +737,14 @@
     "name": "Trample",
     "category": "special-action",
     "description": "Pass to roll a separate melee attack against a Down enemy within 1″. Ignore armour.",
-    "review": "legacy-unverified"
+    "review": "project-approved"
   },
   {
     "id": "ref_wear_and_tear",
     "name": "Wear and Tear",
     "category": "warband",
     "description": "After deployment, allocate one Blood per 200 deployed Ducats, spreading markers across eligible friendlies before assigning seconds.",
-    "review": "project-planned",
+    "review": "project-approved",
     "variantIds": [
       "red"
     ]
@@ -754,7 +754,7 @@
     "name": "No Retreat",
     "category": "warband",
     "description": "Forced movement is legal. Voluntary retreat is forbidden.",
-    "review": "legacy-unverified",
+    "review": "project-approved",
     "variantIds": [
       "red"
     ]
@@ -763,9 +763,9 @@
     "id": "up_gunsblazing",
     "name": "Gunslinger",
     "category": "upgrade",
-    "description": "Two pistols allow consecutive shots. Resolve manually.",
-    "review": "legacy-unverified",
+    "description": "Pistols gain Assault and Ignore Off-Hand Weapon. With two pistols, Shoot consecutively once with each. Resolve manually.",
+    "review": "project-approved",
     "reviewSource": "Digital Rulebook v1.1, p. 56",
-    "reviewNote": "Campaign Gunslinger is documented here; check the purchased variant upgrade separately before declaring equivalence."
+    "reviewNote": "Applying the campaign skill to this upgrade is a project ruling."
   }
 ]

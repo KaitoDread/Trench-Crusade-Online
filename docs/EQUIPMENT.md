@@ -6,7 +6,7 @@ Use [effect targets](RULES.md) for associated behaviors and [decisions](DECISION
 - Sword / Axe [R p. 37] — 1 hand, melee. Critical.
 - Standard Armour [R p. 39] — −1 injury modifier.
 - Combat Helmet [R p. 40] — Negate Shrapnel. Built-in Anchorite copy is locked.
-- Engineer Body Armour [C8] — −2 injury modifier, Negate Shrapnel. Ballistic Box Armour.
+- Engineer Body Armour [U] — Innate (keep equipped), −2 injury modifier, Negate Shrapnel and [Ballistic Box Armour](DECISIONS.md#ruling-consolidation).
 - Shovel [R p. 41] — Dug In + 2-handed melee alternative.
 - Submachine Gun [R p. 35] — 2 hands, 16″, Assault, Quick Bursts. Vanga’s SMG also has Shield Combo and Bayonet Lug [U].
 - Satchel Charge [R p. 38] — 6″ grenade. +1 injury die, Blast 3″, Consumable, Heavy, Ignore Armour/Cover, Scatter. Heavy Explosive.

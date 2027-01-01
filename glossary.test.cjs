@@ -46,11 +46,26 @@ test('Reviewed summaries carry a PDF page reference; partial variant notes retai
  for(const row of glossary.entries.filter(x=>x.review==='reviewed'))
    assert.match(row.reviewSource,/Digital Rulebook v1\.1, p/);
  const fireteam=glossary.lookup('Fireteam');
- assert.equal(fireteam.review,'project-planned');
+ assert.equal(fireteam.review,'project-approved');
  assert.match(fireteam.reviewNote,/project ruling/);
- assert.equal(glossary.lookup('Full Auto').review,'legacy-unverified');
+ assert.equal(glossary.lookup('Full Auto').review,'project-approved');
  const heavy=glossary.lookup('Heavy');
  assert.match(heavy.description,/Charge or Retreat/);
  assert.equal(G.traits.Heavy,'Move or Dash prevents firing this weapon. Firing prevents Move and Dash until activation ends.');
  assert.throws(()=>browserGlossary([{...rows[0],review:'reviewed',reviewSource:undefined}]),/Invalid glossary/);
+});
+
+test('project rulings preserve deferred mines and single equipment grants',()=>{
+ const byReview=status=>rows.filter(x=>x.review===status);
+ assert.equal(byReview('reviewed').length,55);
+ assert.equal(byReview('project-approved').length,37);
+ assert.deepEqual(byReview('legacy-unverified').map(x=>x.id),['ab_demineengineer','ab_setmineengineer']);
+ for(const [kit,ability] of Object.entries({holydieselengine:'advanceddesign',sacredgeometry:'divineaccuracy',pistonlegs:'grindtodust',engineerbodyarmour:'ballisticboxarmour'})){
+   const item=catalog.battlekit.find(x=>x.id==='eq_'+kit);
+   assert.deepEqual(item.abilities,['ab_'+ability]);
+   assert.equal(item.effects?.length||0,0);
+ }
+ const armour=catalog.battlekit.find(x=>x.id==='eq_engineerbodyarmour');
+ assert.equal(armour.armour,-2);
+ assert.deepEqual(armour.keywords,['kw_negate_kw_shrapnel','ref_innate']);
 });

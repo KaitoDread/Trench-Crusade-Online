@@ -1,4 +1,5 @@
 [
+  {"id":"ref_innate","name":"Innate","source":"equipment","status":"metadata"},
   {"id":"kw_antioch","name":"NEW ANTIOCH","source":"rosters","status":"metadata"},
   {"id":"kw_pilgrim","name":"PILGRIM","source":"rosters","status":"manual"},
   {"id":"kw_elite","name":"ELITE","source":"rosters","status":"metadata"},

@@ -24,13 +24,13 @@ For each row expand the test prefix with each listed ID and positive/negative ca
 | SET | Red Brigade, Fireteam, Wear and Tear · U/C1/C10 | After deployment choose 0–2 disjoint pairs then allocate floor(deployed D/200), four here, one per model before repeats. Lock before initiative for battle. | Manual |
 | JOIN | Fireteam, Concentrated Attack · U/C10 | Optional joint start, freely switch, both end together. Other member hit same enemy this joint activation enables repeated 3 Blood Bloodbath even standing. | Manual |
 | CMD | holdyourfire · C2/C10 | End own activation, constrain next enemy activation to visible eligible target, allow partner. Clear after choice. | Manual |
-| MOVE | rl_noretreat, trenchmole, pathofrightousness · U | Block voluntary retreat only. No purchased infiltration. Global friendly Pilgrim Dash exemption by Castigator roster membership even after loss. | Manual / metadata |
+| MOVE | rl_noretreat, trenchmole, pathofrightousness · U | Block voluntary retreat only. No purchased infiltration. Apply [current Dash exceptions](../DECISIONS.md#model-exceptions). | Manual / metadata |
 | ENG | battlefielddemolition, assaultdrill · C7/C2 | Ignore Heavy on one satchel or one melee weapon respectively, retain quantity limit. | Manual |
 | COV | fortifyeng, shovel · C7/R41 | Risky success or initial open deployment grants independent cover until departure. Shovel also offers two-hand melee. | Manual |
 | AIM | aim, absolutefaith · C8 | Risky +2D for +2D ranged this activation. Block opponent Blood on ranged success only. | Manual |
 | CHG | shockcharge · C2/C7 | Higher of two bonus dice when allowed. | Manual |
 | CLR | onwardschristiansoldiers, godiswithus · C2/C8 | Live 8″ Antioch fear immunity. Risky Blessing +1 self/friendly 6″. | Manual |
-| BOX | ballisticboxarmour · U | Always Cover even after moving. Ignore Cover bypasses it. No special injury reduction. | Manual |
+| BOX | ballisticboxarmour · U | Use the [Shrapnel ruling](../DECISIONS.md#ruling-consolidation). | Manual |
 | ROF | quickbursts, focusedfire, up_gunsblazing · R34–35/56 | Two interleavable SMG actions, rifle same target within sequence, two consecutive distinct pistol actions with off-hand exemption. | Partial multi-shot only |
 | KIT | heavyexplosive, tungstenorichalcumalloyshot, mountaineer · R35/38/41 | Spend satchel for battle even on miss. Extra short-range injury die. +1D sheer Climb only. | Manual |
 | MED | fanfare, treat · U | Friendly Dash +1D within 4″ including self, once. Risky failure ends activation, success or critical removes one Blood from self or friendly within 1″ or stands a Down friendly within 1″. | Partial aura currently includes enemies, manual Treat |

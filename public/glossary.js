@@ -4,7 +4,7 @@
 })(typeof globalThis!=='undefined'?globalThis:this,records=>{
   'use strict';
   const categories=new Set(['keyword','ability','upgrade','equipment','special-action','warband']);
-  const reviews=new Set(['legacy-unverified','project-planned','reviewed']);
+  const reviews=new Set(['legacy-unverified','project-planned','project-approved','reviewed']);
   const normalize=value=>typeof value==='string'?value.trim().toLowerCase():'';
   const byId=new Map(),byName=new Map();
   if(!Array.isArray(records))throw Error('Glossary must be an array.');

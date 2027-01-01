@@ -1,7 +1,7 @@
 [
   {"id":"eq_standardarmour","name":"Standard Armour","source":"equipment","category":"armour","hands":0,"abilities":[],"keywords":[],"profiles":[],"armour":-1},
   {"id":"eq_combathelmet","name":"Combat Helmet","source":"equipment","category":"headgear","hands":0,"abilities":[],"keywords":["kw_negate_kw_shrapnel"],"profiles":[],"armour":0},
-  {"id":"eq_engineerbodyarmour","name":"Engineer Body Armour","source":"equipment","category":"armour","hands":0,"abilities":["ab_ballisticboxarmour"],"keywords":["kw_negate_kw_shrapnel"],"profiles":[],"armour":-2},
+  {"id":"eq_engineerbodyarmour","name":"Engineer Body Armour","source":"equipment","category":"armour","hands":0,"abilities":["ab_ballisticboxarmour"],"keywords":["kw_negate_kw_shrapnel","ref_innate"],"profiles":[],"armour":-2},
   {"id":"eq_shovel","name":"Shovel","source":"equipment","category":"equipment","hands":0,"abilities":["ab_shovel"],"keywords":[],"profiles":[{"id":"strike","rangeIn":1,"shots":1,"dice":0,"injuryDice":0,"blastIn":0,"traits":[],"hands":2}],"armour":0},
   {"id":"eq_reinforcedarmour","name":"Reinforced Armour","source":"equipment","category":"armour","hands":0,"abilities":[],"keywords":[],"profiles":[],"armour":-2},
   {"id":"eq_mountaineerkit","name":"Mountaineer Kit","source":"equipment","category":"equipment","hands":0,"abilities":["ab_mountaineer"],"keywords":[],"profiles":[],"armour":0},

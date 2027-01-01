@@ -142,7 +142,7 @@ selected kit, legacy special actions and scoped warband rules.
   Use `aliases` for old labels or profile trait spellings.
 - Each record has `id`, `name`, `category`, `description` and `review`.
   Categories: keyword, ability, special-action, warband, equipment, upgrade.
-  Review values: legacy-unverified (migrated text), project-planned
+  Review values: project-approved (user decision, independent of automation and PDF verification), legacy-unverified (migrated text), project-planned
   (project target, not a claim of implementation), reviewed (short summary checked against the cited source, not complete rule coverage).
   A reviewed entry must include `reviewSource`; optional `reviewNote` identifies scope or project-specific exceptions.
 - Optional `implementationNote` records a differing legacy behavior.
@@ -159,5 +159,5 @@ selected kit, legacy special actions and scoped warband rules.
   separately when required. Do not import external rule prose in bulk.
 
 Run `npm test` after edits, and restart the server between matches to
-reload the JSON. The current collection is scoped, not a comprehensive rulebook. The 1.1 PDF audit checked 55 of 94 existing summaries; 39 remain unverified or project-planned, including four partial source comparisons. See [audit](../docs/v0.18/GLOSSARY-AUDIT.md). Keep the glossary test and browser search check
+reload the JSON. The current collection is scoped, not a comprehensive rulebook. The 1.1 PDF audit checked 55 of 94 existing summaries; 37 have project approval and two mine actions remain deferred. See [audit](../docs/v0.18/GLOSSARY-AUDIT.md). Keep the glossary test and browser search check
 when extending it.

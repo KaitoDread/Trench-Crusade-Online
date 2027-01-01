@@ -149,3 +149,12 @@ for(const [file,id] of [['pacificrim',703595],['blood-then-executedf',707674]]){
     }
   });
 }
+
+test('Sacred Geometry never adds a second die to an adjusted Companion stat',()=>{
+  const m=soldier('md_anchoriteshrine_saintmethodius');
+  m['stat-ranged']=1;
+  m.equipment=[item('eq_sacredgeometry','special')];
+  const [u]=deploy(snapshot([m]));
+  assert.ok(u.equipment.some(e=>e.id==='eq_sacredgeometry'));
+  assert.equal(u.ranged,1);
+});
