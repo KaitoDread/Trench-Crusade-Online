@@ -10,5 +10,7 @@
   {"id":"eq_trenchshield","name":"Trench Shield","source":"equipment","category":"shield","hands":1,"abilities":[],"keywords":[],"profiles":[],"armour":-1},
   {"id":"eq_holydieselengine","name":"Holy Diesel Engine","source":"equipment","category":"special","hands":0,"abilities":["ab_advanceddesign"],"keywords":[],"profiles":[],"armour":0},
   {"id":"eq_sacredgeometry","name":"Sacred Geometry","source":"equipment","category":"special","hands":0,"abilities":["ab_divineaccuracy"],"keywords":[],"profiles":[],"armour":0},
-  {"id":"eq_pistonlegs","name":"Piston Legs","source":"equipment","category":"special","hands":0,"abilities":["ab_grindtodust"],"keywords":[],"profiles":[],"armour":0}
+  {"id":"eq_pistonlegs","name":"Piston Legs","source":"equipment","category":"special","hands":0,"abilities":["ab_grindtodust"],"keywords":[],"profiles":[],"armour":0},
+  {"id":"eq_machinearmour","name":"Machine Armour","source":"rosters","category":"armour","hands":0,"abilities":["ab_steadfast","ab_bulky"],"keywords":[],"profiles":[],"armour":-3},
+  {"id":"eq_ironcapriote","name":"Iron Capirote","source":"rosters","category":"equipment","hands":0,"abilities":[],"keywords":["kw_negate_kw_shrapnel","kw_negate_kw_fear","ref_innate"],"profiles":[],"armour":0}
 ]

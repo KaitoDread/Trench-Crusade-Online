@@ -1,5 +1,5 @@
 const G=require('../public/geometry.js');
-const samples=require('../bands.json');
+const samples=require('./bands.json');
 const guns=['Automatic Pistol','Submachine Gun','War-Cross','Blunderbuss','Grenade Launcher','Punt Gun','Auto Cannon'];
 function sayItWithMe(){
   const units=samples.filter(m=>m.side==='B').map(m=>{

@@ -8,6 +8,9 @@ function createWarbandBuilder(catalog,book=catalog.armouries||require("../data/a
   const shrine='md_anchoriteshrine_saintmethodius',nun='md_stigmaticnun_saintmethodius';
   const packages={
     [shrine]:['eq_combathelmet','eq_bonebreakermace','eq_catherinewheel'],
+    md_ecclesiasticprisoner:['eq_ironcapriote','eq_unarmed_nopenalty'],
+    md_crimsoncommunicant:['eq_atonementbell'],
+    md_trenchcompanion_attack:['eq_unarmed_nopenalty'],
     md_combatengineer:['eq_engineerbodyarmour','eq_shovel'],
     md_mechanisedheavyinfantry:['eq_reinforcedarmour']
   };
@@ -15,10 +18,20 @@ function createWarbandBuilder(catalog,book=catalog.armouries||require("../data/a
   const manualItem=({id,name,category})=>({id,name,category,manual:true,profiles:[],abilities:[],keywords:[],hands:0,armour:0});
   if(book.version!==1)throw Error('Unsupported armoury version.');
   for(const row of book.offers)if(!defs.has(row.id)){
-    const item=manualItem(row);
+    const item={...manualItem(row),...(row.rangeIn?{rangeIn:row.rangeIn,areaOnly:!!row.areaOnly}:{})};
     items.push(item);defs.set(row.id,item);
   }
-  const upgradeFor=model=>book.upgrades.find(x=>x.template===model.id);
+  const upgradesFor=model=>book.upgrades.filter(x=>x.template===model.id);
+  function checkInnateGear(template,equipment){
+    check(equipment.filter(e=>e.id==='eq_ironcapriote').reduce((n,e)=>n+(e.quantity??1),0)===Number(template==='md_ecclesiasticprisoner'),'Iron Capirote is innate to the Prisoner.');
+    if(template==='md_ecclesiasticprisoner'){
+      check(equipment.every(e=>[...packages[template],'eq_martyrdomdevice','eq_minenhelm'].includes(e.id)&&(e.quantity??1)===1),
+        'Prisoners cannot take other battlekit or duplicate innate gear.');
+    }
+    const bells=equipment.filter(e=>e.id==='eq_atonementbell');
+    const expected=template==='md_crimsoncommunicant'?1:0;
+    check(bells.reduce((n,e)=>n+(e.quantity??1),0)===expected,'Only a Crimson Communicant carries exactly one mandatory Atonement Bell.');
+  }
   function offer(model,item){
     const rows=book.offers.filter(x=>x.variant===model.variant&&x.id===item.id);
     return rows.find(x=>x.condition===model.id)||rows.find(x=>!x.condition)||rows[0];
@@ -49,6 +62,9 @@ function createWarbandBuilder(catalog,book=catalog.armouries||require("../data/a
     const name=label(u.name),model=defs.get(u.template);
     check(catalog.models.includes(model)&&model.variant===variant,'Choose a model from this variant.');
     check(Array.isArray(u.equipment)&&u.equipment.length<=16,'Invalid equipment list.');
+    check(Array.isArray(u.upgrades)&&new Set(u.upgrades).size===u.upgrades.length&&
+      u.upgrades.every(id=>upgradesFor(model).some(x=>x.id===id)),'Invalid upgrade for this template.');
+    const machine=u.upgrades.includes('up_machinearmour');
     const seen=new Set(),kit=[];
     const warnings=[],charges=[{name:model.name,ducats:book.recruitment[model.id],glory:0}];
     const warn=(ok,msg)=>{if(!ok)warnings.push(msg);};
@@ -60,7 +76,10 @@ function createWarbandBuilder(catalog,book=catalog.armouries||require("../data/a
       seen.add(e.id);
       check(Number.isInteger(e.quantity)&&e.quantity>=1&&e.quantity<=8&&kit.length+e.quantity<=32,'Use 1–8 copies and up to 32 items.');
       warn(e.quantity<=1||['ranged','melee'].includes(item.category),'Repeated '+item.name);
-      const free=bundled(model,e.id),row=offer(model,item);
+      const swap=machine&&e.id==='eq_machinearmour';
+      const charged=swap?defs.get('eq_reinforcedarmour'):item;
+      const free=bundled(model,charged.id),row=offer(model,charged);
+      if(swap)check(e.quantity===1,'Only one Machine Armour replacement.');
       const price=item.local?item:row||book.offers.find(x=>x.id===e.id);
       if(!free&&!item.local){
         warn(!!row,item.name+' outside variant armoury · verify price');
@@ -75,7 +94,7 @@ function createWarbandBuilder(catalog,book=catalog.armouries||require("../data/a
       }
       const q=e.quantity-Number(!!free);
       const rifle=model.id==='md_yeoman'&&e.id==='eq_boltactionrifle';
-      charges.push({name:item.name+(e.quantity>1?' ×'+e.quantity:'')+(free?' (one included)':''),
+      charges.push({name:charged.name+(e.quantity>1?' ×'+e.quantity:'')+(free?' (one included)':''),
         ducats:q*(rifle?5:price?.ducats??0),glory:q*(price?.glory??0),key:row?.key,limit:row?.limit,quantity:q});
       if(item.manual)warnings.push(item.name+' · manual resolution');
       for(let n=0;n<e.quantity;n++)kit.push(item);
@@ -95,7 +114,9 @@ function createWarbandBuilder(catalog,book=catalog.armouries||require("../data/a
       warn(of('ranged').every(x=>['eq_automaticpistol','eq_pistolrevolver'].includes(x.id))&&of('grenade').every(x=>x.id==='eq_warcross'),'Nun weapon restriction');
     }
     if(model.id==='md_combatengineer')warn(has('shovel'),'Engineer starts with a Shovel.');
-    if(model.id==='md_mechanisedheavyinfantry')warn(has('reinforcedarmour'),'Keep Reinforced Armour on this profile.');
+    checkInnateGear(model.id,u.equipment);
+    if(machine)check(has('machinearmour')&&!has('reinforcedarmour'),'Machine Armour must replace Reinforced Armour.');
+    if(model.id==='md_mechanisedheavyinfantry')warn(machine||has('reinforcedarmour'),'Keep Reinforced Armour or upgrade to Machine Armour.');
     if(model.id==='md_combatengineer')warn(has('engineerbodyarmour'),'Keep Engineer Body Armour on this profile.');
     const prophetSMG=model.id==='md_warprophet'&&has('submachinegun');
     if(has('bayonet'))warn((prophetSMG||has('boltactionrifle'))&&of('melee').filter(i=>i.id==='eq_bayonet').length===1,
@@ -103,17 +124,15 @@ function createWarbandBuilder(catalog,book=catalog.armouries||require("../data/a
     const melee=of('melee'),ranged=of('ranged'),shield=Number(has('trenchshield')&&!prophetSMG);
     const hands=xs=>xs.reduce((n,x)=>n+x.hands,0);
     const reduced=strong&&melee.some(i=>i.hands===2&&!i.profiles.some(p=>p.traits.includes('cumbersome')));
-    warn(hands(ranged)+shield<=2,'Not enough ranged hands. A shield reserves one hand.');
-    warn(hands(melee)-Number(reduced)+shield<=2&&melee.length<=2,'Not enough melee hands or weapon slots.');
+    warn(hands(ranged)+shield+Number(has('atonementbell'))<=2,'Not enough ranged hands. A shield reserves one hand.');
+    warn(hands(melee)-Number(reduced)+(has('trenchpolearm')?0:shield)<=2&&melee.length<=2,'Not enough melee hands or weapon slots.');
     if(has('musicalinstrument'))warn(hands(ranged)+hands(melee)+Number(has('trenchshield'))<=1&&!has('bayonet'),
       'Held instrument allows one single-handed weapon or a shield, plus grenades.');
     if(!strong&&!model.keywords.includes('kw_negate_kw_heavy'))
       warn(kit.filter(i=>i.profiles.some(p=>p.traits.includes('heavy'))).length<=1,'Only one Heavy item is allowed.');
-    const upgrade=upgradeFor(model);
-    check(Array.isArray(u.upgrades)&&u.upgrades.length<=1&&u.upgrades.every(id=>upgrade&&id===upgrade.id),'Invalid upgrade for this template.');
-    if(u.upgrades.length){
+    for(const upgrade of upgradesFor(model).filter(x=>u.upgrades.includes(x.id))){
       charges.push({name:defs.get(upgrade.id).name,ducats:upgrade.ducats,glory:0});
-      warnings.push(defs.get(upgrade.id).name+' · manual resolution');
+      if(defs.get(upgrade.id).status!=='profile')warnings.push(defs.get(upgrade.id).name+' · manual resolution');
     }
     if(u.primary!==undefined)check(kit.some(i=>i.id===u.primary&&!i.manual&&['grenade','ranged'].includes(i.category)),'Invalid primary weapon.');
     const total=k=>charges.reduce((sum,c)=>sum+c[k],0);
@@ -123,14 +142,15 @@ function createWarbandBuilder(catalog,book=catalog.armouries||require("../data/a
       if(u[k]!==undefined)check(u[k]===v,'Incorrect catalog cost.');
     }
     const {baseMm=model.baseMm,heightMm=model.heightMm}=u;
+    check(!has('machinearmour')||!has('trenchshield'),'Bulky prohibits a Trench Shield.');
     check(Number.isInteger(baseMm)&&baseMm>=10&&baseMm<=100&&Number.isInteger(heightMm)&&heightMm>=10&&heightMm<=150,'Base 10–100 mm and height 10–150 mm required.');
     if(baseMm!==model.baseMm||heightMm!==model.heightMm)warnings.push('Custom dimensions');
-    if(u.upgrades.includes('up_gunsblazing')&&ranged.filter(i=>i.id==='eq_automaticpistol').length<2)warnings.push('Gunslinger needs two pistols for consecutive shots');
+    if(u.upgrades.includes('up_gunsblazing')&&ranged.filter(i=>i.profiles.some(p=>p.traits.includes('pistol'))).length<2)warnings.push('Gunslinger needs two pistols for consecutive shots');
     const armour=model.id===shrine?-3:Math.max(-3,kit.reduce((sum,i)=>sum+i.armour,0));
     const rangedStat=model.ranged+Number(has('sacredgeometry'));
-    const manual=kit.filter(i=>i.manual).map(({id,name,category})=>({id,name,category}));
+    const manual=kit.filter(i=>i.manual).map(({id,name,category,rangeIn,areaOnly})=>({id,name,category,...(rangeIn?{rangeIn,areaOnly}:{})}));
     const id='built-'+(index+1);
-    return {id,name,template:model.id,overrides:{baseMm,heightMm,armour,ranged:rangedStat},
+    return {id,name,template:model.id,overrides:{baseMm:has("machinearmour")?Math.max(40,baseMm):baseMm,heightMm,armour,ranged:rangedStat},
       charges,manual,equipment:kit.filter(i=>!i.manual).map((i,n)=>({id:i.id,instanceId:id+':'+n})),upgrades:[...u.upgrades],
       primary:u.primary,ducats,glory,warnings};
   }
@@ -150,6 +170,7 @@ function createWarbandBuilder(catalog,book=catalog.armouries||require("../data/a
     if(count('md_trenchcleric')+count('md_sniperpriest')>2)warnings.push('Clergy limit: 2');
     for(const up of book.upgrades)
       if(units.filter(u=>u.upgrades.includes(up.id)).length>up.limit)warnings.push(defs.get(up.id).name+' limit: '+up.limit);
+    check(count('md_trenchcompanion_attack')*2<=units.length,'Trench Dogs cannot outnumber other models.');
     const totals=new Map();
     for(const c of units.flatMap(x=>x.charges))if(c.limit){
       const n=(totals.get(c.key)||0)+c.quantity;
@@ -175,7 +196,8 @@ function createWarbandBuilder(catalog,book=catalog.armouries||require("../data/a
     const items=unit.equipment.map(e=>defs.get(e.id));
     const keywords=[...new Set([...model.keywords,...items.flatMap(i=>i.keywords)])];
     const rules=[...(defs.get(variant)?.abilities||[]),...model.abilities].map(id=>defs.get(id));
-    const abilities=rules.filter(a=>['manual','supported'].includes(a.status)).map(a=>a.name);
+    // The hound uses a distinct Agile hook without the Nun’s diving charge bonus.
+    const abilities=rules.filter(a=>a.id!=='ab_fourpaws'&&['manual','supported','profile'].includes(a.status)).map(a=>a.name);
     for(const id of keywords)if(['kw_strong','kw_negate_kw_heavy','kw_negate_kw_shrapnel'].includes(id))
       abilities.push(defs.get(id).name.toLowerCase().replace(/\b[a-z]/g,c=>c.toUpperCase()));
     const primary=items.find(i=>i.id===unit.primary)||items.find(i=>i.category==='ranged')||items.find(i=>i.category==='grenade');
@@ -195,6 +217,6 @@ function createWarbandBuilder(catalog,book=catalog.armouries||require("../data/a
       tough:keywords.includes('kw_tough'),dashBonus:0,abilities,notes,gear,blades,
       gun:primary?weapon(primary):null};
   }
-  return {draftUnit,items,defs,samples,fromSample,allowed,offer,localItem,upgradeFor,unit,resolve};
+  return {draftUnit,items,defs,samples,fromSample,allowed,offer,localItem,upgradesFor,checkInnateGear,unit,resolve};
 }
 if(typeof module==='object')module.exports=createWarbandBuilder;

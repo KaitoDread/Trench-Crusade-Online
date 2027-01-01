@@ -7,7 +7,7 @@ const defs=new Map(['variants','models','weapons','battlekit','abilities','keywo
 const external=new Map(catalog.external.filter(m=>catalog.presets.some(p=>p.id===m.id))
   .map(m=>[m.external,m.id]));
 // Reuse only the pre-existing public display label. Never match rules by a player name.
-const legacyName=require('../bands.json').find(m=>m.role==='Castigator').name;
+const legacyName=require('./bands.json').find(m=>m.role==='Castigator').name;
 
 const builder=require('../public/builder.js')(catalog);
 const {reviewCompanion}=require('../public/companion.js');
@@ -70,10 +70,25 @@ function catalogKit(m,instance){
   const entry=builtKits.get(m)||entries.get(m.catalogUnit);
   if(!entry)throw Error('Unknown catalog unit.');
   const {draft,unit,variant}=entry;
+  if(unit.template==='md_crimsoncommunicant'){
+    const bell=draft.blades.find(w=>w.name===defs.get('eq_atonementbell').name);
+    if(!bell||m.blades.filter(w=>w.name===bell.name).length!==1||
+       !m.blades.some(w=>isDeepStrictEqual(comparable(w),comparable(bell))))
+      throw Error('Keep the mandatory Atonement Bell.');
+  }
   if(m.modelId!==draft.modelId||!isDeepStrictEqual(loadout(m),loadout(draft)))return {};
   if(m.tough&&defs.get(unit.template)?.abilities.includes('ab_mementomori'))
     throw Error('A War Prophet with Memento Mori cannot have Tough.');
-  return {catalogUnit:unit.id,variant,upgrades:[...unit.upgrades],
+  // Only trusted, resolved kit supplies combat profiles. Keep instance IDs on equipment.
+  const profiles={};
+  for(const e of unit.equipment){
+    const item=defs.get(e.id);
+    if(!item?.profiles?.length)continue;
+    profiles[e.id]={name:item.name,hands:item.hands,profiles:item.profiles,abilities:item.abilities};
+  }
+  const combatKeywords=[...new Set([...(unit.combatKeywords??defs.get(unit.template)?.keywords??[]),
+    ...unit.equipment.flatMap(e=>defs.get(e.id)?.keywords??[])])].sort();
+  return {profiles,combatKeywords,catalogUnit:unit.id,variant,upgrades:[...unit.upgrades],
     ...(unit.imported?{imported:unit.imported,importTemplate:unit.activeTemplate}:{}),
     ...(unit.manual?.length?{manualEquipment:structuredClone(unit.manual)}:{}),
     equipment:unit.equipment.map(e=>({id:e.id,instanceId:instance+':'+e.instanceId}))};

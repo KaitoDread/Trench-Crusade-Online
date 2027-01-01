@@ -1,10 +1,10 @@
 'use strict';
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const R=require('./room.cjs');
-const catalog=require('./data/index.cjs');
-const {loadCatalog}=require('./data/catalog.cjs');
-const {createHooks,memory}=require('./effects.cjs');
+const R=require('../src/room.cjs');
+const catalog=require('../data/index.cjs');
+const {loadCatalog}=require('../data/catalog.cjs');
+const {createHooks,memory}=require('../src/effects.cjs');
 const hooks=createHooks(catalog);
 
 function fixture(){
@@ -27,7 +27,7 @@ test('only validated executable IDs can be bound and only to approved sources',(
   }
   const r=R.newRoom(true);
   const before=structuredClone(r.state);
-  const draft=structuredClone(require('./presets.cjs')[0]);
+  const draft=structuredClone(require('../src/presets.cjs')[0]);
   draft.units[0].gun.effects=['tough'];
   assert.throws(()=>R.applyCommand(r,{...draft,type:'loadBand',side:'A'}),/server controlled/);
   assert.deepEqual(r.state,before);
@@ -84,7 +84,7 @@ test('activation, joint and turn expiry leave independent battle state until bat
 
 test('deployment choices bind owner, source, option and pending key in order',()=>{
   const state=fixture();
-  const h=createHooks(catalog,{tough:{priority:1,
+  const h=createHooks(catalog,{ballisticBox:{priority:40},tough:{priority:1,
     postDeployment(ctx,owner,source){ctx.offer(source,['skip','use']);},
     choose(ctx,owner,source){memory(owner,source,'battle').choice=ctx.choice;}
   }});

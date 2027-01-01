@@ -22,9 +22,9 @@
  if(blockers.some(t=>t.kind==='platform'&&rayBlocked(frontEye,{x:b.x,y:b.y,z:level(b,s)+height(b)*.9},t)))
    return {visible:false,clear:0,total:samples.length,cover:false};
  const low=blockers.filter(t=>t.kind!=='platform');let clear=samples.filter(p=>!low.some(t=>rayBlocked(eye,p,t))).length;
- const cover=clear>0&&clear<samples.length&&low.some(t=>{
+ const terrainCover=clear>0&&clear<samples.length&&low.some(t=>{
  const z=t.z??99;const hit=clip(a,b,t);return hit&&hit[0]<1-EPS&&hit[1]>EPS&&t.cover!==false&&z-level(b,s)>=.5-EPS&&Math.max(t.w,t.h)>=2*b.r-EPS&&rectDist(b,t)<=b.r+.10&&samples.some(p=>rayBlocked(eye,p,t));});
- return {visible:clear>0,clear,total:samples.length,cover};
+ return {visible:clear>0,clear,total:samples.length,cover:terrainCover||clear>0&&!!(b.dugIn||b.fortified)};
  }
  function valid(p,u,s){let z=surface(p,s);return p.x>=u.r&&p.x<=W-u.r&&p.y>=u.r&&p.y<=boardHeight(s)-u.r&&!s.terrain.some(t=>t.solid&&t.kind!=='platform'&&(t.z??99)>z+EPS&&(t.bottom||0)<z+height(u)&&circleRect(p,u.r,t))&&!s.models.some(v=>v.id!==u.id&&v.status!=='Out'&&Math.abs(z-level(v,s))<Math.max(height(v),height(u))&&dist(p,v)<u.r+v.r-EPS);}
  const enemies=(u,s)=>s.models.filter(v=>v.side!==u.side&&v.status!=='Out');
@@ -44,6 +44,30 @@
      });
  }
  // Small pointer errors can snap to a tangent, never across a surface.
+ function sorrowPath(m,s,distance,degrees,cross){
+   const angle=degrees*Math.PI/180,dx=Math.cos(angle),dy=Math.sin(angle);
+   let destination={x:m.x,y:m.y,z:level(m,s)},check=null,before=null,gap=false;
+   // Follow the roll's straight line. Never snap around an occupied base or wall.
+   const steps=Math.ceil(distance*50);
+   for(let i=1;i<=steps;i++){
+     const q={x:m.x+dx*i*distance/steps,y:m.y+dy*i*distance/steps};
+     q.z=surface(q,s);
+     if(!valid(q,m,s))break;
+     if(!finalPosition(q,m,s)){
+       if(s.terrain.some(t=>t.kind==='cover'&&t.z>q.z&&circleRect(q,m.r,t)))break;
+       if(q.z<destination.z)gap=true;
+       continue;
+     }
+     if(q.z!==destination.z||gap){
+       if(!cross||check)break;
+       check=q.z>destination.z?'climb':'jump';
+       before=destination;
+       gap=false;
+     }
+     destination=q;
+   }
+   return {destination,check,before};
+ }
  function placementSnap(p,u,s){
    const z=surface(p,s),r=u.r;
    let best=null,limit=contact+EPS;
@@ -287,14 +311,22 @@
    }
    return moves;
  }
+ const partner=m=>m?.fireteamPartner??m?.houndPartner;
+ const noRetreat=m=>m?.variant==='red'||m?.abilities?.includes('No Retreat');
+ const bathPrice=(target,p)=>target.status==='Down'||p.concentrated?3:6;
+ const openGround=(m,s)=>!m.z&&!s.terrain.some(t=>circleRect(m,m.r,t));
+ const equipped=(m,id)=>m.equipment?.some(e=>e.id===id&&!m.consumed?.includes(e.instanceId));
+ const shockCharge=m=>chargeDie(m)===6&&hasTrait(m,'Shock Charge')&&!capped(m);
+ const chargeDie=m=>m.equipment?.some(e=>e.id==='eq_machinearmour')?3:6;
  function needed(a,b,s,method){
    const reaches=die=>{
-     const plan=chargePath(a,b,s,Math.min(12,reach(a)+die),method);
+     const plan=chargePath(a,b,s,capped(a)?Math.min(6,reach(a)):Math.min(12,reach(a)+die),method);
      return baseRange({...a,...plan},b,s)<=1+EPS;
    };
-   if(!reaches(6))return null;
-   for(let die=1;die<6;die++)if(reaches(die))return die;
-   return 6;
+   const max=chargeDie(a);
+   if(!reaches(max))return null;
+   for(let die=1;die<max;die++)if(reaches(die))return die;
+   return max;
  }
  function planMove(u,points,budget,s,method='safe',askUp=false,mode='walk'){
    // Recover slightly overhanging placements before testing the first step.
@@ -404,7 +436,95 @@
    if(p!==last.p){p=last.p;used=last.used;path.length=last.length;if(reason!=='Elevation boundary')reason='Stopped before occupied base or terrain';}
    path.push(p);return {...p,used,path,reason,crossing,ledge};
  }
- function attackInfo(a,b,s){const los=visibility(a,b,s),d=baseRange(a,b,s),long=d>a.range/2,high=level(a,s)-level(b,s)>=3-EPS;return {...los,d,long,high,inRange:d<=a.range+EPS,mod:(a.ranged||0)+(a.gun?.hit||0)+(high?1:0)-(long?1:0)-(los.cover?1:0)-(a.status==='Down'?1:0)};}
+ // Projection shared by targeting previews and authoritative commands.
+ const isDog=m=>!!m?.catalogUnit&&m.modelId==='md_trenchcompanion_attack';
+ const harnessItem=id=>['eq_grenades','eq_molotovcocktail'].includes(id);
+ function loadout(m,close=false,state){
+   const choices=[];
+   let exemptionUsed=false;
+   for(const e of m.equipment||[]){
+     if(isDog(m)&&harnessItem(e.id))continue;
+     const item=m.profiles?.[e.id];
+     if(!item)continue;
+     const p=item.profiles.find(x=>['strike','substitute'].includes(x.id)===close);
+     if(!p)continue;
+     const has=t=>p.traits.includes(t),pistol=has('pistol');
+     const sling=pistol&&m.upgrades?.includes('up_gunsblazing');
+     const exempt=!exemptionUsed&&has('heavy')&&(e.id==='eq_satchelcharge'&&hasTrait(m,'Battlefield Demolition')||
+       close&&p.id==='strike'&&hasTrait(m,'Assault Drill'));
+     if(exempt)exemptionUsed=true;
+     if(m.consumed?.includes(e.instanceId))continue;
+     if(e.id==='eq_bayonet'&&!m.equipment.some(x=>x.id==='eq_boltactionrifle'||x.id==='eq_submachinegun'&&m.modelId==='md_warprophet'))continue;
+     const heavy=has('heavy')&&!exempt&&!hasTrait(m,'Strong')&&!hasTrait(m,'Negate Heavy');
+     choices.push({...p,...e,name:item.name,hands:close&&hasTrait(m,'Strong')&&!has('cumbersome')?1:p.hands??item.hands,abilities:item.abilities,
+       range:p.rangeIn,hit:p.dice,heavy,pistol,sling,assault:has('assault')||!!sling,
+       risky:has('risky'),ignoreArmour:has('ignoreArmour'),
+       element:elements.find(t=>has(t.toLowerCase()))??(m.gun?.name===item.name?m.gun.element:undefined)});
+   }
+   if(close&&m.modelId==='md_ecclesiasticprisoner'&&m.abilities.includes('Feeble Flailing')&&!choices.length){
+     choices.push({id:'eq_unarmed_nopenalty',name:'Unarmed',instanceId:m.id+':unarmed',hands:0,traits:[],abilities:[],injuryDice:0,hit:0});
+   }
+   if(close&&isDog(m)&&m.abilities.includes('Teeth and Claws')&&!choices.length&&!m.manualEquipment?.some(e=>e.active&&!e.profile?.range)){
+     choices.push({name:'Teeth and Claws',instanceId:m.id+':claws',hands:0,traits:[],abilities:[],injuryDice:0,hit:0});
+   }
+   if(!close&&state?.active===m.id&&!isDog(m)){
+     for(const dog of state.models.filter(x=>isDog(x)&&x.side===m.side&&x.status!=='Out'&&m.harness?.includes(x.id))){
+       const equipment=dog.equipment.filter(e=>harnessItem(e.id));
+       for(const w of loadout({...m,equipment,profiles:dog.profiles,consumed:dog.consumed,manualEquipment:[]})){
+         choices.push({...w,carrier:dog.id});
+       }
+     }
+   }
+   // Preserve confirmed manual Companion slots without granting catalog traits.
+   for(const [i,x] of (m.manualEquipment||[]).entries()){
+     if(isDog(m)&&harnessItem(x.id))continue;
+     if(!x.active||!x.profile||Boolean(x.profile.range)===close)continue;
+     choices.push({...x.profile,name:'Manual · '+x.name,manual:true,instanceId:m.id+':manual:'+i,
+       hands:1,traits:[],abilities:[],shots:x.profile.shots||1});
+   }
+   return choices;
+ }
+ function shooting(m,id,state){
+   const list=loadout(m,false,state);
+   const key=id??(m.volley?m.lastShot?.instanceId:null);
+   const gun=key!=null?list.find(x=>x.instanceId===key):
+     list.find(x=>available(m,x)&&x.name===m.gun?.name)??list.find(x=>available(m,x))??list[0];
+   return gun?{...m,gun,range:gun.range}:m.profiles?{...m,gun:null,range:0}:m;
+ }
+ function available(m,w){
+   if(!m.spent.includes('Shoot'))return true;
+   if(m.volley)return m.lastShot?.instanceId===w.instanceId;
+   if(m.shootCount!==1)return false;
+   return w.abilities.includes('ab_quickbursts')&&m.lastShot?.instanceId===w.instanceId||
+     !!(w.sling&&m.pistolNext&&m.lastShot?.instanceId!==w.instanceId);
+ }
+ const capped=m=>!!m.profiles&&[...loadout(m),...loadout(m,true)].some(w=>w.heavy);
+ function blastTargets(s,attacker,center,radius){
+   const live=s.models.filter(x=>x.status!=='Out');
+   const origin={...center,r:0};
+   const direct=live.filter(x=>x.id===center.id||baseRange(origin,x,s)<=radius+EPS&&visibility(x,origin,s).visible);
+   return live.filter(x=>direct.includes(x)||x.side===attacker.side&&direct.some(y=>y.side!==x.side&&baseRange(x,y,s)<=1+EPS));
+ }
+ // A direction intersects each possible elevation sphere at a single horizontal distance.
+ function scatterPoints(s,target,distance,degrees){
+   const angle=degrees*Math.PI/180;
+   const points=[];
+   for(const z of new Set([0,...s.terrain.map(t=>t.z)])){
+     const d=Math.sqrt(distance**2-(z-level(target,s))**2);
+     const x=target.x+Math.cos(angle)*d,y=target.y+Math.sin(angle)*d;
+     const point={x,y,z,r:0,id:'scatter',bodyHeight:.01};
+     if(x>=0&&x<=W&&y>=0&&y<=boardHeight(s)&&surface(point,s)===z&&visibility(target,point,s).visible)
+       points.push(point);
+   }
+   return points;
+ }
+ function attackInfo(a,b,s){
+   const los=visibility(a,b,s),d=baseRange(a,b,s),long=d>a.range/2+EPS,high=level(a,s)-level(b,s)>=3-EPS;
+   const tags=a.gun?.traits||[],cover=los.cover&&!tags.includes('ignoreCover');
+   const penalty=long&&!tags.includes('ignoreLongRange')&&!tags.includes('shotgun');
+   const mod=(a.ranged||0)+(a.gun?.hit||0)+Number(high)-Number(penalty)-Number(cover)+(a.aimed?2:0)-Number(a.status==='Down');
+   return {...los,cover,d,long,penalty,high,inRange:d<=a.range+EPS,mod};
+ }
  const elements=['Shrapnel','Gas','Fire'];
  const legacyText=name=>{
    const text=glossary.text(name,true);
@@ -414,15 +534,15 @@
  const traits=Object.fromEntries(['Artificial Life','Tough','Strong','Negate Heavy','Heavy','Ignore Armour','Mastery of the Elements','Musical Instrument',...elements]
    .map(name=>[name,legacyText(name)]));
  const elementsFor=(m,weapon,kind)=>[...new Set([weapon?.element,kind==='shoot'?m?.element:null].filter(x=>elements.includes(x)))];
- const negates=(m,x)=>hasTrait(m,'Negate '+x)||(x==='Shrapnel'&&hasTrait(m,'Combat Helmet'));
+ const negates=(m,x)=>x==='Shrapnel'&&m.combatKeywords?.includes('kw_negate_kw_shrapnel')||hasTrait(m,'Negate '+x)||(x==='Shrapnel'&&hasTrait(m,'Combat Helmet'));
  const hasTrait=(m,name)=>[...(m?.abilities||[]),...(m?.kit||[])].some(x=>x.toLowerCase()===name.toLowerCase());
  const heavy=m=>!!m.gun?.heavy&&!hasTrait(m,'Strong')&&!hasTrait(m,'Negate Heavy');
- const blockedShot=m=>heavy(m)&&m.spent.some(x=>x==='Move'||x==='Dash');
- const blockedMove=m=>heavy(m)&&m.spent.includes('Shoot');
+ const blockedShot=m=>heavy(m)&&m.spent.some(x=>x==='Move'||x==='Dash'||!!m.profiles&&['Charge','Retreat'].includes(x));
+ const blockedMove=m=>m.profiles?!!m.lastShot?.heavy:heavy(m)&&m.spent.includes('Shoot');
  function mountTraits(m,id){
    if(id==='eq_submachinegun'&&m.modelId==='md_warprophet')return ['ref_shield_combo','ref_bayonet_lug'];
    if(id==='eq_boltactionrifle')return ['ref_bayonet_lug'];
-   if(id==='eq_trenchshield')return ['ref_shield_combo'];
+   if(id==='eq_trenchshield'||id==='eq_trenchpolearm')return ['ref_shield_combo'];
    return [];
  }
  function hands(m){
@@ -449,21 +569,78 @@
    }
    if(!m.catalogUnit||m.manualEquipment?.some(x=>x.active&&x.profile?.range))
      ranged.push(m.gun?.range??(!m.kit?m.range:0));
+   for(const item of m.manualEquipment||[])if(item.rangeIn&&!item.areaOnly&&item.category!=='melee'&&item.category!=='melee weapon')ranged.push(item.profile?.range??item.rangeIn);
    return Math.max(0,...ranged.filter(Number.isFinite));
  }
- const music=(m,s)=>s.models.some(v=>instrumentSource(v)&&
+ const music=(m,s)=>s.models.some(v=>v.side===m.side&&instrumentSource(v)&&
    (v.id===m.id||baseRange(m,v,s)<=fanfareRange+EPS));
+ const hasKeyword=(m,id)=>!!m.combatKeywords?.includes(id);
+ const cleric=m=>m.status!=='Out'&&!!m.catalogUnit&&m.abilities?.includes('Onward, Christian Soldiers!');
+ const onward=(m,s)=>hasKeyword(m,'kw_antioch')&&s.models.some(v=>cleric(v)&&v.side===m.side&&baseRange(m,v,s)<=8+EPS);
+ const pathSource=m=>m.status!=='Out'&&m.modelId==='md_castigator'&&m.abilities?.includes('Path of Righteousness');
+ const pathExempt=(m,s)=>hasKeyword(m,'kw_pilgrim')&&s.models.some(v=>v.side===m.side&&pathSource(v));
+ const directedDash=(m,s)=>hasKeyword(m,'kw_pilgrim')&&!hasKeyword(m,'kw_elite')&&!pathExempt(m,s)&&
+   !(m.variant==='methodius'&&m.modelId==='md_anchoriteshrine_saintmethodius');
+ const morale=(side,s)=>({leader:Number(s.models.some(m=>m.side===side&&m.status==='Ready'&&hasKeyword(m,'kw_leader'))),
+   whip:s.whipDice?.[side]||0});
+ // Freeze legal routes at the start of each individual move. Never accept client-computed endpoints.
+ function supportRoutes(m,s,dash=false){
+   const visible=enemies(m,s).filter(v=>visibility(m,v,s).visible);
+   const gap=v=>baseRange(m,v,s),nearest=Math.min(...visible.map(gap));
+   const result=[];
+   for(const v of visible){
+     if(!dash&&gap(v)>nearest+EPS)continue;
+     const paths=['safe','risk'].map(method=>dash?planMove(m,[v],reach(m),s,method):chargePath(m,v,s,3,method));
+     const distance=q=>gapAfter(m,q,v,s);
+     const best=Math.min(...paths.map(distance));
+     for(const q of paths){
+       if(q.used<EPS&&!q.crossing||distance(q)>=gap(v)-EPS||!finalPosition(q,m,s))continue;
+       if(!dash&&distance(q)>best+EPS)continue;
+       if(result.some(r=>r.target===v.id&&dist(r.destination,q)<EPS&&r.destination.z===q.z))continue;
+       const {x,y,z}=q,edge=q.crossing;
+       result.push({target:v.id,destination:{x,y,z},used:q.used,
+         ...(edge?.risky?{check:edge.up?'climb':'jump',failure:edge.up?edge.before:edge.landing}:{})});
+     }
+   }
+   return {visible:visible.length,routes:result};
+ }
+ function gapAfter(m,q,v,s){return baseRange({...m,x:q.x,y:q.y,z:q.z},v,s);}
+ function fearPenalty(m,v,s){
+   if(!hasKeyword(v,'kw_fear')||hasKeyword(m,'kw_fear')||hasKeyword(m,'kw_negate_kw_fear'))return false;
+   return !onward(m,s);
+ }
+ function treatmentOptions(m,v,s){
+   if(!v||v.side!==m.side||v.status==='Out'||baseRange(m,v,s)>1+EPS)return [];
+   return [...(v.blood>0?['remove']:[]),...(v.status==='Down'&&v.id!==m.id?['stand']:[])];
+ }
  const specialTargets=(name,u,s)=>s.models.filter(v=>v.status!=='Out'&&(
+   name==='Hold Your Fire!'?u.status==='Ready'&&v.side!==u.side&&!v.activated&&visibility(u,v,s).visible:
+   name==='God is With Us!'?u.status==='Ready'&&v.side===u.side&&v.blessing<6&&baseRange(u,v,s)<=6+EPS:
+   name==='Whip of God'?v.side===u.side&&v.id!==u.id&&!combat(u,v,s,true).fight:
+   name==='Grind To Dust'?u.status==='Ready'&&v.side!==u.side&&v.status==='Down'&&v.r*50.8<=32+EPS&&
+     baseRange(u,v,s)<=1+EPS&&visibility(u,v,s).visible&&(!u.spent.includes('Shoot')||(u.lastShot?.assault??assault(u))):
    name==='Trample'?v.side!==u.side&&v.status==='Down'&&baseRange(u,v,s)<=1+EPS:
-   v.side===u.side&&(name!=='Medi-Kit'||v.blood>0)&&(v.id===u.id||baseRange(u,v,s)<=(name==='Medi-Kit'?1:6)+EPS)));
+   v.side===u.side&&(name!=='Medi-Kit'||treatmentOptions(u,v,s).length>0)&&(v.id===u.id||baseRange(u,v,s)<=(name==='Medi-Kit'?1:6)+EPS)));
+ const specialAvailable=(m,name)=>name==='Grind To Dust'?equipped(m,'eq_pistonlegs'):
+   name==='Medi-Kit'?hasTrait(m,name):m.abilities?.includes(name);
  const specials={
+   'Hold Your Fire!':{mod:0,risky:false,text:glossary.text('ab_holdyourfire')},
+   'God is With Us!':{mod:0,risky:true,text:glossary.text('ab_godiswithus')},
+   'Fortify':{mod:0,risky:true,text:glossary.text('ab_fortifyeng')},
+   'Grind To Dust':{mod:0,risky:false,text:glossary.text('ab_grindtodust')},
    'Trample':{mod:0,risky:false,text:legacyText('Trample')},
    'Medi-Kit':{mod:0,risky:true,text:legacyText('Medi-Kit')},
    'Puppet Master':{mod:0,risky:true,text:legacyText('Puppet Master')},
    'Laying On Hands':{mod:0,risky:false,text:legacyText('Laying On Hands')},
-   'Enforced Orthodoxy':{mod:1,risky:true,text:legacyText('Enforced Orthodoxy')},
-   'Loudspeakers':{mod:2,risky:true,text:legacyText('Loudspeakers')}
+   'Enforced Orthodoxy':{mod:1,risky:true,text:glossary.text('ab_enforcedorthodoxy')},
+   'Loudspeakers':{mod:2,risky:true,text:glossary.text('ab_loudspeakers')}
  };
+ const gloryHound=m=>isDog(m)&&m.variant==='red'&&m.abilities.includes('Glory Hounds');
+ function dogGlory(s,side){
+   const a=s.scores?.[side];
+   const deeds=a?.deeds.filter(i=>gloryHound(s.models.find(m=>m.id===a.performers?.[i])))||[];
+   return deeds.length+Math.min(2,deeds.length);
+ }
  const highDeeds=['Back to the Mud','Castle Raider','Death From Above','Down With You','King of the Hill','Victory or Death'];
  const onObjective=(m,t)=>inside(m,t)&&m.z>=t.z-EPS;
  function objectiveControl(s){
@@ -485,9 +662,9 @@
  }
  const deeds=['Fatal fall from an objective','Defended melee kill on an objective','Diving melee kill','Ranged kill on a higher objective','One model visits all five','Campaign victory · 0 VP'];
  const shots=u=>u.cannonVolley?.shots??u.gun?.shots??(u.kit?.includes('Automatic Pistol')?2:1);
- const canShoot=(u,v,s)=>!u.spent.includes('Shoot')||!!u.volley&&u.volley.length<shots(u)&&u.volley.every(t=>baseRange(t,v,s)<=6+EPS);
+ const canShoot=(u,v,s)=>u.profiles?!!u.gun?.instanceId&&available(u,u.gun)&&(!u.volley||u.volley.every(t=>baseRange(t,v,s)<=6+EPS&&(!u.gun.abilities.includes('ab_focusedfire')||t.id===v.id))):!u.spent.includes('Shoot')||!!u.volley&&u.volley.length<shots(u)&&u.volley.every(t=>baseRange(t,v,s)<=6+EPS);
  const assault=u=>u.gun?.assault??u.kit?.some(k=>['Submachine Gun','Automatic Pistol','War-Cross'].includes(k));
- const weapons=u=>u.blades?u.blades.map(w=>w.name):u.kit?u.kit.filter(k=>['Polearm','Bonebreaker Mace','Catherine Wheel','Flail / Scourge','Trench Club','Sacrificial Blade','Bayonet','Boarding Axe'].includes(k)):['Melee weapon'];
+ const weapons=u=>u.profiles?loadout(u,true).map(w=>w.name):u.blades?u.blades.map(w=>w.name):u.kit?u.kit.filter(k=>['Polearm','Bonebreaker Mace','Catherine Wheel','Flail / Scourge','Trench Club','Sacrificial Blade','Bayonet','Boarding Axe'].includes(k)):['Melee weapon'];
  const reach=u=>u.halfMove?u.m/2:u.m;
  // Once charge distance and the crossing are resolved, choose a legal
  // position in the target's melee zone. Elevation always comes from terrain.
@@ -654,18 +831,23 @@
    }
    return plan;
  }
- function combat(a,b,s){
+ function combat(a,b,s,whip=false){
    const d=baseRange(a,b,s),los=visibility(a,b,s),close=d<=1+EPS;
-   const common=a.status!=='Ready'||b.status==='Out'||a.side===b.side?'Invalid combatant':
-     a.spent.includes('Shoot')&&!assault(a)?'Shot without Assault':!los.visible?'No LOS':'';
-   let charge=common||(['Move','Charge','Retreat'].some(x=>a.spent.includes(x))?'Movement used':
+   const common=a.status!=='Ready'||b.status==='Out'||a.id===b.id||a.side===b.side&&!(whip&&a.abilities?.includes('Whip of God'))?'Invalid combatant':
+     a.spent.includes('Shoot')&&!(a.lastShot?.assault??assault(a))?'Shot without Assault':!los.visible?'No LOS':'';
+   let charge=whip?'Friendly target':common||(['Move','Charge','Retreat'].some(x=>a.spent.includes(x))?'Movement used':
       s.models.some(v=>v.status!=='Out'&&v.side!==a.side&&baseRange(a,v,s)<=1+EPS)?'Already engaged':'');
    if(!charge){
      const plan=chargePath(a,b,s,100,'safe');
      if(plan.reason.startsWith('Enemy engagement')&&baseRange({...a,x:plan.x,y:plan.y,z:plan.z},b,s)>1+EPS)charge='Enemy screens target';
    }
-   if(!charge&&!needed(a,b,s,'safe')&&!needed(a,b,s,'risk'))charge='Unreachable even on a 6';
-   const options=weapons(a).map((name,i)=>({name,i})).filter(w=>!a.spent.includes('Fight')||w.i===a.offhand);
+   if(!charge&&!needed(a,b,s,'safe')&&!needed(a,b,s,'risk'))charge='Unreachable even on a '+chargeDie(a);
+   const blades=loadout(a,true);
+   const options=weapons(a).map((name,i)=>({name,i})).filter(w=>{
+     if(!a.spent.includes('Fight'))return blades[w.i]?.id!=='eq_atonementbell';
+     if(!a.profiles)return w.i===a.offhand;
+     return a.offhand!=null&&w.i!==a.firstBlade&&blades[w.i].hands<2;
+   });
    const fight=common||(!close?'Beyond 1″':!options.length?(a.spent.includes('Fight')?'Fight used':'No melee weapon'):'');
    return {charge,fight,options,close,cover:los.cover};
  }
@@ -699,5 +881,5 @@ function deploymentSpot(m,s,click){
   if(!best)throw Error('No open space in this deployment zone.');
   return best;
 }
- return {glossary,finalPosition,placementSnap,elements,traits,elementsFor,negates,hasTrait,heavy,blockedShot,blockedMove,hands,mountTraits,music,threatRange,instrumentSource,auraRadius,specialTargets,boardHeight,zone,deploymentSpot,lookoutAt,objectiveControl,onObjective,highDeeds,vp,retreatPlan,retreatDrops,landingLegal,landingSpots,ascent,placement,previewMove,shots,canShoot,jumps,needed,exits,specials,deeds,engagedWith,supported,combat,reach,weapons,assault,chargePath,W,H,dist,inside,rectDist,surface,level,height,baseRange,hitsRect,rayBlocked,visibility,valid,planMove,attackInfo};
+ return {cleric,onward,pathExempt,directedDash,supportRoutes,morale,partner,noRetreat,bathPrice,openGround,equipped,shockCharge,specialAvailable,fearPenalty,treatmentOptions,hasKeyword,scatterPoints,blastTargets,gloryHound,dogGlory,isDog,harnessItem,loadout,shooting,available,capped,glossary,finalPosition,sorrowPath,placementSnap,elements,traits,elementsFor,negates,hasTrait,heavy,blockedShot,blockedMove,hands,mountTraits,music,threatRange,instrumentSource,auraRadius,specialTargets,boardHeight,zone,deploymentSpot,lookoutAt,objectiveControl,onObjective,highDeeds,vp,retreatPlan,retreatDrops,landingLegal,landingSpots,ascent,placement,previewMove,shots,canShoot,jumps,chargeDie,needed,exits,specials,deeds,engagedWith,supported,combat,reach,weapons,assault,chargePath,W,H,dist,inside,rectDist,surface,level,height,baseRange,hitsRect,rayBlocked,visibility,valid,planMove,attackInfo};
 });

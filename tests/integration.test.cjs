@@ -19,14 +19,14 @@ test('Two seats deploy both full rosters and receive the same battle',async()=>{
   const send=async(actor,c,rev=state.rev)=>fetch(host+'/command',{method:'POST',body:JSON.stringify({actor,rev,...c})});
   let state=await read();
   assert.equal(state.cap,1000);
-  for(let i=1;i<=9;i++)for(const actor of i<=7?['A','B']:['B']){
+  for(let i=1;i<=9;i++)for(const actor of ['A','B']){
    const c={type:'deploy',id:actor.toLowerCase()+i,x:actor==='A'?3:45,y:i*4-2};
    assert.equal(state.deploy,actor);
    assert.equal((await send(actor,c,state.rev-1)).status,409);
    const r=await send(actor,c);assert.equal(r.status,200);
    state=await r.json();assert.deepEqual(await read(),state);
   }
-  assert.equal(state.models.length,16);assert.equal(state.deploy,null);
+  assert.equal(state.models.length,18);assert.equal(state.deploy,null);
   assert.ok(state.models.filter(m=>m.side==='B').every(m=>m.dashBonus===1));
   assert.equal((await send('B',{type:'activate',id:'b1'})).status,400);
   for(const side of ['A','B']){
@@ -56,7 +56,7 @@ test('HTTP page, geometry asset and 48-inch room share a fresh server version',a
    const js=await fetch(host+src);
    assert.equal(js.headers.get('cache-control'),'no-store');
    const context={};require('node:vm').runInNewContext(await js.text(),context);
-   assert.equal(JSON.stringify(context.Geometry.glossary.entries),JSON.stringify(require('./public/glossary').entries));
+   assert.equal(JSON.stringify(context.Geometry.glossary.entries),JSON.stringify(require('../public/glossary').entries));
    assert.equal(context.Geometry.W,state.board.width);
    assert.equal(context.Geometry.boardHeight(state),state.board.height);
    assert.ok(state.terrain.every(t=>t.x+t.w<=state.board.width&&t.y+t.h<=state.board.height));
@@ -64,7 +64,7 @@ test('HTTP page, geometry asset and 48-inch room share a fresh server version',a
 });
 
 test('Windows hosting finds an installed Tailscale when PATH is stale',()=>{
-  const {tailscaleIP,privateHost}=require('./online.cjs');
+  const {tailscaleIP,privateHost}=require('../src/online.cjs');
   const missing=Object.assign(new Error('not installed'),{code:'ENOENT'});
   const run=(exe,args)=>{
     assert.deepEqual(args,['ip','-4']);
@@ -77,14 +77,14 @@ test('Windows hosting finds an installed Tailscale when PATH is stale',()=>{
   assert.throws(()=>tailscaleIP(()=>{throw Error('offline')},'win32','C:\\Program Files'),/offline/);
 });
 test('Private playtest requires a Tailscale address and gates every room route', async t => {
-  const {privateHost,playtest}=require('./online.cjs');
+  const {privateHost,playtest}=require('../src/online.cjs');
   for(const ip of ['0.0.0.0','127.0.0.1','100.63.0.1','100.128.1.1','100.80.300.1','']) {
     assert.throws(()=>privateHost(()=>ip),/Tailscale/);
   }
   assert.throws(()=>privateHost(()=>{throw Error('missing')}),/Tailscale/);
   assert.equal(privateHost(()=>'100.90.10.1\r\n'),'100.90.10.1');
   const child=spawn(process.execPath,['-e',`
-    require('./online.cjs').privateHost=()=> '127.0.0.1';
+    require('./src/online.cjs').privateHost=()=> '127.0.0.1';
     process.argv.push('--online');
     require('./server.cjs');
   `],{env:{...process.env,PORT:'0'}});
@@ -117,7 +117,7 @@ test('Private playtest requires a Tailscale address and gates every room route',
 
 test('both SSE seats see the same Tough source, consumed battle state, review and grouped takeback',{timeout:15000},async()=>{
  // Inject dice only in this disposable server through the room's existing RNG argument.
- const boot="const r=require('./room.cjs'),apply=r.applyCommand;r.applyCommand=(room,c)=>apply(room,c,()=>6);require('./server.cjs')";
+ const boot="const r=require('./src/room.cjs'),apply=r.applyCommand;r.applyCommand=(room,c)=>apply(room,c,()=>6);require('./server.cjs')";
  const child=spawn(process.execPath,['-e',boot],{env:{...process.env,PORT:'0'}});
  const readers=[];
  try{

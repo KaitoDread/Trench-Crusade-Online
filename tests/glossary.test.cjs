@@ -1,10 +1,10 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const G=require('./public/geometry'),catalog=require('./data/index.cjs'),rows=require('./data/glossary.json');
+const G=require('../public/geometry'),catalog=require('../data/index.cjs'),rows=require('../data/glossary.json');
 const glossary=G.glossary;
 const browserGlossary=records=>{
  const context={};
- vm.runInNewContext(fs.readFileSync(require.resolve('./public/glossary.js'),'utf8')
+ vm.runInNewContext(fs.readFileSync(require.resolve('../public/glossary.js'),'utf8')
    .replace('/*GLOSSARY_DATA*/null',()=>JSON.stringify(records)),context);
  return context.RuleGlossary;
 };
@@ -24,9 +24,9 @@ test('Every scoped keyword, ability, upgrade and weapon trait has a glossary rec
  assert.ok(Object.isFrozen(glossary.lookup('TOUGH')));
 });
 test('Legacy special actions retain their exact configuration and reference the shared glossary',()=>{
- const expected={'Trample':[0,false],'Medi-Kit':[0,true],'Puppet Master':[0,true],'Laying On Hands':[0,false],'Enforced Orthodoxy':[1,true],Loudspeakers:[2,true]};
+ const expected={'Hold Your Fire!':[0,false],'God is With Us!':[0,true],Fortify:[0,true],'Grind To Dust':[0,false],'Trample':[0,false],'Medi-Kit':[0,true],'Puppet Master':[0,true],'Laying On Hands':[0,false],'Enforced Orthodoxy':[1,true],Loudspeakers:[2,true]};
  assert.deepEqual(Object.fromEntries(Object.entries(G.specials).map(([name,s])=>[name,[s.mod,s.risky]])),expected);
- for(const [name,s] of Object.entries(G.specials))assert.equal(s.text,glossary.text(name,true));
+ for(const [name,s] of Object.entries(G.specials))assert.equal(s.text,glossary.text(name,!['Enforced Orthodoxy','Loudspeakers'].includes(name)));
  for(const [name,text] of Object.entries(G.traits))assert.equal(text,glossary.text(name,true));
  assert.notEqual(glossary.text('Musical Instrument'),glossary.text('Musical Instrument',true));
 });
@@ -58,8 +58,15 @@ test('Reviewed summaries carry a PDF page reference; partial variant notes retai
 test('project rulings preserve deferred mines and single equipment grants',()=>{
  const byReview=status=>rows.filter(x=>x.review===status);
  assert.equal(byReview('reviewed').length,55);
- assert.equal(byReview('project-approved').length,37);
+ assert.equal(byReview('project-approved').length,59);
  assert.deepEqual(byReview('legacy-unverified').map(x=>x.id),['ab_demineengineer','ab_setmineengineer']);
+ assert.equal(glossary.lookup('kw_limitedpotential').review,'project-planned');
+ for(const [kit,ids] of Object.entries({eq_atonementbell:['ab_channelledsorrow'],eq_sniperrifle:['ab_bullseye'],eq_machinearmour:['ab_steadfast','ab_bulky']})){
+   const item=[...catalog.weapons,...catalog.battlekit].find(x=>x.id===kit);
+   assert.deepEqual(item.abilities,ids);
+   for(const id of [kit,...ids])assert.equal(glossary.lookup(id).review,'project-approved');
+ }
+ assert.notEqual(glossary.lookup('ab_fourpaws'),glossary.lookup('ab_agile'));
  for(const [kit,ability] of Object.entries({holydieselengine:'advanceddesign',sacredgeometry:'divineaccuracy',pistonlegs:'grindtodust',engineerbodyarmour:'ballisticboxarmour'})){
    const item=catalog.battlekit.find(x=>x.id==='eq_'+kit);
    assert.deepEqual(item.abilities,['ab_'+ability]);

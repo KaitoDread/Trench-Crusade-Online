@@ -1,6 +1,6 @@
 # Development roadmap
 
-Historical release notes and longer-term backlog (last reviewed at v0.17.1). For active v0.18 work, use only the requested batch in [execution plan](docs/v0.18/ROADMAP.md) and its [progress row](docs/v0.18/PROGRESS.md). Older proposals do not override the current plan.
+Historical release notes and longer-term backlog (last reviewed at v0.17.1). For active v0.18 work, use only the requested batch in [execution plan](v0.18/ROADMAP.md) and its [progress row](v0.18/PROGRESS.md). Older proposals do not override the current plan.
 
 ## Playtest presets
 
@@ -108,4 +108,4 @@ For remote playtests with trusted friends, start with the existing two-seat serv
 
 ## Release and maintenance
 
-For each implementation, follow [AGENTS.md](AGENTS.md), work in small verifiable changes, run the full test suite, record coverage limitations and update the relevant documentation. Keep the user informed about decisions that affect play. Update the roadmap when priorities change; version labels describe planned scope and are not promises.
+For each implementation, follow [AGENTS.md](../AGENTS.md), work in small verifiable changes, run the full test suite, record coverage limitations and update the relevant documentation. Keep the user informed about decisions that affect play. Update the roadmap when priorities change; version labels describe planned scope and are not promises.

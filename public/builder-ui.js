@@ -4,7 +4,7 @@ function startCatalogBuilder(catalog,presets,backup,restore){
   const def=id=>b.defs.get(id),option=(id,name)=>'<option value="'+esc(id)+'">'+esc(name)+'</option>';
   const choices=arr=>arr.map(x=>option(x.id,x.name)).join('');
   const message=s=>$('buildStatus').textContent=s;
-  const samples=()=>catalog.presets.find(p=>p.variant===draft.variant);
+  const samples=()=>catalog.presets.find(p=>p.variant===draft.variant&&p.id!=='blood');
   const fresh=v=>({version:2,faction:v.faction,variant:v.id,name:'New warband',units:[]});
   const libraryKey='trench-manual-items-v1';
   let library=[],libraryError=false;
@@ -185,7 +185,8 @@ function startCatalogBuilder(catalog,presets,backup,restore){
     const panel=$('buildEdit'),u=draft.units[index];
     if(!u){panel.textContent='Select a model above to add its starting kit.';return;}
     const m=def(u.template),kit=u.equipment.map(e=>e.manual?b.localItem(e.manual):def(e.id)),guns=kit.filter(i=>!i.manual&&(['grenade','ranged'].includes(i.category)));
-    const upgrade=b.upgradeFor(m);
+    const upgrades=b.upgradesFor(m).filter(x=>x.id!=='up_machinearmour'||u.upgrades.includes(x.id)||
+      kit.some(i=>i.id==='eq_reinforcedarmour')&&!kit.some(i=>i.id==='eq_machinearmour'));
     const skills=[...new Set([...def(draft.variant).abilities,...m.abilities.filter(id=>def(id).status!=='optional'),...m.keywords,...u.upgrades,...kit.flatMap(i=>[...i.abilities,...i.keywords])])].map(def);
     const number=(field,title,value)=>'<label>'+title+'<input type="number" data-field="'+field+'" value="'+(value??'')+'"></label>';
     let bill='';
@@ -194,24 +195,25 @@ function startCatalogBuilder(catalog,presets,backup,restore){
       bill='<details id="buildBill"><summary>'+result.ducats+'D · '+result.glory+' Glory · Cost breakdown</summary>'+
         result.charges.map(x=>'<div>'+esc(x.name)+' · '+x.ducats+'D · '+x.glory+' Glory</div>').join('')+'</details>';
     }catch{/* Keep editing even with missing fields. */}
-    const available=b.items.filter(x=>b.allowed(m,x)).sort((a,c)=>a.name.localeCompare(c.name));
+    const available=b.items.filter(x=>b.allowed(m,x)&&!['eq_atonementbell','eq_ironcapriote'].includes(x.id)).sort((a,c)=>a.name.localeCompare(c.name));
     const menu=available.map(x=>{
       const offer=b.offer(m,x);
       const included=['eq_bonebreakermace','eq_engineerbodyarmour'].includes(x.id);
       const price=included?'included':((m.id==='md_yeoman'&&x.id==='eq_boltactionrifle'?5:offer?.ducats??0)+'D'+(offer?.glory?' + '+offer.glory+'G':''));
-      return option(x.id,x.name+' · '+price+(offer?.limit?' · max '+offer.limit:'')+(x.manual?' · manual':''));
+      const range=x.rangeIn??x.profiles[0]?.rangeIn;
+      return option(x.id,x.name+(range?' · '+range+'″'+(x.areaOnly?' radius':''):'')+' · '+price+(offer?.limit?' · max '+offer.limit:'')+(x.manual?' · manual':''));
     }).join('');
     panel.innerHTML=`
       <b>${esc(m.name)}</b> · Move ${m.moveIn}″ · Melee ${signed(m.melee)} · Ranged ${signed(m.ranged+Number(kit.some(i=>i.id==='eq_sacredgeometry')))}
       <div class="row"><label class="wide">Model name<input id="buildUnit" maxlength="48" value="${esc(u.name)}"></label>
       ${number('baseMm','Base mm',u.baseMm??m.baseMm)}${number('heightMm','Height mm',u.heightMm??m.heightMm)}
       <button id="buildCopy">Copy</button><button id="buildRemove">Remove</button></div>
-      ${kit.map((x,i)=>'<div class="kitline">'+tip(x)+'<small>'+esc(x.category)+' · '+(x.manual?'manual':x.hands+'h')+'</small><button data-minus="'+i+'" aria-label="Remove one '+esc(x.name)+'">−</button> ×'+u.equipment[i].quantity+
-        '<button data-plus="'+i+'" aria-label="Add one '+esc(x.name)+'">+</button></div>').join('')}
-      <div class="row"><label class="wide">Armoury<select id="buildItem"><optgroup label="Variant">${menu}</optgroup><optgroup label="Manual library">${choices(library)}</optgroup><optgroup label="Other armouries · check restrictions">${choices(b.items.filter(x=>!b.allowed(m,x)))}</optgroup></select></label>
+      ${kit.map((x,i)=>'<div class="kitline">'+tip(x)+'<small>'+esc(x.category)+' · '+(x.manual?'manual':x.hands+'h')+'</small><button data-minus="'+i+'" '+(['eq_atonementbell','eq_ironcapriote'].includes(x.id)?'disabled':'')+' aria-label="Remove one '+esc(x.name)+'">−</button> ×'+u.equipment[i].quantity+
+        '<button data-plus="'+i+'" '+(['eq_atonementbell','eq_ironcapriote'].includes(x.id)?'disabled':'')+' aria-label="Add one '+esc(x.name)+'">+</button></div>').join('')}
+      <div class="row"><label class="wide">Armoury<select id="buildItem"><optgroup label="Variant">${menu}</optgroup><optgroup label="Manual library">${choices(library)}</optgroup><optgroup label="Other armouries · check restrictions">${choices(b.items.filter(x=>!b.allowed(m,x)&&!['eq_atonementbell','eq_ironcapriote'].includes(x.id)))}</optgroup></select></label>
       <button id="equipItem">Equip</button>
-      ${guns.length>1?'<label class="wide">Active weapon<select id="buildGun">'+option('','Automatic')+choices(guns)+'</select></label>':''}
-      ${upgrade?'<button id="upgrade">'+(u.upgrades.length?'Remove':'Add')+' '+esc(def(upgrade.id).name)+' · '+upgrade.ducats+'D</button>':''}</div>
+      ${guns.length>1?'<label class="wide">Default weapon<select id="buildGun">'+option('','Automatic')+choices(guns)+'</select></label>':''}
+      ${upgrades.map((x,i)=>'<button id="upgrade'+(i||'')+'" data-upgrade="'+x.id+'">'+(u.upgrades.includes(x.id)?'Remove':'Add')+' '+esc(def(x.id).name)+' · '+x.ducats+'D</button>').join('')}</div>
       ${bill}
       <details id="manualLibrary"><summary>Add a missing item for manual play</summary>
         <small>Stored in this browser. The room receives a copy with the unit. No automatic effects.</small>
@@ -235,7 +237,16 @@ function startCatalogBuilder(catalog,presets,backup,restore){
       if(!u.equipment.some(e=>e.id===u.primary))delete u.primary;
       render();
     }
-    if($('upgrade'))$('upgrade').onclick=()=>{u.upgrades=u.upgrades.length?[]:[upgrade.id];changed();};
+    panel.querySelectorAll('[data-upgrade]').forEach(btn=>btn.onclick=()=>{
+      const id=btn.dataset.upgrade,adding=!u.upgrades.includes(id);
+      u.upgrades=adding?[...u.upgrades,id]:u.upgrades.filter(x=>x!==id);
+      if(id==='up_machinearmour'){
+        const from=adding?'eq_reinforcedarmour':'eq_machinearmour';
+        const replacement=adding?'eq_machinearmour':'eq_reinforcedarmour';
+        const armour=u.equipment.find(e=>e.id===from);
+        if(armour&&!u.equipment.some(e=>e.id===replacement))armour.id=replacement;
+      }
+      changed();});
     if($('buildGun')){
       $('buildGun').value=u.primary||'';
       $('buildGun').onchange=e=>{if(e.target.value)u.primary=e.target.value;else delete u.primary;summary();};
@@ -262,6 +273,7 @@ function startCatalogBuilder(catalog,presets,backup,restore){
     panel.querySelectorAll('[data-plus]').forEach(btn=>btn.onclick=()=>equip(kit[btn.dataset.plus].id));
     panel.querySelectorAll('[data-minus]').forEach(btn=>btn.onclick=()=>{
       const i=+btn.dataset.minus;
+      if(kit[i].id==='eq_machinearmour')u.upgrades=u.upgrades.filter(x=>x!=='up_machinearmour');
       if(--u.equipment[i].quantity===0)u.equipment.splice(i,1);
       changed();
     });

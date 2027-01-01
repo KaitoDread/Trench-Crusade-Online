@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict');
-const R=require('./room.cjs'),G=require('./public/geometry.js');
+const R=require('../src/room.cjs'),G=require('../public/geometry.js');
 function game(second='hill3'){
  const r=R.newRoom('high'),s=r.state;
  s.models=['a5','b1','a1','b4'].map((id,i)=>({...s.reserve.find(m=>m.id===id),x:i%2?45:3,y:i*5+4,z:0}));
@@ -173,6 +173,8 @@ test('Near-edge placement stays tangent on ground, top and rounded corner',()=>{
 });
 test('Mid-Dash terrace ascent and checked descent share one checkpoint',()=>{
  const {r,act}=atLedge(19,3);
+ // Include the Castigator to allow free Dash direction in this routing fixture.
+ r.state.models.push({...R.newRoom('high').state.reserve.find(m=>m.id==='a4'),x:3,y:3,z:0});
  act({type:'dash'});act({type:'resolveRoll'},5);
  act({type:'move',action:'Dash',points:[{x:16,y:10}]});
  act({type:'chooseClimb',choice:'risk'});act({type:'resolveRoll'},5);

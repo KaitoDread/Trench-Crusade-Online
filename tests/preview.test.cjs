@@ -1,7 +1,7 @@
 // Exercise the real page's pointer handlers with a minimal SVG and room transport.
 const test=require('node:test'),assert=require('node:assert/strict');
-const vm=require('node:vm'),fs=require('node:fs'),R=require('./room.cjs');
-const script=fs.readFileSync(__dirname+'/public/index.html','utf8').split('<script>').at(-1).split('</script>')[0];
+const vm=require('node:vm'),fs=require('node:fs'),R=require('../src/room.cjs');
+const script=fs.readFileSync(__dirname+'/../public/index.html','utf8').split('<script>').at(-1).split('</script>')[0];
 
 function table(gap=18){
  const room=R.newRoom(),s=room.state;
@@ -18,7 +18,7 @@ function table(gap=18){
  const board=$('board');
  Object.assign(board,{setPointerCapture(){},getBoundingClientRect:()=>({left:0,top:0,right:960,bottom:960}),
    getScreenCTM:()=>({inverse(){}}),createSVGPoint:()=>({matrixTransform(){return {x:this.x/20,y:this.y/20};}})});
- const context=vm.createContext({miniature:require('./public/miniatures.js'),setTimeout,clearTimeout,Geometry:require('./public/geometry'),URLSearchParams,location:{search:''},
+ const context=vm.createContext({miniature:require('../public/miniatures.js'),setTimeout,clearTimeout,Geometry:require('../public/geometry'),URLSearchParams,location:{search:''},
    sessionStorage:{getItem(){}},EventSource:class{},document:{body:$('body'),querySelectorAll:()=>[],getElementById:$,
      addEventListener:(key,fn)=>events[key]=fn,elementFromPoint:()=>blank},
    requestAnimationFrame:fn=>{next=fn;return 1;},cancelAnimationFrame:()=>{next=null;},
@@ -80,7 +80,7 @@ test('Dash and its remaining distance are capped independently and leave Move un
  }
 });
 test('Suggested exits include a short retreat that clears all enemies',()=>{
- const G=require('./public/geometry'),{room}=table(.5),s=room.state;
+ const G=require('../public/geometry'),{room}=table(.5),s=room.state;
  s.models.push({...s.models[1],id:'b2',x:5,y:6.5});
  const u=s.models[0],exits=G.exits(u,s);
  assert.ok(exits.some(q=>G.dist(u,q)<1));
@@ -355,10 +355,10 @@ test('Quarter turns update x-ray and top down clears all projection',()=>{
  $('topView').onclick();assert.doesNotMatch($('board').innerHTML,/behind-terrain|id="world"/);
 });
 
-test('All 16 default standees have distinct SVGs, with no player text or network references',()=>{
- const miniature=require('./public/miniatures.js'),models=R.newRoom('high').state.reserve;
+test('All 18 default standees have distinct SVGs, with no player text or network references',()=>{
+ const miniature=require('../public/miniatures.js'),models=R.newRoom('high').state.reserve;
  const drawings=models.map(m=>miniature(m));
- assert.equal(new Set(drawings).size,16);
+ assert.equal(new Set(drawings).size,18);
  for(const m of models){
    const svg=miniature({...m,name:'<script>',role:'<invalid>',kit:['<invalid>']});
    assert.doesNotMatch(svg,/script|invalid|href|https?:|NaN|undefined/);
@@ -436,7 +436,7 @@ test('Battle guide displays centralized descriptions, legacy notes and scoped va
  const model={abilities:['Strong','Laying On Hands'],kit:['Musical Instrument'],variant:'red',upgrades:['up_gunsblazing']};
  const guide=context.keywordGuide(model);
  assert.match(guide,/Wear and Tear/);assert.match(guide,/Gunslinger/);
- assert.match(guide,/Legacy behavior:/);assert.match(guide,/All models within 4/);
+ assert.match(guide,/Legacy behavior:/);assert.match(guide,/Friendly models within 4/);
  assert.doesNotMatch(guide,/Pilgrim Dash restriction/);
  assert.doesNotMatch(context.keywordGuide({abilities:['Unknown ability'],kit:[]}),/Unknown ability/);
 });

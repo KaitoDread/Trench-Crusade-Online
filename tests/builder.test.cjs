@@ -1,9 +1,9 @@
 'use strict';
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const R=require('./room.cjs');
-const catalog=require('./data/index.cjs');
-const b=require('./public/builder.js')(catalog);
+const R=require('../src/room.cjs');
+const catalog=require('../data/index.cjs');
+const b=require('../public/builder.js')(catalog);
 function draft(i=0){
   const p=catalog.presets[i];
   return {version:2,name:p.name,variant:p.variant,faction:b.defs.get(p.variant).faction,units:p.units.map(b.fromSample)};
@@ -12,11 +12,11 @@ function load(builder,side='A',room=R.newRoom('high')){
   R.applyCommand(room,{type:'loadBand',side,actor:side,builder});
   return room.state.reserve.filter(m=>m.side===side);
 }
-for(const [i,count,total] of [[0,11,968],[1,7,997]])for(const side of ['A','B']){
+for(const [i,count,total] of [[0,11,968],[1,9,999],[2,11,999],[3,7,997]])for(const side of ['A','B']){
   test('builder matches preset '+i+' on '+side,()=>{
     const d=draft(i),r=R.newRoom('high');
     const actual=load(d,side);
-    R.applyCommand(r,{type:'loadBand',side,presetId:[707674,703595][i]});
+    R.applyCommand(r,{type:'loadBand',side,presetId:[707674,703595,709601,'pacific7'][i]});
     const profile=({catalogUnit,equipment,name,...m})=>({...m,kitIds:equipment.map(x=>x.id)});
     assert.deepEqual(actual.map(profile),r.state.reserve.filter(m=>m.side===side).map(profile));
     assert.equal(actual.length,count);
@@ -104,18 +104,18 @@ test('warnings allow manual deployment, including over-limit Trench Mole',()=>{
 });
 test('manual library items and variant listings survive deployment without gaining effects',()=>{
   const d=draft(1),manual={id:'local_alpha',name:'Custom telescope',category:'equipment',ducats:4,glory:2};
-  d.units[3].equipment.push({id:manual.id,quantity:2,manual},{id:'eq_machinegun',quantity:1},{id:'eq_incendiaryammunition',quantity:1});
+  d.units[3].equipment.push({id:manual.id,quantity:2,manual},{id:'eq_trenchmortar',quantity:1},{id:'eq_incendiaryammunition',quantity:1});
   const m=load(d)[3];
   assert.equal(m.cost,158);
   assert.equal(m.glory,4);
   assert.equal(m.manualEquipment.length,4);
-  assert.ok(m.kit.includes('Manual · Machine Gun'));
+  assert.ok(m.kit.includes('Manual · Trench Mortar'));
   assert.ok(!m.equipment.some(e=>e.id===manual.id));
   manual.name='Other';
   assert.equal(m.manualEquipment[0].name,'Custom telescope');
 });
 test('variant offers use named exceptions, caps and independent price currencies',()=>{
-  const book=require('./data/armouries.json');
+  const book=require('../data/armouries.json');
   assert.equal(book.offers.length,119);
   assert.equal(new Set(book.offers.map(x=>x.variant+'/'+x.key)).size,119);
   for(const row of book.offers){
@@ -124,11 +124,68 @@ test('variant offers use named exceptions, caps and independent price currencies
   }
   const d=draft(1);
   for(const i of [1,3])d.units[i].equipment.push({id:'eq_puntgun',quantity:1});
-  assert.equal(b.resolve(d).ducats,1027);
+  assert.equal(b.resolve(d).ducats,1029);
   const red=draft();
   red.units[7].equipment=[{id:'eq_boltactionrifle',quantity:1}];
   assert.equal(b.resolve(red).units[7].ducats,35);
   red.units[7].equipment=[{id:'eq_machinegun',quantity:3}];
   assert.ok(b.resolve(red).warnings.some(x=>x.includes('warband limit: 2')));
   assert.equal(load(red)[7].cost,150);
+});
+
+test('Machine Armour replaces the included armour once on each heavy infantry model',()=>{
+  const d=draft(2),heavy=d.units[3];
+  const built=b.resolve(d);
+  assert.deepEqual(built.units.slice(3,5).map(u=>[u.ducats,u.overrides.armour]),[[115,-3],[115,-3]]);
+  heavy.upgrades=[];
+  heavy.equipment.find(e=>e.id==='eq_machinearmour').id='eq_reinforcedarmour';
+  const next=b.resolve(d);
+  assert.deepEqual(next.units.slice(3,5).map(u=>[u.ducats,u.overrides.armour]),[[105,-2],[115,-3]]);
+  heavy.upgrades=['up_trenchdog_fireteam'];
+  assert.throws(()=>b.resolve(d),/Invalid upgrade/);
+});
+
+test('Communicant includes one locked Bell and Loyal Hound adds 5D to the 40D companion',()=>{
+  const d=draft(2),crimson=d.units[1],hound=d.units[7];
+  const bill=b.unit(crimson,'red');
+  assert.deepEqual(bill.charges.slice(0,2).map(c=>c.ducats),[75,0]);
+  assert.equal(b.unit(hound,'red').ducats,45);
+  hound.upgrades=[];
+  assert.equal(b.unit(hound,'red').ducats,40);
+  crimson.equipment[0].quantity=2;
+  assert.throws(()=>load(d),/Atonement Bell/);
+  crimson.equipment.shift();
+  assert.throws(()=>load(d),/Atonement Bell/);
+  const preset=require('../data/resolve.cjs').resolveRoster({presetId:709601});
+  preset.units[1].blades.shift();
+  assert.throws(()=>R.applyCommand(R.newRoom('high'),{type:'loadBand',side:'A',...preset}),/Atonement Bell/);
+});
+
+test('Bulky enforces a 40 mm minimum and only Heavy Infantry gets the discounted swap',()=>{
+  const officer=draft(2).units[0];
+  officer.equipment.find(e=>e.id==='eq_standardarmour').id='eq_machinearmour';
+  officer.upgrades.push('up_machinearmour');
+  assert.throws(()=>b.unit(officer,'red'),/Invalid upgrade/);
+  officer.upgrades.pop();
+  const built=b.unit(officer,'red');
+  assert.deepEqual([built.ducats,built.overrides.armour,built.overrides.baseMm],[170,-3,40]);
+  officer.baseMm=55;
+  assert.equal(b.unit(officer,'red').overrides.baseMm,55);
+  officer.equipment.push({id:'eq_trenchshield',quantity:1});
+  assert.throws(()=>b.unit(officer,'red'),/Bulky/);
+  const heavy=draft(2).units[3];
+  heavy.equipment.push({id:'eq_reinforcedarmour',quantity:1});
+  assert.throws(()=>b.unit(heavy,'red'),/replace/);
+  const prophet=draft(1).units[0];
+  prophet.upgrades=['up_machinearmour'];
+  assert.throws(()=>b.unit(prophet,'methodius'),/Invalid upgrade/);
+});
+
+test('Prisoner keeps one innate Capirote and rejects unrelated weapons',()=>{
+  const d=draft(1),u=d.units[7];
+  u.equipment.push({id:'eq_trenchpolearm',quantity:1});
+  assert.throws(()=>load(d),/Prisoners/);
+  u.equipment.pop();
+  u.equipment.shift();
+  assert.throws(()=>load(d),/Capirote/);
 });

@@ -274,7 +274,7 @@
         "id": "tanz-1",
         "name": "Vanga",
         "template": "md_warprophet",
-        "ducats": 207,
+        "ducats": 179,
         "glory": 0,
         "overrides": {
           "armour": -3
@@ -297,7 +297,7 @@
             "quantity": 1
           },
           {
-            "id": "eq_antitankhammer",
+            "id": "eq_trenchpolearm",
             "quantity": 1
           }
         ],
@@ -455,6 +455,535 @@
       },
       {
         "id": "tanz-7",
+        "name": "Bà Triệu",
+        "template": "md_stigmaticnun_saintmethodius",
+        "ducats": 95,
+        "glory": 0,
+        "overrides": {
+          "armour": -2
+        },
+        "equipment": [
+          {
+            "id": "eq_trenchshield",
+            "quantity": 1
+          },
+          {
+            "id": "eq_warcross",
+            "quantity": 1
+          },
+          {
+            "id": "eq_scourgewhipflail",
+            "quantity": 1
+          },
+          {
+            "id": "eq_standardarmour",
+            "quantity": 1
+          }
+        ],
+        "upgrades": []
+      },
+      {
+        "id": "tanz-8",
+        "name": "Ecclesiastic Prisoner 1",
+        "template": "md_ecclesiasticprisoner",
+        "ducats": 20,
+        "glory": 0,
+        "overrides": {
+          "armour": 0
+        },
+        "equipment": [
+          {
+            "id": "eq_ironcapriote",
+            "quantity": 1
+          },
+          {
+            "id": "eq_unarmed_nopenalty",
+            "quantity": 1
+          }
+        ],
+        "upgrades": []
+      },
+      {
+        "id": "tanz-9",
+        "name": "Ecclesiastic Prisoner 2",
+        "template": "md_ecclesiasticprisoner",
+        "ducats": 20,
+        "glory": 0,
+        "overrides": {
+          "armour": 0
+        },
+        "equipment": [
+          {
+            "id": "eq_ironcapriote",
+            "quantity": 1
+          },
+          {
+            "id": "eq_unarmed_nopenalty",
+            "quantity": 1
+          }
+        ],
+        "upgrades": []
+      }
+    ]
+  },
+  {
+    "id": "execute",
+    "name": "Blood & Execute",
+    "source": "rosters",
+    "variant": "red",
+    "units": [
+      {
+        "id": "execute-1",
+        "name": "Lieutenant 1",
+        "template": "md_lieutenant",
+        "ducats": 135,
+        "glory": 0,
+        "overrides": {
+          "armour": -1
+        },
+        "equipment": [
+          {
+            "id": "eq_automaticpistol",
+            "quantity": 2
+          },
+          {
+            "id": "eq_combathelmet",
+            "quantity": 1
+          },
+          {
+            "id": "eq_standardarmour",
+            "quantity": 1
+          }
+        ],
+        "upgrades": [
+          "up_gunsblazing"
+        ]
+      },
+      {
+        "id": "execute-2",
+        "name": "Crimson Communicant 2",
+        "template": "md_crimsoncommunicant",
+        "ducats": 132,
+        "glory": 0,
+        "overrides": {
+          "armour": -2
+        },
+        "equipment": [
+          {
+            "id": "eq_atonementbell",
+            "quantity": 1
+          },
+          {
+            "id": "eq_greatswordaxe",
+            "quantity": 1
+          },
+          {
+            "id": "eq_reinforcedarmour",
+            "quantity": 1
+          },
+          {
+            "id": "eq_combathelmet",
+            "quantity": 1
+          }
+        ],
+        "upgrades": []
+      },
+      {
+        "id": "execute-3",
+        "name": "Sniper Priest 3",
+        "template": "md_sniperpriest",
+        "ducats": 103,
+        "glory": 0,
+        "overrides": {
+          "armour": -1
+        },
+        "equipment": [
+          {
+            "id": "eq_sniperrifle",
+            "quantity": 1
+          },
+          {
+            "id": "eq_mountaineerkit",
+            "quantity": 1
+          },
+          {
+            "id": "eq_standardarmour",
+            "quantity": 1
+          }
+        ],
+        "upgrades": []
+      },
+      {
+        "id": "execute-4",
+        "name": "Mechanized Heavy Infantry 4",
+        "template": "md_mechanisedheavyinfantry",
+        "ducats": 115,
+        "glory": 0,
+        "overrides": {
+          "armour": -3
+        },
+        "equipment": [
+          {
+            "id": "eq_heavyshotgun",
+            "quantity": 1
+          },
+          {
+            "id": "eq_machinearmour",
+            "quantity": 1
+          }
+        ],
+        "upgrades": [
+          "up_machinearmour"
+        ]
+      },
+      {
+        "id": "execute-5",
+        "name": "Mechanized Heavy Infantry 5",
+        "template": "md_mechanisedheavyinfantry",
+        "ducats": 115,
+        "glory": 0,
+        "overrides": {
+          "armour": -3
+        },
+        "equipment": [
+          {
+            "id": "eq_heavyshotgun",
+            "quantity": 1
+          },
+          {
+            "id": "eq_machinearmour",
+            "quantity": 1
+          }
+        ],
+        "upgrades": [
+          "up_machinearmour"
+        ]
+      },
+      {
+        "id": "execute-6",
+        "name": "Combat Engineer 6",
+        "template": "md_combatengineer",
+        "ducats": 125,
+        "glory": 0,
+        "overrides": {
+          "armour": -2
+        },
+        "equipment": [
+          {
+            "id": "eq_engineerbodyarmour",
+            "quantity": 1
+          },
+          {
+            "id": "eq_shovel",
+            "quantity": 1
+          },
+          {
+            "id": "eq_satchelcharge",
+            "quantity": 1
+          },
+          {
+            "id": "eq_submachinegun",
+            "quantity": 1
+          }
+        ],
+        "upgrades": []
+      },
+      {
+        "id": "execute-7",
+        "name": "Shocktrooper 7",
+        "template": "md_shocktrooper",
+        "ducats": 82,
+        "glory": 0,
+        "overrides": {
+          "armour": -1
+        },
+        "equipment": [
+          {
+            "id": "eq_greatswordaxe",
+            "quantity": 1
+          },
+          {
+            "id": "eq_standardarmour",
+            "quantity": 1
+          },
+          {
+            "id": "eq_grenades",
+            "quantity": 1
+          },
+          {
+            "id": "eq_mountaineerkit",
+            "quantity": 1
+          }
+        ],
+        "upgrades": []
+      },
+      {
+        "id": "execute-8",
+        "name": "Attack Companion 8",
+        "template": "md_trenchcompanion_attack",
+        "ducats": 45,
+        "glory": 0,
+        "overrides": {
+          "armour": 0
+        },
+        "equipment": [
+          {
+            "id": "eq_unarmed_nopenalty",
+            "quantity": 1
+          }
+        ],
+        "upgrades": [
+          "up_trenchdog_fireteam"
+        ]
+      },
+      {
+        "id": "execute-9",
+        "name": "Yeoman 9",
+        "template": "md_yeoman",
+        "ducats": 35,
+        "glory": 0,
+        "overrides": {
+          "armour": 0
+        },
+        "equipment": [
+          {
+            "id": "eq_boltactionrifle",
+            "quantity": 1
+          }
+        ],
+        "upgrades": []
+      },
+      {
+        "id": "execute-10",
+        "name": "Trench Cleric 10",
+        "template": "md_trenchcleric",
+        "ducats": 77,
+        "glory": 0,
+        "overrides": {
+          "armour": 0
+        },
+        "equipment": [
+          {
+            "id": "eq_boltactionrifle",
+            "quantity": 1
+          },
+          {
+            "id": "eq_grenades",
+            "quantity": 1
+          }
+        ],
+        "upgrades": []
+      },
+      {
+        "id": "execute-11",
+        "name": "Yeoman 11",
+        "template": "md_yeoman",
+        "ducats": 35,
+        "glory": 0,
+        "overrides": {
+          "armour": 0
+        },
+        "equipment": [
+          {
+            "id": "eq_boltactionrifle",
+            "quantity": 1
+          }
+        ],
+        "upgrades": []
+      }
+    ]
+  },
+  {
+    "id": "pacific7",
+    "name": "Pacific Rim (legacy)",
+    "source": "rosters",
+    "variant": "methodius",
+    "units": [
+      {
+        "id": "pacific7-1",
+        "name": "Vanga",
+        "template": "md_warprophet",
+        "ducats": 207,
+        "glory": 0,
+        "overrides": {
+          "armour": -3
+        },
+        "equipment": [
+          {
+            "id": "eq_trenchshield",
+            "quantity": 1
+          },
+          {
+            "id": "eq_reinforcedarmour",
+            "quantity": 1
+          },
+          {
+            "id": "eq_submachinegun",
+            "quantity": 1
+          },
+          {
+            "id": "eq_bayonet",
+            "quantity": 1
+          },
+          {
+            "id": "eq_antitankhammer",
+            "quantity": 1
+          }
+        ],
+        "upgrades": []
+      },
+      {
+        "id": "pacific7-2",
+        "name": "Gipsy Danger",
+        "template": "md_anchoriteshrine_saintmethodius",
+        "ducats": 215,
+        "glory": 0,
+        "overrides": {
+          "armour": -3,
+          "ranged": 1
+        },
+        "equipment": [
+          {
+            "id": "eq_combathelmet",
+            "quantity": 1
+          },
+          {
+            "id": "eq_bonebreakermace",
+            "quantity": 1
+          },
+          {
+            "id": "eq_autocannon",
+            "quantity": 1
+          },
+          {
+            "id": "eq_sacredgeometry",
+            "quantity": 1
+          },
+          {
+            "id": "eq_holydieselengine",
+            "quantity": 1
+          }
+        ],
+        "upgrades": []
+      },
+      {
+        "id": "pacific7-3",
+        "name": "Cherno Alpha",
+        "template": "md_anchoriteshrine_saintmethodius",
+        "ducats": 150,
+        "glory": 0,
+        "overrides": {
+          "armour": -3
+        },
+        "equipment": [
+          {
+            "id": "eq_combathelmet",
+            "quantity": 1
+          },
+          {
+            "id": "eq_bonebreakermace",
+            "quantity": 1
+          },
+          {
+            "id": "eq_pistonlegs",
+            "quantity": 1
+          },
+          {
+            "id": "eq_catherinewheel",
+            "quantity": 1
+          }
+        ],
+        "upgrades": []
+      },
+      {
+        "id": "pacific7-4",
+        "name": "Castigator",
+        "template": "md_castigator",
+        "ducats": 100,
+        "glory": 0,
+        "overrides": {
+          "armour": -2
+        },
+        "equipment": [
+          {
+            "id": "eq_trenchshield",
+            "quantity": 1
+          },
+          {
+            "id": "eq_incendiarygrenades",
+            "quantity": 1
+          },
+          {
+            "id": "eq_musicalinstrument",
+            "quantity": 1
+          },
+          {
+            "id": "eq_standardarmour",
+            "quantity": 1
+          }
+        ],
+        "upgrades": []
+      },
+      {
+        "id": "pacific7-5",
+        "name": "Trưng Trắc",
+        "template": "md_stigmaticnun_saintmethodius",
+        "ducats": 110,
+        "glory": 0,
+        "overrides": {
+          "armour": -2
+        },
+        "equipment": [
+          {
+            "id": "eq_automaticpistol",
+            "quantity": 1
+          },
+          {
+            "id": "eq_standardarmour",
+            "quantity": 1
+          },
+          {
+            "id": "eq_trenchshield",
+            "quantity": 1
+          },
+          {
+            "id": "eq_scourgewhipflail",
+            "quantity": 1
+          }
+        ],
+        "upgrades": []
+      },
+      {
+        "id": "pacific7-6",
+        "name": "Trưng Nhị",
+        "template": "md_stigmaticnun_saintmethodius",
+        "ducats": 110,
+        "glory": 0,
+        "overrides": {
+          "armour": -2
+        },
+        "equipment": [
+          {
+            "id": "eq_automaticpistol",
+            "quantity": 1
+          },
+          {
+            "id": "eq_standardarmour",
+            "quantity": 1
+          },
+          {
+            "id": "eq_trenchshield",
+            "quantity": 1
+          },
+          {
+            "id": "eq_scourgewhipflail",
+            "quantity": 1
+          }
+        ],
+        "upgrades": []
+      },
+      {
+        "id": "pacific7-7",
         "name": "Bà Triệu",
         "template": "md_stigmaticnun_saintmethodius",
         "ducats": 105,

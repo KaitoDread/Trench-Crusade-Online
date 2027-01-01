@@ -183,7 +183,7 @@
     "category": "special-action",
     "description": "Risky +2 dice. Allies within 8″ may move up to 3″ toward their nearest visible enemy, freely if none is visible.",
     "review": "project-approved",
-    "implementationNote": "On success manually move eligible allies within 8″ up to 3″ toward their nearest visible enemy."
+    "implementationNote": "On success each ally within 8″ may advance up to 3″ toward its nearest visible enemy. Entering melee counts as charging."
   },
   {
     "id": "ab_mementomori",
@@ -279,7 +279,7 @@
     "id": "ab_whipofgod",
     "name": "Whip of God",
     "category": "special-action",
-    "description": "Strike a friendly within 1″. Taking them out improves the next morale check.",
+    "description": "Use a legal melee attack against a friendly within 1″. Optionally subtract one injury die. Each ally taken Out this way adds one die to the next warband morale check.",
     "review": "project-approved"
   },
   {
@@ -303,7 +303,7 @@
     "category": "equipment",
     "description": "Enables Treat within 1″.",
     "review": "reviewed",
-    "implementationNote": "Risky · Remove 1 Blood from yourself or a friendly model within 1″.",
+    "implementationNote": "Risky · Choose a Treat benefit after success, or decline.",
     "reviewSource": "Digital Rulebook v1.1, p. 41"
   },
   {
@@ -320,7 +320,7 @@
     "category": "equipment",
     "description": "Held. Grants Fanfare within 4″.",
     "review": "reviewed",
-    "implementationNote": "All models within 4″, including this model, gain +1D to Dash. Does not stack.",
+    "implementationNote": "Friendly models within 4″, including this model, gain +1D to Dash. Does not stack.",
     "reviewSource": "Digital Rulebook v1.1, p. 41"
   },
   {
@@ -407,7 +407,7 @@
     "id": "kw_negate_kw_shrapnel",
     "name": "NEGATE SHRAPNEL",
     "category": "keyword",
-    "description": "Ignore Shrapnel effects.",
+    "description": "Prevent the extra Blood from Shrapnel. Resolve injury normally.",
     "review": "reviewed",
     "reviewSource": "Digital Rulebook v1.1, p. 26"
   },
@@ -646,6 +646,13 @@
     "reviewSource": "Digital Rulebook v1.1, p. 26"
   },
   {
+    "id": "ref_manifold_blessings",
+    "name": "Manifold Blessings",
+    "category": "ability",
+    "description": "Historical metadata only. The revised Saint Methodius roster uses Advanced Design instead.",
+    "review": "project-approved"
+  },
+  {
     "id": "ref_mastery_of_the_elements",
     "name": "Mastery of the Elements",
     "category": "keyword",
@@ -763,9 +770,149 @@
     "id": "up_gunsblazing",
     "name": "Gunslinger",
     "category": "upgrade",
-    "description": "Pistols gain Assault and Ignore Off-Hand Weapon. With two pistols, Shoot consecutively once with each. Resolve manually.",
+    "description": "Pistols gain Assault and Ignore Off-Hand Weapon. With two pistols, Shoot consecutively once with each, resolving each pistol’s full sequence separately.",
     "review": "project-approved",
     "reviewSource": "Digital Rulebook v1.1, p. 56",
     "reviewNote": "Applying the campaign skill to this upgrade is a project ruling."
-  }
+  },
+  {
+    "id": "eq_atonementbell",
+    "name": "Atonement Bell",
+    "category": "equipment",
+    "description": "Mandatory and free for the Crimson Communicant. Counts like a shield for hands. Strong permits it alongside a two-handed melee weapon. Apply the off-hand penalty to the model’s Melee. The Bell adds no dice. Resolve Channelled Sorrow instead of injury.",
+    "review": "project-approved",
+    "reviewSource": "Trench Companion · user-supplied ruling for 709601"
+  },
+  {
+    "id": "eq_sniperrifle",
+    "name": "Sniper Rifle",
+    "category": "equipment",
+    "description": "One shot at 48″. Bull’s Eye grants Ignore Armour on a critical ranged success.",
+    "review": "project-approved",
+    "reviewSource": "Trench Companion · user-supplied ruling for 709601"
+  },
+  {
+    "id": "eq_machinearmour",
+    "name": "Machine Armour",
+    "category": "equipment",
+    "description": "Armour −3. Grants Steadfast and Bulky. Apply the equipped armour value only once.",
+    "review": "project-approved",
+    "reviewSource": "Trench Companion · user-supplied ruling for 709601"
+  },
+  {
+    "id": "eq_unarmed_nopenalty",
+    "name": "Unarmed",
+    "category": "equipment",
+    "description": "Shared unarmed profile. Prisoners apply Feeble Flailing separately. Use the model’s Melee once, without any additional weapon modifier. Teeth and Claws permits attacking without a weapon.",
+    "review": "project-approved",
+    "reviewSource": "Trench Companion · user-supplied ruling for 709601"
+  },
+  {
+    "id": "ab_strengththroughpain",
+    "name": "Strength Through Pain",
+    "category": "ability",
+    "description": "Each current Blood Marker gives the Crimson Communicant +1 Melee die. Opponents cannot spend its Blood Markers to penalize its Fight Success Rolls.",
+    "review": "project-approved",
+    "reviewSource": "Trench Companion · user-supplied ruling for 709601"
+  },
+  {
+    "id": "ab_channelledsorrow",
+    "name": "Channelled Sorrow",
+    "category": "ability",
+    "description": "Off-hand only. On success or critical success, the attacker moves the target D3″ straight in any direction instead of rolling injury. Leaving melee triggers free strikes. The attacker may force a climb or jump. Failure stops movement without ending the attacker’s activation.",
+    "review": "project-approved",
+    "reviewSource": "Trench Companion · user-supplied ruling for 709601"
+  },
+  {
+    "id": "kw_limitedpotential",
+    "name": "LIMITED POTENTIAL",
+    "category": "keyword",
+    "description": "Deferred by project decision. Retain as metadata only.",
+    "review": "project-planned"
+  },
+  {
+    "id": "ab_bullseye",
+    "name": "Bull's Eye",
+    "category": "ability",
+    "description": "A critical ranged success with this Sniper Rifle gives that attack’s Injury Roll Ignore Armour.",
+    "review": "project-approved",
+    "reviewSource": "Trench Companion · user-supplied ruling for 709601"
+  },
+  {
+    "id": "ab_steadfast",
+    "name": "Steadfast",
+    "category": "ability",
+    "description": "When the Injury table gives the wearer Down, resolve a Minor Hit instead.",
+    "review": "project-approved",
+    "reviewSource": "Trench Companion · user-supplied ruling for 709601"
+  },
+  {
+    "id": "ab_bulky",
+    "name": "Bulky",
+    "category": "ability",
+    "description": "Use a base of at least 40 mm. The wearer cannot equip a Trench Shield and always rolls D3 instead of D6 for the Charge bonus.",
+    "review": "project-approved",
+    "reviewSource": "Trench Companion · user-supplied ruling for 709601"
+  },
+  {
+    "id": "up_machinearmour",
+    "name": "Machine Armour upgrade",
+    "category": "upgrade",
+    "description": "New Antioch Heavy Infantry, including subfactions, may replace Reinforced Armour with Machine Armour for 10D. Use the final −3 armour once.",
+    "review": "project-approved",
+    "reviewSource": "Trench Companion · user-supplied ruling for 709601"
+  },
+  {
+    "id": "ab_teethandclaws",
+    "name": "Teeth and Claws",
+    "category": "ability",
+    "description": "The companion may make a melee attack without an equipped melee weapon.",
+    "review": "project-approved",
+    "reviewSource": "Trench Companion · user-supplied ruling for 709601"
+  },
+  {
+    "id": "ab_packloyalty",
+    "name": "Fierce Loyalty",
+    "category": "ability",
+    "description": "The companion takes the faction keyword of its owner.",
+    "review": "project-approved",
+    "reviewSource": "Trench Companion · user-supplied ruling for 709601"
+  },
+  {
+    "id": "ab_fourpaws",
+    "name": "Agile (Attack Companion)",
+    "category": "ability",
+    "description": "The companion gains +1 die on Risky Success Rolls for climbing, jumping and Dashing.",
+    "review": "project-approved",
+    "reviewSource": "Trench Companion · user-supplied ruling for 709601"
+  },
+  {
+    "id": "ab_brigadedog",
+    "name": "Grenade Harness",
+    "category": "ability",
+    "description": "A Red Brigade dog cannot Shoot its Frag Grenades or Molotov Cocktails. A friendly non-dog that came within 1″ of the equipped dog at any time during its own activation may Shoot with them that activation.",
+    "review": "project-approved",
+    "reviewSource": "Trench Companion · user-supplied ruling for 709601"
+  },
+  {
+    "id": "rl_gloryhounds",
+    "name": "Glory Hounds",
+    "category": "ability",
+    "description": "Red Brigade dogs may number at most as many as other models. Campaign Glory purchases become Brigade dogs at no extra Glory cost. If losses break the limit, suspend dog recruitment until restored. The warband’s first two dog Glorious Deeds per battle earn 2 Glory each instead of 1.",
+    "review": "project-approved",
+    "reviewSource": "Trench Companion · user-supplied ruling for 709601"
+  },
+  {
+    "id": "up_trenchdog_fireteam",
+    "name": "Loyal Hound",
+    "category": "upgrade",
+    "description": "For 5D the dog may form an extra Fireteam with one other friendly model, outside the usual two pairs.",
+    "review": "project-approved",
+    "reviewSource": "Trench Companion · user-supplied ruling for 709601"
+  },
+  {"id":"ab_awaited","name":"Awaited","category":"ability","description":"Resolve morale manually if a Martyrdom Device triggers on removal.","review":"project-approved","reviewSource":"Trench Companion · Saint Methodius and battlekit"},
+  {"id":"ab_maddash","name":"Mad Dash","category":"ability","description":"Add one success die on a Risky Dash.","review":"project-approved","reviewSource":"Trench Companion · Saint Methodius and battlekit"},
+  {"id":"ab_feebleflailing","name":"Feeble Flailing","category":"ability","description":"Apply one additional penalty die to an unarmed melee attack.","review":"project-approved","reviewSource":"Trench Companion · Saint Methodius and battlekit"},
+  {"id":"eq_ironcapriote","name":"Iron Capirote","category":"equipment","description":"Innate protection against Fear and Shrapnel.","review":"project-approved","reviewSource":"Trench Companion · Saint Methodius and battlekit"},
+  {"id":"eq_trenchpolearm","name":"Polearm","category":"equipment","description":"Two-handed melee weapon with Cumbersome and Shield Combo. Resolve Block manually.","review":"project-approved","reviewSource":"Trench Companion · Saint Methodius and battlekit"}
 ]

@@ -15,17 +15,17 @@ The player should be able to complete the ordinary sequence of an activation wit
 - 129 Node tests plus optional Chromium checks. A full tactical playtest remains open.
 - Live rooms currently reside in the server's memory. Local warband and weapon drafts reside in browser local storage. There is no authenticated multiplayer identity, durable match storage or public hosting.
 
-Private remote testing uses [Tailscale and a temporary shared password](README.md#private-online-play-with-a-friend). Run `npm run playtest` on main between sessions for a fast-forward update and launch, or `npm run online` for the installed build. The normal LAN server remains unauthenticated.
+Private remote testing uses [Tailscale and a temporary shared password](../README.md#private-online-play-with-a-friend). Run `npm run playtest` on main between sessions for a fast-forward update and launch, or `npm run online` for the installed build. The normal LAN server remains unauthenticated.
 
-The server embeds four resolved presets in the Warbands editor. The unit picker uses the same profiles. Drafts keep their local v1 storage key. Optional hit, risky and focus fields default to neutral for older drafts. The server validates submitted loadouts in ridge.cjs before deployment.
+The server embeds four resolved presets in the Warbands editor. The unit picker uses the same profiles. Drafts keep their local v1 storage key. Optional hit, risky and focus fields default to neutral for older drafts. The server validates submitted loadouts in src/ridge.cjs before deployment.
 
 public/companion.js converts Trench Companion JSON locally. The browser and server both use reviewCompanion to resolve typed IDs and validate individual completions. The shared builder supplies catalog profiles. An import retains the supplied effective values and separates unrecognized reference data from executable effects. Each array entry receives its own seat-specific model ID on load. Keep private exports outside the repository.
 
-data/resolve.cjs builds Pacific Rim and Blood then Executed from catalog v1 and adapts Say It With Me and OP through data/legacy.cjs. Default reserves and loadBand use the same resolver. Selecting a preset affects local drafts only. Loading still uses the validated loadBand command.
+data/resolve.cjs builds Pacific Rim and Blood & Execute from catalog v1 and adapts Say It With Me and OP through data/legacy.cjs. Default reserves and loadBand use the same resolver. Selecting a preset affects local drafts only. Loading still uses the validated loadBand command.
 
-The shared geometry module exposes keyword descriptions, hand and Heavy checks, aura range and special target eligibility. ridge.cjs validates submitted weapon traits. engine.cjs stages first-activation choices and combat rolls. Store new weapon behavior as validated fields and keep the player-facing guide aligned with the engine.
+The shared geometry module exposes keyword descriptions, hand and Heavy checks, aura range and special target eligibility. src/ridge.cjs validates submitted weapon traits. src/engine.cjs stages first-activation choices and combat rolls. Store new weapon behavior as validated fields and keep the player-facing guide aligned with the engine.
 
-room.cjs holds injuryReview separately from pending so the result stays visible without discarding the next reaction. closeInjury checks the roll key and rolling seat.
+src/room.cjs holds injuryReview separately from pending so the result stays visible without discarding the next reaction. closeInjury checks the roll key and rolling seat.
 
 ## Run and update
 
@@ -56,15 +56,15 @@ There are no runtime npm dependencies.
 
 ## Design tools
 
-The four [project skills](AGENTS.md#project-skills) and [design guide](DESIGN.md) come with the repository. Start Codex in the repository root. Example request — `$trench-ui check whether a player can see every ledge choice at 1280 × 720`.
+The four [project skills](../AGENTS.md#project-skills) and [design guide](DESIGN.md) come with the repository. Start Codex in the repository root. Example request — `$trench-ui check whether a player can see every ledge choice at 1280 × 720`.
 
 For optional [Impeccable](https://github.com/pbakaus/impeccable) and [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) references, run `python tools/setup_design_skills.py` with Python 3 and Git. This downloads pinned revisions to ignored project-local folders under .agents/skills and includes the upstream license files. It leaves existing installations alone. Review external code before running it. No global installation, hooks or game runtime dependencies are required. Reopen the project to refresh skill discovery if needed.
 
 For visual testing use Python with Playwright and Chromium. From Git Bash, capture the first set before editing and the second after editing.
 
 ```bash
-TRENCH_SCREENSHOTS=.visual-checks/before python browser_smoke.py
-TRENCH_SCREENSHOTS=.visual-checks/after python browser_smoke.py
+TRENCH_SCREENSHOTS=.visual-checks/before python tests/browser_smoke.py
+TRENCH_SCREENSHOTS=.visual-checks/after python tests/browser_smoke.py
 python tools/compare_ui.py .visual-checks/before .visual-checks/after
 ```
 
@@ -75,19 +75,19 @@ Open `.visual-checks/comparison.html` locally. Each capture run replaces the PNG
 | File | Responsibility |
 | --- | --- |
 | `server.cjs` | Node HTTP server, room identifiers, revision checks, JSON commands, server-sent events (SSE). Serves a matched page and geometry script for each run. |
-| `room.cjs` | Room creation, atomic command application, private scenario selections, grouped action history and agreed undo. |
-| `engine.cjs` | Authoritative model/action state, stage validation, dice generation, marker spending, movement and combat resolution. Supports injected random number generation for tests. |
-| `ridge.cjs` | Five Heights terrain, deployment, roster loading and validation, recruitment cap. |
-| `high-ground.cjs` | Default objective scenario, secret priorities, round scoring, deed events and victory determination. |
+| `src/room.cjs` | Room creation, atomic command application, private scenario selections, grouped action history and agreed undo. |
+| `src/engine.cjs` | Authoritative model/action state, stage validation, dice generation, marker spending, movement and combat resolution. Supports injected random number generation for tests. |
+| `src/ridge.cjs` | Five Heights terrain, deployment, roster loading and validation, recruitment cap. |
+| `src/high-ground.cjs` | Default objective scenario, secret priorities, round scoring, deed events and victory determination. |
 | `public/geometry.js` | Shared inch-based geometry for client previews and engine decisions. Also holds several rules-assistance helpers. |
 | `public/miniatures.js` | Original equipment-based SVG standees and profile portraits, served locally. |
 | `public/index.html` | Current browser interface, SVG board, orthographic camera and inverse pointer projection, pointer and keyboard handling, role-specific prompts, dice animation, roster and local library editor. |
-| `data/`, `presets.cjs` | Versioned definitions, validated resolver and editable presets. See [catalog guide](data/README.md). |
-| `bands.json` | Legacy sample records. Only Say It With Me and the existing Castigator display name are read for current rosters. |
-| `engine.test.cjs` | Deterministic rules, geometry and undo regressions. |
-| `integration.test.cjs` | Real HTTP/SSE room isolation, stale requests and two-seat synchronization. |
-| `preview.test.cjs` | Page-script and pointer workflow tests using a simulated DOM and room transport. |
-| `high-ground.test.cjs` | Default scenario geometry, priority privacy, scoring, victory and undo. |
+| `data/`, `src/presets.cjs` | Versioned definitions, validated resolver and editable presets. See [catalog guide](../data/README.md). |
+| `data/bands.json` | Legacy sample records. Only Say It With Me and the existing Castigator display name are read for current rosters. |
+| `tests/engine.test.cjs` | Deterministic rules, geometry and undo regressions. |
+| `tests/integration.test.cjs` | Real HTTP/SSE room isolation, stale requests and two-seat synchronization. |
+| `tests/preview.test.cjs` | Page-script and pointer workflow tests using a simulated DOM and room transport. |
+| `tests/high-ground.test.cjs` | Default scenario geometry, priority privacy, scoring, victory and undo. |
 
 ## State and command flow
 
@@ -106,10 +106,10 @@ The board stores real horizontal coordinates and elevation. Camera projection is
 - Move and successful Dash share planning logic. Charge and Disengage spend the Move allowance. Retain staged decisions when movement crosses terrain.
 - Players explicitly click to roll dice. Use opponent and owner prompts in the correct order. Keep the roll and outcome visible briefly, then proceed automatically when there is no further decision.
 - Provide manual corrections and agreed takebacks. Never require an override for a supported ordinary action.
-- Validate rules against a supplied reference when exact fidelity matters. Existing code behavior, house rules and approximations are documented in [RULES.md](RULES.md).
+- Validate rules against a supplied reference when exact fidelity matters. Existing code behavior, house rules and approximations are documented in [RULES.md](IMPLEMENTED-RULES.md).
 
 ## Project handoff
 
-Start with [AGENTS.md](AGENTS.md). Follow its task-specific reading table; this overview and the detailed rules/backlog are references, not mandatory startup reads. The current branch and tests establish implementation status. [README.md](README.md) is the player-facing guide.
+Start with [AGENTS.md](../AGENTS.md). Follow its task-specific reading table; this overview and the detailed rules/backlog are references, not mandatory startup reads. The current branch and tests establish implementation status. [README.md](../README.md) is the player-facing guide.
 
 Treat later user playtest feedback as a new requirement. Keep the status documents in sync when a feature changes. Do not publish uploaded reference books, copied artwork, credentials or other private materials with the repository.

@@ -4,9 +4,11 @@
 
 ## Local acceptance evidence
 
+The following is the historical baseline. [Current fixtures and coverage](ROSTERS.md) supersede the 707674 snapshot. Run npm test with both current files present.
+
 Revised 703595 accepted by U. Gipsy Danger now has Holy Diesel Engine and UNPROMOTABLE. Advanced Design replaces Manifold Blessings in the ability set.
 
-Run `node local-fixtures/check00.cjs` in the original workspace. The checker and raw fixtures stay ignored. [Snapshots](ROSTERS.md) supply expectations, [equipment keys](../EQUIPMENT.md#import-keys) supply item IDs. No URL fetch from exports.
+The original audit used `node local-fixtures/check00.cjs`. The checker and raw fixtures stay ignored. [Snapshots](ROSTERS.md) supply expectations, [equipment keys](../EQUIPMENT.md#import-keys) supply item IDs. No URL fetch from exports.
 
 - [x] B00-707674 · 11 distinct records, 968D, zero Glory. Red Brigade by decision. Separate engineers, Yeomen, pistols and clubs. Only The Good has Gunslinger.
 - [x] B00-703595 · 7 distinct records, 997D, zero Glory. Original Castigator name retained locally and checked for presence only. The snapshot gives no independent spelling. Separate Nuns and Anchorites.
@@ -15,7 +17,7 @@ Run `node local-fixtures/check00.cjs` in the original workspace. The checker and
 
 ## Rule register
 
-Each external ID below inherits its precise parameters, legal choices, exceptions and case list from the same ID in [targets A–F](../RULES.md) or [decisions](../DECISIONS.md). Use [equipment](../EQUIPMENT.md) for profile values and [rosters](ROSTERS.md) for keyword IDs. Source codes follow the [reference index](../RULES.md#reference-index), R was checked locally against v1.1. See [source checks and limitations](../RULES.md#batch-00-source-checks) and [equipment exceptions](../EQUIPMENT.md#batch-00-equipment-rulings). U takes priority. C entries are rolling references. Status describes [existing behavior](../../RULES.md), not approval to implement.
+Each external ID below inherits its precise parameters, legal choices, exceptions and case list from the same ID in [targets A–F](../RULES.md) or [decisions](../DECISIONS.md). Use [equipment](../EQUIPMENT.md) for profile values and [rosters](ROSTERS.md) for keyword IDs. Source codes follow the [reference index](../RULES.md#reference-index), R was checked locally against v1.1. See [source checks and limitations](../RULES.md#batch-00-source-checks) and [equipment exceptions](../EQUIPMENT.md#batch-00-equipment-rulings). U takes priority. C entries are rolling references. Status describes [existing behavior](../IMPLEMENTED-RULES.md), not approval to implement.
 
 For each row expand the test prefix with each listed ID and positive/negative cases. Names omit ab_ except explicit rl_ and up_ keys. These tests are **planned**. Recompute passives from eligible sources on each check. Discard attack modifiers after that attack, activation counters at activation end, battle state on new game. Undo restores the whole action. Use injected dice, exact boundary and just outside, failure, cancellation, stale/wrong seat and stage, reconnect and both seats per [testing](../TESTING.md). Preserve opponent spend before owner roll and staged injury.
 

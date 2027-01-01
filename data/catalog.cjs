@@ -1,6 +1,6 @@
 'use strict';
 
-const {validateEffects}=require('../effects.cjs');
+const {validateEffects}=require('../src/effects.cjs');
 const VERSION=1;
 const groups=['factions','variants','models','weapons','battlekit','abilities','keywords','upgrades','presets'];
 const traits=new Set(('assault pistol critical consumable heavy ignoreArmour ignoreCover scatter shotgun '+
@@ -97,7 +97,7 @@ function loadCatalog(input){
     if(group==='variants') ref(r.faction,['factions'],path);
     if(group==='models') stats(r,path,['baseMm','heightMm','moveIn','melee','ranged']);
     if(fields[group].includes('status')){
-      check(['manual','metadata','optional','excluded','supported'].includes(r.status),path,'invalid status');
+      check(['manual','metadata','optional','excluded','supported','profile'].includes(r.status),path,'invalid status');
       check((r.status==='supported')===!!r.effects?.length,path,'inconsistent effect status');
     }
     if(group==='weapons'||group==='battlekit'){

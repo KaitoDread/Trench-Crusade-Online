@@ -2,6 +2,7 @@
 
 Use [effect targets](RULES.md) for associated behaviors and [decisions](DECISIONS.md) for exceptions. Apply the [restrictions below](#batch-00-equipment-rulings). Imported effective stats already include gear.
 
+- Machine Gun — 2 hands, 36″, Automatic 3, Heavy, Reload. Pistol (eq_pistolrevolver) — 1 hand, 12″ and single melee substitution. Both use existing armoury offers. Profile fields checked against the local Digital Rulebook, printed p. 72 in the copy used for Batch 07.
 - Automatic Pistol [R p. 34] — 1 hand, 12″/melee. Assault, Automatic 2, Pistol.
 - Sword / Axe [R p. 37] — 1 hand, melee. Critical.
 - Standard Armour [R p. 39] — −1 injury modifier.
@@ -55,5 +56,7 @@ User update, 2026-12-31. Machine Guns cost 40D each for both scoped variants. Sa
 
 ## Import keys
 
-- Equipment external IDs (707674): Automatic Pistol eq_automaticpistol. Sword / Axe eq_swordaxe. Standard Armour eq_standardarmour. Combat Helmet eq_combathelmet. Engineer Body Armour eq_engineerbodyarmour. Shovel eq_shovel. Submachine Gun eq_submachinegun. Satchel Charge eq_satchelcharge. Reinforced Armour eq_reinforcedarmour. Heavy Shotgun eq_heavyshotgun. Mountaineer Kit eq_mountaineerkit. Automatic Rifle eq_automaticrifle. Frag Grenades eq_grenades. Trench Club eq_trenchclub. Greatsword / Axe eq_greatswordaxe. Flamethrower eq_flamethrower. Musical Instrument eq_musicalinstrument. Medi-Kit eq_medikit. Bolt-Action Rifle eq_boltactionrifle.
-- Additional Pacific Rim equipment external IDs: Trench Shield eq_trenchshield. Bayonet eq_bayonet. Anti-Tank Hammer eq_antitankhammer. Bonebreaker Mace eq_bonebreakermace. Holy Diesel Engine eq_holydieselengine. Auto Cannon eq_autocannon. Sacred Geometry eq_sacredgeometry. Piston Legs eq_pistonlegs. Catherine Wheel eq_catherinewheel. Incendiary Grenades eq_incendiarygrenades. Flail / Scourge eq_scourgewhipflail. War-Cross eq_warcross. Misericordia eq_misericordia.
+- 709601 adds eq_atonementbell, eq_sniperrifle, eq_machinearmour and eq_unarmed_nopenalty. See [costs and replacement rules](DECISIONS.md#batch-00-clarifications) and [implementation gaps](RULES.md#current-roster-additions).
+- Compatibility equipment IDs (707674): Automatic Pistol eq_automaticpistol. Sword / Axe eq_swordaxe. Standard Armour eq_standardarmour. Combat Helmet eq_combathelmet. Engineer Body Armour eq_engineerbodyarmour. Shovel eq_shovel. Submachine Gun eq_submachinegun. Satchel Charge eq_satchelcharge. Reinforced Armour eq_reinforcedarmour. Heavy Shotgun eq_heavyshotgun. Mountaineer Kit eq_mountaineerkit. Automatic Rifle eq_automaticrifle. Frag Grenades eq_grenades. Trench Club eq_trenchclub. Greatsword / Axe eq_greatswordaxe. Flamethrower eq_flamethrower. Musical Instrument eq_musicalinstrument. Medi-Kit eq_medikit. Bolt-Action Rifle eq_boltactionrifle.
+- Additional Pacific Rim equipment external IDs: Trench Shield eq_trenchshield. Bayonet eq_bayonet. Polearm eq_trenchpolearm. Iron Capirote eq_ironcapriote. Bonebreaker Mace eq_bonebreakermace. Holy Diesel Engine eq_holydieselengine. Auto Cannon eq_autocannon. Sacred Geometry eq_sacredgeometry. Piston Legs eq_pistonlegs. Catherine Wheel eq_catherinewheel. Incendiary Grenades eq_incendiarygrenades. Flail / Scourge eq_scourgewhipflail. War-Cross eq_warcross. Legacy Pacific Rim retains Misericordia eq_misericordia and Anti-Tank Hammer eq_antitankhammer.
+- [Companion battlekit](https://trench-companion.com/compendium/battlekit) — Polearm uses two hands with Cumbersome and Shield Combo. Block remains manual. The Prisoner’s innate Iron Capirote negates Fear and Shrapnel.

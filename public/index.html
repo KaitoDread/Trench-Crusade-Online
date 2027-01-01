@@ -373,7 +373,7 @@ body:has(#inspection:not([hidden])) :is(#coach,#rosterActivate){display:none}
  <div id="moveChoices" hidden><button id="retryMove">Try again</button> <button id="approachOnly" hidden>Stop at edge</button> <button id="safeMove" hidden>Safe climb · 6″</button> <button id="acceptMove" class="primary">Place here</button></div></div></section>
 <nav class="tools" aria-label="Battlefield controls"><div id="camera" role="group" aria-label="Camera view"><button id="topView" class="on" aria-pressed="true">Top down</button><button id="angle" aria-pressed="false">Horizontal</button><button id="orbit" aria-pressed="false">Vertical</button></div>
 <span id="orbitHelp">Q / E · Turn 90°</span><div class="group"><button id="toggleRoster" aria-controls="roster" aria-expanded="true">Hide list</button><button id="less" aria-label="Zoom out">−</button><button id="zoom" title="Fit entire board">100%</button><button id="more" aria-label="Zoom in">+</button><button id="fit" class="on">Fit</button><button id="wide" title="Use spare width during battle">Wide</button></div><div class="group"><button id="undo" title="Undo the last complete action">Undo</button><button id="ruler">Ruler</button><button id="cancel">Cancel</button></div><button id="fullScreen">Fullscreen</button></nav></div><div class="dock"><section class="panel controls" id="roomControls"><button id="roomToggle" aria-expanded="false">Room &amp; settings</button><header><div><h1>Trench Tabletop</h1><span id="connection" class="muted">Connecting…</span></div><div class="row"><label>Play as <select id="playerSide" aria-label="Player side"><option value="shared">Shared / hotseat</option><option value="A">A · Pacific Rim</option><option value="B">B · Say It With Me</option></select></label><button id="guideToggle" aria-pressed="true">Guide on</button><button id="libOpen">Warbands</button><button id="newRoom">New room</button><button id="share">Copy room link</button></div></header>
-<span id="room"></span><div class="legend"><span class="sideA">● A</span><span class="sideB">● B</span><span style="color:#dac18c">▰ Sandbags</span><span style="color:#a7c099">◎ Raised ground</span><span>□ 1″ grid</span></div><div id="hint" class="boardfoot"></div><div id="error" class="error"></div></section><aside class="panel right"><div id="coach" hidden role="status"><strong id="coachTitle"></strong><span id="coachText"></span></div><div id="sightPreview" hidden></div><div id="inspection" hidden></div><div id="profile"></div><div class="section" id="targets"></div><details class="section utility" id="diceTray"><summary>Shared dice tray <span id="trayMod"></span></summary><small>Roll without a model. For Blood or Blessing, use Success action or Risky action on the active model.</small><label>Roll name (optional)<input class="wide" id="trayName" maxlength="60" placeholder="e.g. Reinforcements"></label><div class="row"><label>Extra dice modifier <input id="modifier" type="number" min="-6" max="6" value="0"></label><button id="rollSuccess">Success check</button></div><div class="row" style="margin-top:7px"><label>Raw d6 <input id="count" type="number" min="1" max="30" value="3"></label><button id="rollRaw">Raw dice</button></div><button id="lastRoll" class="wide" style="margin-top:7px">View last roll</button><small>For a shot, the extra modifier is added to the suggested ranged modifiers. Review before rolling.</small></details>
+<span id="room"></span><div class="legend"><span class="sideA">● A</span><span class="sideB">● B</span><span style="color:#dac18c">▰ Sandbags</span><span style="color:#a7c099">◎ Raised ground</span><span>□ 1″ grid</span></div><div id="hint" class="boardfoot"></div><div id="error" class="error"></div></section><aside class="panel right"><div id="coach" hidden role="status"><strong id="coachTitle"></strong><span id="coachText"></span></div><div id="sightPreview" hidden></div><div id="inspection" hidden></div><div id="profile"></div><div class="section" id="targets"></div><details class="section utility" id="diceTray"><summary>Shared dice tray <span id="trayMod"></span></summary><div id="moraleActions" class="row"></div><small>Roll without a model. For Blood or Blessing, use Success action or Risky action on the active model.</small><label>Roll name (optional)<input class="wide" id="trayName" maxlength="60" placeholder="e.g. Reinforcements"></label><div class="row"><label>Extra dice modifier <input id="modifier" type="number" min="-6" max="6" value="0"></label><button id="rollSuccess">Success check</button></div><div class="row" style="margin-top:7px"><label>Raw d6 <input id="count" type="number" min="1" max="30" value="3"></label><button id="rollRaw">Raw dice</button></div><button id="lastRoll" class="wide" style="margin-top:7px">View last roll</button><small>For a shot, the extra modifier is added to the suggested ranged modifiers. Review before rolling.</small></details>
 <details class="section utility" id="battleLog"><summary>Battle log</summary><div class="log" id="log"></div><div class="row" style="margin-top:8px"><input id="note" placeholder="Record a manual ruling"><button id="noteButton">Add</button></div></details>
 <div class="section"><details><summary>Battlefield editor</summary><div class="stack"><input id="modelName" placeholder="Model name"><select id="modelSide"><option value="A">A · Pacific Rim</option><option value="B">B · Say It With Me</option></select><button id="addModel">Deploy model (click map)</button><h3>Terrain rectangle (inches)</h3><input id="terrainName" placeholder="Terrain name" value="Wall"><select id="terrainKind"><option value="wall">Wall / impassable</option><option value="cover">Low cover / traversable</option><option value="platform">Raised platform</option><option value="difficult">Difficult ground</option><option value="open">Open / decoration</option></select><div class="formgrid"><label>X<input id="tx" type="number" value="10" step=".5"></label><label>Y<input id="ty" type="number" value="10" step=".5"></label><label>Width<input id="tw" type="number" value="2" step=".5"></label><label>Length<input id="th" type="number" value="4" step=".5"></label><label>Height / elevation<input id="tz" type="number" value="3" min="0" step=".5"></label></div><button id="addTerrain">Add terrain</button><select id="terrainList"></select><button id="removeTerrain">Remove selected terrain</button><small>Nested raised platforms provide stepped contours. Manual place ignores movement cost and requires a clear base.</small></div></details></div></aside></div></main>
 <div id="modal" class="modal" hidden><section class="dice-card" role="dialog" aria-modal="true" aria-labelledby="dialogTitle" id="dialog"></section></div>
@@ -769,6 +769,13 @@ function scoreTurn(){
    }
    return cmd({type:'turn'});
 }
+function dogScore(side,can){
+ const dogs=state.models.filter(m=>m.side===side&&G.gloryHound(m));
+ if(!dogs.length)return '';
+ return '<small>Dog deeds · '+G.dogGlory(state,side)+' Glory</small>'+
+   (can?'<label>Credit next deed<select id="performer'+side+'"><option value="">Other model</option>'+
+     dogs.map(m=>'<option value="'+esc(m.id)+'">'+esc(m.name)+'</option>').join('')+'</select></label>':'');
+}
 function highScore(open){
  const h=state.high,done=h.finished,sites=G.objectiveControl(state);
  const held=side=>sites.filter(t=>t.owner===side).length*2;
@@ -781,7 +788,7 @@ function highScore(open){
      '<small>Control '+a.control+' · Dives '+a.dives+' · Adjust '+signed(a.points)+'<br>Deeds '+deeds+(done?' · Priority '+a.priority:' at game end')+
      (reveal?'<br>Priority was '+esc(reveal.name):'')+'</small>'+
      (can?'<div class="row">'+[-1,1].map(n=>'<button data-side="'+side+'" data-vp="'+n+'">'+signed(n)+' VP</button>').join('')+'</div>':'')+
-     G.highDeeds.map((name,i)=>'<label class="deed" title="'+esc(G.deeds[i])+'"><input type="checkbox" data-side="'+side+'" data-deed="'+i+'" '+(a.deeds.includes(i)?'checked ':'')+(!can?'disabled':'')+'>'+name+(i===5?' · 0 VP':'')+'</label>').join('')+
+     dogScore(side,can)+G.highDeeds.map((name,i)=>'<label class="deed" title="'+esc(G.deeds[i])+'"><input type="checkbox" data-side="'+side+'" data-deed="'+i+'" '+(a.deeds.includes(i)?'checked ':'')+(!can?'disabled':'')+'>'+name+(i===5?' · 0 VP':'')+'</label>').join('')+
      (can?'<button data-flee="'+side+'">Declare '+side+' fled</button>':'');
  };
  $('scores').innerHTML='<div class="vpHead"><b class="sideA">A · '+G.vp(state,'A')+' VP</b><span>'+(done?'Final':'Turn '+state.turn+'/5')+'</span><b class="sideB">B · '+G.vp(state,'B')+' VP</b></div>'+
@@ -794,7 +801,7 @@ function highScore(open){
    h.rounds.map(round).join('')+['A','B'].map(breakdown).join('')+
    (done?'':'<small>Check manual deeds before ending turn 5. Use ±1 for agreed adjustments.</small>')+'</div></details>';
  if($('scoreTurn'))$('scoreTurn').onclick=scoreTurn;
- $('scores').querySelectorAll('[data-side]').forEach(b=>b.onclick=()=>cmd({type:'score',side:b.dataset.side,...(b.dataset.vp?{delta:+b.dataset.vp}:{deed:+b.dataset.deed})}));
+ $('scores').querySelectorAll('[data-side]').forEach(b=>b.onclick=()=>cmd({type:'score',side:b.dataset.side,...(b.dataset.vp?{delta:+b.dataset.vp}:{deed:+b.dataset.deed,performer:$('performer'+b.dataset.side)?.value})}));
  $('scores').querySelectorAll('[data-flee]').forEach(b=>b.onclick=()=>{
    if(confirm('Declare '+bandName(b.dataset.flee)+' fled and end the battle?'))cmd({type:'flee',side:b.dataset.flee});
  });
@@ -810,6 +817,11 @@ function scenarioPause(){
    $('hint').textContent='Battle complete · Undo to revise the last action.';
    $('turn').textContent='The High Ground · Final';
  }else{
+   if(['warbandSetup','postDeployment'].includes(state.pending?.stage)){
+     $('profile').innerHTML='<h2>Battle setup</h2><p>Finish warband choices before secret priorities.</p>';
+     $('hint').textContent='Setup · Warband '+state.pending.rollerSide;
+     draw();return;
+   }
    const side=actor()==='shared'?(h.locked.A?'B':'A'):actor();
    const waiting=h.locked[side];
    $('profile').innerHTML='<h2>Secret priority · '+band(side)+'</h2>'+
@@ -834,8 +846,8 @@ function renderScore(){
  if(state.high)return highScore(open);
  const data=a=>state.scores?.[a]||{points:0,deeds:[]};
  const total=a=>data(a).points+data(a).deeds.filter(i=>i!==5).length;
- $('scores').innerHTML='<details id="scoreBox" '+(open?'open':'')+'><summary>'+band('A')+' '+total('A')+' · '+total('B')+' '+band('B')+' — VP</summary><div id="scoreBody"><small>Manual VP: +2 per held objective each turn, +1 per diving melee kill, +3 per priority objective at game end. Scoring deeds add 1 automatically.</small>'+['A','B'].map(a=>'<h3>'+band(a)+' · '+data(a).points+' manual VP</h3><div class="row">'+[-1,1].map(n=>'<button data-side="'+a+'" data-vp="'+n+'" '+(!canAct(a)?'disabled':'')+'>'+(n>0?'+1':'−1')+' VP</button>').join('')+'</div>'+G.deeds.map((name,i)=>'<label style="display:block"><input type="checkbox" data-side="'+a+'" data-deed="'+i+'" '+(data(a).deeds.includes(i)?'checked ':'')+(!canAct(a)?'disabled':'')+'>'+name+'</label>').join('')).join('')+'</div></details>';
- $('scores').querySelectorAll('[data-side]').forEach(b=>b.onclick=()=>cmd({type:'score',side:b.dataset.side,...(b.dataset.vp?{delta:+b.dataset.vp}:{deed:+b.dataset.deed})}));
+ $('scores').innerHTML='<details id="scoreBox" '+(open?'open':'')+'><summary>'+band('A')+' '+total('A')+' · '+total('B')+' '+band('B')+' — VP</summary><div id="scoreBody"><small>Manual VP: +2 per held objective each turn, +1 per diving melee kill, +3 per priority objective at game end. Scoring deeds add 1 automatically.</small>'+['A','B'].map(a=>'<h3>'+band(a)+' · '+data(a).points+' manual VP</h3><div class="row">'+[-1,1].map(n=>'<button data-side="'+a+'" data-vp="'+n+'" '+(!canAct(a)?'disabled':'')+'>'+(n>0?'+1':'−1')+' VP</button>').join('')+'</div>'+dogScore(a,canAct(a))+G.deeds.map((name,i)=>'<label style="display:block"><input type="checkbox" data-side="'+a+'" data-deed="'+i+'" '+(data(a).deeds.includes(i)?'checked ':'')+(!canAct(a)?'disabled':'')+'>'+name+'</label>').join('')).join('')+'</div></details>';
+ $('scores').querySelectorAll('[data-side]').forEach(b=>b.onclick=()=>cmd({type:'score',side:b.dataset.side,...(b.dataset.vp?{delta:+b.dataset.vp}:{deed:+b.dataset.deed,performer:$('performer'+b.dataset.side)?.value})}));
 }
 function lookoutDeck(t,y){
  const x=t.x+t.w/2,cy=y+t.h/2;
@@ -1017,6 +1029,10 @@ function draw(){clearPreview();if(!state)return;const zone=G.zone(state);let u=m
  s+='<rect pointer-events="none" x="'+x+'" width="'+zone+'" height="'+G.boardHeight(state)+'" fill="'+color+'" fill-opacity="'+(side===state.deploy?.14:.04)+'" stroke="'+color+'" stroke-width=".1" stroke-dasharray=".32 .14"/><text '+upright(x+zone/2,1)+' x="'+(x+zone/2)+'" y="1" font-size=".61" text-anchor="middle" fill="'+color+'">'+band(side)+'</text>';
  }
  s+=scenery();
+ if(!state.deploy)for(const m of state.models.filter(G.cleric)){
+   const q=project(m);
+   s+='<circle data-onward="'+esc(m.id)+'" pointer-events="none" cx="'+q.x+'" cy="'+q.y+'" r="'+(8+m.r)+'" fill="none" stroke="#95d6dc" stroke-opacity=".54" stroke-dasharray=".22 .20" stroke-width=".065"/>';
+ }
  if(!state.deploy)for(const m of state.models.filter(G.instrumentSource)){
    const q=project(m),focus=m.id===(inspectedId||selected);
    s+='<circle data-fanfare="'+esc(m.id)+'" pointer-events="none" cx="'+q.x+'" cy="'+q.y+'" r="'+G.auraRadius(m)+'" fill="#e4ba62" fill-opacity="'+(focus?.085:.035)+'" stroke="#f2ca78" stroke-opacity="'+(focus?.78:.36)+'" stroke-width=".065" stroke-dasharray=".28 .18"/>';
@@ -1114,7 +1130,7 @@ function weaponTraits(w){
  return [w.heavy?'Heavy':'',w.twoHanded?'2H':'',w.ignoreArmour?'Ignore armour':'',w.element].filter(Boolean).join(' · ');
 }
 function modelKeywords(m,includeReference=false){
- const weapons=[m.gun,...(m.blades||[])].filter(Boolean);
+ const weapons=m.profiles?[...G.loadout(m),...G.loadout(m,true)]:[m.gun,...(m.blades||[])].filter(Boolean);
  const keys=new Set([...(m.abilities||[]),...(m.kit||[]),m.tough?'Tough':'',m.element]);
  for(const w of weapons){
    if(w.heavy)keys.add('Heavy');
@@ -1175,7 +1191,7 @@ function dossierHead(m,control){
  return '<div class="bio"><svg class="portrait" aria-hidden="true" viewBox="-55 -106 110 115">'+miniature(m)+'</svg><div><strong>'+esc(m.name)+'</strong>'+
    '<div class="rank">'+esc(m.role||m.id.toUpperCase())+' · '+esc(label)+'</div><div class="pools"><b>'+m.blood+' Blood</b><b>'+m.blessing+' Blessing</b></div></div></div>'+
    '<div class="stats">'+stats.map(([k,v])=>'<div><small>'+k+'</small><b>'+v+'</b></div>').join('')+'</div>'+control+
-   '<div class="condition">'+[m.z?'Elevation '+m.z+'″':'',G.engagedWith(m,state).length?'In melee':'',m.dashBonus?'Dash +1D':'',m.element?esc(m.element):'',m.aimed?'Aim +2D':'',G.blockedMove(m)?'Heavy fired':'',state.active===m.id&&G.music(m,state)?'Instrument · Dash +1D':''].filter(Boolean).join(' · ')+'</div>';
+   '<div class="condition">'+[m.z?'Elevation '+m.z+'″':'',G.engagedWith(m,state).length?'In melee':'',m.dugIn?'Dug In · Cover':'',m.fortified?'Fortify · Cover':'',m.engineCost?'Dash · 1 Blood due':'',m.dashBonus?'Dash +1D':'',m.element?esc(m.element):'',m.aimed?'Aim +2D':'',G.blockedMove(m)?'Heavy fired':'',state.active===m.id&&G.music(m,state)?'Instrument · Dash +1D':''].filter(Boolean).join(' · ')+'</div>';
 }
 const glyphPaths={
  care:'M9 3H15V9H21V15H15V21H9V15H3V9H9Z',
@@ -1208,10 +1224,10 @@ function skillTiles(m,detail=false,readOnly=false){
    const name=r.id==='ab_treat'?'Medi-Kit':r.name;
    const spec=Object.hasOwn(G.specials,name)&&G.specials[name];
    const aim=r.id==='ab_aim'&&builderCatalog?.abilities.find(x=>x.id===r.id)?.status==='supported';
-   if(r.id==='ab_fanfare'||(!spec&&r.category!=='special-action'))continue;
-   const supplied=r.id==='ab_treat'?G.hasTrait(m,name):m.abilities?.includes(name);
-   const targets=spec&&['ab_layingonhands','ref_trample','ab_treat'].includes(r.id)?G.specialTargets(name,m,state):[null];
-   const reason=(!spec&&!aim)||!supplied?'Manual':m.spent.includes(name)?'Spent':m.status==='Out'?'Out':
+   if(['ab_fanfare','ab_whipofgod'].includes(r.id)||(!spec&&r.category!=='special-action'))continue;
+   const supplied=G.specialAvailable(m,name);
+   const targets=spec&&['ab_layingonhands','ref_trample','ab_treat','ab_grindtodust','ab_holdyourfire','ab_godiswithus'].includes(r.id)?G.specialTargets(name,m,state):[null];
+   const reason=(!spec&&!aim)||!supplied?'Manual':m.spent.includes(name)?'Spent':['Fortify','Loudspeakers','Enforced Orthodoxy'].includes(name)&&m.status!=='Ready'?'Not ready':m.status==='Out'?'Out':
      readOnly||!canAct(m.side)?'Inspect only':state.pending||state.undoRequest?'Decision pending':m.activated?'Activated':
      state.active!==m.id?'Activate first':m.dashReady?'Finish Dash':!targets.length?'No eligible target':'';
    const risky=spec?.risky||aim||['ab_fortifyeng','ab_godiswithus'].includes(r.id);
@@ -1231,12 +1247,15 @@ function dossierKit(m,readOnly=false){
  const section=(title,items)=>items.length?'<h3>'+title+'</h3>'+items.join(''):'';
  for(const r of dossierRules(m)){
    if(r.category==='keyword'){keywords.push(ruleTag(r.id,r.name+(r.id==='kw_tough'&&m.toughUsed?' · spent':''),'modelTag'));continue;}
-   if(r.category==='equipment'||r.id==='ab_advanceddesign'||r.category==='special-action'&&r.id!=='ab_fanfare')continue;
+   if(r.category==='equipment'||r.id==='ab_advanceddesign'||r.category==='special-action'&&!['ab_fanfare','ab_whipofgod'].includes(r.id))continue;
    const def=builderCatalog?.abilities.find(x=>x.id===r.id);
    const note=r.id==='ab_mementomori'?(protectionUsed(m)?' used':' · available'):
-     r.id==='ab_fanfare'||def?.status==='manual'?' · manual':def?.status==='optional'?' · optional':'';
+     r.id==='ab_whipofgod'?(G.loadout(m,true).length?' · Fight':' · needs melee weapon'):def?.status==='manual'?' · manual':def?.status==='optional'?' · optional':'';
    passives.push('<div class="passive">'+ruleGlyph(r.id,false)+ruleTag(r.id,r.name+note,'ruleText')+'</div>');
  }
+ if(G.onward(m,state))passives.push(ruleTag('ab_onwardschristiansoldiers','Negate Fear · Cleric'));
+ if(G.pathExempt(m,state))passives.push(ruleTag('ab_pathofrightousness','Path · free Dash direction'));
+ if(G.directedDash(m,state))passives.push(ruleTag('ref_pilgrim_dash','Pilgrim Dash · toward enemy'));
  const kit=[...(m.equipment||[])];
  for(const e of kit){
    const item=builderCatalog&&[...builderCatalog.weapons,...builderCatalog.battlekit].find(x=>x.id===e.id);
@@ -1257,10 +1276,14 @@ function dossierKit(m,readOnly=false){
    for(const k of m.kit||[])if(![m.gun,...(m.blades||[])].some(w=>w?.name===k))gear.push(ruleTag(k));
  }
  for(const e of m.manualEquipment||[]){
-   const p=e.profile,summary=p?.range?p.range+'″ ×'+p.shots:p?'Melee · '+signed(p.bonus)+' injury dice':'';
+   const p=e.profile,summary=p?.range?p.range+'″ ×'+p.shots:p?'Melee · '+signed(p.bonus)+' injury dice':e.rangeIn?e.rangeIn+'″'+(e.areaOnly?' radius':''):'';
    (p?weapons:gear).push('<div class="piece">'+esc(e.name)+' · manual '+esc(summary)+'</div>');
  }
  for(const a of m.imported?.model?.abilities||[])if(!G.glossary.lookup(a['ability-id']))passives.push('<div class="passive">'+esc(a['ability-name'])+' · manual</div>');
+ for(const [key,label] of [['ownerId','Owner'],['houndPartner','Loyal Hound'],['fireteamPartner','Fireteam']]){
+   const member=state.models.find(x=>x.id===m[key]);
+   if(member)passives.push('<div>'+label+' · '+esc(member.name)+'</div>');
+ }
  const tiles=readOnly||menu!=='Special'?skillTiles(m,false,readOnly):'';
  return '<div class="dossier">'+(tiles?'<h3>Abilities</h3>'+tiles:'')+section('Keywords',keywords)+section('Weapons',weapons)+section('Battlekit',gear)+section('Passives',passives)+keywordGuide(m)+'</div>';
 }
@@ -1274,8 +1297,9 @@ function card(m){
  (protectionUsed(m)?' · <b>Memento Mori used</b>':'')+(cannon?' · <b>'+esc(cannon.label)+'</b>':'')+
  (m.toughUsed?' · Tough spent':m.tough?' · Tough':'')+(m.element?' · <b>'+esc(m.element)+'</b>':'')+
  (m.dashBonus?' · <b>Dash +1D</b>':'')+'<br>'+Math.round(m.r*50.8)+' mm base · '+Math.round(m.bodyHeight*25.4)+' mm tall<br>'+esc((m.abilities||[]).map(x=>x===m.focus?x+' +1D':x).join(' · '))+'<h3>Battlekit</h3>'+m.kit.map((k,i)=>{
-   const w=m.gun&&i===0?m.gun:m.blades?.[i-Number(!!m.gun)];
-   const tags=w?[weaponTraits(w),w.shots>1?'×'+(cannon?.shots??w.shots):'',w.assault?'Assault':'',w.risky?'Risky':'',w.hit?signed(w.hit)+' hit':'',w.bonus?signed(w.bonus)+' injury':''].filter(Boolean):[];
+   const w=m.profiles?[...G.loadout(m),...G.loadout(m,true)].find(x=>x.name===k):m.gun&&i===0?m.gun:m.blades?.[i-Number(!!m.gun)];
+   const tags=w?[weaponTraits(w),w.shots>1?'×'+(cannon?.shots??w.shots):'',w.assault?'Assault':'',w.risky?'Risky':'',w.hit?signed(w.hit)+' hit':'',w.injuryDice?signed(w.injuryDice)+' injury dice':w.bonus?signed(w.bonus)+' injury':''].filter(Boolean):[];
+   if(!w&&m.equipment?.some(e=>m.profiles?.[e.id]?.name===k&&m.consumed?.includes(e.instanceId)))tags.push('Expended');
    return '<span>'+esc([k,...tags].join(' · '))+'</span>';
  }).join('')+keywordGuide(m)+((m.notes||m.glory)?'<details><summary>Reference · '+m.glory+' Glory</summary><small class="campaignNotes">'+esc(m.notes)+'</small></details>':'')+'</div>';
 }
@@ -1393,7 +1417,7 @@ function lesson(){
    if(active.dashReady)return ['Dash succeeded','Drag for the extra move or choose Skip Dash movement.'];
    if(menu)return null;
    const spent=active.spent;
-   if(G.engagedWith(active,state).length)return ['In melee',spent.includes('Fight')?'Check Fight for another weapon, or end activation.':'Choose Fight to strike a nearby enemy. Move offers Disengage, which can trigger a free strike.'];
+   if(G.engagedWith(active,state).length)return ['In melee',spent.includes('Fight')?'Check Fight for another weapon, or end activation.':G.noRetreat(active)?'Choose Fight. No Retreat prevents voluntary disengagement.':'Choose Fight to strike a nearby enemy. Move offers Disengage, which can trigger a free strike.'];
    if(spent.length)return ['Used · '+spent.join(', '),'You can take another available action or end activation to pass play.'];
    return ['Choose an action','Drag to move, or open Move to charge. Shoot lists targets. Dash gives extra movement but failure ends activation.'];
  }
@@ -1453,10 +1477,20 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)hideMuster(
 function render(){
  hideRule();
  renderPanels();
+ if(state&&$('moraleActions')){
+   const tray=$('moraleActions');
+   tray.innerHTML=state.active||state.deploy||state.pending||state.high&&(!state.high.locked.A||!state.high.locked.B||state.high.finished)?'':
+     ['A','B'].filter(canAct).map(side=>{
+       const {leader,whip}=G.morale(side,state);
+       return '<button data-morale="'+side+'" title="Leader +'+leader+'D · Whip of God +'+whip+'D">'+side+' · Morale +'+(leader+whip)+'D</button>';
+     }).join('');
+   tray.querySelectorAll('[data-morale]').forEach(b=>b.onclick=()=>cmd({type:'morale',side:b.dataset.morale}));
+ }
  if(state)syncInspection();
  renderMuster();
  if(state)updateGuide();
 }
+let selectedWeapon;
 function renderPanels(){
  if(!state)return;
  const battle=!state.deploy&&(!state.high||(!state.high.finished&&state.high.locked.A&&state.high.locked.B));
@@ -1488,17 +1522,31 @@ function renderPanels(){
  }
  const manualOpen=!guided||$('manualTools')?.open;
  if(!u){$('profile').innerHTML='<h2>Selected model</h2><p class="muted">Select a model to inspect its actions.</p>';$('targets').innerHTML='<h2>Targets</h2><small>Select a model to check LOS.</small>';}else{let active=state.active===u.id,owns=canAct(u.side),live=u.status!=='Out',ready=u.status==='Ready',free=owns&&active&&live&&!u.dashReady,noMove=!u.spent.includes('Retreat')&&!u.spent.includes('Move')&&!u.spent.includes('Charge'),noDash=!G.blockedMove(u)&&!u.spent.includes('Dash'),disabled=x=>x?'':'disabled';
+ const guns=G.loadout(u,false,state);
+ const chosen=guns.find(w=>w.instanceId===selectedWeapon&&G.available(u,w));
+ if(guns.length)u=G.shooting(u,chosen?.instanceId,state);
  const activate='<button id="activate" class="primary" '+disabled(owns&&(active||(!state.active&&live&&!u.activated)))+'>'+(active?'End activation':'Activate')+'</button>';
  $('profile').innerHTML='<div id="actionHead" class="'+(active&&menu?'compact':'')+'"><div class="kit">'+dossierHead(u,activate)+'</div>'+
    '<small id="terrainNote" style="color:#8ff1ff"></small><div id="actionTabs"></div></div>'+
-   '<div id="actions" class="stack"></div>'+(active&&menu&&!u.dashReady?dossierKit(u):'')+'<div class="stack manual"><div class="row"><button id="dash" '+disabled(free&&ready&&noDash)+'>Dash</button><button id="risk" '+disabled(free)+'>Risky action</button><button id="check" '+disabled(free)+'>Success action</button></div>'+(u.dashReady?'<button id="skipDash">Skip Dash movement</button>':'')+'<details id="manualTools" '+(manualOpen?'open':'')+'><summary>Manual adjustments</summary><small>Use for agreed corrections. Manual place ignores movement cost. The whole base must fit.</small><div class="stack"><div class="row"><button id="place"  '+disabled(live&&!u.dashReady&&canAct(u.side))+'>Manual place</button><button id="bloodMinus">− blood</button><button id="bloodPlus">+ blood</button></div><div class="row"><button id="blessMinus">− blessing</button><button id="blessPlus">+ blessing</button></div><select id="status">'+['Ready','Down','Out'].map(v=>'<option '+(u.status===v?'selected':'')+'>'+v+'</option>').join('')+'</select><details><summary>Edit profile</summary><div class="stack"><input id="editName" value="'+esc(u.name)+'"><div class="formgrid">'+[['Move (in)','editMove',u.m,.5],['Weapon range (in)','editRange',u.range,.5],['Base radius (in)','editRadius',u.r,.01],['Body height (in)','editHeight',u.bodyHeight,.1],['Ranged dice','editRanged',u.ranged,1],['Armour (0–3)','editArmour',u.armour,1]].map(([l,id,v,step])=>'<label>'+l+'<input id="'+id+'" type="number" step="'+step+'" value="'+v+'"></label>').join('')+'</div><label><input id="editTough" type="checkbox" '+(u.tough?'checked':'')+'> Tough</label><label><input id="editToughUsed" type="checkbox" '+(u.toughUsed?'checked':'')+'> Tough used</label><button id="saveEdit">Save profile</button><button id="remove" class="danger">Remove model</button></div></details></div></details></div>'+(active&&menu&&!u.dashReady?'':dossierKit(u)); const action=(type,extra={})=>cmd({type,id:u.id,...extra});$('activate').onclick=()=>{setTool(null);action(active?'end':'activate');};$('dash').onclick=()=>{setTool(null);action('dash',{mod:mod()});};$('risk').onclick=()=>{let label=prompt('What risky action are you attempting?','Special action');if(label?.trim()){setTool(null);action('manualRisky',{label,mod:mod()});}};$('check').onclick=()=>{let label=prompt('What success action are you attempting?','Special action');if(label?.trim()){setTool(null);action('manualCheck',{label,mod:mod()});}};if($('skipDash'))$('skipDash').onclick=()=>{setTool(null);action('skipDash');};$('place').onclick=()=>setTool('place');$('bloodMinus').onclick=()=>action('blood',{delta:-1});$('bloodPlus').onclick=()=>action('blood',{delta:1});$('blessMinus').onclick=()=>action('blessing',{delta:-1});$('blessPlus').onclick=()=>action('blessing',{delta:1});$('status').onchange=e=>action('status',{status:e.target.value});$('saveEdit').onclick=()=>action('edit',{name:$('editName').value,m:Number($('editMove').value),range:Number($('editRange').value),r:Number($('editRadius').value),bodyHeight:Number($('editHeight').value),ranged:Number($('editRanged').value),armour:Number($('editArmour').value),tough:$('editTough').checked,toughUsed:$('editToughUsed').checked});$('remove').onclick=()=>{if(confirm('Remove '+u.name+'?'))action('remove');};
+   '<div id="actions" class="stack"></div>'+(active&&menu&&!u.dashReady?dossierKit(u):'')+'<div class="stack manual"><div class="row"><button id="dash" '+disabled(free&&ready&&noDash)+'>Dash</button><button id="risk" '+disabled(free)+'>Risky action</button><button id="check" '+disabled(free)+'>Success action</button></div>'+(u.dashReady?'<button id="skipDash">Skip Dash movement</button>':'')+'<details id="manualTools" '+(manualOpen?'open':'')+'><summary>Manual adjustments</summary><small>Use for agreed corrections. Manual place ignores movement cost. The whole base must fit.</small><div class="stack"><div class="row"><button id="place"  '+disabled(live&&!u.dashReady&&canAct(u.side))+'>Manual place</button><button id="bloodMinus">− blood</button><button id="bloodPlus">+ blood</button></div><div class="row"><button id="blessMinus">− blessing</button><button id="blessPlus">+ blessing</button></div><select id="status">'+['Ready','Down','Out'].map(v=>'<option '+(u.status===v?'selected':'')+'>'+v+'</option>').join('')+'</select><details><summary>Edit profile</summary><div class="stack"><input id="editName" value="'+esc(u.name)+'"><div class="formgrid">'+[['Move (in)','editMove',u.m,.5],['Weapon range (in)','editRange',u.range,.5],['Base radius (in)','editRadius',u.r,.01],['Body height (in)','editHeight',u.bodyHeight,.1],['Ranged dice','editRanged',u.ranged,1],['Armour (0–3)','editArmour',u.armour,1]].map(([l,id,v,step])=>'<label>'+l+'<input id="'+id+'" type="number" step="'+step+'" value="'+v+'"></label>').join('')+'</div><label><input id="editTough" type="checkbox" '+(u.tough?'checked':'')+'> Tough</label><label><input id="editToughUsed" type="checkbox" '+(u.toughUsed?'checked':'')+'> Tough used</label><button id="saveEdit">Save profile</button><button id="remove" class="danger">Remove model</button></div></details></div></details></div>'+(active&&menu&&!u.dashReady?'':dossierKit(u)); const action=(type,extra={})=>cmd({type,id:u.id,...extra});$('activate').onclick=()=>{setTool(null);action(active?'end':'activate');};$('dash').onclick=()=>{setTool(null);action('dash',{mod:mod(),boost:!!$('engineBoost')?.checked});};$('risk').onclick=()=>{let label=prompt('What risky action are you attempting?','Special action');if(label?.trim()){setTool(null);action('manualRisky',{label,mod:mod()});}};$('check').onclick=()=>{let label=prompt('What success action are you attempting?','Special action');if(label?.trim()){setTool(null);action('manualCheck',{label,mod:mod()});}};if($('skipDash'))$('skipDash').onclick=()=>{setTool(null);action('skipDash');};$('place').onclick=()=>setTool('place');$('bloodMinus').onclick=()=>action('blood',{delta:-1});$('bloodPlus').onclick=()=>action('blood',{delta:1});$('blessMinus').onclick=()=>action('blessing',{delta:-1});$('blessPlus').onclick=()=>action('blessing',{delta:1});$('status').onchange=e=>action('status',{status:e.target.value});$('saveEdit').onclick=()=>action('edit',{name:$('editName').value,m:Number($('editMove').value),range:Number($('editRange').value),r:Number($('editRadius').value),bodyHeight:Number($('editHeight').value),ranged:Number($('editRanged').value),armour:Number($('editArmour').value),tough:$('editTough').checked,toughUsed:$('editToughUsed').checked});$('remove').onclick=()=>{if(confirm('Remove '+u.name+'?'))action('remove');};
+ const mate=state.models.find(m=>m.id===G.partner(u));
+ if(mate&&owns&&!state.pending&&!state.undoRequest&&!mate.activated&&mate.status!=='Out'&&
+    (!state.active&&!u.activated&&live||active&&state.jointActivation&&!u.volley&&!u.cannonVolley&&!u.dashReady)){
+   $('actionHead').insertAdjacentHTML('beforeend','<button id="houndAction" class="wide">'+(active?'Switch to ':'Activate with ')+esc(mate.name)+'</button>');
+   $('houndAction').onclick=async()=>{
+     setTool(null);
+     if(await cmd(active?{type:'switchPartner',id:u.id}:{type:'activate',id:u.id,joint:true})){
+       selected=state.active;menu='';render();
+     }
+   };
+ }
  let engaged=G.engagedWith(u,state).length>0;let targets=state.models.filter(v=>v.side!==u.side&&v.status!=='Out').map(v=>({v,...G.attackInfo(u,v,state),friendly:state.models.some(x=>x.side===u.side&&x.id!==u.id&&x.status!=='Out'&&G.baseRange(x,v,state)<=1)})).sort((a,b)=>(b.visible&&b.inRange)-(a.visible&&a.inRange)||a.d-b.d);
  const moving=free&&noMove;
- const canExit=moving&&engaged;
+ const canExit=moving&&engaged&&!G.noRetreat(u);
  const combat=active&&['Move','Fight'].includes(menu)?targets.map(({v,d})=>({v,d,...G.combat(u,v,state)})):[];
  $('profile').querySelectorAll('[data-open-skills]').forEach(b=>b.onclick=()=>show('Special'));
- if(dossierRules(u).some(r=>r.id==='ab_advanceddesign'))
-   $('dash').parentElement?.insertAdjacentHTML?.('afterend','<div class="optional">Dash option · '+ruleTag('ab_advanceddesign','Advanced Design · manual')+'</div>');
+ if(free&&ready&&noDash&&G.equipped(u,'eq_holydieselengine'))
+   $('dash').parentElement?.insertAdjacentHTML?.('afterend','<div class="optional"><label><input id="engineBoost" type="checkbox"> Advanced Design +2D · +1 Blood after Dash</label> '+ruleTag('ab_advanceddesign','ⓘ')+'</div>');
  const actions=$('actions');
  const button=(id,label,on=true)=>'<button id="'+id+'" '+disabled(on)+'>'+label+'</button>';
  const bind=(id,fn)=>{const b=$(id);if(b)b.onclick=fn;};
@@ -1521,7 +1569,7 @@ function renderPanels(){
      if(canExit)rows=button('leave','Disengage')+rows;
      const drops=canExit?G.retreatDrops(u,state):[];
      const descent=canExit?drops.map((d,i)=>button('withdrawDown'+i,'Disengage down · '+d.name+' · '+d.used.toFixed(2)+'″')).join(''):jumps.length?'<label>Jump edge<select id="jumpEdge">'+jumps.map(j=>'<option value="'+j.name+'">'+j.name+' · '+j.cost.toFixed(2)+'″ approach</option>').join('')+'</select></label>'+button('jump','Jump down · Risky',ok):u.z>0?'<small>No clear jump available within this movement.</small>':'';
-     options.innerHTML='<div class="row">'+rows+'</div>'+descent+(guided&&!canExit&&!G.blockedMove(u)?'<small>Drag to walk. Hold Shift to review before committing. '+(u.dashReady?'This uses your extra movement.':'Charge uses your move. A 3+ means roll at least 3 on one die. Fight separately after reaching the enemy.')+'</small>':canExit?'<small>Disengage sideways or away. End more than 1″ from all enemies. Drag across a ledge to choose a climb or jump after free strikes.</small>':'<small>Drag onto a platform to preview a climb. Release to move. Hold Shift to review. Drop on a same-level enemy to preview a charge. Waypoints let you turn corners.</small>');
+     options.innerHTML='<div class="row">'+rows+'</div>'+descent+(guided&&!canExit&&!G.blockedMove(u)?'<small>Drag to walk. Hold Shift to review before committing. '+(u.dashReady?'This uses your extra movement.':G.shockCharge(u)?'Shock Charge uses your move. Keep the higher of two dice. Fight separately.':'Charge uses your move. A 3+ means roll at least 3 on one die. Fight separately after reaching the enemy.')+'</small>':canExit?'<small>Disengage sideways or away. End more than 1″ from all enemies. Drag across a ledge to choose a climb or jump after free strikes.</small>':'<small>Drag onto a platform to preview a climb. Release to move. Hold Shift to review. Drop on a same-level enemy to preview a charge. Waypoints let you turn corners.</small>');
      if(!u.dashReady&&moving&&!engaged){
        options.innerHTML+='<strong>Charge</strong>'+ (combat.filter(a=>!a.charge).map(a=>{
          const up=a.v.z>u.z,down=a.v.z<u.z;
@@ -1529,9 +1577,9 @@ function renderPanels(){
          const chargeButton=(how,label)=>{
            const min=G.needed(u,a.v,state,how);
            if(!min)return '';
-           return '<button data-enemy="'+esc(a.v.id)+'" data-how="'+how+'">'+esc(a.v.name)+' · '+label+' · '+min+'+</button>';};
+           return '<button data-enemy="'+esc(a.v.id)+'" data-how="'+how+'">'+esc(a.v.name)+' · '+label+' · '+(G.capped(u)?'Heavy · no roll':min+'+')+'</button>';};
          const label=how=>{
-           const plan=G.chargePath(u,a.v,state,Math.min(12,G.reach(u)+6),how);
+           const plan=G.chargePath(u,a.v,state,G.capped(u)?Math.min(6,G.reach(u)):Math.min(12,G.reach(u)+G.chargeDie(u)),how);
            const possible=G.baseRange({...u,...plan},a.v,state)<=1.000001;
            return (ladder?(how==='risk'?'Dive':'Ladder 3″'):up?(how==='risk'?'Climb 3″':'Safe 6″'):down?(plan.crossing?.dive?'Dive':'Descend'):'Charge')+' · '+(possible?a.d.toFixed(1)+'″':'short');
          };
@@ -1548,8 +1596,11 @@ function renderPanels(){
      }));
      options.querySelectorAll('[data-enemy]').forEach(b=>b.onclick=()=>action('charge',{target:b.dataset.enemy,method:b.dataset.how}));
    }else if(menu==='Fight'){
-     options.innerHTML=combat.filter(a=>a.close).map(a=>'<b>'+esc(a.v.name)+(a.cover?' · Defended −1':'')+'</b>'+(a.fight?esc(a.fight):a.options.map(w=>'<button data-enemy="'+esc(a.v.id)+'" data-slot="'+w.i+'">'+(u.spent.includes('Fight')?'Off hand −1 · ':'')+esc(w.name)+' #'+(w.i+1)+'</button>').join(''))).join('')||'No enemy in melee.';
+     options.innerHTML=combat.filter(a=>a.close).map(a=>'<b>'+esc(a.v.name)+(a.cover?' · Defended −1':'')+'</b>'+(a.fight?esc(a.fight):a.options.map(w=>'<button data-enemy="'+esc(a.v.id)+'" data-slot="'+w.i+'">'+(u.spent.includes('Fight')&&!G.loadout(u,true)[w.i]?.sling?'Off hand −1 · ':'')+esc(w.name)+' #'+(w.i+1)+'</button>').join(''))).join('')||'No enemy in melee.';
      if(guided)options.innerHTML='<small>Choose a weapon to strike an enemy within 1″. A hit leads to an injury roll.</small>'+options.innerHTML;
+     const friends=G.specialTargets('Whip of God',u,state);
+     if(friends.length)options.innerHTML+='<h3>'+ruleTag('ab_whipofgod','Whip of God')+'</h3>'+friends.map(v=>
+       G.combat(u,v,state,true).options.map(w=>'<button data-enemy="'+esc(v.id)+'" data-slot="'+w.i+'">'+esc(v.name+' · '+w.name)+'</button>').join('')).join('');
      options.querySelectorAll('[data-slot]').forEach(b=>b.onclick=()=>action('fight',{target:b.dataset.enemy,weapon:Number(b.dataset.slot),mod:mod()}));
    }else if(menu==='Special'){
      options.innerHTML=skillTiles(u,true)||'No special actions. Manual checks are below.';
@@ -1560,16 +1611,21 @@ function renderPanels(){
  $('targets').hidden=menu!=='Shoot'||!active||u.dashReady;
  if(!$('targets').hidden)$('actions').appendChild($('targets'));
  const shots=[],exceptions=[];
- const cannon=u.equipment?.some(e=>e.id==='eq_autocannon');
- const targetHeader='<h2>Enemy targets</h2>'+(G.blockedShot(u)?'<p>Heavy · Cannot shoot after Move or Dash.</p>':'')+(u.volley?'<p>'+(u.cannonVolley?esc(u.cannonVolley.label)+' · ':'')+ (G.shots(u)-u.volley.length)+' shot(s) left. Choose a target within 6″ of all previous targets.</p><button id="stopShooting">Stop shooting'+(u.cannonVolley?.reload?' &amp; end activation':'')+'</button>':'')+(guided?'<small>Choose a visible target in range. Cover hinders hits. Failing a risky shot ends activation.</small>':'<small>Height-aware estimated LOS. Gold lines suggest cover; review each roll.</small>')+(cannon?(u.volley?'':'<small>Choose Bursts or Full Auto after selecting a target.</small>'):'<label style="display:block;margin:7px 0"><input type="checkbox" id="shootRisky" '+(u.gun?.risky?'checked disabled':'')+'> '+(u.gun?.risky?'Risky weapon':'Declare Risky shot')+'</label>');
- const targetRows=targets.map(a=>{let ok=a.visible&&a.inRange&&!a.friendly&&!engaged&&G.canShoot(u,a.v,state)&&(G.assault(u)||!u.spent.some(x=>['Fight','Charge'].includes(x)));const row='<div class="target"><div><b>'+esc(a.v.name)+'</b><br><span style="color:'+(a.visible&&a.inRange?(a.cover?'#e7bd75':'#94bc93'):'#aaa')+'">'+a.d.toFixed(1)+'″ · '+(!a.visible?'Blocked':a.clear<a.total?'Partial':'Clear')+(!a.inRange?' · Out of range':'')+'</span><br><small>'+[u.gun?.hit?'Weapon '+signed(u.gun.hit):'',a.long?'Long −1':'',a.high?'High +1':'',a.cover?'Cover −1':'',a.friendly?'Friendly nearby':'',engaged?'Engaged':''].filter(Boolean).join(' · ')+'</small></div><button data-target="'+esc(a.v.id)+'" data-override="'+!ok+'" '+disabled(free&&!G.blockedShot(u))+'>'+(ok?'Shoot':'Override')+'</button></div>';
+ const cannon=u.gun?.id==='eq_autocannon';
+ const picker=guns.length?'<label>Ranged weapon<select class="wide" id="weaponChoice">'+guns.map((w,i)=>
+   '<option value="'+esc(w.instanceId)+'" '+(u.gun.instanceId===w.instanceId?'selected ':'')+(!G.available(u,w)?'disabled':'')+'>'+
+   esc(w.name)+(w.carrier?' · Harness '+esc(w.carrier.toUpperCase()):'')+' #'+(i+1)+' · '+w.range+'″'+(w.shots>1?' ×'+w.shots:'')+'</option>').join('')+'</select></label>':'';
+ const targetHeader='<h2>Enemy targets</h2>'+(u.aimed?'<small>Aim · +2 ranged dice</small>':'')+(G.blockedShot(u)?'<p>Heavy · Cannot shoot after Move or Dash.</p>':'')+(u.volley?'<p>'+(u.cannonVolley?esc(u.cannonVolley.label)+' · ':'')+ (G.shots(u)-u.volley.length)+' shot(s) left. '+(u.gun?.abilities?.includes('ab_focusedfire')?'Focused Fire · same target only.':'Choose a target within 6″ of all previous targets.')+'</p><button id="stopShooting">Stop shooting'+(u.cannonVolley?.reload||u.lastShot?.traits.includes('reload')?' &amp; end activation':'')+'</button>':'')+(guided?'<small>Choose a visible target in range. Cover hinders hits. Failing a risky shot ends activation.</small>':'<small>Height-aware estimated LOS. Gold lines suggest cover; review each roll.</small>')+(cannon?(u.volley?'':'<small>Choose Bursts or Full Auto after selecting a target.</small>'):'<label style="display:block;margin:7px 0"><input type="checkbox" id="shootRisky" '+(u.gun?.risky?'checked disabled':'')+'> '+(u.gun?.risky?'Risky weapon':'Declare Risky shot')+'</label>');
+ const targetRows=targets.map(a=>{let ok=a.visible&&a.inRange&&(!a.friendly||u.gun?.blastIn)&&!engaged&&G.canShoot(u,a.v,state)&&(G.assault(u)||!u.spent.some(x=>['Fight','Charge'].includes(x)));const row='<div class="target"><div><b>'+esc(a.v.name)+'</b><br><span style="color:'+(a.visible&&a.inRange?(a.cover?'#e7bd75':'#94bc93'):'#aaa')+'">'+a.d.toFixed(1)+'″ · '+(!a.visible?'Blocked':a.clear<a.total?'Partial':'Clear')+(!a.inRange?' · Out of range':'')+'</span><br><small>'+[u.gun?.hit?'Weapon '+signed(u.gun.hit):'',a.penalty?'Long −1':a.long?'Long':'',a.high?'High +1':'',a.cover?'Cover −1':'',a.friendly?'Friendly nearby':'',engaged?'Engaged':''].filter(Boolean).join(' · ')+'</small></div><button data-target="'+esc(a.v.id)+'" data-override="'+!ok+'" '+disabled(free&&!G.blockedShot(u)&&(!u.profiles||G.canShoot(u,a.v,state)&& (G.assault(u)||!u.spent.some(x=>['Fight','Charge'].includes(x)))))+'>'+(ok?'Shoot':'Override')+'</button></div>';
    (ok?shots:exceptions).push(row);
    return row;
  });
- $('targets').innerHTML=targetHeader+(guided?(shots.join('')||'<p>No standard shot available. Check range, sight and actions already used.</p>')+
+ $('targets').innerHTML=picker+targetHeader+(guided?(shots.join('')||'<p>No standard shot available. Check range, sight and actions already used.</p>')+
    (exceptions.length?'<details id="exceptions"><summary>Unavailable targets ('+exceptions.length+')</summary><small>Override is for exceptions agreed with your opponent.</small>'+exceptions.join('')+'</details>':''):targetRows.join(''));
+ if($('weaponChoice'))$('weaponChoice').onchange=e=>{selectedWeapon=e.target.value;renderPanels();};
+
  if(u.volley)$('stopShooting').onclick=()=>action('stopShooting');
- $('targets').querySelectorAll('button[data-target]').forEach(b=>b.onclick=()=>{let override=b.dataset.override==='true';if(!override||confirm('Override targeting/action limits? Resolve exceptional rules manually.')){setTool(null);action('shoot',{target:b.dataset.target,mod:mod(),override,risky:!!$('shootRisky')?.checked});}});}
+ $('targets').querySelectorAll('button[data-target]').forEach(b=>b.onclick=()=>{let override=b.dataset.override==='true';if(!override||confirm('Override targeting/action limits? Resolve exceptional rules manually.')){setTool(null);action('shoot',{weaponId:u.gun?.instanceId,target:b.dataset.target,mod:mod(),override,risky:!!$('shootRisky')?.checked});}});}
  $('log').innerHTML=state.log.map(s=>'<div>'+esc(s)+'</div>').join('');let prev=$('terrainList').value;$('terrainList').innerHTML=state.terrain.map(t=>'<option value="'+esc(t.id)+'">'+esc(t.name)+' · '+t.z+'″</option>').join('');if(state.terrain.some(t=>t.id===prev))$('terrainList').value=prev;draw();hint();}
 const facePips={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
 function die(v,discard=false,rolling=false){return '<div class="die '+(discard?'discard ':'')+(rolling?'rolling':'')+'" aria-label="'+(v?'Die '+v+(discard?' discarded':' kept'):'Unrolled die')+'">'+(v?facePips[v].map(i=>'<span class="pip" style="grid-row:'+Math.floor(i/3+1)+';grid-column:'+(i%3+1)+'"></span>').join(''):'<span style="grid-area:1/1/4/4;align-self:center;justify-self:center;font-size:22px;font-weight:700">?</span>')+'</div>';}
@@ -1611,6 +1667,108 @@ function renderDialog(){
  }else $('continueRoll').onclick=finishResult;
  return;}
  if(!p||p.stage==='landing'){$('modal').hidden=true;d.innerHTML='';return;}$('modal').hidden=false;let marker=state.models.find(x=>x.id===(p.kind==='injury'?p.target:p.id));const title='<h2 id="dialogTitle">'+esc(p.title)+'</h2>';
+ if(p.stage==='forcedActivation'){
+   const mate=state.models.find(m=>m.id===G.partner(marker)&&m.status!=='Out'&&!m.activated);
+   const buttons='<button id="forcedSolo">Activate '+esc(marker.name)+'</button>'+
+     (mate?'<button id="forcedJoint">With '+esc(mate.name)+'</button>':'');
+   if(showDecision(p,marker,p.title,'Activate the nominated model next.',buttons)){
+     const start=async joint=>{
+       if(await cmd({type:'activate',id:p.id,key:p.key,joint})){selected=p.id;menu='';render();}
+     };
+     $('forcedSolo').onclick=()=>start(false);
+     if(mate)$('forcedJoint').onclick=()=>start(true);
+   }
+   return;
+ }
+ if(p.stage==='supportMove'){
+   const xy=q=>q.x.toFixed(2)+', '+q.y.toFixed(2);
+   const actions=p.free?'<label>X <input id="advanceX" type="number" step=".1" value="'+marker.x+'"></label>'+
+     '<label>Y <input id="advanceY" type="number" step=".1" value="'+marker.y+'"></label>'+
+     '<label><input type="checkbox" id="advanceRisk"> Risk crossing</label><button id="advanceFree">Move up to 3″</button>':
+     p.routes.map((r,i)=>'<button data-advance="'+i+'">'+esc(state.models.find(m=>m.id===r.target).name)+' · '+r.used.toFixed(2)+'″ → '+xy(r.destination)+(r.check?' · '+r.check:'')+'</button>').join('');
+   if(showDecision(p,marker,p.title+' · '+marker.name,p.free?'No enemy visible. Enter a destination.':p.dash?'Dash toward a visible enemy.':'Advance toward the nearest visible enemy.',actions+
+     (p.dash?'':'<button id="declineAdvance">Stay</button>'))){
+     const advance=args=>cmd({type:'supportMove',id:p.id,key:p.key,...args});
+     bar.querySelectorAll('[data-advance]').forEach(b=>b.onclick=()=>advance({route:+b.dataset.advance}));
+     if(p.free)$('advanceFree').onclick=()=>advance({x:+$('advanceX').value,y:+$('advanceY').value,risk:$('advanceRisk').checked});
+     if(!p.dash)$('declineAdvance').onclick=()=>advance({skip:true});
+   }
+   return;
+ }
+ if(p.stage==='warbandSetup'){
+   if(!canAct(p.rollerSide))return waitFor(p.rollerSide,p.title);
+   const label=id=>esc(id.toUpperCase()+' · '+state.models.find(m=>m.id===id).name);
+   const options=ids=>ids.map(id=>'<option value="'+esc(id)+'">'+label(id)+'</option>').join('');
+   const header='<div class="eyebrow">Warband '+p.rollerSide+' · Battle setup</div>'+title;
+   const submit=(type,args={})=>cmd({type,key:p.key,...args});
+   if(p.kind==='fireteams'){
+     d.innerHTML=header+'<p>Pair up to two teams. Each model can join one pair for the battle. Joint activation is optional.</p>'+
+       p.pairs.map(([a,b])=>'<p>'+label(a)+' + '+label(b)+'</p>').join('')+
+       '<label>First teammate<select class="wide" id="teamFirst">'+options(p.options)+'</select></label>'+
+       '<label>Second teammate<select class="wide" id="teamSecond"></select></label>'+
+       '<button id="pairTeam" class="primary wide">Pair teammates · '+(p.pairs.length+1)+' of 2</button>'+
+       '<button class="wide" id="finishTeams">'+(p.pairs.length?'Finish pairing':'Continue without pairs')+'</button>'+dialogUndo();
+     const first=$('teamFirst'),second=$('teamSecond');
+     first.onchange=()=>{second.innerHTML=options(p.options.filter(id=>id!==first.value));};
+     first.onchange();
+     $('pairTeam').onclick=()=>submit('pairTeam',{first:first.value,second:second.value});
+     $('finishTeams').onclick=()=>submit('finishTeams');
+   }else{
+     d.innerHTML=header+'<p>'+p.ducats+'D deployed · <strong>'+p.remaining+' Blood remaining</strong></p>'+
+       '<p>Give each eligible model one marker before assigning seconds.</p>'+
+       p.assigned.map(id=>'<div>'+label(id)+' · +1 Blood</div>').join('')+
+       '<label>Recipient<select id="wearTarget" class="wide">'+options(p.options)+'</select></label>'+
+       '<button id="assignWear" class="wide primary">Assign 1 Blood</button>'+dialogUndo();
+     $('assignWear').onclick=()=>submit('assignWear',{choice:$('wearTarget').value});
+   }
+   bindUndo();return;
+ }
+ if(p.stage==='postDeployment'){
+   const owner=p.source.effect==='fierceLoyalty',heading=marker.name+(owner?' · Choose owner':' · Extra Fireteam');
+   if(!canAct(p.rollerSide))return waitFor(p.rollerSide,heading);
+   d.innerHTML='<h2 id="dialogTitle">'+esc(heading)+'</h2><p>'+(owner?'The dog inherits this model’s faction.':'Loyal Hound allows one extra pair. This choice lasts for the battle.')+'</p>'+
+     '<label>Friendly model<select class="wide" id="dogChoice">'+p.options.map(id=>'<option value="'+esc(id)+'">'+
+       (id==='skip'?'No pairing':esc(id.toUpperCase()+' · '+state.models.find(m=>m.id===id).name))+'</option>').join('')+'</select></label>'+
+     '<button class="primary wide" id="confirmDog">Confirm</button>'+dialogUndo();
+   $('confirmDog').onclick=()=>cmd({type:'chooseEffect',key:p.key,choice:$('dogChoice').value});bindUndo();return;
+ }
+ if(p.stage==='sorrowDirection'){
+   const victim=state.models.find(m=>m.id===p.target);
+   if(!showDecision(p,marker,p.title+' · '+p.distance+'″','Choose a straight line. 0° points east on the board, 90° south.',
+     '<label>Degrees <input id="bellAngle" type="number" min="0" max="360" value="0"></label><label><input type="checkbox" id="bellCross" checked> Force climb or jump</label><small id="bellPreview"></small><button id="bellMove" class="primary">Confirm direction</button>'))return;
+   const preview=()=>{
+     const angle=$('bellAngle').valueAsNumber;
+     $('bellMove').disabled=!(angle>=0&&angle<=360);
+     if($('bellMove').disabled)return;
+     const path=G.sorrowPath(victim,state,p.distance,angle,$('bellCross').checked),q=path.destination;
+     $('bellPreview').textContent='End '+q.x.toFixed(1)+', '+q.y.toFixed(1)+' · elevation '+q.z+'″'+(path.check?' · '+path.check+' check':'');
+   };
+   $('bellAngle').oninput=$('bellCross').onchange=preview;preview();
+   $('bellMove').onclick=()=>cmd({type:'directSorrow',key:p.key,degrees:$('bellAngle').valueAsNumber,cross:$('bellCross').checked});return;
+ }
+ if(p.stage==='regenerate'||p.stage==='treat'){
+   const regen=p.stage==='regenerate',recipient=regen?marker:state.models.find(x=>x.id===p.target);
+   const choices=regen?['remove']:G.treatmentOptions(marker,recipient,state);
+   const help=regen?'Before actions, remove one Blood or keep it.'+
+     (marker.abilities.includes('Blessed Stigmata')?' Blessed Stigmata grants one Blessing, up to six.':''):
+     'Choose one benefit for '+recipient.name+' or decline.';
+   const buttonsHTML=[...choices,'skip'].map(choice=>'<button data-recovery="'+choice+'">'+
+     ({remove:'Remove 1 Blood',stand:'Stand up',skip:'Decline'})[choice]+'</button>').join('');
+   if(showDecision(p,marker,p.title,help,buttonsHTML))
+     bar.querySelectorAll('[data-recovery]').forEach(b=>b.onclick=()=>cmd({type:'chooseRecovery',key:p.key,choice:b.dataset.recovery}));
+   return;
+ }
+ if(p.stage==='scatter'){
+   if(!canAct(p.rollerSide)){waitFor(p.rollerSide,'Scatter direction');return;}
+   d.innerHTML='<h2 id="dialogTitle">Scatter '+p.distance+'″</h2><label>Direction clockwise from right (degrees)<input id="direction" type="number" min="0" max="360" step="any" value="'+p.angle+'"></label><div id="landings"></div>'+dialogUndo();
+   const update=()=>{
+     const angle=$('direction').valueAsNumber;
+     const points=G.scatterPoints(state,state.models.find(x=>x.id===p.target),p.distance,angle);
+     $('landings').innerHTML=points.map(x=>'<button data-z="'+x.z+'">Land at '+x.x.toFixed(2)+', '+x.y.toFixed(2)+' · height '+x.z+'″</button>').join('')||'No visible landing in that direction.';
+     $('landings').querySelectorAll('button').forEach(b=>b.onclick=()=>cmd({type:'scatter',key:p.key,angle,z:Number(b.dataset.z)}));
+   };
+   $('direction').oninput=update;update();bindUndo();return;
+ }
  if(p.stage==='weaponMode'){
    if(!showDecision(p,marker,p.title,'Bursts uses normal rolls. Full Auto ends activation on a miss or when you finish firing.',
      '<button id="cancelCannon">Cancel</button><button data-cannon="bursts">Bursts · 3 shots</button>'+
@@ -1629,7 +1787,7 @@ function renderDialog(){
  }
  if(p.stage==='strikeChoice'){
    const foe=state.models.find(v=>v.id===p.target);
-   const weapons=G.weapons(marker).map((name,i)=>'<button data-strike="'+i+'">'+esc(name)+'</button>').join('');
+   const weapons=G.weapons(marker).map((name,i)=>G.loadout(marker,true)[i]?.id==='eq_atonementbell'?'':'<button data-strike="'+i+'">'+esc(name)+'</button>').join('');
    if(!showDecision(p,marker,p.title,foe.name+' is disengaging. Down or Out stops the move.',
      '<button id="declineStrike">Pass</button>'+weapons))return;
    bar.querySelectorAll('[data-strike]').forEach(b=>b.onclick=()=>cmd({type:'freeStrike',key:p.key,weapon:+b.dataset.strike}));
@@ -1658,10 +1816,12 @@ function renderDialog(){
  }
  if(p.stage==='injurySpend'){
   if(!canAct(p.rollerSide)){waitFor(p.rollerSide,'Attacker injury decision');return;}
-  const cost=marker.status==='Down'?3:6,eligible=marker.blood>=cost;
-  d.innerHTML='<div class="eyebrow">Warband '+p.rollerSide+' · Injury spending</div>'+title+'<small>'+p.details.map(esc).join(' · ')+'</small><div class="result"><strong>'+marker.blood+'</strong><span>Blood available'+(marker.status==='Down'?' · target Down':'')+'</span></div><label><input type="checkbox" id="bloodbath" '+(eligible?'':'disabled')+'> Bloodbath · spend '+cost+' blood</label>'+(!eligible?'<small class="muted">Not enough Blood Markers for Bloodbath.</small>':'')+'<div class="formgrid">'+choice('Extra blood for injury dice','extraBlood',0,marker.blood)+'<label>Injury dice modifier (before markers)<input type="number" id="injuryMod" min="-12" max="12" value="'+p.mod+'"></label><label>Injury total modifier<input type="number" id="injuryAdjust" min="-6" max="12" value="'+p.adjust+'"></label></div><label><input type="checkbox" id="deadly"> Deadly weapon</label><p id="injuryPreview" class="metric"></p>'+buttons('<button class="primary" id="confirmInjurySpend">Confirm injury settings</button><button id="manualInjury">Resolve special injury manually</button>'+dialogUndo());
-  function preview(){const bath=$('bloodbath').checked,deadly=$('deadly').checked,remaining=marker.blood-(bath?cost:0),input=$('extraBlood');input.max=remaining;let blood=Number(input.value),mod=Number($('injuryMod').value),adj=Number($('injuryAdjust').value),n=mod+blood;const ok=Number.isInteger(blood)&&blood>=0&&blood<=remaining&&Number.isInteger(mod)&&Math.abs(mod)<=12&&Math.abs(n)<=12&&Number.isInteger(adj)&&adj>=-6&&adj<=12;let keep=2+Number(bath)+Number(deadly);$('confirmInjurySpend').disabled=!ok;$('injuryPreview').textContent=ok?(bath?'Bloodbath':'Standard injury')+' · '+(keep+Math.abs(n))+'d6, keep '+keep+' '+(n<0?'lowest':'highest')+' · subtract/add '+signed(adj)+' · before defender blessing':'Check spending and modifiers.';}
-  for(const id of ['bloodbath','extraBlood','injuryMod','injuryAdjust','deadly'])$(id).oninput=preview;preview();$('confirmInjurySpend').onclick=()=>cmd({type:'chooseInjurySpend',key:p.key,bloodbath:$('bloodbath').checked,deadly:$('deadly').checked,blood:Number($('extraBlood').value),mod:Number($('injuryMod').value),adjust:Number($('injuryAdjust').value)});$('manualInjury').onclick=()=>cmd({type:'manualInjury',key:p.key});bindUndo();return;
+  const cost=G.bathPrice(marker,p),eligible=marker.blood>=cost;
+  d.innerHTML='<div class="eyebrow">Warband '+p.rollerSide+' · Injury spending</div>'+title+'<small>'+p.details.map(esc).join(' · ')+'</small><div class="result"><strong>'+marker.blood+'</strong><span>Blood available'+(marker.status==='Down'?' · target Down':'')+'</span></div><label><input type="checkbox" id="bloodbath" '+(eligible?'':'disabled')+'> Bloodbath · spend '+cost+' blood</label>'+(!eligible?'<small class="muted">Not enough Blood Markers for Bloodbath.</small>':'')+'<div class="formgrid">'+choice('Extra blood for injury dice','extraBlood',0,marker.blood)+'<label>Injury dice modifier (before markers)<input type="number" id="injuryMod" min="-12" max="12" value="'+p.mod+'"></label><label>Injury total modifier<input type="number" id="injuryAdjust" min="-6" max="12" value="'+p.adjust+'"></label></div><label><input type="checkbox" id="deadly" '+(p.deadly?'checked disabled':'')+'> Deadly weapon</label><p id="injuryPreview" class="metric"></p>'+buttons('<button class="primary" id="confirmInjurySpend">Confirm injury settings</button><button id="manualInjury">Resolve special injury manually</button>'+dialogUndo());
+  if(p.whip)$('bloodbath').parentElement.insertAdjacentHTML('beforebegin','<label><input type="checkbox" id="temper"> Whip of God · −1 injury die</label>');
+  function preview(){const bath=$('bloodbath').checked,deadly=$('deadly').checked,remaining=marker.blood-(bath?cost:0),input=$('extraBlood');input.max=remaining;let blood=Number(input.value),mod=Number($('injuryMod').value),adj=Number($('injuryAdjust').value),n=mod+blood-Number(!!$('temper')?.checked);const ok=Number.isInteger(blood)&&blood>=0&&blood<=remaining&&Number.isInteger(mod)&&Math.abs(mod)<=12&&Math.abs(n)<=12&&Number.isInteger(adj)&&adj>=-6&&adj<=12;let keep=2+Number(bath)+Number(deadly);$('confirmInjurySpend').disabled=!ok;$('injuryPreview').textContent=ok?(bath?'Bloodbath':'Standard injury')+' · '+(keep+Math.abs(n))+'d6, keep '+keep+' '+(n<0?'lowest':'highest')+' · subtract/add '+signed(adj)+' · before defender blessing':'Check spending and modifiers.';}
+  if(p.whip)$('temper').oninput=preview;
+  for(const id of ['bloodbath','extraBlood','injuryMod','injuryAdjust','deadly'])$(id).oninput=preview;preview();$('confirmInjurySpend').onclick=()=>cmd({type:'chooseInjurySpend',key:p.key,temper:!!$('temper')?.checked,bloodbath:$('bloodbath').checked,deadly:$('deadly').checked,blood:Number($('extraBlood').value),mod:Number($('injuryMod').value),adjust:Number($('injuryAdjust').value)});$('manualInjury').onclick=()=>cmd({type:'manualInjury',key:p.key});bindUndo();return;
  }
  if(p.stage==='injuryBlessing'){
   if(!canAct(marker.side)){waitFor(marker.side,'Defender blessing decision');return;}
@@ -1672,8 +1832,8 @@ function renderDialog(){
  const inj=p.kind==='injury',raw=p.mode==='raw',keep=raw?p.count:inj?2+Number(p.bloodbath)+Number(p.deadly):2;
  if(modalKey!==p.key){modalKey=p.key;modalValues=null;}else if($('dialogMod'))modalValues={mod:$('dialogMod').value,blessing:$('rollBless')?.value,risky:$('dialogRisky')?.checked};
  const base=modalValues?.mod??p.mod,bless=modalValues?.blessing??0;
- d.innerHTML='<div class="eyebrow">'+(p.rollerSide?'Warband '+p.rollerSide+' · ':'')+(inj?p.bloodbath?'Bloodbath roll':'Injury roll':p.risky?'Risky action':'Dice prompt')+'</div>'+title+(guided&&!raw&&!inj?'<p>Keep two dice and add them. 7+ succeeds. Extra dice let you keep the highest two. Penalty dice force the lowest two.</p>':'')+(p.risky?'<div class="warning">Failure immediately ends activation.</div>':'')+'<div class="checks">'+p.details.map(x=>'<div>'+esc(x)+'</div>').join('')+(p.blood?'<div>Committed blood: '+p.blood+' ('+(inj?'+':'−')+p.blood+' dice)</div>':'')+(p.bathCost?'<div>Bloodbath cost: '+p.bathCost+' markers</div>':'')+(inj&&p.blessing?'<div>Defender blessing: −'+p.blessing+' dice</div>':'')+'</div>'+(p.kind==='charge'?'<p>Roll one distance die.</p>':raw?'<p>Sum all '+p.count+' dice.</p>':inj?'<div class="metric">Locked injury modifier: '+signed(p.adjust)+' · '+keep+' dice retained</div>':'<div class="formgrid"><label>Base dice modifier<input id="dialogMod" type="number" min="-12" max="12" value="'+esc(base)+'"></label>'+(marker?choice('Your blessing (max '+marker.blessing+')','rollBless',bless,marker.blessing):'')+'</div>')+'<div id="unrolledDice" class="dice"></div><p id="diceInstruction" class="metric" style="text-align:center"></p>'+buttons('<button id="doRoll" class="primary">Roll dice</button><button id="cancelRoll">'+(inj?'Resolve injury manually':'Cancel unrolled action')+'</button>'+dialogUndo());
- function preview(){let b=Number($('rollBless')?.value??0),baseMod=Number($('dialogMod')?.value??p.mod),n=raw?0:inj?p.mod+p.blood-p.blessing:baseMod-p.blood+b,ok=Number.isInteger(n)&&Math.abs(n)<=12&&(!marker||inj||(Number.isInteger(b)&&b>=0&&b<=marker.blessing));$('doRoll').disabled=!ok;let count=raw?keep:keep+Math.abs(n);$('unrolledDice').innerHTML=ok?Array.from({length:Math.min(count,12)},()=>die(null)).join('')+(count>12?'<small>+'+(count-12)+' dice</small>':''):'';$('diceInstruction').textContent=ok?(p.kind==='charge'?'1d6 · charge bonus':raw?count+'d6 · sum all':count+'d6 · keep '+keep+' '+(n<0?'lowest':'highest')+' · '+signed(n)+' dice'):'Check dice modifier and available blessing.';}
+ d.innerHTML='<div class="eyebrow">'+(p.rollerSide?'Warband '+p.rollerSide+' · ':'')+(inj?p.bloodbath?'Bloodbath roll':'Injury roll':p.risky?'Risky action':'Dice prompt')+'</div>'+title+(guided&&!raw&&!inj?'<p>Keep two dice and add them. 7+ succeeds. Extra dice let you keep the highest two. Penalty dice force the lowest two.</p>':'')+(p.forced?'<div class="warning">Failure stops forced movement only.</div>':p.risky?'<div class="warning">Failure immediately ends activation.</div>':'')+'<div class="checks">'+p.details.map(x=>'<div>'+esc(x)+'</div>').join('')+(p.blood?'<div>Committed blood: '+p.blood+' ('+(inj?'+':'−')+p.blood+' dice)</div>':'')+(p.bathCost?'<div>Bloodbath cost: '+p.bathCost+' markers</div>':'')+(inj&&p.blessing?'<div>Defender blessing: −'+p.blessing+' dice</div>':'')+'</div>'+(p.kind==='charge'?(p.count===2?'<p>Shock Charge · keep the higher die.</p>':'<p>Roll one distance die.</p>'):raw?'<p>Sum all '+p.count+' dice.</p>':inj?'<div class="metric">Locked injury modifier: '+signed(p.adjust)+' · '+keep+' dice retained</div>':'<div class="formgrid"><label>Base dice modifier<input id="dialogMod" type="number" min="-12" max="12" value="'+esc(base)+'"></label>'+(marker?choice('Your blessing (max '+marker.blessing+')','rollBless',bless,marker.blessing):'')+'</div>')+'<div id="unrolledDice" class="dice"></div><p id="diceInstruction" class="metric" style="text-align:center"></p>'+buttons('<button id="doRoll" class="primary">Roll dice</button><button id="cancelRoll">'+(inj?'Resolve injury manually':'Cancel unrolled action')+'</button>'+dialogUndo());
+ function preview(){let b=Number($('rollBless')?.value??0),baseMod=Number($('dialogMod')?.value??p.mod),n=raw?0:inj?p.mod+p.blood-p.blessing:baseMod-p.blood+b,ok=Number.isInteger(n)&&Math.abs(n)<=12&&(!marker||inj||(Number.isInteger(b)&&b>=0&&b<=marker.blessing));$('doRoll').disabled=!ok;let count=raw?keep:keep+Math.abs(n);$('unrolledDice').innerHTML=ok?Array.from({length:Math.min(count,12)},()=>die(null)).join('')+(count>12?'<small>+'+(count-12)+' dice</small>':''):'';$('diceInstruction').textContent=ok?(p.kind==='charge'?(p.count===2?'2d6 · keep highest':'1d'+G.chargeDie(marker)+' · charge bonus'):p.kind==='sorrow'?'1d3 · forced movement':raw?count+'d6 · sum all':count+'d6 · keep '+keep+' '+(n<0?'lowest':'highest')+' · '+signed(n)+' dice'):'Check dice modifier and available blessing.';}
  for(let id of ['dialogMod','rollBless'])if($(id))$(id).oninput=preview;preview();
  if(observer){
    for(const input of d.querySelectorAll('input'))input.disabled=true;
@@ -1681,7 +1841,7 @@ function renderDialog(){
    $('cancelRoll').hidden=true;
    bindUndo();return;
  }
- $('doRoll').onclick=()=>{let c={type:'resolveRoll',key:p.key};if(!inj&&!raw){c.mod=Number($('dialogMod').value);c.blessing=Number($('rollBless')?.value??0);}$('doRoll').disabled=true;cmd(c).then(ok=>{if(!ok&&$('doRoll'))$('doRoll').disabled=false;});};$('cancelRoll').hidden=p.kind==='trample'||!!state.retreat||p.action==='Charge';$('cancelRoll').onclick=()=>cmd({type:inj?'manualInjury':'cancelRoll',key:p.key});bindUndo();
+ $('doRoll').onclick=()=>{let c={type:'resolveRoll',key:p.key};if(!inj&&!raw){c.mod=Number($('dialogMod').value);c.blessing=Number($('rollBless')?.value??0);}$('doRoll').disabled=true;cmd(c).then(ok=>{if(!ok&&$('doRoll'))$('doRoll').disabled=false;});};$('cancelRoll').hidden=p.advance||p.forced||p.kind==='sorrow'||p.kind==='trample'||!!state.retreat||p.action==='Charge';$('cancelRoll').onclick=()=>cmd({type:inj?'manualInjury':'cancelRoll',key:p.key});bindUndo();
 }
 // Keep speculative positions local. A released pointer leaves only a ghost.
 let drag=null,proposal=null,ignoreClick=false,frame=0,priorScroll=0;
@@ -1707,6 +1867,7 @@ function movementAction(){
  if(G.blockedMove(u)&&!G.engagedWith(u,state).length)return;
  if(u.dashReady)return 'Dash';
  if(u.spent.some(x=>['Move','Charge','Retreat'].includes(x)))return;
+ if(G.noRetreat(u)&&G.engagedWith(u,state).length&&!tool)return;
  return tool==='Disengage'||(!tool&&G.engagedWith(u,state).length)?'Disengage':'Move';
 }
 // Dropping onto an enemy proposes a charge. The owner still declares it
@@ -1714,7 +1875,7 @@ function movementAction(){
 function previewCharge(target){
  const u=me(),reason=G.combat(u,target,state).charge;
  const die=reason?null:G.needed(u,target,state,'safe');
- const plan=die?G.chargePath(u,target,state,Math.min(G.reach(u)+6,12),'safe'):null;
+ const plan=die?G.chargePath(u,target,state,G.capped(u)?Math.min(6,G.reach(u)):Math.min(G.reach(u)+G.chargeDie(u),12),'safe'):null;
  clearPreview();
  proposal={target,legal:!!die,released:true,rev:state.rev,
    command:{type:'charge',id:u.id,target:target.id,method:'safe'}};
@@ -1726,7 +1887,7 @@ function previewCharge(target){
  $('movementCard').hidden=false;
  $('movementCard').classList.toggle('atTop',nearBottom(spot));
  $('moveSummary').textContent=u.name+' → '+target.name+' · '+G.baseRange(u,target,state).toFixed(2)+'″ between bases';
- $('moveNote').textContent=reason||(die?'Need '+die+'+ on the charge die. Fight separately.':'No clear ground route.');
+ $('moveNote').textContent=reason||(G.capped(u)?'Heavy · up to 6″ without a roll.':die?'Need '+die+(G.shockCharge(u)?'+ on the higher of 2D6.':'+ on the charge die.')+' Fight separately.':'No clear ground route.');
  $('safeMove').hidden=$('approachOnly').hidden=true;
  $('moveChoices').hidden=false;
  $('acceptMove').disabled=!die;
@@ -2120,6 +2281,7 @@ function startLibrary(){
    weapons();['gun','hand1','hand2'].forEach((id,k)=>$(id).value=slots[k]);
    skills(m?.abilities||[],m?.focus||'');
    for(const field of $('unitForm').elements)field.disabled=imported;
+   if(m?.modelId==='md_crimsoncommunicant')$('hand1').disabled=true;
    $('uCopy').disabled=$('uDelete').disabled=imported||i<0;
    if(!m)return;
    $('uName').value=m.name;$('uRole').value=m.role;
@@ -2254,7 +2416,7 @@ function startLibrary(){
      if(on&&Object.hasOwn(G.specials,name))$('focusSkill').add(new Option(name,name));
    }
    $('focusSkill').value=names.includes(focus)?focus:'';
-   $('skillHint').textContent='Choose skills above. Puppet Master and Loudspeakers need manual movement.';
+   $('skillHint').textContent='Choose skills above. Puppet Master needs manual movement.';
  }
  $('abilities').oninput=()=>skills(csv('abilities'),$('focusSkill').value);
  $('wType').onchange=()=>{

@@ -1,4 +1,4 @@
-const G=require('./public/geometry.js');
+const G=require('../public/geometry.js');
 const sides=['A','B'];
 const objectives=s=>s.terrain.filter(t=>t.objective);
 function setup(s){
@@ -42,9 +42,11 @@ function choose(s,c,secrets){
  secrets[side]=c.objective;
  s.high.locked[side]=true;
 }
-function deed(s,side,i,log){
+function deed(s,model,i,log){
+ const side=model.side;
  const tally=s.scores[side];
  if(!tally.deeds.includes(i)){
+   (tally.performers??={})[i]=model.id;
    tally.deeds.push(i);log(side+' completed '+G.highDeeds[i]);
  }
 }
@@ -56,17 +58,17 @@ function visit(s,log){
    m.visits??=[];
    if(m.visits.includes(t.id))continue;
    m.visits.push(t.id);
-   if(m.visits.length===5)deed(s,m.side,4,log);
+   if(m.visits.length===5)deed(s,m,4,log);
  }
 }
 function kill(s,m,v,p,log){
  const from=objectives(s).find(t=>G.onObjective(m,t));
  const to=objectives(s).find(t=>G.onObjective(v,t));
  if(p.diving){
-   s.scores[m.side].dives++;log(m.name+' · diving melee kill +1 VP');deed(s,m.side,2,log);
+   s.scores[m.side].dives++;log(m.name+' · diving melee kill +1 VP');deed(s,m,2,log);
  }
- if(p.defended&&to)deed(s,m.side,1,log);
- if(p.attack==='shoot'&&from&&to&&to.z>from.z)deed(s,m.side,3,log);
+ if(p.defended&&to)deed(s,m,1,log);
+ if(p.attack==='shoot'&&from&&to&&to.z>from.z)deed(s,m,3,log);
 }
 function finish(s,reason,winner,log){
  s.high.finished={reason,winner};

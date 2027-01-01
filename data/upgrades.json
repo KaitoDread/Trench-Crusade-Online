@@ -1,3 +1,5 @@
 [
-  {"id":"up_gunsblazing","name":"Gunslinger","source":"rules","status":"manual"}
+  {"id":"up_gunsblazing","name":"Gunslinger","source":"rules","status":"profile"},
+  {"id":"up_machinearmour","name":"Machine Armour","source":"rosters","status":"profile"},
+  {"id":"up_trenchdog_fireteam","name":"Loyal Hound","source":"rosters","status":"supported","effects":["loyalHound"]}
 ]

@@ -231,11 +231,119 @@ def check_crowded_charge(browser, url):
     page.close()
 
 
+def paired_room(browser, url):
+    pages = [browser.new_page(viewport={'width':1280,'height':800}) for _ in range(2)]
+    a,b = pages
+    for page,side in zip(pages,'AB'):
+        page.set_default_timeout(8000)
+        page.add_init_script(f"sessionStorage.setItem('trenchSide','{side}')")
+        page.goto(url)
+        page.wait_for_function('state?.deploy==="A"')
+    def send(page, **command):
+        assert page.evaluate('c=>cmd(c)',command),command
+        rev=page.evaluate('state.rev')
+        for client in pages:
+            client.wait_for_function('rev=>state.rev===rev&&!busy',arg=rev)
+    return pages,send
+
+def check_recovery(browser,url):
+    pages,send=paired_room(browser,url)
+    a,b=pages
+    send(b,type='loadBand',side='B',presetId=707674)
+    send(a,type='deploy',id='a5',x=3,y=3)
+    send(b,type='deploy',id='b5',x=45,y=3)
+    send(a,type='finishDeployment')
+    send(b,type='deploy',id='b10',x=43,y=3)
+    send(b,type='finishDeployment')
+    expect(b.locator('#finishTeams')).to_be_visible()
+    send(b,type='finishTeams',key=b.evaluate('state.pending.key'))
+    assert b.evaluate('!state.pending')  # 155 deployed Ducats, no Wear markers.
+    send(a,type='priority',side='A',objective='hill1')
+    send(b,type='priority',side='B',objective='hill2')
+    send(a,type='blood',id='a5',delta=1)
+    send(a,type='activate',id='a5')
+    expect(a.locator('[data-recovery]')).to_have_count(2)
+    expect(b.locator('[data-recovery]')).to_have_count(0)
+    expect(b.locator('#decisionBar')).to_contain_text('Waiting')
+    capture(a,'regen-choice')
+    a.click('[data-recovery="remove"]')
+    for page in pages:
+        page.wait_for_function('!busy&&!state.pending&&state.models.some(m=>m.id==="a5"&&!m.blood&&m.blessing===1)')
+    send(a,type='end',id='a5')
+    send(b,type='place',id='b5',x=8,y=3)
+    send(b,type='blood',id='b5',delta=1)
+    send(b,type='activate',id='b5')
+    send(b,type='shoot',id='b5',target='a5')
+    for page in pages:
+        assert page.evaluate('state.pending.stage==="roll"&&state.pending.protectedRoll')
+    expect(b.locator('#dialog')).to_contain_text('Absolute Faith')
+    b.click('#cancelRoll')
+    for page in pages:
+        page.wait_for_function('!busy&&!state.pending')
+    send(b,type='end',id='b5')
+    send(b,type='place',id='b10',x=9.5,y=3)
+    send(b,type='status',id='b5',status='Down')
+    send(b,type='activate',id='b10')
+    b.click('[data-id="b10"]')
+    b.click('#tabSpecial')
+    b.click('[data-skill="Medi-Kit"][data-recipient="b5"]')
+    b.click('#doRoll')
+    b.click('#continueRoll')
+    expect(b.locator('[data-recovery]')).to_have_count(3)
+    expect(a.locator('[data-recovery]')).to_have_count(0)
+    capture(b,'treat-choice')
+    b.click('[data-recovery="stand"]')
+    for page in pages:
+        page.wait_for_function('!busy&&!state.pending&&state.models.some(m=>m.id==="b5"&&m.status==="Ready"&&m.blood===1)')
+    send(b,type='end',id='b10')
+    for page in pages:
+        page.close()
+
+def check_weapon_choices(browser, url):
+    pages,send=paired_room(browser,url)
+    a,b=pages
+    send(a,type='loadBand',side='A',presetId=707674)
+    send(a,type='deploy',id='a2',x=3,y=3)
+    send(b,type='deploy',id='b1',x=45,y=3)
+    send(a,type='finishDeployment')
+    send(b,type='finishDeployment')
+    send(a,type='priority',side='A',objective='hill1')
+    send(b,type='priority',side='B',objective='hill2')
+    send(b,type='place',id='b1',x=8,y=3)
+    send(a,type='activate',id='a2')
+    a.click('[data-id="a2"]')
+    a.click('#tabShoot')
+    expect(a.locator('#weaponChoice option')).to_have_count(2)
+    a.select_option('#weaponChoice',index=1)
+    expect(a.locator('#weaponChoice option:checked')).to_contain_text('Satchel Charge')
+    expect(a.locator('#weaponChoice option:checked')).to_contain_text('6″')
+    capture(a,'weapon-choice')
+    a.click('#targets [data-target="b1"][data-override="false"]')
+    for page in pages:
+        page.wait_for_function('state.pending?.profile?.id==="eq_satchelcharge"')
+    a.click('#cancelRoll')
+    b.wait_for_function('!state.pending')
+    a.wait_for_function('!busy&&!state.pending')
+    a.click('[data-id="a2"]')
+    a.click('#tabShoot')
+    a.select_option('#weaponChoice',index=0)
+    expect(a.locator('#weaponChoice option:checked')).to_contain_text('16″')
+    a.click('#targets [data-target="b1"][data-override="false"]')
+    for page in pages:
+        page.wait_for_function('state.pending?.profile?.id==="eq_submachinegun"')
+    a.click('#cancelRoll')
+    a.wait_for_function('!busy&&!state.pending')
+    send(a,type='end',id='a2')
+    for page in pages:
+        assert page.evaluate('!state.active&&!state.models.find(m=>m.id==="a2").consumed')
+        page.close()
+
 def check_cannon(browser):
     # Isolate fixed dice from all ordinary smoke rooms.
-    boot = """const R=require('./room.cjs'),run=R.applyCommand;
+    boot = """const R=require('./src/room.cjs'),run=R.applyCommand;
     let roll=0;
     R.applyCommand=(r,c)=>{
+      if(c.type==='resolveRoll'&&r.state.pending?.name==='Medi-Kit')return run(r,c,()=>6);
       if(c.type==='resolveRoll')roll++;
       return run(r,c,()=>roll<=2?6:1);
     };
@@ -244,6 +352,7 @@ def check_cannon(browser):
                           stdout=subprocess.PIPE,text=True) as server:
         try:
             url=server.stdout.readline().strip().split()[-1].split('?')[0]+'?room=cannon'
+            check_recovery(browser,url.replace('?room=cannon','?room=injury-recovery'))
             a,b=[browser.new_page(viewport={'width':1280,'height':h}) for h in (720,885)]
             for page,side in [(a,'A'),(b,'B')]:
                 page.set_default_timeout(7000)
@@ -393,10 +502,10 @@ def check_roster_recovery(browser, url):
     assert page.evaluate("localStorage.getItem('trench-library-v1-backup')") == 'bad'
     page.click('#buildOpen')
     page.click('[data-preset="0"]')
-    expect(page.locator('#libTotal')).to_contain_text('7 units · 997D')
+    expect(page.locator('#libTotal')).to_contain_text('9 units · 999D')
     expect(page.locator('#libList')).to_contain_text('Trưng Trắc')
     page.click('[data-preset="3"]')
-    expect(page.locator('#libTotal')).to_contain_text('11 units · 968D')
+    expect(page.locator('#libTotal')).to_contain_text('11 units · 999D')
     page.click('#unitForm .primary')
     page.select_option('#libSide','B')
     capture(page,'blood-preset')
@@ -414,7 +523,7 @@ def check_roster_recovery(browser, url):
 
 
 def check_catalog_builder(browser, base):
-    for variant, height, count, cost, side in [('red',720,11,968,'A'), ('methodius',885,7,997,'B')]:
+    for variant, height, count, cost, side in [('red',720,11,999,'A'), ('methodius',885,9,999,'B')]:
         page = browser.new_page(viewport={'width':1280,'height':height}, has_touch=True)
         errors = []
         page.on('pageerror', lambda e: errors.append(str(e)))
@@ -448,15 +557,26 @@ def check_catalog_builder(browser, base):
             page.click('#buildStart')
             page.click('[data-row="1"]')
         if side == 'A':
+            page.click('[data-row="1"]')
+            expect(page.locator('[data-minus="0"]')).to_be_disabled()
+            expect(page.locator('[data-plus="0"]')).to_be_disabled()
+            page.click('[data-row="3"]')
+            page.click('[data-upgrade="up_machinearmour"]')
+            expect(page.locator('#buildTotal')).to_contain_text('989D')
+            page.click('[data-upgrade="up_machinearmour"]')
             page.click('[data-row="7"]')
+            page.click('[data-upgrade="up_trenchdog_fireteam"]')
+            expect(page.locator('#buildTotal')).to_contain_text('994D')
+            page.click('[data-upgrade="up_trenchdog_fireteam"]')
+            page.click('[data-row="8"]')
             page.click('#upgrade')
-            expect(page.locator('#buildTotal')).to_contain_text('978D')
+            expect(page.locator('#buildTotal')).to_contain_text('1009D')
             page.click('#upgrade')
             page.click('#manualLibrary summary')
             page.fill('#manualName','Field telescope')
             page.fill('#manualD','6')
             page.click('#manualSave')
-            expect(page.locator('#buildTotal')).to_contain_text('974D')
+            expect(page.locator('#buildTotal')).to_contain_text('1005D')
             page.click('[data-minus="1"]')
             page.click('[data-row="0"]')
         page.fill('#buildName','Test '+variant)
@@ -480,7 +600,7 @@ def check_catalog_builder(browser, base):
         if side == 'A':
             page.select_option('#buildItem',label='Field telescope')
             page.click('#equipItem')
-            expect(page.locator('#buildTotal')).to_contain_text('974D')
+            expect(page.locator('#buildTotal')).to_contain_text('1005D')
             expect(page.locator('#buildStatus')).to_contain_text('manual resolution')
         page.click('#buildUse')
         page.wait_for_function('side=>state.reserve.some(m=>m.side===side&&m.name==="Officer")',arg=side)
@@ -493,8 +613,8 @@ def check_catalog_builder(browser, base):
 def check_companion_files(browser, base):
     # Private fixtures stay local. No screenshots of imported roster content.
     for side, height, file, roster, count, total in [
-        ('A',720,'pacificrim','Pacific Rim',7,997),
-        ('B',885,'blood-then-executedf','Blood then Executed',11,968)
+        ('A',720,'pacificrim','Pacific Rim',9,999),
+        ('B',885,'blood-then-executed','Blood & Execute',11,999)
     ]:
         path=Path('local-fixtures')/(file+'.json')
         if not path.exists():
@@ -554,7 +674,7 @@ def check_builder(browser, url):
         page.wait_for_function('state?.deploy==="A"')
         page.select_option('#playerSide', side)
     host.click('#libOpen')
-    expect(host.locator('#libTemplate option')).to_have_count(35)
+    expect(host.locator('#libTemplate option')).to_have_count(37)
     for index in ['1', '0']:
         host.select_option('#libTemplate', index)
         host.click('#libStart')
@@ -599,11 +719,11 @@ def check_builder(browser, url):
             capture(player, 'presets')
         player.click('#libUse')
         other.wait_for_function(f'state.names?.{side}==="{name}"')
-    assert len(peer.evaluate('state.reserve')) == 14
+    assert len(peer.evaluate('state.reserve')) == 16
     assert host.evaluate('state.reserve') == peer.evaluate('state.reserve')
     # Deploy Pacific Rim vs OP, then verify the caster's first-activation choice on both seats.
-    for i in range(1,8):
-        for page, side, x in [(host,'a',3),(peer,'b',45)]:
+    for i in range(1,10):
+        for page, side, x in [(host,'a',3),(peer,'b',45)][:2 if i<=7 else 1]:
             page.wait_for_function('side=>state.deploy===side',arg=side.upper())
             assert page.evaluate("p=>cmd({type:'deploy',...p})",dict(id=side+str(i),x=x,y=4*i-2))
     for page, side, choice in [(host,'A','hill1'),(peer,'B','hill2')]:
@@ -634,6 +754,8 @@ def check_builder(browser, url):
     assert host.evaluate('state.models') == peer.evaluate('state.models')
     peer.click('#continueRoll')
     if peer.evaluate('state.active'):
+        peer.click('[data-recovery="remove"]')
+        peer.wait_for_function('!busy&&!state.pending')
         assert peer.evaluate("cmd({type:'end',id:'b1'})")
     assert peer.evaluate("cmd({type:'place',id:'b5',x:5.2,y:2,z:0})")
     assert peer.evaluate("cmd({type:'status',id:'a1',status:'Down'})")
@@ -698,7 +820,7 @@ def check_ledge(page):
     page.keyboard.down('Tab')
     overlay=page.locator('#muster')
     expect(overlay).to_be_visible()
-    expect(overlay.locator('tbody tr')).to_have_count(16)
+    expect(overlay.locator('tbody tr')).to_have_count(18)
     expect(overlay).to_contain_text('Down')
     expect(overlay).to_contain_text('Loudspeakers')
     expect(overlay.locator('tfoot tr').first.locator('td')).to_have_text(['','1','1',''])
@@ -758,7 +880,7 @@ def check_ledge(page):
     page.click('#angle')
     expect(page.locator('[data-model="a1"] .xray')).to_be_visible()
     capture(page, 'xray')
-    expect(page.locator('#board .standee')).to_have_count(16)
+    expect(page.locator('#board .standee')).to_have_count(18)
     expect(page.locator('#profile .portrait')).to_be_visible()
     page.keyboard.press('e')
     page.wait_for_function('!turnFrame')
@@ -893,8 +1015,6 @@ def match(browser, url, shared):
             assert abs(rect['width'] * height / 48 - rect['height']) < .1
     for i in range(1, 10):
         for page, side, x in [(a, 'a', 10), (b, 'b', 38)]:
-            if side=='a' and i>7:
-                continue
             page.wait_for_function('side => state.deploy === side', arg=side.upper())
             if i!=1 or side!='a':
                 page.click(f'[data-id="{side}{i}"]')
@@ -973,6 +1093,7 @@ if __name__ == '__main__':
                 browser = pw.chromium.launch(executable_path=shutil.which('chromium'))
                 check_companion_files(browser, base)
                 check_catalog_builder(browser, base)
+                check_weapon_choices(browser,base+'?room=weapon-choice')
                 check_cannon(browser)
                 check_sidebars(browser, base + '?room=sandbox-panels')
                 check_camera(browser, base + '?room=sandbox-camera')

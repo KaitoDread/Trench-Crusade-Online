@@ -1,4 +1,4 @@
-const http=require('node:http'),fs=require('node:fs'),path=require('node:path');const R=require('./room.cjs');const rooms=new Map();const port=Number(process.env.PORT||3000);
+const http=require('node:http'),fs=require('node:fs'),path=require('node:path');const R=require('./src/room.cjs');const rooms=new Map();const port=Number(process.env.PORT||3000);
 // Serve one matching page, geometry script and rules engine per server run.
 const run=require('node:crypto').randomUUID();
 const {W,boardHeight}=require('./public/geometry.js');
@@ -10,7 +10,7 @@ const geometry=glossaryScript+'\n;\n'+fs.readFileSync(path.join(__dirname,'publi
 const builderScripts=['builder.js','builder-ui.js'].map(file=>fs.readFileSync(path.join(__dirname,'public',file),'utf8')).join('\n;\n');
 const page=fs.readFileSync(path.join(__dirname,'public','index.html'),'utf8').replaceAll('__SERVER_RUN__',run)
   .replace('/*BUILDER_CATALOG*/null',()=>JSON.stringify({...require('./data/index.cjs'),armouries:require('./data/armouries.json')}).replaceAll('<','\\u003c'))
-  .replace('/*PRESETS*/[]',()=>JSON.stringify(require('./presets.cjs')).replaceAll('<','\\u003c'));
+  .replace('/*PRESETS*/[]',()=>JSON.stringify(require('./src/presets.cjs')).replaceAll('<','\\u003c'));
 function get(k){
  if(!rooms.has(k)){
    const room=R.newRoom(k.startsWith('sandbox-')?false:'high');
@@ -25,7 +25,7 @@ function asset(res,type,body){
 }
 const send=(res,status,data)=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(data));};
 const broadcast=r=>{for(const res of r.clients)res.write(`data: ${JSON.stringify(r.state)}\n\n`);};
-const {privateHost,playtest}=require('./online.cjs');
+const {privateHost,playtest}=require('./src/online.cjs');
 const online=process.argv.includes('--online') ? playtest(privateHost()) : null;
 const server=http.createServer((req,res)=>{
  if(online && !online.allow(req,res))return;

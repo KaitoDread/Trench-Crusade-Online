@@ -4,8 +4,8 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const os=require('node:os');
 const path=require('node:path');
-const {readDataset,reviewDataset,writeReview}=require('./tools/import-catalog.cjs');
-const {loadCatalog}=require('./data/catalog.cjs');
+const {readDataset,reviewDataset,writeReview}=require('../tools/import-catalog.cjs');
+const {loadCatalog}=require('../data/catalog.cjs');
 
 // Synthetic original fixture; no external catalog content.
 const catalog={
@@ -106,7 +106,7 @@ test('review files are separate, parseable, and never overwrite a prior run',()=
   }finally{fs.rmSync(temp,{recursive:true,force:true});}
 });
 test('unreviewed candidate cannot be loaded as a complete live definition',()=>{
-  const live=require('./data/index.cjs');
+  const live=require('../data/index.cjs');
   const result=reviewDataset(fixture(),live,armouries);
   const copy=structuredClone(live);
   copy.models.push(result.rows.models[0].definition);

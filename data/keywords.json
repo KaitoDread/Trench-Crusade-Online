@@ -5,12 +5,13 @@
   {"id":"kw_elite","name":"ELITE","source":"rosters","status":"metadata"},
   {"id":"kw_leader","name":"LEADER","source":"rosters","status":"manual"},
   {"id":"kw_tough","name":"TOUGH","source":"rosters","status":"supported","effects":["tough"]},
-  {"id":"kw_strong","name":"STRONG","source":"rosters","status":"manual"},
-  {"id":"kw_fear","name":"FEAR","source":"rosters","status":"manual"},
-  {"id":"kw_negate_kw_fear","name":"NEGATE FEAR","source":"rosters","status":"manual"},
-  {"id":"kw_negate_kw_heavy","name":"NEGATE HEAVY","source":"rosters","status":"manual"},
-  {"id":"kw_negate_kw_shrapnel","name":"NEGATE SHRAPNEL","source":"rosters","status":"manual"},
+  {"id":"kw_strong","name":"STRONG","source":"rosters","status":"profile"},
+  {"id":"kw_fear","name":"FEAR","source":"rosters","status":"profile"},
+  {"id":"kw_negate_kw_fear","name":"NEGATE FEAR","source":"rosters","status":"profile"},
+  {"id":"kw_negate_kw_heavy","name":"NEGATE HEAVY","source":"rosters","status":"profile"},
+  {"id":"kw_negate_kw_shrapnel","name":"NEGATE SHRAPNEL","source":"rosters","status":"profile"},
   {"id":"kw_negate_kw_mined","name":"NEGATE MINED","source":"rosters","status":"metadata"},
-  {"id":"kw_regenerate_1","name":"REGENERATE 1","source":"rosters","status":"manual"},
-  {"id":"kw_unpromotable","name":"UNPROMOTABLE","source":"rosters","status":"metadata"}
+  {"id":"kw_regenerate_1","name":"REGENERATE 1","source":"rosters","status":"profile"},
+  {"id":"kw_unpromotable","name":"UNPROMOTABLE","source":"rosters","status":"metadata"},
+  {"id":"kw_limitedpotential","name":"LIMITED POTENTIAL","source":"rosters","status":"metadata"}
 ]

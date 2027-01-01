@@ -1,4 +1,4 @@
-const test=require('node:test'),assert=require('node:assert/strict'),E=require('./engine.cjs');
+const test=require('node:test'),assert=require('node:assert/strict'),E=require('../src/engine.cjs');
 const unit=(id,x,y,more={})=>({id,x,y,z:0,r:.5,m:6,range:24,ranged:0,armour:0,bodyHeight:1.5,status:'Ready',side:id==='a'?'A':'B',spent:[],dashReady:false,...more});
 const room=(terrain=[],models=[unit('a',2,2),unit('b',20,20)])=>({terrain,models});
 const approx=(actual,expected)=>assert.ok(Math.abs(actual-expected)<1e-6,actual+' != '+expected);
@@ -24,7 +24,7 @@ test('turn resets actions and activation flags',()=>{let s=E.initial();dispatch(
 test('opponent blood decision precedes success roll and locks spending; owner chooses blessing',()=>{let s=E.initial(),u=s.models[0];u.blood=3;u.blessing=1;dispatch(s,{type:'activate',id:'a1',actor:'A'});dispatch(s,{type:'dash',id:'a1',actor:'A'});assert.equal(s.pending.stage,'opponentBlood');assert.equal(u.blood,3);assert.throws(()=>resolve(s,4,{actor:'A'}),/current/);assert.throws(()=>dispatch(s,{type:'chooseBlood',key:s.pending.key,blood:2,actor:'A'}),/Waiting/);dispatch(s,{type:'chooseBlood',key:s.pending.key,blood:2,actor:'B'});assert.equal(s.pending.blood,2);assert.equal(u.blood,1);assert.equal(s.lastRoll,null);assert.throws(()=>resolve(s,4,{actor:'B'}),/Waiting/);assert.throws(()=>resolve(s,4,{actor:'A',blood:1}),/own step/);resolve(s,4,{actor:'A',blessing:1});assert.equal(s.lastRoll.mod,-1);assert.equal(s.lastRoll.dice.length,3);assert.equal(u.blood,1);assert.equal(u.blessing,0);});
 test('standing up halves movement until next turn; being taken down ends activation',()=>{let s=E.initial(),u=s.models[0];u.status='Down';dispatch(s,{type:'activate',id:u.id});assert.equal(u.status,'Ready');assert.equal(u.halfMove,true);dispatch(s,{type:'move',id:u.id,action:'Move',points:[{x:12,y:7}]});approx(u.x,8);dispatch(s,{type:'status',id:u.id,status:'Down'});assert.equal(s.active,null);assert.equal(u.activated,true);dispatch(s,{type:'turn'});assert.equal(u.halfMove,false);});
 test('markers capped at six and cannot spend unavailable markers',()=>{let s=E.initial(),u=s.models[0];u.blood=6;dispatch(s,{type:'blood',id:u.id,delta:1});assert.equal(u.blood,6);dispatch(s,{type:'activate',id:u.id});dispatch(s,{type:'dash',id:u.id});assert.throws(()=>dispatch(s,{type:'chooseBlood',key:s.pending.key,blood:7}));assert.equal(u.blood,6);assert.ok(s.pending);});
-const R=require('./room.cjs');
+const R=require('../src/room.cjs');
 function attack(s,blood=0,status='Ready',blessing=0,tough=false){const v=s.models[3];Object.assign(v,{blood,status,blessing,tough});dispatch(s,{type:'activate',id:'a1',actor:'A'});dispatch(s,{type:'shoot',id:'a1',target:'b1',override:true,actor:'A'});resolve(s,4,{actor:'A'});return v;}
 test('choose zero blood then roll; canceled penalty restores markers',()=>{let s=E.initial(),u=s.models[0];u.blood=4;dispatch(s,{type:'activate',id:u.id,actor:'A'});dispatch(s,{type:'manualCheck',id:u.id,actor:'A',label:'Other check'});dispatch(s,{type:'chooseBlood',key:s.pending.key,blood:0,actor:'B'});assert.equal(s.pending.stage,'roll');resolve(s,2,{actor:'A'});assert.equal(s.active,u.id);assert.equal(u.blood,4);dispatch(s,{type:'dash',id:u.id,actor:'A'});dispatch(s,{type:'chooseBlood',key:s.pending.key,blood:2,actor:'B'});assert.equal(u.blood,2);dispatch(s,{type:'cancelRoll',key:s.pending.key,actor:'A'});assert.equal(u.blood,4);assert.equal(s.pending,null);assert.ok(!u.spent.includes('Dash'));});
 test('ready target Bloodbath costs six, keeps three dice; automatically removes target',()=>{let s=E.initial(),v=attack(s,6);assert.throws(()=>dispatch(s,{type:'chooseInjurySpend',key:s.pending.key,bloodbath:true,blood:1,actor:'A'}));assert.throws(()=>dispatch(s,{type:'chooseInjurySpend',key:s.pending.key,bloodbath:true,actor:'B'}),/Waiting/);dispatch(s,{type:'chooseInjurySpend',key:s.pending.key,bloodbath:true,blood:0,actor:'A'});assert.equal(v.blood,0);assert.equal(s.pending.bathCost,6);resolve(s,4,{actor:'A'});assert.equal(s.lastRoll.keptCount,3);assert.equal(s.lastRoll.modifiedTotal,12);assert.equal(s.lastRoll.bloodbath,true);assert.equal(v.status,'Out');assert.equal(s.pending,null);});
@@ -36,11 +36,11 @@ test('undo completed attack restores both models, markers, action allowance, and
 test('undo movement and Dash restores whole action; decline does not alter state',()=>{let r=R.newRoom(),C=c=>R.applyCommand(r,c,rng(4));C({type:'activate',id:'a1'});C({type:'dash',id:'a1'});C({type:'resolveRoll',key:r.state.pending.key});C({type:'move',id:'a1',action:'Dash',points:[{x:6,y:7}]});assert.equal(r.state.undoLabel,'Dash');C({type:'requestUndo',actor:'A'});C({type:'declineUndo',actor:'B'});assert.equal(r.state.models[0].x,6);C({type:'requestUndo',actor:'shared',confirm:true});assert.equal(r.state.models[0].x,5);assert.equal(r.state.models[0].dashReady,false);assert.deepEqual(r.state.models[0].spent,[]);});
 test('undo in opponent decision restores pre-action, stale prompt cannot replay',()=>{let r=R.newRoom(),C=c=>R.applyCommand(r,c,rng(4));r.state.models[0].blood=1;C({type:'activate',id:'a1'});C({type:'dash',id:'a1'});const key=r.state.pending.key;C({type:'requestUndo',actor:'shared',confirm:true});assert.equal(r.state.pending,null);assert.throws(()=>C({type:'chooseBlood',key,blood:1}));C({type:'dash',id:'a1'});assert.notEqual(r.state.pending.key,key);});
 
-const ridgeRoom=require('./room.cjs');
+const ridgeRoom=require('../src/room.cjs');
 test('zone, whole base, seat, cost, kit, undo and early finish',()=>{
  const r=ridgeRoom.newRoom(true),send=c=>ridgeRoom.applyCommand(r,c);
  const put=(id,x,y,actor=id[0].toUpperCase())=>send({type:'deploy',actor,id,x,y});
- assert.equal(r.state.reserve.length,16);
+ assert.equal(r.state.reserve.length,18);
  send({type:'limit',actor:'A',cap:700});
  assert.ok(r.state.reserve.find(m=>m.id==='a2').kit.includes('Auto Cannon'));
  assert.ok(!r.state.reserve.find(m=>m.id==='a3').kit.includes('Auto Cannon'));
@@ -105,7 +105,7 @@ function duel(gap,kit=['Boarding Axe','Boarding Axe']){
 }
 const charge={type:'charge',id:'a',actor:'A',target:'b'};
 const fight={...charge,type:'fight',weapon:0};
-const chargeGeo=require('./public/geometry.js');
+const chargeGeo=require('../public/geometry.js');
 test('Low cover and allies permit transit but never a resting base',()=>{
  const a=unit('a',2,5),ally=unit('ally',7,5,{side:'A'});
  const s=room([{x:4,y:4,w:1,h:2,z:.8,kind:'cover'}],[a,ally]);
@@ -487,7 +487,7 @@ test('Crown charge is available in both directions even with a slightly overhang
  for(const [id,target] of [['a5','b1'],['b1','a5']]){
    const s=crown(20.32,23.5,3);s.active=id;
    dispatch(s,{id,target,type:'charge',method:'safe'});resolve(s);
-   assert.ok(require('./public/geometry').engagedWith(s.models[0],s).length);
+   assert.ok(require('../public/geometry').engagedWith(s.models[0],s).length);
  }
 });
 test('Trung Trac can Dash past an occupied landing, take either ascent, then charge Dr Doom',()=>{
@@ -501,7 +501,7 @@ test('Trung Trac can Dash past an occupied landing, take either ascent, then cha
    dispatch(s,{type:'finishMove',id});
    assert.deepEqual(s.models[0].spent,['Dash']);
    dispatch(s,{type:'charge',id,target:'b1',method:'safe'});resolve(s);
-   assert.ok(require('./public/geometry').engagedWith(s.models[0],s).length);
+   assert.ok(require('../public/geometry').engagedWith(s.models[0],s).length);
  }
 });
 test('Automatic Pistol can stop or take one more legal shot after a miss or injury',()=>{
@@ -769,7 +769,7 @@ test('Special bonus requires an equipped action and respects staged rolls',()=>{
 });
 
 test('Companion keeps repeated profiles separate, signed stats, campaign notes and free units',()=>{
- const parse=require('./public/companion.js');
+ const parse=require('../public/companion.js');
  const m={'model-id':'md_a','model-name':'Scout',name:'Twin','stat-move':'6"/Infantry',
    'stat-melee':'-1','stat-ranged':'+1','stat-armour':'-2',cost:{ducats:0,glory:7},
    keywords:[{'keyword-name':'TOUGH'}],injuries:[{'injury-name':'Old wound'}],
@@ -790,7 +790,7 @@ test('Companion keeps repeated profiles separate, signed stats, campaign notes a
 });
 
 test('Companion preserves long types, independent duplicates and external IDs through loadBand',()=>{
- const parse=require('./public/companion.js');
+ const parse=require('../public/companion.js');
  const role='Anchorite Shrine '.padEnd(128,'x'),id='md_anchoriteshrine_saintmethodius';
  const model={'model-id':id,'model-name':role,'stat-move':'6"/Infantry','stat-melee':2,
    'stat-ranged':0,'stat-armour':-3,cost:{ducats:150}};
@@ -822,7 +822,7 @@ test('Companion preserves long types, independent duplicates and external IDs th
 });
 
 test('Companion Cleric ability survives comma-separated draft edits without admitting arbitrary commas',()=>{
- const parse=require('./public/companion.js');
+ const parse=require('../public/companion.js');
  const model={'model-id':'md_trenchcleric','model-name':'Trench Cleric','stat-move':'6"',
    'stat-melee':1,'stat-ranged':1,'stat-armour':0,cost:{ducats:77}};
  const convert=ability=>parse({'warband-name':'Trial',models:[{...model,abilities:
@@ -833,18 +833,18 @@ test('Companion Cleric ability survives comma-separated draft edits without admi
 });
 
 test('Every playtest preset loads on either seat with original cost and independent profiles',()=>{
- const presets=require('./presets.cjs');
+ const presets=require('../src/presets.cjs');
  for(const side of ['A','B'])for(const [i,preset] of presets.entries()){
    const r=ridgeRoom.newRoom('high');
    const load={type:'loadBand',side,actor:side,...preset};
    const s=ridgeRoom.applyCommand(r,load);
    const units=s.reserve.filter(m=>m.side===side);
    assert.equal(s.names[side],preset.name);
-   assert.equal(units.length,[7,9,7,11][i]);
-   assert.equal(units.reduce((n,u)=>n+u.cost,0),[997,995,1000,968][i]);
+   assert.equal(units.length,[9,9,7,11][i]);
+   assert.equal(units.reduce((n,u)=>n+u.cost,0),[999,995,1000,999][i]);
    assert.ok(units.every(u=>u.dashBonus===Number(i===1)));
    if(i===1){
-     const originals=require('./bands.json').slice(i*9,i*9+9);
+     const originals=require('../data/bands.json').slice(i*9,i*9+9);
      units.forEach((m,k)=>assert.deepEqual([...m.kit].sort(),[...originals[k].kit].sort()));
    }else if(i===2){
      assert.equal(units[1].range,48);
@@ -854,15 +854,15 @@ test('Every playtest preset loads on either seat with original cost and independ
    }
  }
 });
-test('Pacific Rim and OP deploy all fourteen models at the default cap',()=>{
- const r=ridgeRoom.newRoom('high'), presets=require('./presets.cjs');
+test('Pacific Rim and OP deploy all sixteen models at the default cap',()=>{
+ const r=ridgeRoom.newRoom('high'), presets=require('../src/presets.cjs');
  const send=c=>ridgeRoom.applyCommand(r,c);
  for(const [side,preset] of [['A',presets[0]],['B',presets[2]]])
    send({type:'loadBand',side,actor:side,...preset});
- for(let i=1;i<=7;i++)for(const actor of ['A','B'])
+ for(let i=1;i<=9;i++)for(const actor of i<=7?['A','B']:['A'])
    send({type:'deploy',actor,id:actor.toLowerCase()+i,x:actor==='A'?3:45,y:i*4-2});
  assert.equal(r.state.deploy,null);
- assert.equal(r.state.models.length,14);
+ assert.equal(r.state.models.length,16);
 });
 
 test('Mastery binds once, respects seats and Negate, and adds Blood even on No effect',()=>{
@@ -927,8 +927,8 @@ test('Artificial Life rolls three and retains two lowest on normal ranged injury
  dispatch(s,{type:'resolveRoll',key:s.pending.key},()=>dice.shift());
  assert.equal(s.lastRoll.total,3);
 });
-test('Instrument includes bearer and 4 inch boundary including enemies, excludes Out, no stacking',()=>{
- for(const [side,gap,status,self,expected] of [['A',4,'Ready',false,1],['A',4.01,'Ready',false,0],['B',3,'Ready',false,1],['A',2,'Out',false,0],['A',9,'Ready',true,1],['A',3,'Ready',true,1]]){
+test('Instrument includes bearer and 4 inch boundary, excludes enemies and Out, no stacking',()=>{
+ for(const [side,gap,status,self,expected] of [['A',4,'Ready',false,1],['A',4.01,'Ready',false,0],['B',3,'Ready',false,0],['A',2,'Out',false,0],['A',9,'Ready',true,1],['A',3,'Ready',true,1]]){
    const s=duel(gap,['Musical Instrument']);
    if(!self)s.models[0].kit=[];
    Object.assign(s.models[1],{side,status,kit:['Musical Instrument']});
@@ -944,6 +944,7 @@ test('Medi-Kit needs a wounded friend within one inch and heals exactly one or e
    if(self)use.target='a';
    dispatch(s,use);dispatch(s,{type:'chooseBlood',key:s.pending.key,actor:'B',blood:0});
    resolve(s,pass?4:1);
+   if(pass)dispatch(s,{type:'chooseRecovery',choice:'remove',key:s.pending.key});
    assert.equal((self?a:b).blood,pass?1:2);
    assert.equal(s.active,pass?'a':null);
    assert.throws(()=>dispatch(s,use));
@@ -961,7 +962,7 @@ test('Heavy blocks both directions even on miss or override, Strong frees exactl
      a.abilities=[keyword];a.spent=[action];dispatch(s,shoot);resolve(s,1);
    }
  }
- const r=R.newRoom('high'),m=structuredClone(require('./presets.cjs')[2].units[2]);
+ const r=R.newRoom('high'),m=structuredClone(require('../src/presets.cjs')[2].units[2]);
  const load=()=>R.applyCommand(r,{type:'loadBand',name:'Test',side:'A',units:[m]});
  m.blades.push({name:'Club',bonus:0});
  load();m.abilities=[];assert.throws(load,/hands/);

@@ -2,26 +2,26 @@
 
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const catalog=require('./data/index.cjs');
-const {loadCatalog,createRoster,VERSION}=require('./data/catalog.cjs');
-const {resolveRoster}=require('./data/resolve.cjs');
-const R=require('./room.cjs');
+const catalog=require('../data/index.cjs');
+const {loadCatalog,createRoster,VERSION}=require('../data/catalog.cjs');
+const {resolveRoster}=require('../data/resolve.cjs');
+const R=require('../src/room.cjs');
 
 test('default reserves match explicit presets on both maps, without retired Tanz units',()=>{
   for(const scenario of [true,'high']){
     const room=R.newRoom(scenario);
     const defaults=structuredClone(room.state.reserve);
-    assert.equal(defaults.length,16);
+    assert.equal(defaults.length,18);
     for(const [side,presetId] of [['A','703595'],['B','say']]){
       const s=R.applyCommand(room,{type:'loadBand',side,actor:side,presetId});
       assert.deepEqual(s.reserve.filter(u=>u.side===side),defaults.filter(u=>u.side===side));
     }
     assert.deepEqual(defaults.slice(0,7).map(m=>m.name),['Vanga','Gipsy Danger','Cherno Alpha',
-      require('./bands.json').find(m=>m.role==='Castigator').name,'Trưng Trắc','Trưng Nhị','Bà Triệu']);
+      require('../data/bands.json').find(m=>m.role==='Castigator').name,'Trưng Trắc','Trưng Nhị','Bà Triệu']);
   }
 });
 
-for(const side of ['A','B'])for(const cap of [700,1000])for(const [presetId,total,count] of [[703595,997,7],[707674,968,11]]){
+for(const side of ['A','B'])for(const cap of [700,1000])for(const [presetId,total,count] of [[709601,999,11],[703595,999,9],[707674,968,11]]){
   test('resolve '+presetId+' on '+side+' under '+cap+'D',()=>{
     const room=R.newRoom('high'),send=c=>R.applyCommand(room,c);
     send({type:'limit',actor:'A',cap});
@@ -34,14 +34,27 @@ for(const side of ['A','B'])for(const cap of [700,1000])for(const [presetId,tota
     assert.equal(s.cap,cap);
     const items=units.flatMap(u=>u.equipment);
     assert.equal(new Set(items.map(e=>e.instanceId)).size,items.length);
-    if(count===7){
-      assert.deepEqual(units.map(u=>u.armour),[3,3,3,2,2,2,2]);
-      assert.deepEqual(units.map(u=>Math.round(u.r*50.8)),[32,60,60,32,25,25,25]);
-      assert.deepEqual(units.map(u=>Math.round(u.bodyHeight*25.4)),[40,100,100,40,36,36,36]);
+    if(presetId===703595){
+      assert.deepEqual(units.map(u=>u.armour),[3,3,3,2,2,2,2,0,0]);
+      assert.deepEqual(units.map(u=>Math.round(u.r*50.8)),[32,60,60,32,25,25,25,25,25]);
+      assert.deepEqual(units.map(u=>Math.round(u.bodyHeight*25.4)),[40,100,100,40,36,36,36,36,36]);
       assert.equal(units[1].ranged,1);
       assert.equal(units[2].ranged,0);
       assert.equal(units[1].gun.shots,3);
-      assert.deepEqual(units[0].blades.map(w=>w.name),['Bayonet','Anti-Tank Hammer']);
+      assert.deepEqual(units[0].blades.map(w=>w.name),['Bayonet','Polearm']);
+    }else if(presetId===709601){
+      const [,communicant,sniper,first,second,,,hound]=units;
+      for(const m of [communicant,hound]){
+        assert.equal(Math.round(m.r*50.8),40);
+        assert.equal(Math.round(m.bodyHeight*25.4),50);
+        assert.equal(m.blades[0].bonus,0);
+      }
+      assert.equal(communicant.tough,true);
+      assert.deepEqual([sniper.gun.range,sniper.gun.shots],[48,1]);
+      assert.deepEqual([first.armour,second.armour],[3,3]);
+      assert.notEqual(first.equipment,second.equipment);
+      assert.ok(!hound.abilities.includes('Agile'));
+      assert.equal(units[0].kit.filter(k=>k==='Automatic Pistol').length,2);
     }else{
       assert.deepEqual(units[0].upgrades,['up_gunsblazing']);
       assert.equal(units[0].kit.filter(k=>k==='Automatic Pistol').length,2);
@@ -101,14 +114,14 @@ test('mounted bayonet requires the scoped SMG and invalid edits leave the reserv
   assert.ok(restored.rev>both.rev);
 });
 
-test('catalog v1 covers the revised Batch 00 public snapshots',()=>{
+test('catalog v1 covers current rosters and both compatibility presets',()=>{
   const c=loadCatalog(JSON.parse(JSON.stringify(catalog)));
   assert.equal(c.version,VERSION);
   assert.deepEqual([c.models.length,c.weapons.length+c.battlekit.length,c.abilities.length,c.keywords.length,c.upgrades.length],
-    [11,32,39,14,1]);
+    [14,41,52,15,3]);
   assert.deepEqual(c.abilities.filter(a=>a.status==='excluded').map(a=>a.id),['ab_demineengineer','ab_setmineengineer']);
   assert.equal(c.abilities.find(a=>a.id==='ab_trenchmole').status,'optional');
-  for(const [external,count,cost] of [['707674',11,968],['703595',7,997]]){
+  for(const [external,count,cost] of [['709601',11,999],['707674',11,968],['703595',9,999],['pacific7',7,997]]){
     const id=c.external.find(m=>m.external===external).id;
     const {units}=createRoster(c,id);
     assert.equal(units.length,count);
@@ -128,7 +141,7 @@ test('catalog v1 covers the revised Batch 00 public snapshots',()=>{
   assert.deepEqual(cannon.profiles.map(p=>[p.id,p.shots,p.rangeIn]),[['bursts',3,48],['full-auto',5,48]]);
 });
 
-test('both public fixtures together reach every scoped definition',()=>{
+test('public fixtures and builder choices reach every scoped definition',()=>{
   const c=catalog;
   const units=c.presets.flatMap(p=>p.units);
   const items=[...c.weapons,...c.battlekit];
@@ -136,7 +149,7 @@ test('both public fixtures together reach every scoped definition',()=>{
     assert.deepEqual(new Set(ids),new Set(rows.map(x=>x.id)));
   }
   covers(c.models,units.map(u=>u.template));
-  covers(items,units.flatMap(u=>u.equipment.map(i=>i.id)));
+  covers(items,[...units.flatMap(u=>u.equipment.map(i=>i.id)),'eq_machinegun','eq_pistolrevolver','eq_molotovcocktail']);
   covers(c.upgrades,units.flatMap(u=>u.upgrades));
   covers(c.abilities,[...c.variants,...c.models,...items].flatMap(x=>x.abilities));
   covers(c.keywords,[...c.models,...items].flatMap(x=>x.keywords));
@@ -193,4 +206,12 @@ for(const [name,mutate,error] of invalid) test('catalog rejects '+name,()=>{
   const copy=structuredClone(catalog);
   mutate(copy);
   assert.throws(()=>loadCatalog(copy),error);
+});
+
+test('every weapon mode and manual armoury weapon has a positive inch range',()=>{
+  const b=require('../public/builder.js')(catalog);
+  for(const item of b.items.filter(x=>['ranged','melee','grenade'].includes(x.category))){
+    for(const p of item.manual?[item]:item.profiles)assert.ok(Number.isFinite(p.rangeIn)&&p.rangeIn>0,item.id);
+  }
+  assert.equal(b.defs.get('eq_gascenser').areaOnly,true);
 });

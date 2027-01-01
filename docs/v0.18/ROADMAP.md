@@ -2,15 +2,17 @@
 
 Read only the requested batch and its [progress row](PROGRESS.md); do not reread completed batches. Follow [AGENTS.md](../../AGENTS.md) for targeted references, invariants and tests. Batch 11 is optional. Consult [roster checks](ROSTERS.md) and [decisions](../DECISIONS.md) when relevant.
 
+Current roster scope follows [the two fixtures](ROSTERS.md). Use the [709601 implementation audit](../RULES.md#current-roster-additions) when scheduling approved effects.
+
 ## Batch 00 — Freeze rules and prepare fixtures
 
 $trench-rules
 
-Planning only; no gameplay code. Load the two user-supplied JSON snapshots into local test inputs (not public Git). Compare against ROSTERS.md. Review ../RULES.md and ../DECISIONS.md and existing RULES.md; record accepted rule IDs, source/version, hook, parameters, choices, reset, exceptions, status and test IDs. Apply the user-approved rulings in ../RULES.md and ../DECISIONS.md; Red Brigade, No Retreat, Wear and Tear, Fireteam setup, Path of Righteousness, Trench Mole and Grind To Dust are settled for this project. Verify remaining variant weapon/hand restrictions, base sizes and profile data; ask only about genuinely unresolved conflicts. Mark unresolved rather than invent values. Establish a compact local coverage checklist with source links, not copied protected text.
+Planning only; no gameplay code. Load the two user-supplied JSON snapshots into local test inputs (not public Git). Compare against ROSTERS.md. Review ../RULES.md and ../DECISIONS.md and existing docs/IMPLEMENTED-RULES.md; record accepted rule IDs, source/version, hook, parameters, choices, reset, exceptions, status and test IDs. Apply the user-approved rulings in ../RULES.md and ../DECISIONS.md; Red Brigade, No Retreat, Wear and Tear, Fireteam setup, Path of Righteousness, Trench Mole and Grind To Dust are settled for this project. Verify remaining variant weapon/hand restrictions, base sizes and profile data; ask only about genuinely unresolved conflicts. Mark unresolved rather than invent values. Establish a compact local coverage checklist with source links, not copied protected text.
 
 **Acceptance**
 
-18 exact model instances, 11 template IDs, 32 equipment IDs, 39 ability IDs (2 excluded), 13 keywords and Gunslinger accounted for; agreed rule specs ready for relevant batches. Return blocker list. No rules implementation until its specific spec is approved.
+20 models across 14 templates, 31 equipment IDs, 48 ability/rule IDs (including two excluded mine actions), 14 keywords and three upgrades accounted for; agreed rule specs ready for relevant batches. Return blocker list. No rules implementation until its specific spec is approved.
 
 ## Batch 01 — Data catalog and schema
 
@@ -26,11 +28,11 @@ Validate schema, references, duplicate IDs, unsupported effect IDs and version. 
 
 $web-game-foundations $trench-playtest
 
-Route preset selection, default reserves and loadBand through one catalog resolver. Replace Tanz with 703595; add 707674; preserve Say It With Me and OP. Preserve exact names, stats, dimensions, costs, quantities, weapon choices and upgrades. Keep the existing +1 Dash bonus roster-based, not side-based. Avoid double application of imported effective stats; maintain legacy adapters/recovery until consumers migrate.
+Route preset selection, default reserves and loadBand through one catalog resolver. Replace Tanz with 703595; use 709601 for Red Brigade and preserve 707674 compatibility; preserve Say It With Me and OP. Preserve exact names, stats, dimensions, costs, quantities, weapon choices and upgrades. Keep the existing +1 Dash bonus roster-based, not side-based. Avoid double application of imported effective stats; maintain legacy adapters/recovery until consumers migrate.
 
 **Acceptance**
 
-707674 = 11/968D; 703595 = 7/997D; no obsolete active Tanz. Both sides and cap settings work, repeating units independent, unaffected presets unchanged, old draft recovery works.
+709601 = 11/999D; 703595 = 9/999D; no obsolete active Tanz. Both sides and cap settings work, repeating units independent, unaffected presets unchanged, old draft recovery works.
 
 ## Batch 03 — Shared effect resolution hooks
 
@@ -134,11 +136,11 @@ Correct cover source/expiry, applicable heavy exemption, climb/Dash/range bonuse
 
 $trench-rules $web-game-foundations $game-playtest
 
-Implement Red Brigade Wear and Tear and No Retreat; New Antioch Fireteams and Concentrated Attack. After deployment, before first initiative, prompt the owner to choose up to two disjoint Fireteam pairs and allocate floor(deployed ducats/200) Blood Markers (707674 = 4). Enforce one allocation per friendly model until all eligible friendlies have received one. Allow optional joint activation and switching between teammates; either activation ending ends both. Track previous hits by teammate and target during that joint activation; offer 3-marker Bloodbath even on standing target, repeat when eligible. Voluntary Retreat blocked; forced retreat allowed. Use server-validated choices, setup state and undo; no hardcoded pairs.
+Implement Red Brigade Wear and Tear and No Retreat; New Antioch Fireteams and Concentrated Attack. After deployment, before first initiative, prompt the owner to choose up to two disjoint Fireteam pairs and allocate floor(deployed ducats/200) Blood Markers (709601 = 4). Enforce one allocation per friendly model until all eligible friendlies have received one. Allow optional joint activation and switching between teammates; either activation ending ends both. Track previous hits by teammate and target during that joint activation; offer 3-marker Bloodbath even on standing target, repeat when eligible. Voluntary Retreat blocked; forced retreat allowed. Use server-validated choices, setup state and undo; no hardcoded pairs.
 
 **Acceptance**
 
-Exactly four starting markers for Blood then Executed; invalid/repeated allocation rejected while unmarked models remain; pair uniqueness, optional joint/separate activation, either end terminates both, previous hit by other teammate, repeated Bloodbaths, reset and forced-retreat exceptions. Verify no duplicate setup after reconnect, hotseat and online ownership/undo.
+Exactly four starting markers for Blood & Execute; invalid/repeated allocation rejected while unmarked models remain; pair uniqueness, optional joint/separate activation, either end terminates both, previous hit by other teammate, repeated Bloodbaths, reset and forced-retreat exceptions. Verify no duplicate setup after reconnect, hotseat and online ownership/undo.
 
 ## Batch 10B — Support actions, auras and Pilgrim rules
 
@@ -168,7 +170,7 @@ Audit coverage and compare catalog preset, manual builder and JSON results again
 
 **Acceptance**
 
-npm test and browser smoke pass with observed evidence; all 18 models and loadouts match; no unsupported verified action needs manual Override; no stale/double effects. Zero unresolved required battle mechanics. Report exact coverage totals, URL availability and remaining blockers. Stop; release only after user approval.
+npm test and browser smoke pass with observed evidence; all 20 models and loadouts match; no unsupported verified action needs manual Override; no stale/double effects. Zero unresolved required battle mechanics. Report exact coverage totals, URL availability and remaining blockers. Stop; release only after user approval.
 
 ## Release gate
 

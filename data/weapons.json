@@ -18,5 +18,76 @@
   {"id":"eq_incendiarygrenades","name":"Incendiary Grenades","source":"equipment","category":"grenade","hands":0,"abilities":["ab_liquidfire"],"keywords":[],"profiles":[{"id":"throw","rangeIn":8,"shots":1,"dice":0,"injuryDice":0,"blastIn":0,"traits":["assault","fire","fumble","ignoreCover","ignoreLongRange"]}],"armour":0},
   {"id":"eq_scourgewhipflail","name":"Flail / Scourge","source":"equipment","category":"melee","hands":1,"abilities":["ab_unwieldy"],"keywords":[],"profiles":[{"id":"strike","rangeIn":1,"shots":1,"dice":1,"injuryDice":0,"blastIn":0,"traits":["unwieldy"]}],"armour":0},
   {"id":"eq_warcross","name":"War-Cross","source":"equipment","category":"grenade","hands":0,"abilities":[],"keywords":[],"profiles":[{"id":"throw","rangeIn":8,"shots":1,"dice":0,"injuryDice":0,"blastIn":0,"traits":["assault","ignoreLongRange"]}],"armour":0},
-  {"id":"eq_misericordia","name":"Misericordia","source":"equipment","category":"melee","hands":1,"abilities":["ab_despatch"],"keywords":[],"profiles":[{"id":"strike","rangeIn":1,"shots":1,"dice":0,"injuryDice":0,"blastIn":0,"traits":[]}],"armour":0}
+  {"id":"eq_misericordia","name":"Misericordia","source":"equipment","category":"melee","hands":1,"abilities":["ab_despatch"],"keywords":[],"profiles":[{"id":"strike","rangeIn":1,"shots":1,"dice":0,"injuryDice":0,"blastIn":0,"traits":[]}],"armour":0},
+  {"id":"eq_machinegun","name":"Machine Gun","source":"equipment","category":"ranged","hands":2,"abilities":[],"keywords":[],"profiles":[{"id":"shoot","rangeIn":36,"shots":3,"dice":0,"injuryDice":0,"blastIn":0,"traits":["heavy","reload"]}],"armour":0},
+  {"id":"eq_pistolrevolver","name":"Pistol","source":"equipment","category":"ranged","hands":1,"abilities":[],"keywords":[],"profiles":[{"id":"shoot","rangeIn":12,"shots":1,"dice":0,"injuryDice":0,"blastIn":0,"traits":["pistol"]},{"id":"substitute","rangeIn":1,"shots":1,"dice":0,"injuryDice":0,"blastIn":0,"traits":["pistol"]}],"armour":0},
+  {
+    "id": "eq_atonementbell",
+    "name": "Atonement Bell",
+    "source": "rosters",
+    "category": "melee",
+    "hands": 1,
+    "abilities": [
+      "ab_channelledsorrow"
+    ],
+    "keywords": [],
+    "profiles": [
+      {
+        "id": "strike",
+        "rangeIn": 1,
+        "shots": 1,
+        "dice": 0,
+        "injuryDice": 0,
+        "blastIn": 0,
+        "traits": []
+      }
+    ],
+    "armour": 0
+  },
+  {
+    "id": "eq_sniperrifle",
+    "name": "Sniper Rifle",
+    "source": "rosters",
+    "category": "ranged",
+    "hands": 2,
+    "abilities": [
+      "ab_bullseye"
+    ],
+    "keywords": [],
+    "profiles": [
+      {
+        "id": "shoot",
+        "rangeIn": 48,
+        "shots": 1,
+        "dice": 0,
+        "injuryDice": 0,
+        "blastIn": 0,
+        "traits": []
+      }
+    ],
+    "armour": 0
+  },
+  {
+    "id": "eq_unarmed_nopenalty",
+    "name": "Unarmed",
+    "source": "rosters",
+    "category": "melee",
+    "hands": 0,
+    "abilities": [],
+    "keywords": [],
+    "profiles": [
+      {
+        "id": "strike",
+        "rangeIn": 1,
+        "shots": 1,
+        "dice": 0,
+        "injuryDice": 0,
+        "blastIn": 0,
+        "traits": []
+      }
+    ],
+    "armour": 0
+  },
+  {"id":"eq_molotovcocktail","name":"Molotov Cocktail","source":"decisions","category":"grenade","hands":0,"abilities":["ab_liquidfire"],"keywords":[],"profiles":[{"id":"throw","rangeIn":6,"shots":1,"dice":0,"injuryDice":-1,"blastIn":0,"traits":["assault","fumble","ignoreCover","ignoreLongRange","fire"]}],"armour":0},
+  {"id":"eq_trenchpolearm","name":"Polearm","source":"rosters","category":"melee","hands":2,"abilities":[],"keywords":[],"profiles":[{"id":"strike","rangeIn":1,"shots":1,"dice":0,"injuryDice":0,"blastIn":0,"traits":["cumbersome"]}],"armour":0}
 ]

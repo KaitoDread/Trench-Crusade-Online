@@ -1,6 +1,6 @@
-const G = require('./public/geometry.js');
-const {modelIdentity}=require('./public/companion.js');
-const {resolveRoster,catalogKit}=require('./data/resolve.cjs');
+const G = require('../public/geometry.js');
+const {modelIdentity}=require('../public/companion.js');
+const {resolveRoster,catalogKit}=require('../data/resolve.cjs');
 function setup(s) {
   const terrain = [];
   function patch(name,x,y,w,h,z,kind) {
@@ -51,13 +51,16 @@ function loadBand(s,c,requireSide,log){
     const notes=m.notes??'';
     if(typeof notes!=='string'||notes.length>(imported?65536:1200))throw Error('Invalid profile notes.');
     const metadata=catalogKit(m,side.toLowerCase()+(i+1));
+    const bulky=metadata.equipment?.some(x=>x.id==='eq_machinearmour');
+    if(bulky&&metadata.equipment.some(x=>x.id==='eq_trenchshield'))throw Error('Bulky prohibits a Trench Shield.');
     for(const item of metadata.manualEquipment||[])if(!item.active)kit.push("Manual · "+item.name);
     return {...metadata,notes,glory:stat(m.glory??0,0,10000),focus,id:side.toLowerCase()+(i+1),side,...modelIdentity(m),kit,gun,blades,abilities,
       m:stat(m.m,1,24),melee:stat(m.melee,-6,6),ranged:stat(m.ranged,-6,6),armour:stat(m.armour,0,3),cost:stat(m.cost,0,10000),
-      r:stat(m.base,10,100)/50.8,bodyHeight:stat(m.height,10,150)/25.4,range:gun?.range||0,
+      r:Math.max(bulky?40:0,stat(m.base,10,100))/50.8,bodyHeight:stat(m.height,10,150)/25.4,range:gun?.range||0,
       dashBonus:stat(m.dashBonus,0,1),tough:!!m.tough,toughUsed:false,spent:[],blood:0,blessing:0,
       status:'Ready',x:0,y:0,z:0,activated:false,dashReady:false,halfMove:false};
   });
+  if(roster.filter(G.isDog).length*2>roster.length)throw Error('Trench Dogs cannot outnumber other models.');
   if(roster.every(m=>m.cost>s.cap))throw Error('No affordable units for this limit.');
   s.reserve=s.reserve.filter(m=>m.side!==side).concat(roster);
   s.names={...s.names,[side]:name};
@@ -92,7 +95,9 @@ function deploy(s,c,requireSide,log) {
     if(spent(side)+m.cost>s.cap)throw Error('Over the ducat limit.');
     const {x,y,z}=G.deploymentSpot(m,s,c);
     s.reserve=s.reserve.filter(v=>v.id!==m.id);
-    s.models.push({...m,x,y,z});
+    const placed={...m,x,y,z};
+    if(G.equipped(placed,'eq_shovel')&&G.openGround(placed,s))placed.dugIn=true;
+    s.models.push(placed);
     log(side+' deployed '+m.name+' · '+spent(side)+'D');
   } else throw Error('Complete deployment first.');
   s.deploy=[other,side].find(a=>!s.done.includes(a)&&s.reserve.some(m=>m.side===a&&m.cost+spent(a)<=s.cap))||null;

@@ -1,8 +1,15 @@
 # v0.18 effect acceptance targets
 
-Compare with [implemented behavior](../RULES.md). Use [project decisions](DECISIONS.md) for overrides. R refers to the private 1.1 reference by page, U to user decisions, C to compendium entries. META needs no new combat action.
+Compare with [implemented behavior](IMPLEMENTED-RULES.md). Use [project decisions](DECISIONS.md) for overrides. R refers to the private 1.1 reference by page, U to user decisions, C to compendium entries. META needs no new combat action.
 
-## A. New Antioch model abilities — roster 707674
+## Current roster additions
+
+See [implemented behavior](IMPLEMENTED-RULES.md#current-roster-effects), [decisions](DECISIONS.md#batch-00-clarifications) and the [glossary](../data/glossary.json). Keep the following exceptions manual.
+
+- Pacific Rim — Block on the Polearm and Awaited for Martyrdom Device morale. Neither Prisoner carries a device in the active export.
+- Blood & Execute — complex forced paths with multiple crossings, campaign purchases and campaign persistence. Limited Potential remains deferred. Loyal Hound grants an extra pair outside the two [standard Fireteams](IMPLEMENTED-RULES.md#post-deployment-and-fireteams).
+
+## A. New Antioch model abilities — roster 709601
 
 - Hold Your Fire! (ab_holdyourfire) — C2. Action: designate a visible eligible enemy; finish the Lieutenant's activation and enforce that opponent's next activation on that target. C10: if the target belongs to a Fireteam, its controller may also activate its partner. Test unavailable/already activated targets and online turn ownership.
 - Battlefield Demolition (ab_battlefielddemolition) — C7. Engineer-specific exemption from HEAVY for one equipped Satchel Charge; retain the heavy-weapon quantity limit. Test movement plus satchel use and unrelated heavy kit.
@@ -16,7 +23,7 @@ Compare with [implemented behavior](../RULES.md). Use [project decisions](DECISI
 - Onward, Christian Soldiers! (ab_onwardschristiansoldiers) — C2. Friendly NEW ANTIOCH within 8″ (including the Cleric) gain NEGATE FEAR through an aura. Test radius, leaving range, overlapping sources and removal of bearer.
 - God is With Us! (ab_godiswithus) — C2, C8. Risky support action; success grants one Blessing Marker to the Cleric or friendly within 6″. Test range, cap, ownership and failure.
 
-## B. Shared and New Antioch equipment effects — 707674 / 703595
+## B. Shared and New Antioch equipment effects — 709601 / 703595
 
 - Ballistic Box Armour (ab_ballisticboxarmour) — [U ruling](DECISIONS.md#ruling-consolidation). Test Shrapnel with and without Ignore Armour, ordinary hits, independent marker protection and no Cover source.
 - Dug In (ab_shovel) — R p. 41. Initial open-terrain placement with Shovel provides COVER until departure; Shovel also supplies a two-handed melee option. Test start terrain, moving out, returning and independent Fortify source.
@@ -36,6 +43,7 @@ Compare with [implemented behavior](../RULES.md). Use [project decisions](DECISI
 - Memento Mori (ab_mementomori) — U + C3. Vanga's first eligible Out of Action injury becomes NO EFFECT, not Minor Hit. Consume the per-model protection for the battle; War Prophet cannot have TOUGH. Test no kill/VP, non-OoA not consumed, second OoA, undo and reset. Preserve independent damage-trigger side effects where the rules require them (e.g. FIRE).
 - Enforced Orthodoxy (ab_enforcedorthodoxy) — C3. Risky +1D; success stands all eligible downed friendlies within 8″ without movement cost. Test multiple targets, no targets, failure and boundary.
 - Whip of God (ab_whipofgod) — C3, D. Allow a legal melee strike against a friendly within 1″; optionally reduce injury dice by one. Each friendly OoA caused this way banks another +1D. Consume all on the next warband morale check. Test target ownership, optional modifier and morale consumption.
+- Manifold Blessings — META only. The [revised roster](v0.18/BATCH00.md) replaced it with Advanced Design. No activation or combat effect.
 - Blessed Stigmata (ab_blessedstigmata) — C3. When REGENERATE actually removes a Blood Marker, add one Blessing Marker for that Nun. Test zero blood, cap, voluntary regeneration and no trigger from healing.
 - Agile (ab_agile) — C3. +1D for the Nun's Risky climb, jump, diving charge and Dash rolls. Test precise action types and no blanket bonus to all Risky checks.
 

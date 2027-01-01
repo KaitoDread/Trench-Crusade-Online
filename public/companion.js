@@ -254,7 +254,7 @@ function reviewCompanion(source,profiles={},catalog=require('../data/index.cjs')
           continue;
         }
         if(item)report('Manual equipment · '+item.name);
-        const entry={id:x.id,name:x.name,category:type};
+        const entry={id:x.id,name:x.name,category:type,...(item?.rangeIn?{rangeIn:item.rangeIn,areaOnly:!!item.areaOnly}:{})};
         const ranged=['ranged weapon','ranged','grenade','grenades'].includes(type);
         const melee=['melee weapon','melee'].includes(type);
         if(ranged||melee){
@@ -268,9 +268,15 @@ function reviewCompanion(source,profiles={},catalog=require('../data/index.cjs')
         }
         for(let n=0;n<quantity;n++)manual.push(structuredClone(entry));
       }
+      b.checkInnateGear(model?.id,equipment);
+      if(counts.has('eq_machinearmour')){
+        check(!counts.has('eq_trenchshield'),'Bulky prohibits a Trench Shield.');
+        if(stats.base!=null)stats.base=Math.max(40,stats.base);
+      }
+      if(attributes.upgrade.includes('up_machinearmour'))check(model?.id==='md_mechanisedheavyinfantry'&&counts.has('eq_machinearmour')&&!counts.has('eq_reinforcedarmour'),'Invalid Machine Armour replacement.');
       const upgrades=attributes.upgrade;
       if(equipment.filter(x=>['ranged','grenade'].includes(b.defs.get(x.id).category)).length>1)
-        report('Multiple ranged profiles · additional weapons stay in the kit for manual play.');
+        report('Multiple ranged profiles · choose a catalog weapon when shooting.');
       if(model&&m.abilities!==undefined){
         for(const required of model.abilities)if(!attributes.ability.includes(required))
           report('Missing template ability · '+b.defs.get(required).name);
@@ -312,6 +318,7 @@ function reviewCompanion(source,profiles={},catalog=require('../data/index.cjs')
       }
       draft.notes=[...notes,...refs].join('\n');
       unit.imported={...identity,model:structuredClone(portable.models[index])};
+      if(m.keywords!==undefined)unit.combatKeywords=attributes.keyword;
       unit.activeTemplate=model&&(!model.abilities.includes('ab_mementomori')||m.abilities===undefined||attributes.ability.includes('ab_mementomori'))?model.id:null;
       records.push({draft,unit,variant:variantId});
       band.units.push(draft);

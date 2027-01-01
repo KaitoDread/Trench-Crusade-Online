@@ -17,9 +17,10 @@ One PC hosts the game. Your friend needs a browser and [Tailscale](https://tails
 
 ## Project and development documents
 
-- [PROJECT.md](PROJECT.md) — project scope, setup and code map.
-- [RULES.md](RULES.md) — current implemented behavior, house rules and manual exceptions.
-- [ROADMAP.md](ROADMAP.md) — playtest backlog and proposed development milestones.
+- [Design guide](docs/DESIGN.md)
+- [PROJECT.md](docs/PROJECT.md) — project scope, setup and code map.
+- [Implemented rules](docs/IMPLEMENTED-RULES.md) — current implemented behavior, house rules and manual exceptions.
+- [ROADMAP.md](docs/ROADMAP.md) — playtest backlog and proposed development milestones.
 - [AGENTS.md](AGENTS.md) — instructions for Codex and other coding sessions.
 
 ### Pick a playtest roster
@@ -34,7 +35,7 @@ For missing gear, choose **Add a missing item for manual play**, enter a name, c
 
  **Save draft** stores a local copy by name. Changing the name saves a separate copy. **Export v1** downloads the original library. **Restore v1** accepts that library file and backs up the previous value locally. Use **Back to library** to edit those drafts.
 
-Before the first placement, choose a side and open **Warbands**. Pick **Pacific Rim** (997D), **Blood then Executed** (968D), **Say It With Me** (995D) or **OP · House of Wisdom** (1,000D). Check Deploy as and click **Load into room**. Wait for both selections before placing a model. Either side can use any preset. Edits stay in a browser draft. Picking the original again restores a clean copy without overwriting changes.
+Before the first placement, choose a side and open **Warbands**. Pick **Pacific Rim** (999D), **Blood & Execute** (999D), **Say It With Me** (995D) or **OP · House of Wisdom** (1,000D). Check Deploy as and click **Load into room**. Wait for both selections before placing a model. Either side can use any preset. Edits stay in a browser draft. Picking the original again restores a clean copy without overwriting changes.
 
 OP uses provisional base sizes. Review these before deployment. Select the fresh OP preset to pick up new weapon flags. Existing local drafts stay unchanged. Resolve area attacks and unsupported equipment manually.
 
@@ -42,7 +43,7 @@ OP uses provisional base sizes. Review these before deployment. Select the fresh
 
 Open **Keyword guide** on a model card during play. On each Alchemist’s first activation, choose an element on the board. Open **Special** to use Medi-Kit or Trample. Eligible targets appear beside the action. Musical Instrument, Artificial Life and Tough apply automatically. Review the dice breakdown before rolling.
 
-In **Warbands → Create a weapon**, set Heavy on ranged weapons, two-handed on melee weapons, and Ignore Armour or an element on either. Add Strong, Negate Heavy, Artificial Life or Mastery of the Elements in the unit editor. Check the [playtest rules](RULES.md#keyword-resolution-in-v0170) for targeting and exceptions.
+In **Warbands → Create a weapon**, set Heavy on ranged weapons, two-handed on melee weapons, and Ignore Armour or an element on either. Add Strong, Negate Heavy, Artificial Life or Mastery of the Elements in the unit editor. Check the [playtest rules](docs/IMPLEMENTED-RULES.md#keyword-resolution-in-v0170) for targeting and exceptions.
 
 ### Import a Trench Companion roster
 
@@ -172,20 +173,20 @@ Choose Warband A or Warband B in the header. The separate Shared / hotseat optio
 - Use the roster for blood/blessing, status and editable stats. Use the battle log for manual rulings, and Next turn to reset activations. Initiative, compulsory actions, morale, wounds from ledges, repeat/action exceptions, terrain danger, and faction rules are not automatically enforced.
 
 ## Architecture
-- `engine.cjs`: authoritative action state, dice, pending decisions, automatic basic injury outcomes, markers.
+- `src/engine.cjs`: authoritative action state, dice, pending decisions, automatic basic injury outcomes, markers.
 - `public/geometry.js`: common geometry for client previews and server enforcement.
-- `room.cjs`: grouped action checkpoints and agreed takebacks.
+- `src/room.cjs`: grouped action checkpoints and agreed takebacks.
 - `server.cjs`: synchronized rooms via JSON commands and server-sent events; revision checks prevent duplicate stale actions.
 - `public/index.html`: browser interface.
-- `ridge.cjs` and `high-ground.cjs`: map, deployment and scenario scoring.
-- `engine.test.cjs`, `integration.test.cjs`, `preview.test.cjs` and `high-ground.test.cjs`: test suite.
+- `src/ridge.cjs` and `src/high-ground.cjs`: map, deployment and scenario scoring.
+- `tests/engine.test.cjs`, `tests/integration.test.cjs`, `tests/preview.test.cjs` and `tests/high-ground.test.cjs`: test suite.
 
 ## Tested and limitations
 Run the included engine, HTTP/SSE, simulated interface and scenario tests; they exercise movement, dice, marker decisions, automatic injury, grouped undo and shared synchronization. The graphic interface still needs a real-browser playtest. This is an original tabletop aid informed by the user-supplied version 1.1 rules; the rulebook itself is not distributed here. The model and weapon editor only supports a narrow subset of effects. No authentication, saved games or comprehensive rules enforcement yet.
 
 ## Recommended next milestones
 
-See [ROADMAP.md](ROADMAP.md) for the current playtest checklist, proposed warband library and combat improvements, multiplayer/persistence, and later campaign plans.
+See [ROADMAP.md](docs/ROADMAP.md) for the current playtest checklist, proposed warband library and combat improvements, multiplayer/persistence, and later campaign plans.
 
 ### Battlefield layout
 
@@ -201,4 +202,4 @@ Open Shoot or Special for targets or abilities above the battlekit. Longer lists
 
 On narrow screens the controls sit below the battlefield. Tap Fit or the zoom percentage to reset magnification and bring the whole field back into view.
 
-Run `npm test` for the Node suite. For optional browser checks, install Python Playwright with `python -m pip install playwright` and Chromium with `python -m playwright install chromium`, then run `python browser_smoke.py` from the repository root. The script uses Chromium on PATH if available and starts a temporary Node server on an unused port. It checks deployment, priorities, five scoring turns, reveal and Undo in hotseat and two seats, plus Fit across five viewport sizes, an occluded model, a drag onto an objective and Undo.
+Run `npm test` for the Node suite. For optional browser checks, install Python Playwright with `python -m pip install playwright` and Chromium with `python -m playwright install chromium`, then run `python tests/browser_smoke.py` from the repository root. The script uses Chromium on PATH if available and starts a temporary Node server on an unused port. It checks deployment, priorities, five scoring turns, reveal and Undo in hotseat and two seats, plus Fit across five viewport sizes, an occluded model, a drag onto an objective and Undo.

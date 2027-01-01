@@ -1,9 +1,9 @@
 'use strict';
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const R=require('./room.cjs');
-const G=require('./public/geometry.js');
-const hooks=require('./effects.cjs').createHooks(require('./data/index.cjs'));
+const R=require('../src/room.cjs');
+const G=require('../public/geometry.js');
+const hooks=require('../src/effects.cjs').createHooks(require('../data/index.cjs'));
 
 function game(){
   const r=R.newRoom('high');
@@ -31,7 +31,7 @@ test('Memento Mori preserves raw Out and Fire, only on the first eligible result
   unit('a2').gun.element='Fire';
   const before=structuredClone(r.state.models);
   shoot();choose('bursts');roll(4);
-  assert.equal(injury(2).result,'Minor hit');
+  assert.equal(injury(3).result,'Minor hit');
   assert.equal(unit('b1').effectState,undefined);
   const blood=unit('b1').blood;
   shoot();roll(4);
@@ -67,7 +67,7 @@ test('Memento is per instance, survives turn expiry and resets on a fresh battle
 });
 
 test('catalog Vanga cannot also gain Tough through draft loading or manual edit',()=>{
-  const draft=structuredClone(require('./presets.cjs')[0]);
+  const draft=structuredClone(require('../src/presets.cjs')[0]);
   draft.units[0].tough=true;
   assert.throws(()=>R.applyCommand(R.newRoom(true),{type:'loadBand',side:'A',...draft}),/cannot have Tough/);
   const {unit,send}=game();
@@ -119,7 +119,8 @@ for(const [mode,count] of [['bursts',3],['full-auto',5]])test(mode+' stages ever
     roll(4);
     assert.equal(r.state.active,'a2');
     assert.equal(r.state.pending.kind,'injury');
-    assert.equal(r.state.pending.adjust,-2);
+    assert.equal(r.state.pending.adjust,-3);
+    assert.equal(r.state.pending.mod,1);
     const review=injury(1);
     assert.equal(review.cannon.mode,mode);
     if(i<count-1){
