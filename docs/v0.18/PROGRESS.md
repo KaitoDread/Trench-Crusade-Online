@@ -16,6 +16,7 @@ Start with 00. Audit existing code before assigning implementation credit. Recor
 | 06.2 — Centralized glossary | Verified (reference layer) | [Glossary](../../data/README.md#batch-062--shared-rules-glossary): 94 entries — 55 [PDF audit](GLOSSARY-AUDIT.md) summaries, 37 [project approvals](../DECISIONS.md#ruling-consolidation), two deferred mines. 248 tests passed locally, including adjusted import and equipment grants. Browser/Node asset parity and simulated guide checks pass. Chromium executable missing in this environment; real browser smoke remains pending. No executable effect changes or external prose. Follow-up audit below. |
 | 07 — Weapon profiles and weapon actions | Pending audit | — |
 | 08 — Injury, defense and recovery | Pending audit | — |
+| 08.1 — Tactical UI and model profiles | Browser verified | [Tactical checks](../../tests/tactical_ui.py) cover hotseat and two seats, inspection, ruler, ranges, Fanfare and glossary input. Chrome smoke passed at desktop and mobile sizes. Private 709601 uses 40 × 50 mm for both new models, a single 48″ rifle shot and +1 melee profiles. Crimson Communicant automation remains deferred. |
 | 09 — Deployment, movement and terrain actions | Pending audit | — |
 | 10A — Post-deployment choices and Fireteam rules | Pending audit | — |
 | 10B — Support actions, auras and Pilgrim rules | Pending audit | — |

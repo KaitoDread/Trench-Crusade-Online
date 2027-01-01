@@ -159,16 +159,21 @@ function startCatalogBuilder(catalog,presets,backup,restore){
   $('buildGlossarySearch').oninput=renderGlossary;
   $('buildGlossary').ontoggle=()=>{if($('buildGlossary').open)renderGlossary();};
   const hint=$('buildHint');
+  let hintOwner;
   function show(e){
     const el=e.target.closest('[data-tip]');
     if(!el)return;
+    hintOwner=el;
     hint.textContent=el.dataset.tip;hint.hidden=false;
     const r=el.getBoundingClientRect();
     hint.style.left=Math.max(4,Math.min(innerWidth-hint.offsetWidth-6,r.left))+'px';
     hint.style.top=(r.top>hint.offsetHeight+8?r.top-hint.offsetHeight-5:r.bottom+5)+'px';
   }
   for(const event of ['mouseover','focusin','click'])root.addEventListener(event,show);
-  for(const event of ['mouseout','focusout','pointerdown'])root.addEventListener(event,()=>hint.hidden=true);
+  for(const event of ['mouseout','focusout','pointerdown'])root.addEventListener(event,e=>{
+    if(event==='pointerdown'||(hintOwner===e.target.closest('[data-tip]')&&
+        (event!=='mouseout'||document.activeElement!==hintOwner)))hint.hidden=true;
+  });
   $('library').addEventListener('keydown',e=>{if(e.key==='Escape'&&!hint.hidden){e.preventDefault();hint.hidden=true;}});
   function render(){
     hint.hidden=true;

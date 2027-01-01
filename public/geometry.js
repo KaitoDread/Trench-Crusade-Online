@@ -419,16 +419,40 @@
  const heavy=m=>!!m.gun?.heavy&&!hasTrait(m,'Strong')&&!hasTrait(m,'Negate Heavy');
  const blockedShot=m=>heavy(m)&&m.spent.some(x=>x==='Move'||x==='Dash');
  const blockedMove=m=>heavy(m)&&m.spent.includes('Shoot');
+ function mountTraits(m,id){
+   if(id==='eq_submachinegun'&&m.modelId==='md_warprophet')return ['ref_shield_combo','ref_bayonet_lug'];
+   if(id==='eq_boltactionrifle')return ['ref_bayonet_lug'];
+   if(id==='eq_trenchshield')return ['ref_shield_combo'];
+   return [];
+ }
  function hands(m){
    // The scoped Prophet SMG has a lug. Its attached bayonet stays selectable.
-   const mounted=m.modelId==='md_warprophet'&&m.gun?.name==='Submachine Gun'
+   const mounted=m.gun?.name==='Submachine Gun'&&mountTraits(m,'eq_submachinegun').includes('ref_bayonet_lug')
      ?m.blades.findIndex(w=>w.name==='Bayonet'):-1;
    const carried=m.blades.filter((_,i)=>i!==mounted);
    return carried.reduce((n,w)=>n+(w.twoHanded?2:1),0)
      -Number(hasTrait(m,'Strong')&&carried.some(w=>w.twoHanded));
  }
- const music=(m,s)=>s.models.some(v=>v.status!=='Out'&&hasTrait(v,'Musical Instrument')&&
-   (v.id===m.id||baseRange(m,v,s)<=4+EPS));
+ const fanfareRange=4;
+ const instrumentSource=m=>m.status!=='Out'&&hasTrait(m,'Musical Instrument');
+ // Range is measured between base edges. Draw the boundary to the nearest
+ // point of another base, in the bearer's plane, before camera projection.
+ const auraRadius=m=>m.r+fanfareRange;
+ function threatRange(m,catalog){
+   const ranged=[];
+   for(const e of m.equipment||[]){
+     if(m.consumed?.includes(e.instanceId))continue;
+     const item=m.profiles?.[e.id]??catalog?.weapons?.find(w=>w.id===e.id);
+     for(const p of item?.profiles||[]){
+       if(!['strike','substitute'].includes(p.id)&&p.rangeIn>0&&p.shots>0)ranged.push(p.rangeIn);
+     }
+   }
+   if(!m.catalogUnit||m.manualEquipment?.some(x=>x.active&&x.profile?.range))
+     ranged.push(m.gun?.range??(!m.kit?m.range:0));
+   return Math.max(0,...ranged.filter(Number.isFinite));
+ }
+ const music=(m,s)=>s.models.some(v=>instrumentSource(v)&&
+   (v.id===m.id||baseRange(m,v,s)<=fanfareRange+EPS));
  const specialTargets=(name,u,s)=>s.models.filter(v=>v.status!=='Out'&&(
    name==='Trample'?v.side!==u.side&&v.status==='Down'&&baseRange(u,v,s)<=1+EPS:
    v.side===u.side&&(name!=='Medi-Kit'||v.blood>0)&&(v.id===u.id||baseRange(u,v,s)<=(name==='Medi-Kit'?1:6)+EPS)));
@@ -675,5 +699,5 @@ function deploymentSpot(m,s,click){
   if(!best)throw Error('No open space in this deployment zone.');
   return best;
 }
- return {glossary,finalPosition,placementSnap,elements,traits,elementsFor,negates,hasTrait,heavy,blockedShot,blockedMove,hands,music,specialTargets,boardHeight,zone,deploymentSpot,lookoutAt,objectiveControl,onObjective,highDeeds,vp,retreatPlan,retreatDrops,landingLegal,landingSpots,ascent,placement,previewMove,shots,canShoot,jumps,needed,exits,specials,deeds,engagedWith,supported,combat,reach,weapons,assault,chargePath,W,H,dist,inside,rectDist,surface,level,height,baseRange,hitsRect,rayBlocked,visibility,valid,planMove,attackInfo};
+ return {glossary,finalPosition,placementSnap,elements,traits,elementsFor,negates,hasTrait,heavy,blockedShot,blockedMove,hands,mountTraits,music,threatRange,instrumentSource,auraRadius,specialTargets,boardHeight,zone,deploymentSpot,lookoutAt,objectiveControl,onObjective,highDeeds,vp,retreatPlan,retreatDrops,landingLegal,landingSpots,ascent,placement,previewMove,shots,canShoot,jumps,needed,exits,specials,deeds,engagedWith,supported,combat,reach,weapons,assault,chargePath,W,H,dist,inside,rectDist,surface,level,height,baseRange,hitsRect,rayBlocked,visibility,valid,planMove,attackInfo};
 });

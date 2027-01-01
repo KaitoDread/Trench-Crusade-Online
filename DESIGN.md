@@ -47,6 +47,12 @@ Test Fit with both roster states, at least one cramped desktop and one large des
 
 Run the [playtest workflow](.agents/skills/trench-playtest/SKILL.md) to capture matching positions. Compare the same seat, camera, zoom and viewport. Report what the player can now see or do, along with any remaining limitations.
 
+## Tactical profiles
+
+Keep one battle stat row next to the model identity and markers. Compact the portrait when an action tab opens. Show costs during roster management and deployment only. Attach traits to the relevant weapon mode. Use text tags for keywords, muted icons for passives and labelled tiles for actions. Give disabled tiles a reason and keep their glossary help reachable by keyboard and touch. Conditional modifiers belong with their action.
+
+Inspection in online battles reads public models without changing the acting model, target, tool or decision. Keep a return control. Hold Tab shows maximum equipped range without movement or legality checks. The instrument ring extends 4″ from the base edge, ignores pointer input and follows source eligibility. Right-click cancels only an active battlefield ruler.
+
 ## Playtest invariants
 
 Read this section only for changes that affect movement, maps, deployment,
