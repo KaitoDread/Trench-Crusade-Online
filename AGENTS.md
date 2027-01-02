@@ -28,13 +28,6 @@ Original, unofficial tabletop helper. Do not copy protected assets, rulebooks, l
 | Testing, reproductions, multiplayer | [testing](docs/TESTING.md), relevant code/tests | [$trench-playtest](.agents/skills/trench-playtest/SKILL.md) |
 | Publish/release | [release workflow](.agents/skills/trench-release/SKILL.md) | $trench-release |
 | Fixture fidelity / long-term backlog | [rosters](docs/v0.18/ROSTERS.md) / [backlog](docs/ROADMAP.md) only as needed | Relevant skill |
-
-## Catalog and glossary continuity (Batches 06.1–06.2)
-
-Before Batch 07 or catalog/import work, locate `tools/import-catalog.cjs` and `tests/catalog-import.test.cjs`. If absent, recover the published Batch 06.1 commit from main (0d5f94e); do not rebuild. The [data guide](data/README.md#batch-061--review-external-catalog-candidates) describes the local-only review command. Ignored candidates are never active definitions; verify permission, fields and rules before promotion. `data/index.cjs` and its JSON modules are the runtime master. Reuse `public/companion.js`, `public/builder.js`, the shared resolver, equipment instance IDs and effect hooks. No second importer, registry or full faction migration in Batches 07–12. Reuse the existing Auto Cannon mode handler for Batch 07; promote only reviewed, in-scope fields. Report reuse and remaining manual coverage.
-
-Batch 06.2 is published on main (4071ebed). Before adding rule text, locate `data/glossary.json` and `public/glossary.js`; reuse stable IDs and the existing lookup. See [glossary guide](data/README.md#batch-062--shared-rules-glossary) and the [PDF audit](docs/v0.18/GLOSSARY-AUDIT.md). Reference summaries do not implement effects. Keep pending, planned and user-approved rulings distinct from verified 1.1 descriptions. If the user supplies corrections, integrate them into the existing glossary, decisions and relevant effect targets; leave unconfirmed mechanics manual. Never commit private worksheets or source PDFs.
-
 ## Invariants
 
 - Keep Node/CommonJS and vanilla browser JS; avoid needless dependencies.
@@ -42,6 +35,18 @@ Batch 06.2 is published on main (4071ebed). Before adding rule text, locate `dat
 - Keep player-initiated dice, opponent marker decision before the owner's Success Roll, then existing injury flow. Preserve manual adjudication and approved house rules.
 - Use shared inch geometry, true bases and separate camera projection; keep live LOS, confirm/cancel/retry, private deployment previews, accessible action choices and visible kit.
 - For movement/terrain/UI changes, consult the targeted [design invariants](docs/DESIGN.md#playtest-invariants) and implemented movement rules. They retain exact dimensions, ledges, camera, drag and layout behavior.
+
+## Existing GameData and glossary architecture
+
+Preserve and reuse the existing catalog, resolver, importer, builder, shared glossary, equipment instance IDs and effect hooks.
+
+`data/index.cjs` and its JSON modules are authoritative. Reuse existing implementations rather than creating parallel systems.
+
+Keep glossary descriptions separate from executable effects. Distinguish verified 1.1 rules, approved rulings, pending mechanics and manual effects.
+
+For relevant changes, consult targeted sections of `data/README.md`, `docs/DECISIONS.md` and `docs/IMPLEMENTED-RULES.md`.
+
+Do not rebuild completed batches, expand faction coverage without approval, or commit private exports, worksheets or source PDFs.
 
 ## Verify and publish
 
