@@ -397,6 +397,45 @@ def check_recovery(browser,url):
     for page in pages:
         page.close()
 
+def check_duplicate_weapons(browser, url):
+    pages, send = paired_room(browser, url)
+    a, b = pages
+    send(a, type='loadBand', side='A', presetId=707674)
+    send(a, type='deploy', id='a1', x=3, y=3)
+    send(b, type='deploy', id='b1', x=45, y=3)
+    send(a, type='finishDeployment')
+    send(b, type='finishDeployment')
+    send(a, type='priority', side='A', objective='hill1')
+    send(b, type='priority', side='B', objective='hill2')
+    send(b, type='place', id='b1', x=8, y=3)
+    a.set_viewport_size(dict(width=1280, height=720))
+    open_warbands(a)
+    a.click('#muster [data-id=a1]')
+    a.click('#rosterActivate')
+    a.wait_for_function("state.active==='a1'&&!busy")
+    a.mouse.move(10, 10)
+    copies = a.locator('#profile .piece').filter(has_text='Automatic Pistol')
+    expect(copies).to_have_count(2)
+    ids = copies.evaluate_all('rows=>rows.map(row=>row.dataset.instance)')
+    assert len(set(ids)) == 2
+    assert a.evaluate("document.querySelector('.right').scrollWidth<=document.querySelector('.right').clientWidth")
+    expect(a.locator('#profile > :last-child')).to_have_text('End activation')
+    expect(a.locator('#manualTools')).not_to_have_attribute('open', '')
+    capture(a, 'duplicate-weapons')
+    for instance in ids:
+        if not a.locator('#weaponChoice').is_visible():
+            a.click('#tabShoot')
+        a.select_option('#weaponChoice',value=instance)
+        a.click('#targets [data-target=b1][data-override=false]')
+        for client in pages:
+            client.wait_for_function('id=>state.pending?.profile?.instanceId===id',arg=instance)
+        a.click('#cancelRoll')
+        for client in pages:
+            client.wait_for_function('!busy&&!state.pending')
+    for client in pages:
+        client.close()
+
+
 def check_weapon_choices(browser, url):
     pages,send=paired_room(browser,url)
     a,b=pages
@@ -1317,6 +1356,7 @@ if __name__ == '__main__':
                 browser = pw.chromium.launch(executable_path=shutil.which('chromium'))
                 check_companion_files(browser, base)
                 check_catalog_builder(browser, base)
+                check_duplicate_weapons(browser,base+'?room=duplicates')
                 check_weapon_choices(browser,base+'?room=weapon-choice')
                 check_bell(browser)
                 check_cannon(browser)

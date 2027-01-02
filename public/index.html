@@ -360,7 +360,6 @@ body:has(#inspection:not([hidden])) #coach{display:none}
 .compact .bio .portrait{width:48px;height:55px;top:0}
 .compact .bio strong{font-size:15px}
 .compact .rank{margin:1px 0}
-.compact #activate{grid-column:2;grid-row:1;max-width:75px}
 .compact .stats{padding:2px 0;margin:0}
 .compact .condition:empty{display:none}
 #actionHead.compact .tabs{margin-top:2px}
@@ -380,6 +379,50 @@ body:has(#inspection:not([hidden])) #coach{display:none}
 #reserves .selected{border-color:var(--accent);opacity:1}
 
 @media(max-width:600px){#budget{flex-basis:90px}}
+/* Hero profile */
+body.inBattle .right:has(#profile .bio) #coach{order:-1;margin:6px 0}
+body.inBattle .right:has(#profile .bio) :is(#profile,#sightPreview){order:-2}
+#actionHead:not(.compact),#actionHead:has(.showTraits[open]){position:static}
+#actionHead .bio,#inspection .bio{min-height:54px;padding-left:58px}
+#actionHead .portrait,#inspection .portrait{width:54px;height:58px;top:-2px}
+.bio>div{min-width:0;flex:1}
+.bio .rank{display:flex;align-items:center;gap:4px}
+.bio .rank [data-type]{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:help;background:none;padding:0;margin:0;font-size:12px}
+.rank b{color:var(--accent);font-size:11px}
+.pools{grid-column:1/-1;justify-content:space-around}
+.pools b:last-child{color:#a6dbff}
+.passives{display:flex;flex-wrap:wrap;gap:0 8px}
+.passive{display:inline-flex;gap:3px;color:#bec5b7;font-size:11px}
+.passive .ruleIcon{height:15px;width:15px}
+#profile .dossier h3{margin:7px 0 2px}
+#profile .piece{padding:3px 0}
+#profile .tabs button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;padding:4px 0;color:#f3dfae;border-color:#8b794e}
+#profile .tabs .ruleIcon{width:16px;height:16px}
+#profile .tabs small{font-size:10px;color:inherit}
+#profile .tabs :is(.limited,.spent){border-color:var(--border);color:#bdc3b7}
+#profile .tabs .spent small,.tile.spent small{color:#dfa997}
+#profile .tabs .on{background:#524627;border-color:var(--accent);color:#ffe6a8}
+.quick{display:flex;gap:4px;margin-top:4px}
+.quick button{flex:1}
+#profile>#activate{margin:3px 0}
+#profile #manualTools>summary,#profile .showTraits>summary{margin:0}
+#profile #actions:has(>#options:only-child:empty){display:none}
+@media(max-height:760px){
+ #profile .dossier{line-height:1.26}
+ #profile #manualTools>summary{padding:4px 0}
+ #profile .stats{margin:0;padding:2px 0}
+ #profile .piece{padding:2px 0}
+ #profile .dossier h3{margin:5px 0 1px}
+ #profile .tile button{min-height:34px;padding:3px}
+ #profile .tabs button{padding:3px 0}
+ #profile .tabs small{line-height:1.1}
+}
+#profile .showTraits summary,#editor details summary{font-size:12px;color:var(--muted);padding:2px 0}
+#profile .compact .bio{min-height:36px;padding-left:40px}
+#profile .compact .portrait{width:36px;height:39px}
+#profile .compact .stats{padding:1px 0;margin:0}
+#profile .compact .tabs .ruleIcon{display:none}
+#profile .compact .tabs{margin-top:2px}
 </style></head><body>
 <aside id="muster" aria-label="Warband overview" hidden></aside>
 <main><div class="table">
@@ -392,7 +435,7 @@ body:has(#inspection:not([hidden])) #coach{display:none}
 <span id="orbitHelp">Q / E · Turn 90°</span><div class="group"><button id="less" aria-label="Zoom out">−</button><button id="zoom" title="Fit entire board">100%</button><button id="more" aria-label="Zoom in">+</button><button id="fit" class="on">Fit</button><button id="wide" title="Use spare width during battle">Wide</button></div><div class="group"><button id="bands" aria-controls="muster" aria-expanded="false" title="Warbands (Tab)" hidden>Warbands</button><button id="undo" title="Undo the last complete action">Undo</button><button id="ruler">Ruler</button><button id="cancel">Cancel</button></div><button id="fullScreen">Fullscreen</button></nav><section id="deployTray" aria-label="Deploy models" hidden><div id="budget"></div><div id="reserves"></div></section></div><div class="dock"><section class="panel controls" id="roomControls"><button id="roomToggle" aria-expanded="false" aria-label="Room settings" title="Room settings">&#9881;</button><header><div><h1>Trench Tabletop</h1><span id="connection" class="muted">Connecting…</span></div><div class="row"><label>Play as <select id="playerSide" aria-label="Player side"><option value="shared">Shared / hotseat</option><option value="A">A · Pacific Rim</option><option value="B">B · Say It With Me</option></select></label><button id="guideToggle" aria-pressed="true">Guide on</button><button id="libOpen">Warband library</button><button id="newRoom">New room</button><button id="share">Copy room link</button></div></header>
 <span id="room"></span><div class="legend"><span class="sideA">● A</span><span class="sideB">● B</span><span style="color:#dac18c">▰ Sandbags</span><span style="color:#a7c099">◎ Raised ground</span><span>□ 1″ grid</span></div><div id="hint" class="boardfoot"></div><div id="error" class="error"></div></section><aside class="panel right"><div id="coach" hidden role="status"><strong id="coachTitle"></strong><span id="coachText"></span></div><div id="sightPreview" hidden></div><div id="inspection" hidden></div><div id="profile"></div><div class="section" id="targets"></div><button class="wide" id="nextTurn" hidden>Next turn</button><details class="section utility" id="diceTray"><summary>Shared dice tray <span id="trayMod"></span></summary><div id="moraleActions" class="row"></div><small>Roll without a model. For Blood or Blessing, use Success action or Risky action on the active model.</small><label>Roll name (optional)<input class="wide" id="trayName" maxlength="60" placeholder="e.g. Reinforcements"></label><div class="row"><label>Extra dice modifier <input id="modifier" type="number" min="-6" max="6" value="0"></label><button id="rollSuccess">Success check</button></div><div class="row" style="margin-top:7px"><label>Raw d6 <input id="count" type="number" min="1" max="30" value="3"></label><button id="rollRaw">Raw dice</button></div><button id="lastRoll" class="wide" style="margin-top:7px">View last roll</button><small>For a shot, the extra modifier is added to the suggested ranged modifiers. Review before rolling.</small></details>
 <details class="section utility" id="battleLog"><summary>Battle log</summary><div class="log" id="log"></div><div class="row" style="margin-top:8px"><input id="note" placeholder="Record a manual ruling"><button id="noteButton">Add</button></div></details>
-<div class="section"><details><summary>Battlefield editor</summary><div class="stack"><input id="modelName" placeholder="Model name"><select id="modelSide"><option value="A">A · Pacific Rim</option><option value="B">B · Say It With Me</option></select><button id="addModel">Deploy model (click map)</button><h3>Terrain rectangle (inches)</h3><input id="terrainName" placeholder="Terrain name" value="Wall"><select id="terrainKind"><option value="wall">Wall / impassable</option><option value="cover">Low cover / traversable</option><option value="platform">Raised platform</option><option value="difficult">Difficult ground</option><option value="open">Open / decoration</option></select><div class="formgrid"><label>X<input id="tx" type="number" value="10" step=".5"></label><label>Y<input id="ty" type="number" value="10" step=".5"></label><label>Width<input id="tw" type="number" value="2" step=".5"></label><label>Length<input id="th" type="number" value="4" step=".5"></label><label>Height / elevation<input id="tz" type="number" value="3" min="0" step=".5"></label></div><button id="addTerrain">Add terrain</button><select id="terrainList"></select><button id="removeTerrain">Remove selected terrain</button><small>Nested raised platforms provide stepped contours. Manual place ignores movement cost and requires a clear base.</small></div></details></div></aside></div></main>
+<details class="section utility" id="editor"><summary>Battlefield editor</summary><details><summary>Models</summary><div class="stack"><input id="modelName" placeholder="Model name"><select id="modelSide"><option value="A">A · Pacific Rim</option><option value="B">B · Say It With Me</option></select><button id="addModel">Deploy model (click map)</button></div></details><details><summary>Terrain (inches)</summary><div class="stack"><input id="terrainName" placeholder="Terrain name" value="Wall"><select id="terrainKind"><option value="wall">Wall / impassable</option><option value="cover">Low cover / traversable</option><option value="platform">Raised platform</option><option value="difficult">Difficult ground</option><option value="open">Open / decoration</option></select><div class="formgrid"><label>X<input id="tx" type="number" value="10" step=".5"></label><label>Y<input id="ty" type="number" value="10" step=".5"></label><label>Width<input id="tw" type="number" value="2" step=".5"></label><label>Length<input id="th" type="number" value="4" step=".5"></label><label>Height / elevation<input id="tz" type="number" value="3" min="0" step=".5"></label></div><button id="addTerrain">Add terrain</button><select id="terrainList"></select><button id="removeTerrain">Remove selected terrain</button><small>Nested raised platforms provide stepped contours. Manual place ignores movement cost and requires a clear base.</small></div></details></details></aside></div></main>
 <div id="modal" class="modal" hidden><section class="dice-card" role="dialog" aria-modal="true" aria-labelledby="dialogTitle" id="dialog"></section></div>
 <dialog id="importDialog" aria-labelledby="importTitle">
  <div class="row"><h2 id="importTitle">Import from Trench Companion</h2><button id="importCancel">Cancel</button></div>
@@ -1037,9 +1080,9 @@ function syncInspection(){
 }
 function hideRule(){ $('ruleHint').hidden=true; }
 function explainRule(e){
- const item=e.target?.closest?.('[data-rule]');
+ const item=e.target?.closest?.('[data-rule],[data-type]');
  if(!item)return hideRule();
- const entry=G.glossary.lookup(item.dataset.rule);
+ const entry=item.dataset.type?{name:'Model type',description:item.dataset.type}:G.glossary.lookup(item.dataset.rule);
  if(!entry)return;
  const hint=$('ruleHint'),r=item.getBoundingClientRect();
  hint.textContent=entry.name+' · '+entry.description;
@@ -1225,11 +1268,13 @@ function protectionUsed(m){
 }
 // Presentation only. Commands still go through the existing Special, Aim and weapon paths.
 function dossierHead(m,control){
+ const role=esc(m.role||m.id.toUpperCase());
  const stats=[['Move',(m.halfMove?m.m/2:m.m)+'″'],['Melee',signed(m.melee||0)],['Ranged',signed(m.ranged||0)],['Armour',m.armour?'−'+m.armour:'0']];
  const label=m.status!=='Ready'?m.status:state.active===m.id?'Active':m.activated?'Activated':'Ready';
  return '<div class="bio"><svg class="portrait" aria-hidden="true" viewBox="-55 -106 110 115">'+miniature(m)+'</svg><div><strong>'+esc(m.name)+'</strong>'+
-   '<div class="rank">'+esc(m.role||m.id.toUpperCase())+' · '+esc(label)+'</div><div class="pools"><b>'+m.blood+' Blood</b><b>'+m.blessing+' Blessing</b></div></div></div>'+
-   '<div class="stats">'+stats.map(([k,v])=>'<div><small>'+k+'</small><b>'+v+'</b></div>').join('')+'</div>'+control+
+   '<div class="rank"><span tabindex="0" data-type="'+role+'">'+role+'</span><b>'+esc(label)+'</b></div></div></div>'+
+   '<div class="stats">'+stats.map(([k,v])=>'<div><small>'+k+'</small><b>'+v+'</b></div>').join('')+'</div>'+
+   '<div class="pools"><b>'+m.blood+' Blood</b><b>'+m.blessing+' Blessing</b></div>'+control+
    '<div class="condition">'+[m.z?'Elevation '+m.z+'″':'',G.engagedWith(m,state).length?'In melee':'',m.dugIn?'Dug In · Cover':'',m.fortified?'Fortify · Cover':'',m.engineCost?'Dash · 1 Blood due':'',m.dashBonus?'Dash +1D':'',m.element?esc(m.element):'',m.aimed?'Aim +2D':'',G.blockedMove(m)?'Heavy fired':'',state.active===m.id&&G.music(m,state)?'Instrument · Dash +1D':''].filter(Boolean).join(' · ')+'</div>';
 }
 const glyphPaths={
@@ -1241,9 +1286,10 @@ const glyphPaths={
  move:'M4 5L11 12L4 19M12 5L19 12L12 19',
  order:'M4 22V3L19 5L15 10L19 15L4 13'
 };
+const actionGlyphs={Move:'move',Shoot:'aim',Fight:'strike',Special:'order'};
 const glyphById={ab_treat:'care',ab_layingonhands:'care',ab_aim:'aim',ab_loudspeakers:'voice',ab_enforcedorthodoxy:'voice',ab_advanceddesign:'move',ab_agile:'move',ref_trample:'strike',ab_grindtodust:'strike',ab_whipofgod:'strike'};
 function ruleGlyph(id,action){
- const path=glyphPaths[glyphById[id]||(action?'order':'shield')];
+ const path=glyphPaths[actionGlyphs[id]||glyphById[id]||(action?'order':'shield')];
  return '<svg class="ruleIcon" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-linejoin="round" fill="none" stroke-width="1.7"><path d="'+path+'"/></svg>';
 }
 function ruleTag(key,label,kind='trait'){
@@ -1273,7 +1319,7 @@ function skillTiles(m,detail=false,readOnly=false){
    for(const v of detail&&targets.length?targets:[null]){
      const cmd=reason?'':!detail?'data-open-skills':aim?'id="aim"':'data-skill="'+esc(name)+'" data-recipient="'+esc(v?.id||'')+'"';
      const label=r.name+(m.focus===name?' +1D':'')+(v?' → '+v.name:'');
-     tiles.push('<div class="tile '+(reason?'inactive':'')+'">'+
+     tiles.push('<div class="tile '+(reason==='Spent'?'inactive spent':reason?'inactive':'')+'">'+
        '<button '+cmd+' '+(reason?'disabled':'')+'>'+ruleGlyph(r.id,true)+'<span>'+esc(label)+'<small>'+(risky?'Risky · ':'')+
        (reason||((spec?.mod||aim)?signed(aim?2:spec.mod)+'D · ':'')+'Available')+'</small></span></button>'+
        ruleTag(r.id,'ⓘ','explain')+'</div>');
@@ -1290,23 +1336,26 @@ function dossierKit(m,readOnly=false){
    const def=builderCatalog?.abilities.find(x=>x.id===r.id);
    const note=r.id==='ab_mementomori'?(protectionUsed(m)?' used':' · available'):
      r.id==='ab_whipofgod'?(G.loadout(m,true).length?' · Fight':' · needs melee weapon'):def?.status==='manual'?' · manual':def?.status==='optional'?' · optional':'';
-   passives.push('<div class="passive">'+ruleGlyph(r.id,false)+ruleTag(r.id,r.name+note,'ruleText')+'</div>');
+   passives.push('<span class="passive" tabindex="0" data-rule="'+esc(r.id)+'" aria-description="'+esc(r.description)+'">'+
+     ruleGlyph(r.id,false)+esc(r.name+note)+'</span>');
  }
  if(G.onward(m,state))passives.push(ruleTag('ab_onwardschristiansoldiers','Negate Fear · Cleric'));
  if(G.pathExempt(m,state))passives.push(ruleTag('ab_pathofrightousness','Path · free Dash direction'));
  if(G.directedDash(m,state))passives.push(ruleTag('ref_pilgrim_dash','Pilgrim Dash · toward enemy'));
- const kit=[...(m.equipment||[])];
+ const kit=m.equipment||[];
  for(const e of kit){
-   const item=builderCatalog&&[...builderCatalog.weapons,...builderCatalog.battlekit].find(x=>x.id===e.id);
+   const item=(builderCatalog&&[...builderCatalog.weapons,...builderCatalog.battlekit].find(x=>x.id===e.id))||m.profiles?.[e.id];
    if(!item)continue;
-   const profiles=item.profiles.map(p=>{
+   const profiles=(item.profiles||[]).map(p=>{
      const melee=['strike','substitute'].includes(p.id);
      const mode=item.profiles.length>1?p.id.replaceAll('-',' ')+' · ':'';
      return '<div class="mode">'+esc(mode)+(melee?'Melee':p.rangeIn+'″')+(p.shots>1?' ×'+p.shots:'')+
        (p.dice?' · '+signed(p.dice)+'D':'')+(p.injuryDice?' · '+signed(p.injuryDice)+' injury dice':'')+(p.traits||[]).map(k=>ruleTag(k)).join('')+'</div>';
    });
    const traits=G.mountTraits(m,e.id);
-   const row='<div class="piece">'+ruleTag(e.id,item.name,'pieceName')+(m.consumed?.includes(e.instanceId)?' · Expended':'')+
+   const copies=kit.filter(x=>x.id===e.id);
+   const number=copies.length>1?' #'+(copies.indexOf(e)+1):'';
+   const row='<div class="piece" data-instance="'+esc(e.instanceId)+'">'+ruleTag(e.id,item.name+number,'pieceName')+(m.consumed?.includes(e.instanceId)?' · Expended':'')+
      profiles.join('')+[...traits].map(k=>ruleTag(k)).join('')+'</div>';
    (profiles.length?weapons:gear).push(row);
  }
@@ -1314,17 +1363,21 @@ function dossierKit(m,readOnly=false){
    for(const w of [m.gun,...(m.blades||[])].filter(Boolean))weapons.push('<div class="piece">'+esc(w.name)+(w.range?' · '+w.range+'″':' · Melee')+' '+esc(weaponTraits(w))+'</div>');
    for(const k of m.kit||[])if(![m.gun,...(m.blades||[])].some(w=>w?.name===k))gear.push(ruleTag(k));
  }
- for(const e of m.manualEquipment||[]){
+ for(const [manualIndex,e] of (m.manualEquipment||[]).entries()){
    const p=e.profile,summary=p?.range?p.range+'″ ×'+p.shots:p?'Melee · '+signed(p.bonus)+' injury dice':e.rangeIn?e.rangeIn+'″'+(e.areaOnly?' radius':''):'';
-   (p?weapons:gear).push('<div class="piece">'+esc(e.name)+' · manual '+esc(summary)+'</div>');
+   (p?weapons:gear).push('<div class="piece" data-instance="'+esc(m.id+':manual:'+manualIndex)+'">'+esc(e.name)+' · manual '+esc(summary)+'</div>');
  }
  for(const a of m.imported?.model?.abilities||[])if(!G.glossary.lookup(a['ability-id']))passives.push('<div class="passive">'+esc(a['ability-name'])+' · manual</div>');
  for(const [key,label] of [['ownerId','Owner'],['houndPartner','Loyal Hound'],['fireteamPartner','Fireteam']]){
    const member=state.models.find(x=>x.id===m[key]);
    if(member)passives.push('<div>'+label+' · '+esc(member.name)+'</div>');
  }
- const tiles=readOnly||menu!=='Special'?skillTiles(m,false,readOnly):'';
- return '<div class="dossier">'+(tiles?'<h3>Abilities</h3>'+tiles:'')+section('Keywords',keywords)+section('Weapons',weapons)+section('Battlekit',gear)+section('Passives',passives)+keywordGuide(m)+'</div>';
+ const tiles=readOnly||state.active!==m.id||menu!=='Special'?skillTiles(m,false,readOnly):'';
+ const traits=keywords.join('')+(passives.length?'<div class="passives" aria-label="Passive abilities">'+passives.join('')+'</div>':'');
+ const equipment=section('Weapons',weapons)+section('Battlekit',gear);
+ const guide=keywordGuide(m);
+ if(readOnly)return '<div class="dossier">'+traits+tiles+equipment+guide+'</div>';
+ return {traits,tiles,equipment,guide};
 }
 function card(m){
  const cannon=(state.pending?.id===m.id&&state.pending.cannon)||m.cannonVolley;
@@ -1606,15 +1659,30 @@ function renderPanels(){
  $('nextTurn').disabled=!!state.active;
  $('nextTurn').textContent=state.high?(state.turn===5?'Score final turn':'Score turn '+state.turn):'Next turn';
  $('nextTurn').onclick=scoreTurn;
- const manualOpen=!guided||$('manualTools')?.open;
+ const manualOpen=$('manualTools')?.open&&$('manualTools').dataset.modelId===u?.id;
  if(!u){$('profile').innerHTML='<h2>Selected model</h2><p class="muted">Select a model to inspect its actions.</p>';$('targets').innerHTML='<h2>Targets</h2><small>Select a model to check LOS.</small>';}else{let active=state.active===u.id,owns=canAct(u.side),live=u.status!=='Out',ready=u.status==='Ready',free=owns&&active&&live&&!u.dashReady,noMove=!u.spent.includes('Retreat')&&!u.spent.includes('Move')&&!u.spent.includes('Charge'),noDash=!G.blockedMove(u)&&!u.spent.includes('Dash'),disabled=x=>x?'':'disabled';
  const guns=G.loadout(u,false,state);
  const chosen=guns.find(w=>w.instanceId===selectedWeapon&&G.available(u,w));
  if(guns.length)u=G.shooting(u,chosen?.instanceId,state);
- const activate='<button id="activate" class="primary" '+disabled(active?owns:canActivate(u))+'>'+(active?'End activation':'Activate')+'</button>';
- $('profile').innerHTML='<div id="actionHead" class="'+(active&&menu?'compact':'')+'"><div class="kit">'+dossierHead(u,activate)+'</div>'+
-   '<small id="terrainNote" style="color:#8ff1ff"></small><div id="actionTabs"></div></div>'+
-   '<div id="actions" class="stack"></div>'+(active&&menu&&!u.dashReady?dossierKit(u):'')+'<div class="stack manual"><div class="row"><button id="dash" '+disabled(free&&ready&&noDash)+'>Dash</button><button id="risk" '+disabled(free)+'>Risky action</button><button id="check" '+disabled(free)+'>Success action</button></div>'+(u.dashReady?'<button id="skipDash">Skip Dash movement</button>':'')+'<details id="manualTools" '+(manualOpen?'open':'')+'><summary>Manual adjustments</summary><small>Use for agreed corrections. Manual place ignores movement cost. The whole base must fit.</small><div class="stack"><div class="row"><button id="place"  '+disabled(live&&!u.dashReady&&canAct(u.side))+'>Manual place</button><button id="bloodMinus">− blood</button><button id="bloodPlus">+ blood</button></div><div class="row"><button id="blessMinus">− blessing</button><button id="blessPlus">+ blessing</button></div><select id="status">'+['Ready','Down','Out'].map(v=>'<option '+(u.status===v?'selected':'')+'>'+v+'</option>').join('')+'</select><details><summary>Edit profile</summary><div class="stack"><input id="editName" value="'+esc(u.name)+'"><div class="formgrid">'+[['Move (in)','editMove',u.m,.5],['Weapon range (in)','editRange',u.range,.5],['Base radius (in)','editRadius',u.r,.01],['Body height (in)','editHeight',u.bodyHeight,.1],['Ranged dice','editRanged',u.ranged,1],['Armour (0–3)','editArmour',u.armour,1]].map(([l,id,v,step])=>'<label>'+l+'<input id="'+id+'" type="number" step="'+step+'" value="'+v+'"></label>').join('')+'</div><label><input id="editTough" type="checkbox" '+(u.tough?'checked':'')+'> Tough</label><label><input id="editToughUsed" type="checkbox" '+(u.toughUsed?'checked':'')+'> Tough used</label><button id="saveEdit">Save profile</button><button id="remove" class="danger">Remove model</button></div></details></div></details></div>'+(active&&menu&&!u.dashReady?'':dossierKit(u)); const action=(type,extra={})=>cmd({type,id:u.id,...extra});$('activate').onclick=()=>{if(!active)return activateModel(u.id);setTool(null);return action('end');};$('dash').onclick=()=>{setTool(null);action('dash',{mod:mod(),boost:!!$('engineBoost')?.checked});};$('risk').onclick=()=>{let label=prompt('What risky action are you attempting?','Special action');if(label?.trim()){setTool(null);action('manualRisky',{label,mod:mod()});}};$('check').onclick=()=>{let label=prompt('What success action are you attempting?','Special action');if(label?.trim()){setTool(null);action('manualCheck',{label,mod:mod()});}};if($('skipDash'))$('skipDash').onclick=()=>{setTool(null);action('skipDash');};$('place').onclick=()=>setTool('place');$('bloodMinus').onclick=()=>action('blood',{delta:-1});$('bloodPlus').onclick=()=>action('blood',{delta:1});$('blessMinus').onclick=()=>action('blessing',{delta:-1});$('blessPlus').onclick=()=>action('blessing',{delta:1});$('status').onchange=e=>action('status',{status:e.target.value});$('saveEdit').onclick=()=>action('edit',{name:$('editName').value,m:Number($('editMove').value),range:Number($('editRange').value),r:Number($('editRadius').value),bodyHeight:Number($('editHeight').value),ranged:Number($('editRanged').value),armour:Number($('editArmour').value),tough:$('editTough').checked,toughUsed:$('editToughUsed').checked});$('remove').onclick=()=>{if(confirm('Remove '+u.name+'?'))action('remove');};
+ const activationLabel=active?'End activation':!owns?'Inspect only':!live?'Out of Action':u.activated?'Already activated':
+   state.pending||state.undoRequest?'Decision pending':state.active?'Finish current activation':'Activate';
+ const activate='<button id="activate" class="primary" '+disabled(active?owns:canActivate(u))+'>'+activationLabel+'</button>';
+ const {traits,tiles,equipment,guide}=dossierKit(u);
+ const compact=active&&(menu||u.dashReady);
+ const overview=compact&&traits?'<details class="showTraits"><summary>Keywords &amp; passives</summary>'+traits+'</details>':traits;
+ const dashReason=!owns?'Inspect only':u.dashReady?'Moving':u.spent.includes('Dash')?'Spent':G.blockedMove(u)?'Heavy fired':!ready?'Not ready':'';
+ $('profile').innerHTML='<div id="actionHead" class="'+(compact?'compact':'')+'"><div class="kit">'+dossierHead(u,active?'':activate)+'</div>'+
+   '<small id="terrainNote" style="color:#8ff1ff"></small><div class="dossier">'+overview+'</div><div id="actionTabs"></div></div>'+
+   '<div id="actions" class="stack"></div>'+
+   (active?'<div class="quick"><button id="dash" '+disabled(free&&ready&&noDash)+'>Dash'+(dashReason?' · '+dashReason:'')+'</button>'+
+   (u.dashReady?'<button id="skipDash">Skip Dash movement</button>':'')+'</div>':'')+
+   '<div class="dossier">'+tiles+equipment+'</div>'+
+   '<details id="manualTools" data-model-id="'+esc(u.id)+'" '+(manualOpen?'open':'')+'><summary>Advanced</summary>'+
+   '<div class="stack manual"><div class="row"><button id="risk" '+disabled(free)+'>Risky action</button><button id="check" '+disabled(free)+'>Success action</button></div><small>Use for agreed corrections. Manual place ignores movement cost. The whole base must fit.</small><div class="stack"><div class="row"><button id="place"  '+disabled(live&&!u.dashReady&&canAct(u.side))+'>Manual place</button><button id="bloodMinus">− blood</button><button id="bloodPlus">+ blood</button></div><div class="row"><button id="blessMinus">− blessing</button><button id="blessPlus">+ blessing</button></div><select id="status">'+['Ready','Down','Out'].map(v=>'<option '+(u.status===v?'selected':'')+'>'+v+'</option>').join('')+'</select><details><summary>Edit profile</summary><div class="stack"><input id="editName" value="'+esc(u.name)+'"><div class="formgrid">'+[['Move (in)','editMove',u.m,.5],['Weapon range (in)','editRange',u.range,.5],['Base radius (in)','editRadius',u.r,.01],['Body height (in)','editHeight',u.bodyHeight,.1],['Ranged dice','editRanged',u.ranged,1],['Armour (0–3)','editArmour',u.armour,1]].map(([l,id,v,step])=>'<label>'+l+'<input id="'+id+'" type="number" step="'+step+'" value="'+v+'"></label>').join('')+'</div><label><input id="editTough" type="checkbox" '+(u.tough?'checked':'')+'> Tough</label><label><input id="editToughUsed" type="checkbox" '+(u.toughUsed?'checked':'')+'> Tough used</label><button id="saveEdit">Save profile</button><button id="remove" class="danger">Remove model</button></div></details></div>'+guide+'</div></details>'+(active?activate:'');
+ const action=(type,extra={})=>cmd({type,id:u.id,...extra});
+ $('activate').onclick=()=>{if(!active)return activateModel(u.id);setTool(null);return action('end');};
+ if(active)$('dash').onclick=()=>{setTool(null);action('dash',{mod:mod(),boost:!!$('engineBoost')?.checked});};
+ $('risk').onclick=()=>{let label=prompt('What risky action are you attempting?','Special action');if(label?.trim()){setTool(null);action('manualRisky',{label,mod:mod()});}};$('check').onclick=()=>{let label=prompt('What success action are you attempting?','Special action');if(label?.trim()){setTool(null);action('manualCheck',{label,mod:mod()});}};if($('skipDash'))$('skipDash').onclick=()=>{setTool(null);action('skipDash');};$('place').onclick=()=>setTool('place');$('bloodMinus').onclick=()=>action('blood',{delta:-1});$('bloodPlus').onclick=()=>action('blood',{delta:1});$('blessMinus').onclick=()=>action('blessing',{delta:-1});$('blessPlus').onclick=()=>action('blessing',{delta:1});$('status').onchange=e=>action('status',{status:e.target.value});$('saveEdit').onclick=()=>action('edit',{name:$('editName').value,m:Number($('editMove').value),range:Number($('editRange').value),r:Number($('editRadius').value),bodyHeight:Number($('editHeight').value),ranged:Number($('editRanged').value),armour:Number($('editArmour').value),tough:$('editTough').checked,toughUsed:$('editToughUsed').checked});$('remove').onclick=()=>{if(confirm('Remove '+u.name+'?'))action('remove');};
  const mate=state.models.find(m=>m.id===G.partner(u));
  if(mate&&owns&&!state.pending&&!state.undoRequest&&!mate.activated&&mate.status!=='Out'&&
     (!state.active&&!u.activated&&live||active&&state.jointActivation&&!u.volley&&!u.cannonVolley&&!u.dashReady)){
@@ -1641,7 +1709,19 @@ function renderPanels(){
    panel.scrollTop=0;
  }
  if(active){
-   $('actionTabs').innerHTML='<div class="tabs">'+['Move','Shoot','Fight','Special'].map(name=>button('tab'+name,name,free)).join('')+'</div>';
+   const notes={
+     Move:!noMove?'Spent':G.blockedMove(u)?'Heavy fired':'',
+     Shoot:u.volley?'Volley':u.spent.includes('Shoot')&&!guns.some(w=>G.available(u,w))?'Spent':
+       engaged?'In melee':G.blockedShot(u)?'Heavy':u.profiles&&!guns.length?'No gun':'',
+     Fight:u.spent.includes('Fight')&&u.offhand==null?'Spent':!engaged&&!G.specialTargets('Whip of God',u,state).length?'No target':'',
+     Special:!tiles&&menu!=='Special'?'Manual':''
+   };
+   $('actionTabs').innerHTML='<div class="tabs">'+Object.entries(notes).map(([name,note])=>{
+     const why=!owns?'Inspect':u.dashReady?'Dash':note;
+     // Keep the detail tabs openable for alternative weapons and manual overrides.
+     return '<button id="tab'+name+'" class="'+(why==='Spent'?'spent':why?'limited':'')+'" '+disabled(free)+'>'+
+       ruleGlyph(name,true)+name+(why?'<small>'+why+'</small>':'')+'</button>';
+   }).join('')+'</div>';
    actions.innerHTML='<div class="stack" id="options"></div>';
    for(const name of ['Move','Shoot','Fight','Special']){
      bind('tab'+name,()=>show(menu===name?'':name));
@@ -1686,10 +1766,10 @@ function renderPanels(){
      if(guided)options.innerHTML='<small>Choose a weapon to strike an enemy within 1″. A hit leads to an injury roll.</small>'+options.innerHTML;
      const friends=G.specialTargets('Whip of God',u,state);
      if(friends.length)options.innerHTML+='<h3>'+ruleTag('ab_whipofgod','Whip of God')+'</h3>'+friends.map(v=>
-       G.combat(u,v,state,true).options.map(w=>'<button data-enemy="'+esc(v.id)+'" data-slot="'+w.i+'">'+esc(v.name+' · '+w.name)+'</button>').join('')).join('');
+       G.combat(u,v,state,true).options.map(w=>'<button data-enemy="'+esc(v.id)+'" data-slot="'+w.i+'">'+esc(v.name+' · '+w.name+' #'+(w.i+1))+'</button>').join('')).join('');
      options.querySelectorAll('[data-slot]').forEach(b=>b.onclick=()=>action('fight',{target:b.dataset.enemy,weapon:Number(b.dataset.slot),mod:mod()}));
    }else if(menu==='Special'){
-     options.innerHTML=skillTiles(u,true)||'No special actions. Manual checks are below.';
+     options.innerHTML=skillTiles(u,true)||'No special actions. Open Advanced for manual checks.';
      if(document.querySelector?.('#aim'))$('aim').onclick=()=>action('aim');
      options.querySelectorAll('[data-skill]').forEach(b=>b.onclick=()=>action('special',{name:b.dataset.skill,target:b.dataset.recipient}));
    }
@@ -2081,7 +2161,7 @@ document.addEventListener('keydown',e=>{
  }
  if(e.key==='Escape')hideRule();
  if(tab&&state&&!$('bands').hidden&&
-    !e.target?.closest?.('input,textarea,select,[contenteditable],form,dialog,#roomControls,[data-rule],.tile button')&&
+    !e.target?.closest?.('input,textarea,select,[contenteditable],form,dialog,#roomControls,#manualTools,#editor,#actionHead button,#profile summary,[data-type],[data-rule],.tile button')&&
     $('modal').hidden&&!$('library').open&&!drag&&!pan&&!rulerDrag&&!deployDrag){
    e.preventDefault();
    if(!e.repeat)showMuster();

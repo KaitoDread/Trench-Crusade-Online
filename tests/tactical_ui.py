@@ -138,7 +138,12 @@ def exercise(browser, url, shared):
     a.keyboard.press('Escape')
     expect(a.locator('#profile .stats')).to_have_count(1)
     assert 'Ducats' not in a.locator('#profile').inner_text()
-    passive = a.locator('#profile .passive [data-rule=ab_mementomori]')
+    expect(a.locator('#manualTools')).not_to_have_attribute('open','')
+    expect(a.locator('#profile .piece[data-instance]')).to_have_count(
+        a.evaluate('me().equipment.length'))
+    a.locator('#profile [data-type]').focus()
+    expect(a.locator('#ruleHint')).to_contain_text(a.evaluate('me().role'))
+    passive = a.locator('#profile .passive[data-rule=ab_mementomori]')
     for action in (passive.hover, passive.focus, passive.tap):
         action()
         expect(a.locator('#ruleHint')).to_be_visible()

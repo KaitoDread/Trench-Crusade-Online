@@ -139,7 +139,7 @@ Open http://localhost:3000/?room=demo . Two tabs at that address share state. Us
 
 ## First match
 
-Leave **Guide on** beside Play as for contextual tips. The guide follows deployment, secret priority selection, activation and handoff. During shooting, expand **Unavailable targets** for agreed overrides. Use **Manual adjustments** for corrections. Toggle the guide off for the compact layout. The preference stays in this browser.
+Leave **Guide on** beside Play as for contextual tips. The guide follows deployment, secret priority selection, activation and handoff. During shooting, expand **Unavailable targets** for agreed overrides. Open **Advanced** for manual rolls, marker corrections, placement and profile editing. Turning off the guide keeps Advanced collapsed by default. The preference stays in this browser.
 
 ## Activation and dice
 
@@ -149,7 +149,9 @@ Gold marks the active model. Grey rows are spent but still inspectable. Remainin
 
 On desktop, drag either divider to resize a sidebar. Double-click to reset it. With the divider focused, use the arrow keys to adjust, Home or End for the limits, and Enter to reset. Widths stay local to the current tab. Expand **Shared dice tray** or **Battle log** as needed. Closing the tray keeps the current modifier visible when nonzero.
 
-During battle, the right panel starts with the selected model. Move, Shoot, Fight and Special open their choices below the tabs. The tabs stay visible while you scroll through targets. Room and camera controls sit underneath the action panel.
+The Hero Profile shows the selected model’s stats, markers and traits. Hover, focus or tap a passive icon or keyword for its glossary entry. Open **Move**, **Shoot**, **Fight** or **Special** for detailed choices. Grey tabs explain limits and still let you review options. Matching weapons have separate entries. Choose the specific copy under Shoot or Fight.
+
+**End activation** sits below equipment and Advanced. The shared dice tray, battle log and battlefield editor each have their own menu. Expand **Models** or **Terrain** inside the editor.
 
 Blue numbers on the left show Blessing. Red numbers on the right show Blood. Zero counts are hidden.
 

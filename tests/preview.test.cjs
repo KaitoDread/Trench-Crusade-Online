@@ -461,3 +461,20 @@ test('Battle guide displays centralized descriptions, legacy notes and scoped va
  assert.doesNotMatch(guide,/Pilgrim Dash restriction/);
  assert.doesNotMatch(context.keywordGuide({abilities:['Unknown ability'],kit:[]}),/Unknown ability/);
 });
+
+test('Hero Profile keeps manual tools collapsed and distinguishes spent actions from missing targets',()=>{
+ const {room,$,receive,calls}=table(),s=room.state;
+ const m=s.models[0];
+ m.role='A very long <custom> model type';
+ m.spent=['Move','Dash','Shoot'];
+ s.rev++;receive();
+ const profile=$('profile').innerHTML;
+ assert.match(profile,/data-type="A very long &lt;custom&gt; model type"/);
+ assert.match(profile,/class="stats".*class="pools".*id="actionTabs".*Dash · Spent.*<summary>Advanced<\/summary>.*End activation/);
+ assert.doesNotMatch(profile,/id="manualTools"[^>]* open/);
+ const tabs=$('actionTabs').innerHTML;
+ assert.match(tabs,/Move<small>Spent.*Shoot<small>Spent.*Fight<small>No target/);
+ m.spent=[];s.rev++;receive();
+ assert.doesNotMatch($('actionTabs').innerHTML,/Spent/);
+ assert.deepEqual(calls,[]);
+});
