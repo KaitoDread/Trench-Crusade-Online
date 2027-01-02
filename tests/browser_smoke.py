@@ -94,6 +94,19 @@ def check_camera(browser, url):
     assert page.url==url and 'Trench Tabletop' in page.title()
     expect(page.locator('#board')).to_be_visible()
     expect(page.locator('vite-error-overlay,webpack-dev-server-client-overlay')).to_have_count(0)
+    before=page.evaluate('state')
+    for width in (1920, 1280):
+        page.set_viewport_size(dict(width=width,height=width*9//16))
+        page.wait_for_function('''() => {
+            const view=$('viewport'), frame=view.parentElement;
+            return orbit && viewPitch<90 && view.clientWidth>=frame.clientWidth-1 &&
+                Math.abs(cam.k*board.clientWidth-frame.clientHeight)<2;
+        }''')
+        capture(page, 'battle-'+str(width))
+    page.click('#more')
+    assert page.evaluate("scale>1 && $('viewport').clientWidth >= $('viewport').parentElement.clientWidth-1")
+    page.click('#wide')
+    assert page.evaluate('state')==before
     page.click('#fit')
     page.click('#angle')
     before=page.evaluate('state')

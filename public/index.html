@@ -233,6 +233,7 @@ body.inBattle .kit span{font-size:11px}
  .boardpanel{container-type:size}
  .boardwrap{width:min(100cqw,calc(100cqh * var(--ratio,1)));max-height:100cqh}
  .boardwrap.wide{width:var(--wide)}
+ .boardwrap.zoomed{width:var(--zoom-width)}
  .dock .right{max-height:none}
 }
 @container (max-width:760px){
@@ -517,7 +518,15 @@ const event=new EventSource('/events'+q);event.onopen=()=>{$('connection').class
 let scale=1;
 // Expand into spare horizontal space only while both outer ranks are clear.
 // The SVG and pointer coordinates retain their original ratio in every view.
-let autoWide=true;
+let autoWide=true,initialBattleView=true;
+// Fit the projected floor to the monitor without changing world distances.
+function battlePitch(){
+ const frame=$('viewport').parentElement;
+ if(!frame?.clientHeight||!frame.clientWidth||!autoWide||state.deploy||window.innerWidth<=900)return pitch;
+ const ratio=G.W/G.boardHeight(state);
+ const slope=(yaw%180?1/ratio:ratio)*frame.clientHeight/frame.clientWidth;
+ return Math.asin(Math.max(.46,Math.min(.91,slope)))*180/Math.PI;
+}
 function layoutBoard(){
  const view=$('viewport'),frame=view.parentElement;
  if(!state||!frame?.clientHeight||(orbit&&!cam))return;
@@ -525,11 +534,19 @@ function layoutBoard(){
  const fit=Math.min(frame.clientWidth,frame.clientHeight*ratio);
  if(!fit)return;
  const desktop=window.innerWidth>900;
+ if(scale>1){
+   // Zoom into the whole frame instead of a narrow, board-shaped window.
+   view.style.setProperty('--zoom-width',desktop?Math.min(frame.clientWidth,fit*(orbit?scale:1))+'px':'');
+   $('board').style.setProperty('--size',desktop?fit*scale+'px':scale*100+'%');
+   return;
+ }
  const enabled=autoWide&&scale===1&&!state.deploy&&desktop;
  let width=fit;
  if(enabled){
    const mid=height/2;
-   let extent=mid-2.9;
+   // Angled views have empty space above and below the projected floor.
+   const depth=orbit?G.W*Math.abs(cam.s)+height*Math.abs(cam.c):height;
+   let extent=orbit?Math.abs(cam.ty-mid+(cam.b*G.W+cam.d*height)/2)+depth*cam.fit*cam.k/2:mid-2.9;
    for(const m of state.models){
      if(m.status==='Out')continue;
      const y=screenY(project(m)),factor=orbit?cam.fit*cam.k:1;
@@ -594,8 +611,8 @@ function sidebarResize(id,selector,property,sign,min,max,fraction){
  window.addEventListener('resize',sync);
 }
 sidebarResize('resizeDock','.dock','--dock-size',-1,232,420,.29);
-$('wide').onclick=()=>{resizeBoard(1);autoWide=true;layoutBoard();};
-if(typeof ResizeObserver!=='undefined')new ResizeObserver(layoutBoard).observe($('viewport').parentElement);
+$('wide').onclick=()=>{resizeBoard(1);autoWide=true;reframe();};
+if(typeof ResizeObserver!=='undefined')new ResizeObserver(reframe).observe($('viewport').parentElement);
 $('roomToggle').onclick=()=>{
  const open=$('roomControls').classList.toggle('expanded');
  $('roomToggle').setAttribute('aria-expanded',String(open));
@@ -618,6 +635,12 @@ document.addEventListener('fullscreenchange',()=>{
  layoutBoard();
 });
 
+function reframe(){
+ if(state&&orbit&&!turnFrame&&autoWide&&viewPitch!==battlePitch()){
+   viewPitch=battlePitch();
+   paintCamera();
+ }else layoutBoard();
+}
 function resizeBoard(value,pointer){
  if(drag||deployDrag||pan||rulerDrag)return;
  autoWide=false;
@@ -635,6 +658,7 @@ function resizeBoard(value,pointer){
  $('wide').setAttribute?.('aria-pressed','false');
  view.classList.toggle('zoomed',!fit);
  board.style.setProperty('--size',scale*100+'%');
+ if(!fit)layoutBoard();
  const [ax,ay]=anchor();
  view.scrollLeft=fit?0:cx*board.clientWidth-ax;
  view.scrollTop=fit?0:cy*board.clientHeight-ay;
@@ -649,12 +673,12 @@ $('viewport').addEventListener?.('wheel',e=>{
  if(e.ctrlKey||e.metaKey||!e.deltaY)return;
  e.preventDefault();
  const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?400:1);
- const base=$('viewport').classList.contains('wide')?parseInt($('zoom').textContent)/100:scale;
+ const base=$('viewport').classList.contains?.('wide')?parseInt($('zoom').textContent)/100:scale;
  resizeBoard(base*Math.exp(-Math.max(-150,Math.min(150,delta))*.0017),e);
 },{passive:false});
 $('less').disabled=true;
 $('less').onclick=()=>resizeBoard(scale-.25);
-$('more').onclick=()=>resizeBoard(scale+.25);
+$('more').onclick=()=>resizeBoard(($('viewport').classList.contains?.('wide')?parseInt($('zoom').textContent)/100:scale)+.25);
 $('zoom').onclick=()=>resizeBoard(1);
 $('fit').onclick=()=>resizeBoard(1);
 let landingPick=null;
@@ -705,7 +729,8 @@ function setCamera(direction,step=0){
    $(id).setAttribute?.('aria-pressed',String(id===active));
  }
  $('orbitHelp').textContent=(orbit?yaw+'° · ':'')+'Q / E · Turn 90°';
- const from=viewYaw,tilt=viewPitch,to=orbit?pitch:90;
+ initialBattleView=false;
+ const from=viewYaw,tilt=viewPitch,to=orbit?battlePitch():90;
  let arc=((yaw-from)%360+540)%360-180;
  if(arc===-180&&step>0)arc=180;
  if(step&&typeof matchMedia==='function'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
@@ -1560,6 +1585,10 @@ function renderPanels(){
  $('bands').hidden=!battle;
  $('nextTurn').hidden=!battle;
  document.body.classList.toggle('inBattle',!!battle);
+ if(battle&&initialBattleView&&typeof window!=='undefined'){
+   initialBattleView=false;
+   if(autoWide&&!state.pending&&window.innerWidth>900)setCamera(0);
+ }
  if($('targets').parentElement!==$('profile').parentElement)$('profile').after($('targets'));renderScore();$('targets').hidden=false;let u=me();$('undo').disabled=!state.undoDepth||!!state.undoRequest;$('undo').title=state.undoLabel?'Undo '+state.undoLabel:'Nothing to undo';$('turn').textContent='Turn '+state.turn;$('lastRoll').disabled=!state.lastRoll;document.body.classList.toggle('deploying',!!state.deploy);
  if(state.deploy)return deployment(u);
  if(state.high&&(state.high.finished||!state.high.locked.A||!state.high.locked.B))return scenarioPause();

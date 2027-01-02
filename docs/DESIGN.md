@@ -43,7 +43,7 @@ Use [RULES.md](IMPLEMENTED-RULES.md) for mechanics. A visual preference cannot c
 
 ## Review before and after
 
-Test Fit with both roster states, at least one cramped desktop and one large desktop. At 1536 × 885, Move choices should begin within the top 200 pixels. At 390 × 844 verify that the board fits and the controls remain reachable. Check keyboard focus, reduced motion, legible text and adequate contrast. Aim for 4.5:1 for normal text and 3:1 for essential graphical controls. Record any unverified accessibility claims.
+Design for 16:9 monitors first. At 1280 × 720 and 1920 × 1080, use the available width beside the profile for an elevated view of the battlefield. Adapt the Wide camera pitch to the frame while preserving world geometry and pointer accuracy. Test Fit with the overview open and closed. At 1536 × 885, Move choices should begin within the top 200 pixels. At 390 × 844 verify that the board fits and the controls remain reachable. Check keyboard focus, reduced motion, legible text and adequate contrast. Aim for 4.5:1 for normal text and 3:1 for essential graphical controls. Record any unverified accessibility claims.
 
 Run the [playtest workflow](../.agents/skills/trench-playtest/SKILL.md) to capture matching positions. Compare the same seat, camera, zoom and viewport. Report what the player can now see or do, along with any remaining limitations.
 
