@@ -6,6 +6,16 @@ import subprocess
 from playwright.sync_api import sync_playwright, expect
 
 
+def open_settings(page):
+    if not page.locator('#playerSide').is_visible():
+        page.click('#roomToggle')
+
+
+def open_warbands(page):
+    if not page.locator('#bands').evaluate('el => el.open'):
+        page.click('#bands > summary')
+
+
 def capture(page, name):
     folder = os.getenv('TRENCH_SCREENSHOTS')
     if folder:
@@ -27,7 +37,7 @@ def check_sidebars(browser, url):
     expect(page.locator('#rollRaw')).to_be_hidden()
     expect(page.locator('#log')).to_be_hidden()
     before=page.evaluate('state')
-    for handle,panel,direction in [('#resizeRoster','#roster',1),('#resizeDock','.dock',-1)]:
+    for handle,panel,direction in [('#resizeDock','.dock',-1)]:
         bar=page.locator(handle)
         rect=bar.bounding_box()
         x,y=rect['x']+4,rect['y']+100
@@ -56,14 +66,10 @@ def check_sidebars(browser, url):
     page.locator('#resizeDock').press('End')
     capture(page,'expanded')
     page.set_viewport_size(dict(width=901,height=720))
-    page.locator('#resizeRoster').press('End')
-    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth && document.querySelector('.table').clientWidth>=450")
+    page.wait_for_function("document.documentElement.scrollWidth<=innerWidth && document.querySelector('.table').clientWidth>=450")
     page.locator('#resizeDock').dblclick()
     assert page.locator('.dock').bounding_box()['width']==232
-    page.locator('#resizeRoster').press('Enter')
-    page.click('#toggleRoster')
     expect(page.locator('#resizeRoster')).to_be_hidden()
-    page.click('#toggleRoster')
     page.set_viewport_size(dict(width=390,height=844))
     expect(page.locator('#resizeRoster')).to_be_hidden()
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
@@ -164,6 +170,7 @@ def check_manual_place(browser, url):
     page.set_default_timeout(5000)
     page.goto(url)
     page.wait_for_function('state?.models.length===6')
+    open_warbands(page)
     page.click('[data-id="a1"]')
     page.click('#manualTools summary')
     page.click('#place')
@@ -284,6 +291,7 @@ def check_recovery(browser,url):
     send(b,type='place',id='b10',x=9.5,y=3)
     send(b,type='status',id='b5',status='Down')
     send(b,type='activate',id='b10')
+    open_warbands(b)
     b.click('[data-id="b10"]')
     b.click('#tabSpecial')
     b.click('[data-skill="Medi-Kit"][data-recipient="b5"]')
@@ -311,6 +319,7 @@ def check_weapon_choices(browser, url):
     send(b,type='priority',side='B',objective='hill2')
     send(b,type='place',id='b1',x=8,y=3)
     send(a,type='activate',id='a2')
+    open_warbands(a)
     a.click('[data-id="a2"]')
     a.click('#tabShoot')
     expect(a.locator('#weaponChoice option')).to_have_count(2)
@@ -324,6 +333,7 @@ def check_weapon_choices(browser, url):
     a.click('#cancelRoll')
     b.wait_for_function('!state.pending')
     a.wait_for_function('!busy&&!state.pending')
+    open_warbands(a)
     a.click('[data-id="a2"]')
     a.click('#tabShoot')
     a.select_option('#weaponChoice',index=0)
@@ -337,6 +347,81 @@ def check_weapon_choices(browser, url):
     for page in pages:
         assert page.evaluate('!state.active&&!state.models.find(m=>m.id==="a2").consumed')
         page.close()
+
+def check_bell(browser):
+    # Fixed D3=3, two flat rooms then one elevated room. The Bell owner moves the other player's model.
+    boot = """const R=require('./src/room.cjs'),create=R.newRoom;
+    let count=0;
+    R.newRoom=()=>{
+      const r=create('high'),s=r.state;
+      const a=s.reserve.find(m=>m.id==='b2'),v=s.reserve.find(m=>m.id==='a5');
+      Object.assign(a,{x:18,y:15,z:0});Object.assign(v,{x:20,y:15,z:0});
+      Object.assign(s,{models:[a,v],reserve:[],deploy:null,terrain:[],high:null});
+      if(++count===3){
+        a.z=v.z=3;
+        s.terrain=[{id:'ridge',name:'Ridge',kind:'platform',x:15,y:12,w:6+v.r,h:6,z:3}];
+      }
+      const send=(type,weapon,face=4)=>R.applyCommand(r,{type,id:a.id,target:v.id,actor:'B',weapon,key:r.state.pending?.key},()=>face);
+      send('activate');send('fight',1);send('resolveRoll',1,1);
+      send('fight',0);send('resolveRoll');send('resolveRoll',0,6);
+      if(count===3){
+        const act=(type,args={})=>R.applyCommand(r,{type,actor:'B',key:r.state.pending.key,...args},()=>6);
+        act('directSorrow',{points:[{x:25,y:15}],cross:true});
+        act('freeStrike',{skip:true});
+        act('resolveRoll',{actor:'A'});
+      }
+      return r;
+    };require('./server.cjs')"""
+    with subprocess.Popen(['node','-e',boot],env=dict(os.environ,PORT='0'),
+                          stdout=subprocess.PIPE,text=True) as server:
+        try:
+            base=server.stdout.readline().strip().split()[-1].split('?')[0]
+            for role in ['shared','B']:
+                pages=[]
+                for seat in ([role] if role=='shared' else ['A','B']):
+                    page=browser.new_page()
+                    pages.append(page)
+                    page.set_default_timeout(6000)
+                    page.add_init_script(f"sessionStorage.setItem('trenchSide','{seat}')")
+                    page.goto(base+'?room=bell-'+role)
+                    page.wait_for_function('state?.pending?.stage==="sorrowDirection"')
+                if role=='B':
+                    expect(pages[0].locator('#bellMove')).to_have_count(0)
+                expect(page.locator('#bellMove')).to_be_disabled()
+                box=page.locator('#board').bounding_box()
+                inch=box['width']/48
+                x,y=box['x']+20*inch,box['y']+15*inch
+                page.mouse.move(x,y)
+                page.mouse.down()
+                page.mouse.move(x,y+inch,steps=6)
+                page.mouse.move(x+4*inch,y+inch,steps=12)
+                page.mouse.up()
+                expect(page.locator('#bellMove')).to_be_enabled()
+                capture(page,'bell-'+role)
+                assert pages[0].evaluate('state.models[1].x===20')
+                page.click('#bellMove')
+                for client in pages:
+                    client.wait_for_function('state.pending?.stage==="strikeChoice"')
+                    assert client.evaluate('state.retreat.destination.y>15.7 && state.retreat.destination.x<22.3')
+                    client.close()
+            a,b=browser.new_page(),browser.new_page()
+            for client,seat in [(a,'A'),(b,'B')]:
+                client.set_default_timeout(6500)
+                client.add_init_script(f"sessionStorage.setItem('trenchSide','{seat}')")
+                client.goto(base+'?room=bell-landing')
+                client.wait_for_function('state?.pending?.continuing')
+                assert client.evaluate('Math.abs(state.pending.distance-2)<.03 && state.models[1].z===0')
+            b.reload()
+            expect(a.locator('#bellStop')).to_have_count(0)
+            expect(b.locator('#bellStop')).to_be_visible()
+            capture(b,'bell-resume')
+            b.click('#bellStop')
+            for client in [a,b]:
+                client.wait_for_function('!state.pending && state.active==="b2"')
+                client.close()
+        finally:
+            server.terminate()
+
 
 def check_cannon(browser):
     # Isolate fixed dice from all ordinary smoke rooms.
@@ -374,6 +459,7 @@ def check_cannon(browser):
             send(a,type='activate',id='a2')
             a.on('dialog',lambda dialog:dialog.accept())
             def target():
+                open_warbands(a)
                 a.click('[data-id="a2"]')
                 a.click('#tabShoot')
                 button=a.locator('#targets [data-target="b1"]')
@@ -410,11 +496,13 @@ def check_cannon(browser):
             capture(b,'memento-review')
             a.click('#continueRoll')
             a.wait_for_function('!state.injuryReview&&!busy')
+            open_warbands(a)
             a.click('[data-id="a2"]')
             a.click('#tabShoot')
             a.click('#stopShooting')
             b.wait_for_function('!state.active')
             assert b.evaluate('state.models.find(m=>m.id==="a2").activated')
+            open_warbands(b)
             b.click('[data-id="b1"]')
             expect(b.locator('#profile')).to_contain_text('Memento Mori used')
             send(a,type='requestUndo')
@@ -488,6 +576,7 @@ def check_roster_recovery(browser, url):
         gear:[],blades:[],gun:null}]}],weapons:[]}))""")
     page.reload()
     page.wait_for_function('state?.deploy==="A"')
+    open_settings(page)
     page.click('#libOpen')
     expect(page.locator('#libList')).to_contain_text('Saved scout')
     page.click('#buildOpen')
@@ -514,6 +603,7 @@ def check_roster_recovery(browser, url):
     assert page.evaluate('state.reserve.find(m=>m.id==="b1").upgrades[0]')=='up_gunsblazing'
     page.reload()
     page.wait_for_function('state?.deploy==="A"')
+    open_settings(page)
     page.click('#libOpen')
     page.select_option('#libPick','0')
     page.select_option('#libSide','A')
@@ -531,7 +621,9 @@ def check_catalog_builder(browser, base):
         page.goto(base+'?room=manual-'+variant)
         def editor():
             page.wait_for_function('state?.deploy==="A"')
+            open_settings(page)
             page.select_option('#playerSide', side)
+            open_settings(page)
             page.click('#libOpen')
             page.click('#buildOpen')
         editor()
@@ -626,7 +718,9 @@ def check_companion_files(browser, base):
         for p in [page,peer]:
             p.goto(base+'?room=companion-'+side)
             p.wait_for_function('state?.deploy==="A"')
+        open_settings(page)
         page.select_option('#playerSide',side)
+        open_settings(page)
         page.click('#libOpen')
         page.click('#importOpen')
         page.set_input_files('#importFile',str(path))
@@ -636,7 +730,9 @@ def check_companion_files(browser, base):
         page.click('#importReview .primary')
         page.reload()
         page.wait_for_function('state?.deploy==="A"')
+        open_settings(page)
         page.select_option('#playerSide',side)
+        open_settings(page)
         page.click('#libOpen')
         page.select_option('#libPick','1')
         page.click('#importReopen')
@@ -647,6 +743,7 @@ def check_companion_files(browser, base):
         assert len(units)==count and sum(u['cost'] for u in units)==total
         assert all(u['imported']['model']['name']==u['name'] for u in units)
         other=peer.evaluate('side=>state.reserve.filter(m=>m.side!==side)',side)
+        open_settings(page)
         page.click('#libOpen')
         page.click('#importOpen')
         import json
@@ -672,7 +769,9 @@ def check_builder(browser, url):
     for page, side in [(host, 'A'), (peer, 'B')]:
         page.goto(url)
         page.wait_for_function('state?.deploy==="A"')
+        open_settings(page)
         page.select_option('#playerSide', side)
+    open_settings(host)
     host.click('#libOpen')
     expect(host.locator('#libTemplate option')).to_have_count(37)
     for index in ['1', '0']:
@@ -684,15 +783,18 @@ def check_builder(browser, url):
         host.click('#unitForm .primary')
     host.reload()
     host.wait_for_function('state?.deploy==="A"')
+    open_settings(host)
     host.select_option('#playerSide', 'A')
+    open_settings(host)
     host.click('#libOpen')
     host.click('[data-unit="1"]')
     expect(host.locator('#focusSkill')).to_have_value('Laying On Hands')
     capture(host, 'builder')
     host.click('#libUse')
-    peer.wait_for_function('state.reserve.length===11')
+    peer.wait_for_function('state.reserve.length===13')
     assert peer.evaluate('state.reserve.find(x=>x.id==="a2").focus') == 'Laying On Hands'
     assert host.evaluate('state.reserve') == peer.evaluate('state.reserve')
+    open_settings(host)
     host.click('#libOpen')
     host.click('#importOpen')
     host.fill('#importText', '{')
@@ -709,9 +811,10 @@ def check_builder(browser, url):
     host.click('#importReview .primary')
     expect(host.locator('#libPick option')).to_have_count(2)
     host.click('#libUse')
-    peer.wait_for_function('state.reserve.length===10')
+    peer.wait_for_function('state.reserve.length===12')
     assert peer.evaluate('state.reserve.find(x=>x.id==="a1").gun.range') == 23
     for player, other, side, preset, name in [(peer,host,'B',2,'OP'),(host,peer,'A',0,'Pacific Rim')]:
+        open_settings(player)
         player.click('#libOpen')
         player.click(f'[data-preset="{preset}"]')
         expect(player.locator('#libName')).to_have_value(name)
@@ -732,6 +835,7 @@ def check_builder(browser, url):
         page.click('#lockPick')
         for client in (host,peer):
             client.wait_for_function('side=>state.high.locked[side]',arg=side)
+    open_warbands(peer)
     peer.click('[data-id="b1"]')
     peer.click('#rosterActivate')
     expect(peer.locator('[data-element]')).to_have_count(3)
@@ -759,6 +863,7 @@ def check_builder(browser, url):
         assert peer.evaluate("cmd({type:'end',id:'b1'})")
     assert peer.evaluate("cmd({type:'place',id:'b5',x:5.2,y:2,z:0})")
     assert peer.evaluate("cmd({type:'status',id:'a1',status:'Down'})")
+    open_warbands(peer)
     peer.click('[data-id="b5"]')
     peer.click('#rosterActivate')
     peer.click('#tabSpecial')
@@ -794,16 +899,16 @@ def check_fit(page):
                     return b.top>=rect.top-1 && b.bottom<=rect.bottom+1;
                 });
             }''')
-        for roster in range(2):
-            for camera in ('#angle', '#orbit', '#topView'):
-                page.click(camera)
-                page.click('#more')
-                page.click('#fit')
-                box = page.locator('#board').bounding_box()
-                assert 0 <= box['x'] <= width - box['width'], box
-                assert 0 <= box['y'] <= height - box['height'], box
-                assert abs(box['width'] * .75 - box['height']) < .1 and box['width'] > 300
-            page.click('#toggleRoster')
+        expect(page.locator('#deployTray')).to_be_hidden()
+        expect(page.locator('#roster')).to_be_hidden()
+        for camera in ('#angle', '#orbit', '#topView'):
+            page.click(camera)
+            page.click('#more')
+            page.click('#fit')
+            box = page.locator('#board').bounding_box()
+            assert 0 <= box['x'] <= width - box['width'], box
+            assert 0 <= box['y'] <= height - box['height'], box
+            assert abs(box['width'] * .75 - box['height']) < .1 and box['width'] > 300
 
 
 def check_ledge(page):
@@ -850,6 +955,7 @@ def check_ledge(page):
         expect(page.locator('[data-model="a1"] .marker-'+kind)).to_have_count(0)
     page.evaluate("cmd({type:'status',id:'a1',status:'Ready'})")
     expect(prone).to_have_count(0)
+    open_warbands(page)
     page.click('[data-id="a1"]')
     page.click('[data-id="a1"] + #rosterActivate')
     page.wait_for_function("state.active === 'a1'")
@@ -995,19 +1101,39 @@ def match(browser, url, shared):
         page.on('pageerror', lambda error: errors.append(error))
         page.goto(url, wait_until='domcontentloaded')
         expect(page.locator('#connection')).to_contain_text('Live')
+        open_settings(page)
         page.select_option('#playerSide', role)
     a, b = pages[0], pages[-1]
     expect(a.locator('#coachTitle')).to_contain_text('Deploy')
     if not shared:
         expect(b.locator('#coachTitle')).to_contain_text('Waiting')
+        open_settings(b)
         b.click('#guideToggle')
         expect(a.locator('#coach')).to_be_visible()
         b.reload(wait_until='domcontentloaded')
         expect(b.locator('#guideToggle')).to_have_text('Guide off')
         expect(b.locator('#coach')).to_be_hidden()
+        open_settings(b)
         b.click('#guideToggle')
+        open_settings(b)
         b.select_option('#playerSide','B')
+    assert b.evaluate("cmd({type:'loadBand',side:'B',presetId:'say'})")
+    for page in pages:
+        page.click('#roomToggle')
+        expect(page.locator('#playerSide')).to_be_hidden()
+        expect(page.locator('#reserves [data-id^=b]')).to_have_count(0)
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth && $('reserves').scrollWidth>$('reserves').clientWidth")
+        page.click('#scoreBox summary')
+        expect(page.locator('#scoreBody')).to_contain_text('Deploy on open ground')
+        page.click('#scoreBox summary')
     if shared:
+        a.set_viewport_size(dict(width=390,height=844))
+        last=a.locator('#reserves button').last
+        last.press('Enter')
+        expect(a.locator('#reserves .selected')).to_be_in_viewport()
+        assert a.evaluate("document.documentElement.scrollWidth<=innerWidth && $('reserves').scrollLeft>0")
+        a.set_viewport_size(dict(width=1280,height=720))
+        a.locator('#reserves button').first.scroll_into_view_if_needed()
         for height in (48, 36):
             a.click('#scenario')
             expect(a.locator('#board')).to_have_attribute('viewBox', f'0 0 48 {height}')
@@ -1016,6 +1142,8 @@ def match(browser, url, shared):
     for i in range(1, 10):
         for page, side, x in [(a, 'a', 10), (b, 'b', 38)]:
             page.wait_for_function('side => state.deploy === side', arg=side.upper())
+            if i==2:
+                expect(page.locator(f'#reserves [data-id="{side}1"].placed')).to_contain_text('Deployed')
             if i!=1 or side!='a':
                 page.click(f'[data-id="{side}{i}"]')
             board = page.locator('#board')
@@ -1059,6 +1187,7 @@ def match(browser, url, shared):
             if not shared and side=='b' and i==1:
                 a.wait_for_function("state.models.find(m=>m.id==='b1')?.z===3")
     for page, side, choice in [(a, 'A', 'hill1'), (b, 'B', 'hill2')]:
+        expect(page.locator('#deployTray')).to_be_hidden()
         page.select_option('#priorityPick', choice)
         page.click('#lockPick')
         page.wait_for_function('side => state.high.locked[side]', arg=side)
@@ -1094,6 +1223,7 @@ if __name__ == '__main__':
                 check_companion_files(browser, base)
                 check_catalog_builder(browser, base)
                 check_weapon_choices(browser,base+'?room=weapon-choice')
+                check_bell(browser)
                 check_cannon(browser)
                 check_sidebars(browser, base + '?room=sandbox-panels')
                 check_camera(browser, base + '?room=sandbox-camera')

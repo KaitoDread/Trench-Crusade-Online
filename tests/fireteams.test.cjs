@@ -133,7 +133,7 @@ test('No Retreat rejects voluntary and spoofed forced exits but permits a Bell d
   act('end',{actor:'B'});act('activate',{id:'a2'});
   act('fight',{weapon:1,target:'b9'});act('resolveRoll',{},1);
   act('fight',{weapon:0,target:'b9'});act('resolveRoll');act('resolveRoll',{},6);
-  act('directSorrow',{degrees:0});assert.equal(p().stage,'strikeChoice');
+  act('directSorrow',{points:[{x:16,y:8}]});assert.equal(p().stage,'strikeChoice');
   act('freeStrike',{weapon:1});act('resolveRoll',{},1);
   assert.equal(unit('b9').x,16);assert.equal(s().active,'a2');
 });

@@ -151,7 +151,24 @@ for(const [file,id] of [['pacificrim',703595],['blood-then-executed',709601]]){
       }
     }
     for(const side of ['A','B']){
-      const actual=deploy(src,{},R.newRoom('high'),side);
+      const room=R.newRoom('high');
+      const actual=deploy(src,{},room,side);
+      assert.equal(actual.reduce((sum,m)=>sum+m.cost,0),999);
+      assert.deepEqual(deploy(src,{},room,side),actual);
+      const instances=actual.flatMap(m=>m.equipment.map(e=>e.instanceId));
+      assert.ok(instances.every(Boolean));
+      assert.equal(new Set(instances).size,instances.length);
+      for(const [i,m] of actual.entries()){
+        const raw=src.models[i];
+        assert.equal(m.modelId,raw['model-id']);
+        assert.equal(m.id,side.toLowerCase()+(i+1));
+        // Innate is an equipment reference, separate from exported model keywords.
+        assert.deepEqual(m.combatKeywords.filter(k=>k!=='ref_innate').sort(),
+          raw.keywords.map(k=>k['keyword-id']).sort());
+        assert.deepEqual([m.m,m.melee,m.ranged,m.armour,m.cost],
+          [parseFloat(raw['stat-move']),+raw['stat-melee'],+raw['stat-ranged'],Math.abs(+raw['stat-armour']),raw.cost.ducats]);
+        assert.deepEqual(m.equipment.map(e=>e.id).sort(),raw.equipment.map(e=>e['equipment-id']).sort());
+      }
       for(const input of [{presetId:id},{builder:{version:2,variant:p.variant,faction:b.defs.get(p.variant).faction,name:p.name,
         units:p.units.map((x,i)=>({...b.fromSample(x),name:src.models[i].name}))}}]){
         const expected=R.applyCommand(R.newRoom('high'),{type:'loadBand',actor:side,side,...input}).reserve.filter(m=>m.side===side);
@@ -184,3 +201,47 @@ test('Companion validation preserves the one mandatory Bell on a Crimson Communi
   model.equipment=[bell,bell];
   assert.throws(()=>deploy(source),/Atonement Bell/);
 });
+
+const snapshots=['pacificrim','blood-then-executed'].map(file=>
+  require('node:path').join(__dirname,'..','local-fixtures',file+'.json'));
+test('current private pair has the accepted ID inventory and passive exclusions',
+  {skip:!snapshots.every(file=>require('node:fs').existsSync(file))},()=>{
+    const models=snapshots.flatMap(file=>require(file).models);
+    const items=models.flatMap(m=>m.equipment);
+    const abilities=models.flatMap(m=>m.abilities).concat(items.flatMap(i=>i['equipment-abilities']));
+    const ids=(rows,key)=>new Set(rows.map(row=>row[key+'-id']));
+    assert.deepEqual([models.length,ids(models,'model').size,ids(items,'equipment').size,
+      ids(abilities,'ability').size,ids(models.flatMap(m=>m.keywords),'keyword').size,
+      ids(models.flatMap(m=>m.upgrades),'upgrade').size],[20,14,31,48,14,3]);
+    const excluded=['ab_demineengineer','ab_setmineengineer'];
+    for(const id of excluded){
+      assert.ok(ids(abilities,'ability').has(id));
+      assert.equal(b.defs.get(id).status,'excluded');
+    }
+    const inert=[...excluded,'ab_trenchmole','kw_unpromotable','kw_negate_kw_mined','kw_limitedpotential'];
+    for(const id of inert)assert.deepEqual(b.defs.get(id).effects||[],[]);
+    for(const m of R.newRoom('high').state.reserve){
+      const sources=hooks.sources(m);
+      assert.equal(new Set(sources.map(s=>s.key)).size,sources.length);
+      assert.ok(sources.every(s=>!inert.includes(s.id)));
+    }
+  });
+
+test('acceptance index accounts for every exported rule, keyword, upgrade and profile trait exactly once',
+  {skip:!snapshots.every(file=>require('node:fs').existsSync(file))},()=>{
+    const models=snapshots.flatMap(file=>require(file).models);
+    const expected=new Set(models.flatMap(m=>[
+      ...m.abilities.map(a=>a['ability-id']),
+      ...m.equipment.flatMap(e=>e['equipment-abilities'].map(a=>a['ability-id'])),
+      ...m.keywords.map(k=>k['keyword-id']),
+      ...m.upgrades.map(u=>u['upgrade-id'])
+    ]));
+    for(const unit of R.newRoom('high').state.reserve)
+      for(const item of Object.values(unit.profiles))
+        for(const profile of item.profiles)
+          for(const trait of profile.traits)expected.add(trait);
+    const index=require('node:fs').readFileSync(require('node:path').join(__dirname,'../docs/v0.18/ACCEPTANCE.md'),'utf8');
+    const rows=index.split('\n').filter(line=>line.startsWith('| `')).map(line=>line.split('|').map(s=>s.trim()));
+    assert.deepEqual(rows.map(row=>row[1].slice(1,-1)).sort(),[...expected].sort());
+    for(const row of rows)assert.ok(row[2]&&row[3]&&row[4]?.includes('.test.cjs#L'),row[1]);
+  });

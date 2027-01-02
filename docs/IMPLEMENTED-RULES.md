@@ -132,7 +132,7 @@ High Ground house layout (v0.15.14)
 - Score after five turns: +1 per eligible recorded deed and +3 for each selected priority held at the end. Two coincident priorities can award six to the same holder. Campaign victory itself adds no VP.
 - Owner markers and projected VP are visible throughout play. Actual accumulated VP changes on scoring the turn or other qualifying events. Elimination or agreed declaration of flight ends play immediately. A tied normal final total is a draw.
 - Deed checkboxes let players record exceptional outcomes; qualifying combat and completed-placement visits have automatic tracking. The visit tracker does not inspect every intermediate path point. Manual corrections are available and included in Undo.
-- Infiltrator exceptions, initiative, morale timing and consequences, and fall-caused deed resolution remain manual.
+- Infiltrator exceptions, initiative, morale consequences, and fall-caused deed resolution remain manual.
 
 Five Heights retains its manual scoring panel and the sheer-wall house rules.
 
@@ -157,8 +157,12 @@ The primary selector sets the default weapon. Other resolved profiles remain sel
 - [Hold Your Fire!](https://trench-companion.com/compendium/comprehensive-rules/model) ends the Lieutenant’s activation without a roll. The opponent must activate the selected visible, unactivated enemy. Its owner can include an available Fireteam partner. The order survives reconnect and can be undone.
 - God is With Us! grants one Blessing on a successful Risky roll to the Cleric or a friendly within 6″, up to six. The 8″ Onward aura and 4″ Fanfare use base edges and apply once even with overlapping sources.
 - [Saint Methodius](https://trench-companion.com/compendium/warbands/trench-pilgrims/war-pilgrimage-of-saint-methodius) support uses the current terrain planner. On Loudspeakers success the owner can decline or advance each friendly in the initial 8″ group up to 3″. The server compares routes toward the nearest visible enemy at the start of each move. Entering engagement counts as charging. With no visible enemy, choose a destination. A successful Enforced Orthodoxy stands all Down allies within 8″ without charging movement.
-- A friendly Castigator anywhere on the field, including Down, frees Pilgrims from Dash direction. When the last one goes Out, non-Elite Pilgrims choose a route toward a visible enemy if possible. Only Saint Methodius Shrines have the inherent Shrine exemption. Existing route sampling can miss complex detours. Dangerous terrain effects outside the current map system need manual resolution.
-- Whip of God uses Fight and a legal melee weapon against an ally within 1″. Choose the optional −1 die during injury spending. Pacific Rim’s current Castigator has no melee weapon. Each friendly taken Out by Whip banks one die. Between activations, start the affected side’s morale check from the shared dice tray. The roll adds the bank and at most one standing Leader die, then clears that side’s bank. Cancelling preserves it. Players still determine when morale is due and apply the consequences.
+- A friendly Castigator anywhere on the field, including Down, frees Pilgrims from Dash direction. When the last one goes Out, non-Elite Pilgrims choose a route toward a visible enemy if possible. Only Saint Methodius Shrines have the inherent Shrine exemption. The planner samples possible routes and may miss a narrow gap or a path around two corners. Ordinary Move allows manual waypoints. Automatic charges and forced moves use the routes the planner finds. Dangerous terrain effects outside the current map system need manual resolution.
+- Whip of God uses Fight and a legal melee weapon against an ally within 1″. Choose the optional −1 die during injury spending. Pacific Rim’s current Castigator has no melee weapon. Each friendly taken Out by Whip banks one die. The shared dice tray still supports manual checks between activations. The roll adds the bank and at most one standing Leader die, then clears that side’s bank. Cancelling preserves it. Players apply the consequences.
+
+## Start-of-turn morale
+
+After setup and secret priorities, then at the start of each subsequent turn, the server compares each side’s Ready count with the [morale threshold](DECISIONS.md#setup-and-joint-activation). Only models deployed at battle start set the threshold. At full deployment, Pacific Rim checks at four or fewer Ready models and Blood & Execute at five or fewer. If both sides qualify, A rolls first, then B. Required checks block activation until resolved. Undo restores the turn and banked dice together.
 
 ## Post-deployment and Fireteams
 
@@ -177,7 +181,8 @@ The primary selector sets the default weapon. Other resolved profiles remain sel
 
 ## Current roster effects
 
-- The Bell uses the off-hand penalty against the Communicant’s Melee once. On a hit the attacker directs D3″ of movement instead of rolling injury. Leaving combat triggers free strikes. A failed forced climb stops the defender and leaves the attacker active. Strength Through Pain applies to Fight.
+- Polearm Block applies automatically on each melee roll against the charged bearer through turn end. A pistol substitution is ranged.
+- The Bell uses the off-hand penalty against the Communicant’s Melee once. On a hit the attacker drags the defender along a route of up to D3″ instead of rolling injury. Confirm the preview to apply ordinary terrain costs without spending the defender’s Move. Leaving combat triggers free strikes. At each Risky crossing the defender rolls. On success the Bell owner can drag again with the remaining inches or choose Stop here. Failure stops the defender, leaves the attacker active and applies Down on a failed jump. Strength Through Pain applies to Fight.
 - Grenade Harness tracks proximity and measures borrowed throws from the shooter. The first two qualifying dog deeds across the warband earn double Glory without adding VP.
 - Machine Armour uses the equipped armour value once, Steadfast and a D3 charge bonus. A critical Sniper Rifle hit ignores armour. Molotov throws use the reusable 6″ profile.
 - Prisoners get one extra die on Risky Dash and lose one die for unarmed melee in addition to their printed Melee. See [manual exceptions](RULES.md#current-roster-additions).

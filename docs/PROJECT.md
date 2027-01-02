@@ -9,7 +9,7 @@ The player should be able to complete the ordinary sequence of an activation wit
 ## Current baseline
 
 - Release: v0.17.1.
-- Default: a 48″ × 36″ board with five 3″ objectives, two redoubts, four faction-neutral deployment ruins and L-shaped sandbag lines, two sample warbands (Pacific Rim and Say It With Me) and a 1,000-ducat cap. Players can switch to the original Five Heights test map or choose the 700-ducat cap before deployment.
+- Default: a 48″ × 36″ board with five 3″ objectives, two redoubts, four faction-neutral deployment ruins and L-shaped sandbag lines, two sample warbands (Pacific Rim and Blood & Execute) and a 1,000-ducat cap. Players can switch to the original Five Heights test map or choose the 700-ducat cap before deployment.
 - Two seats (A and B) and Shared / hotseat. Hotseat is the main manual testing workflow.
 - Top-down and fixed quarter-turn 3D views, alternating deployment, drag previews, LOS, staged dice, basic combat, undo, editable warbands and automatic scoring for the default scenario.
 - 129 Node tests plus optional Chromium checks. A full tactical playtest remains open.

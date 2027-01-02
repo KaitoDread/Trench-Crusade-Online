@@ -156,6 +156,8 @@ Eligibility, owner, range/LOS, overlapping auras, forced activation/movement, gl
 
 $web-game-foundations $trench-playtest
 
+Revisit imports once gameplay is smooth. The planned workflow is to build a warband in Trench Companion, export its JSON and reconstruct the roster from the game's local preset database. Direct URL retrieval is optional.
+
 First confirm a documented/authorized Trench Companion export retrieval method. If unavailable, report blocked and retain manual JSON; no speculative networking or scraping. If permitted, accept only verified HTTPS host/path/ID; construct server-side safe request, reject arbitrary URLs/redirects, bound size/time/rate, validate response and preserve privacy. Reuse JSON import preview/confirm; never depend on site during a live battle.
 
 **Acceptance**

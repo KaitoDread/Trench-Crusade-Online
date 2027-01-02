@@ -44,29 +44,9 @@
      });
  }
  // Small pointer errors can snap to a tangent, never across a surface.
- function sorrowPath(m,s,distance,degrees,cross){
-   const angle=degrees*Math.PI/180,dx=Math.cos(angle),dy=Math.sin(angle);
-   let destination={x:m.x,y:m.y,z:level(m,s)},check=null,before=null,gap=false;
-   // Follow the roll's straight line. Never snap around an occupied base or wall.
-   const steps=Math.ceil(distance*50);
-   for(let i=1;i<=steps;i++){
-     const q={x:m.x+dx*i*distance/steps,y:m.y+dy*i*distance/steps};
-     q.z=surface(q,s);
-     if(!valid(q,m,s))break;
-     if(!finalPosition(q,m,s)){
-       if(s.terrain.some(t=>t.kind==='cover'&&t.z>q.z&&circleRect(q,m.r,t)))break;
-       if(q.z<destination.z)gap=true;
-       continue;
-     }
-     if(q.z!==destination.z||gap){
-       if(!cross||check)break;
-       check=q.z>destination.z?'climb':'jump';
-       before=destination;
-       gap=false;
-     }
-     destination=q;
-   }
-   return {destination,check,before};
+ function sorrowPath(m,s,distance,points,cross){
+   // A forced Move can break engagement, including for models with No Retreat.
+   return planMove(m,points,distance,s,cross?'risk':'safe',false,'retreatForced');
  }
  function placementSnap(p,u,s){
    const z=surface(p,s),r=u.r;
@@ -375,7 +355,7 @@
          }
          const up=landing.z>p.z;
          if(crossing||mode==='retreat'||mode==='flatCharge'){reason='Elevation boundary';break outer;}
-         if(!finalPosition(p,u,s)&&!(mode==='retreatCross'&&used===0)){reason='Need clear space at the ledge';break outer;}
+         if(!finalPosition(p,u,s)&&!(['retreatCross','retreatForced'].includes(mode)&&used===0)){reason='Need clear space at the ledge';break outer;}
          // Forgive a small initial gap, but never waive travel along a wall.
          const gap=p.z>0?Math.min(u.x-t.x,t.x+t.w-u.x,u.y-t.y,t.y+t.h-u.y)-u.r:rectDist(u,t)-u.r;
          if(mode!=='charge'&&gap<=contact+EPS&&used<=Math.max(0,gap)+.026)used=0;
@@ -417,6 +397,7 @@
          if(!legal(landing)){reason='No open landing';break outer;}
          crossing={up,risky,lookout:!!t.lookout,before:p,landing,price,remaining:Math.max(0,budget-used-price)};used=Math.min(budget,used+price);
          path.push(p);p=landing;path.push(p);save();
+         if(mode==='retreatForced'&&risky){reason='Stop for check';break outer;}
          if((target.x-p.x)*(target.x-origin.x)+(target.y-p.y)*(target.y-origin.y)>EPS){
 
            // Continue from the landing rather than charging the base diameter again.
@@ -581,6 +562,11 @@
  const pathExempt=(m,s)=>hasKeyword(m,'kw_pilgrim')&&s.models.some(v=>v.side===m.side&&pathSource(v));
  const directedDash=(m,s)=>hasKeyword(m,'kw_pilgrim')&&!hasKeyword(m,'kw_elite')&&!pathExempt(m,s)&&
    !(m.variant==='methodius'&&m.modelId==='md_anchoriteshrine_saintmethodius');
+ function moraleCount(side,s){
+   const models=s.models.filter(m=>m.side===side);
+   const total=s.deployedCount?.[side]??models.length;
+   return {ready:models.filter(m=>m.status==='Ready').length,total,threshold:Math.ceil(total/2)};
+ }
  const morale=(side,s)=>({leader:Number(s.models.some(m=>m.side===side&&m.status==='Ready'&&hasKeyword(m,'kw_leader'))),
    whip:s.whipDice?.[side]||0});
  // Freeze legal routes at the start of each individual move. Never accept client-computed endpoints.
@@ -881,5 +867,5 @@ function deploymentSpot(m,s,click){
   if(!best)throw Error('No open space in this deployment zone.');
   return best;
 }
- return {cleric,onward,pathExempt,directedDash,supportRoutes,morale,partner,noRetreat,bathPrice,openGround,equipped,shockCharge,specialAvailable,fearPenalty,treatmentOptions,hasKeyword,scatterPoints,blastTargets,gloryHound,dogGlory,isDog,harnessItem,loadout,shooting,available,capped,glossary,finalPosition,sorrowPath,placementSnap,elements,traits,elementsFor,negates,hasTrait,heavy,blockedShot,blockedMove,hands,mountTraits,music,threatRange,instrumentSource,auraRadius,specialTargets,boardHeight,zone,deploymentSpot,lookoutAt,objectiveControl,onObjective,highDeeds,vp,retreatPlan,retreatDrops,landingLegal,landingSpots,ascent,placement,previewMove,shots,canShoot,jumps,chargeDie,needed,exits,specials,deeds,engagedWith,supported,combat,reach,weapons,assault,chargePath,W,H,dist,inside,rectDist,surface,level,height,baseRange,hitsRect,rayBlocked,visibility,valid,planMove,attackInfo};
+ return {cleric,onward,pathExempt,directedDash,supportRoutes,moraleCount,morale,partner,noRetreat,bathPrice,openGround,equipped,shockCharge,specialAvailable,fearPenalty,treatmentOptions,hasKeyword,scatterPoints,blastTargets,gloryHound,dogGlory,isDog,harnessItem,loadout,shooting,available,capped,glossary,finalPosition,sorrowPath,placementSnap,elements,traits,elementsFor,negates,hasTrait,heavy,blockedShot,blockedMove,hands,mountTraits,music,threatRange,instrumentSource,auraRadius,specialTargets,boardHeight,zone,deploymentSpot,lookoutAt,objectiveControl,onObjective,highDeeds,vp,retreatPlan,retreatDrops,landingLegal,landingSpots,ascent,placement,previewMove,shots,canShoot,jumps,chargeDie,needed,exits,specials,deeds,engagedWith,supported,combat,reach,weapons,assault,chargePath,W,H,dist,inside,rectDist,surface,level,height,baseRange,hitsRect,rayBlocked,visibility,valid,planMove,attackInfo};
 });

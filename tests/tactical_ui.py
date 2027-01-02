@@ -8,6 +8,11 @@ import subprocess
 from playwright.sync_api import sync_playwright, expect
 
 
+def open_warbands(page):
+    if not page.locator('#bands').evaluate('el => el.open'):
+        page.click('#bands > summary')
+
+
 def exercise(browser, url, shared):
     pages = []
     for side, height in zip(['shared'] if shared else ['A', 'B'], [720, 885]):
@@ -105,6 +110,7 @@ def exercise(browser, url, shared):
     assert a.evaluate("Math.abs(+document.querySelector('[data-fanfare=a4]').getAttribute('r')-4-state.models.find(m=>m.id==='a4').r)<1e-6")
     before = aura.get_attribute('cx')
     expect(b.locator('[data-onward=b10]')).to_have_count(1)
+    open_warbands(b)
     b.click('#roster [data-id=b10]')
     send(b, 'activate', id='b10')
     b.click('#tabSpecial')
@@ -126,6 +132,7 @@ def exercise(browser, url, shared):
     expect(aura).to_have_count(1)
     a.reload()
     expect(aura).to_have_count(1)
+    open_warbands(a)
     a.click('#roster [data-id=a1]')
     expect(a.locator('#profile .stats')).to_have_count(1)
     assert 'Ducats' not in a.locator('#profile').inner_text()
@@ -145,6 +152,7 @@ def exercise(browser, url, shared):
     # Exercise the same action controls as a player, then cancel before rolling.
     for client, mid, selector, expected in [(b, 'b6', '[data-skill="Fortify"]', 'special'),
                                              (a, 'a2', '#dash', 'dash')]:
+        open_warbands(client)
         client.click('#roster [data-id='+mid+']')
         if mid == 'b6':
             setup_click('#houndAction')
@@ -167,6 +175,7 @@ def exercise(browser, url, shared):
         send(client, 'end', id=mid)
     send(b, 'place', id='b6', x=5.2, y=11)
     send(b, 'status', id='b6', status='Down')
+    open_warbands(a)
     a.click('#roster [data-id=a3]')
     send(a, 'activate', id='a3')
     a.click('#tabSpecial')
@@ -178,6 +187,7 @@ def exercise(browser, url, shared):
     send(a, 'end', id='a3')
     send(b, 'place', id='b2', x=5, y=3)
     send(b, 'blood', id='b2', delta=1)
+    open_warbands(b)
     b.click('#roster [data-id=b2]')
     b.click('#houndAction')
     b.wait_for_function("state.active==='b2'&&!busy")
@@ -189,6 +199,7 @@ def exercise(browser, url, shared):
     assert b.evaluate("state.pending.stage==='roll'")
     send(b, 'cancelRoll', key=b.evaluate('state.pending.key'))
     send(b, 'end', id='b2')
+    open_warbands(a)
     a.click('#roster [data-id=a1]')
     send(a, 'activate', id='a1')
     if not shared:
@@ -196,6 +207,7 @@ def exercise(browser, url, shared):
         assert a.evaluate("inspectedId==='b1'&&selected==='a1'")
         a.click('#returnModel')
         for page, mid in [(a,'b1'), (b,'b1'), (b,'a1'), (a,'b2'), (a,'b8')]:
+            open_warbands(page)
             page.click('#roster [data-id='+mid+']')
             expect(page.locator('#inspection')).to_be_visible()
             expect(page.locator('#inspection .tile button:enabled')).to_have_count(0)
@@ -213,8 +225,10 @@ def exercise(browser, url, shared):
     a.wait_for_function('!!state.pending')
     if not shared:
         b.wait_for_function('!!state.pending')
+        open_warbands(b)
         b.click('#roster [data-id=b1]')
         b.click('#returnModel')
+        open_warbands(b)
         b.click('#roster [data-id=b1]')
         assert b.evaluate("inspectedId==='b1'&&state.active==='a1'&&!!state.pending")
     # A genuine Risky roll may fail. In either case both clients must agree.
@@ -230,6 +244,26 @@ def exercise(browser, url, shared):
                 client.wait_for_function('r=>state.rev>r&&!busy',arg=old)
         send(a,'end',id='a1')
     assert all(page.evaluate('!state.active&&!state.pending') for page in pages)
+    for mid in ['a4','a3','a2']:
+        send(a,'status',id=mid,status='Down')
+    send(a,'turn')
+    expect(a.locator('#dialog')).to_contain_text('2 Ready of 5')
+    expect(a.locator('#cancelRoll')).to_be_hidden()
+    if not shared:
+        expect(b.locator('#doRoll')).to_have_count(0)
+    key = a.evaluate('state.pending.key')
+    a.reload()
+    a.wait_for_selector('#doRoll')
+    assert a.evaluate('state.pending.key') == key
+    a.click('#doRoll')
+    for page in pages:
+        page.wait_for_function("!busy&&!state.pending&&state.lastRoll.kind==='morale'")
+    if shared:
+        send(a,'requestUndo',confirm=True)
+    else:
+        send(a,'requestUndo')
+        send(b,'confirmUndo')
+    assert all(page.evaluate('state.turn===1&&!state.pending') for page in pages)
     for page in pages:
         page.close()
 
@@ -258,6 +292,7 @@ def forced_order(browser, url):
     expect(a.locator('#dialog')).to_contain_text('Standing Leader +1D')
     send(a,type='cancelRoll',key=a.evaluate('state.pending.key'))
     a.click('#diceTray summary')
+    open_warbands(a)
     a.click('#roster [data-id=a1]')
     send(a,type='activate',id='a1')
     a.click('#tabSpecial')

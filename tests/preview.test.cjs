@@ -13,7 +13,7 @@ function table(gap=18){
  let next;
  const blank={closest:()=>null};
  const $=id=>elements[id]??={...blank,parentElement:{},classList:{toggle(){}},style:{setProperty(){}},
-   clientWidth:960,clientHeight:960,scrollTop:0,scrollLeft:0,value:'',querySelectorAll:()=>[],
+   dataset:{},clientWidth:960,clientHeight:960,scrollTop:0,scrollLeft:0,value:'',querySelectorAll:()=>[],
    after(){},appendChild(){},insertAdjacentHTML(){}};
  const board=$('board');
  Object.assign(board,{setPointerCapture(){},getBoundingClientRect:()=>({left:0,top:0,right:960,bottom:960}),
@@ -145,7 +145,7 @@ test('Hotseat can click a custom charge landing on the map, confirm and open Fig
 });
 test('Hotseat Move menu offers a priced descent and lets the opponent pass before Doom moves',async()=>{
  const {room,$,receive,context,calls}=table();
- const s=room.state=R.newRoom(true).state;
+ const s=room.state=R.applyCommand(R.newRoom(true),{type:'loadBand',side:'B',presetId:'say'});
  s.deploy=null;s.active='b1';s.rev=2;
  s.models=['b1','a1'].map((id,i)=>({...s.reserve.find(m=>m.id===id),x:i?21.55:20.32,y:22.8,z:3}));
  receive();context.choose('b1');$('tabMove').onclick();
@@ -355,8 +355,8 @@ test('Quarter turns update x-ray and top down clears all projection',()=>{
  $('topView').onclick();assert.doesNotMatch($('board').innerHTML,/behind-terrain|id="world"/);
 });
 
-test('All 18 default standees have distinct SVGs, with no player text or network references',()=>{
- const miniature=require('../public/miniatures.js'),models=R.newRoom('high').state.reserve;
+test('All 18 legacy matchup standees have distinct SVGs, with no player text or network references',()=>{
+ const miniature=require('../public/miniatures.js'),models=R.applyCommand(R.newRoom('high'),{type:'loadBand',side:'B',presetId:'say'}).reserve;
  const drawings=models.map(m=>miniature(m));
  assert.equal(new Set(drawings).size,18);
  for(const m of models){

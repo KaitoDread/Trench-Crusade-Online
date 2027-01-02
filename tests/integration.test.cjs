@@ -10,7 +10,7 @@ test('HTTP two-player blood decision and agreed undo synchronize with revision p
  let key=s.pending.key;assert.equal(s.pending.stage,'opponentBlood');assert.equal(s.lastRoll,null);await command({type:'resolveRoll',key,actor:'A'},false);await command({type:'chooseBlood',key,blood:1,actor:'A'},false);await command({type:'chooseBlood',key,blood:1,actor:'B'});assert.equal(s.models[0].blood,0);assert.equal(s.pending.stage,'roll');await command({type:'resolveRoll',key,actor:'B'},false);await command({type:'resolveRoll',key,actor:'A'});assert.equal(s.lastRoll.mod,-1);assert.equal(s.lastRoll.dice.length,3);
  let old=s.rev;await command({type:'requestUndo',actor:'A'});await command({type:'confirmUndo',actor:'A'},false);await command({type:'confirmUndo',actor:'B'});assert.equal(s.undoSerial,1);assert.equal(s.models[0].blood,1);assert.equal(s.active,'a1');assert.equal(s.lastRoll,null);assert.deepEqual(s.models[0].spent,[]);assert.ok(s.rev>old);assert.equal((await command({type:'resolveRoll',key,actor:'A'},false,old)).status,409);
 }finally{for(const c of readers)await c.cancel();child.kill();}});
-test('Two seats deploy both full rosters and receive the same battle',async()=>{
+test('Two seats deploy Pacific Rim and legacy Say It With Me and receive the same battle',async()=>{
  const child=spawn(process.execPath,['server.cjs'],{env:{...process.env,PORT:'0'}});
  try{
   const address=await new Promise((resolve,reject)=>{child.stdout.once('data',resolve);child.once('error',reject)});
@@ -19,6 +19,7 @@ test('Two seats deploy both full rosters and receive the same battle',async()=>{
   const send=async(actor,c,rev=state.rev)=>fetch(host+'/command',{method:'POST',body:JSON.stringify({actor,rev,...c})});
   let state=await read();
   assert.equal(state.cap,1000);
+  state=await (await send('B',{type:'loadBand',side:'B',presetId:'say'})).json();
   for(let i=1;i<=9;i++)for(const actor of ['A','B']){
    const c={type:'deploy',id:actor.toLowerCase()+i,x:actor==='A'?3:45,y:i*4-2};
    assert.equal(state.deploy,actor);

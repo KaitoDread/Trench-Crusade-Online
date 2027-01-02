@@ -213,7 +213,7 @@ test('Sample heights preserve base sizes and apply to both maps',()=>{
    for(const m of s.reserve){
      const base=Math.round(m.r*50.8);
      if(['a2','a3'].includes(m.id))assert.equal(base,60);
-     assert.equal(Math.round(m.bodyHeight*25.4),({25:36,32:40,50:70,60:100})[base]);
+     assert.equal(Math.round(m.bodyHeight*25.4),({25:36,32:40,40:50,50:70,60:100})[base]);
    }
  }
 });

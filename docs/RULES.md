@@ -6,8 +6,8 @@ Compare with [implemented behavior](IMPLEMENTED-RULES.md). Use [project decision
 
 See [implemented behavior](IMPLEMENTED-RULES.md#current-roster-effects), [decisions](DECISIONS.md#batch-00-clarifications) and the [glossary](../data/glossary.json). Keep the following exceptions manual.
 
-- Pacific Rim — Block on the Polearm and Awaited for Martyrdom Device morale. Neither Prisoner carries a device in the active export.
-- Blood & Execute — complex forced paths with multiple crossings, campaign purchases and campaign persistence. Limited Potential remains deferred. Loyal Hound grants an extra pair outside the two [standard Fireteams](IMPLEMENTED-RULES.md#post-deployment-and-fireteams).
+- Pacific Rim — Awaited for Martyrdom Device morale. Neither Prisoner carries a device in the active export.
+- Blood & Execute — campaign purchases and campaign persistence. Limited Potential remains deferred. Loyal Hound grants an extra pair outside the two [standard Fireteams](IMPLEMENTED-RULES.md#post-deployment-and-fireteams).
 
 ## A. New Antioch model abilities — roster 709601
 

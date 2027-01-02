@@ -11,6 +11,8 @@ These decisions govern the scoped presets. Preserve existing [house rules](IMPLE
 - Post-deployment flow (implementation convention): Fireteam selection first, then Wear and Tear allocation, then normal first-turn initiative. Settle all required decisions before battle start; owner prompts and validation must work in both hotseat and online.
 - 703595: C3 indicates Anchorite Dash exemption, alternate Anchorite ranged weapon replacing wheel and locked integral gear, plus mandatory Nun Standard Armour and cap of three. U: Path of Righteousness is global; Grind To Dust is an additional legal special action for Cherno Alpha. Apply [variant and hand restrictions](EQUIPMENT.md#batch-00-equipment-rulings) only to the matching profiles. Chaste Order, promotion, patron, campaign resurrection and recruitment rules belong in metadata/validation.
 
+- Start-of-turn morale — U. A warband must check morale when its Ready count is below half the number of models deployed at battle start, rounded up. Unused reserves never count. Down and Out models stay in that fixed starting total but do not count as Ready.
+
 ## Model exceptions
 
 - No Retreat (rl_noretreat) — U. Red Brigade models cannot voluntarily Retreat. Forced retreat/movement (e.g. Puppet Master) is allowed; apply normal forced-movement resolution. Test voluntary action blocked, server rejection and legal forced movement.
@@ -40,7 +42,9 @@ U · The user accepts the Trench Companion rulings supplied for 709601. [Glossar
 
 Keep companion Agile separate from Nun Agile. At setup choose the dog’s owner separately from its optional extra Loyal Hound Fireteam. That pair does not use either standard pair. Count the first two dog deeds across the warband per battle. Bonus Glory never changes scenario VP.
 
-U · The Bell attacker directs the D3″ displacement. Leaving melee triggers free strikes. The attacker may force the defender to climb. A failed check stops movement without ending the attacker’s activation. Borrowed grenades measure from the shooter. Molotov Cocktails have 6″ range, Fire, −1 injury die, no Blast and no consumption.
+U · Polearm Block subtracts one success die from every melee attack against the bearer by a model that charged that bearer this turn. Clear the charge link on the next turn.
+
+U · The Bell attacker drags the defender along a normal Move route with a D3″ allowance. Leaving melee triggers free strikes. Resolve each forced climb or jump separately. After success the attacker may continue with the unspent allowance or stop. Failure ends forced movement without ending the attacker’s activation. Borrowed grenades measure from the shooter. Molotov Cocktails have 6″ range, Fire, −1 injury die, no Blast and no consumption.
 
 U · Start with two ranged and two melee hands. Shield and Musical Instrument (Musical Box) each consume one of each. Reject a two-handed gun with a shield by default. Strong reduces one two-handed melee weapon to one melee hand unless Cumbersome, which still requires two. An attached bayonet needs Bayonet Lug and consumes zero melee hands. No inferred exception from a saved loadout.
 

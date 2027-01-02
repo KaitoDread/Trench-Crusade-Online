@@ -150,3 +150,58 @@ test('Standing Leaders never stack, empty Orthodoxy is harmless and friendly Fan
   assert.equal(G.music(m('a1'),s()),false);
   assert.equal(G.pathExempt(m('a1'),s()),false);
 });
+
+test('Turn start compares Ready only with the rounded-up half of each roster',()=>{
+  for(const [size,ready,due] of [[9,5,false],[9,4,true],[11,6,false],[11,5,true],[8,4,false],[8,3,true]]){
+    const {s,m,p,send}=field('a1','b9');
+    s().active=null;
+    s().models=Array.from({length:size},(_,i)=>({...m('a1'),id:'a'+(i+1),activated:true,
+      status:i<ready?'Ready':i===ready?'Down':'Out'})).concat(m('b9'));
+    send('turn');
+    assert.equal(!!p(),due);
+    if(due){assert.equal(p().rollerSide,'A');assert.ok(p().required);assert.equal(p().mod,1);}
+  }
+});
+test('Both warbands must roll before activation, with a single Undo checkpoint for the turn',()=>{
+  const {s,m,p,send,roll,undo}=field('a1','a4','a5','b1','b9','b7');
+  s().active=null;s().whipDice={A:2,B:1};
+  for(const id of ['a1','b1'])m(id).status='Down';
+  for(const id of ['a5','b7'])m(id).status='Out';
+  send('turn');const key=p().key;
+  assert.equal(p().mod,2);
+  assert.throws(()=>send('cancelRoll'));
+  assert.throws(()=>send('activate',{id:'a4'}));
+  assert.throws(()=>roll(4,'B'));
+  roll(1,'A');assert.equal(p().rollerSide,'B');assert.equal(p().mod,1);
+  assert.throws(()=>send('resolveRoll',{actor:'B',key}));
+  roll(6,'B');assert.equal(p(),null);assert.deepEqual(s().whipDice,{});
+  assert.equal(s().turn,2);
+  send('turn');assert.equal(p().rollerSide,'A');undo();
+  assert.equal(s().turn,2);assert.equal(p(),null);undo();
+  assert.equal(s().turn,1);assert.deepEqual(s().whipDice,{A:2,B:1});
+});
+
+test('Partial deployment counts only deployed models and fixes that total for the battle',()=>{
+  for(const map of [true,'high']){
+    const r=R.newRoom(map),send=c=>R.applyCommand(r,c,()=>4);
+    send({type:'deploy',id:'a1',x:3,y:3});
+    send({type:'deploy',id:'b1',x:45,y:3});
+    send({type:'finishDeployment'});
+    send({type:'finishDeployment'});
+    assert.deepEqual(r.state.deployedCount,{A:1,B:1});
+    if(map==='high'){
+      assert.equal(r.state.pending,null);
+      send({type:'priority',side:'A',objective:'hill1'});
+      assert.equal(r.state.pending,null);
+      send({type:'priority',side:'B',objective:'hill2'});
+    }
+    assert.equal(r.state.pending,null);
+    send({type:'turn'});
+    assert.equal(r.state.pending,null);
+    send({type:'status',id:'b1',status:'Down'});
+    send({type:'turn'});
+    assert.equal(r.state.pending.rollerSide,'B');
+    assert.equal(r.state.pending.required,true);
+    assert.deepEqual(r.state.deployedCount,{A:1,B:1});
+  }
+});

@@ -7,6 +7,7 @@ const catalog=require('../data/index.cjs');
 function battle(n,presetId=707674){
   const room=R.newRoom('high');
   R.applyCommand(room,{type:'loadBand',side:'A',presetId});
+  R.applyCommand(room,{type:'loadBand',side:'B',presetId:'say'});
   const state=room.state;
   const a=state.reserve.find(x=>x.id==='a'+n);
   const b=state.reserve.find(x=>x.id==='b1');
@@ -280,9 +281,9 @@ test('Bell is only available off-hand and hits never open injury spending',()=>{
   assert.throws(()=>x.send('cancelRoll'));
   x.roll(6);assert.equal(x.room.state.lastRoll.total,3);
   assert.equal(x.room.state.models[1].blood,0);
-  assert.throws(()=>x.send('directSorrow',{actor:'B',degrees:0}));
-  assert.throws(()=>x.send('directSorrow',{key:'stale',degrees:0}));
-  x.send('directSorrow',{degrees:0});
+  assert.throws(()=>x.send('directSorrow',{actor:'B',points:[{x:13,y:8}]}));
+  assert.throws(()=>x.send('directSorrow',{key:'stale',points:[{x:13,y:8}]}));
+  x.send('directSorrow',{points:[{x:13,y:8}]});
   assert.equal(x.p().stage,'strikeChoice');
   assert.throws(()=>x.send('freeStrike',{weapon:0}),/off-hand/);
   x.send('freeStrike',{weapon:1});x.roll(1);
@@ -317,12 +318,12 @@ test('Bell forces the defender to climb, and failure leaves the attacker active'
   for(const face of [1,6]){
     const x=brigade(2);
     x.b.x=10;
-    x.room.state.terrain=[{id:'high',kind:'platform',x:11.5,y:5,w:5,h:6,z:3}];
+    x.room.state.terrain=[{id:'high',kind:'platform',x:10+x.b.r,y:5,w:5,h:6,z:3}];
     x.send('activate');
     for(const weapon of [1,0]){
       x.send('fight',{target:x.b.id,weapon});x.roll(weapon?1:4);
     }
-    x.roll(6);x.send('directSorrow',{degrees:0,cross:true});
+    x.roll(6);x.send('directSorrow',{points:[{x:13,y:8}],cross:true});
     x.send('freeStrike',{skip:true});
     assert.equal(x.p().kind,'climb');
     assert.equal(x.p().rollerSide,'B');
@@ -386,4 +387,268 @@ test('Prisoner applies Mad Dash and Feeble Flailing once on separate actions',()
   x.room.state.models[1].x=9.5;
   x.fight(0);
   assert.equal(x.p().mod,-2);
+});
+
+test('Polearm Block follows the specific charge through off-hand, end, reset and undo',()=>{
+  for(const side of ['A','B']){
+    const r=R.newRoom('high'),other=side==='A'?'B':'A';
+    const a=r.state.reserve.find(m=>m.id==='b2'),v=r.state.reserve.find(m=>m.id==='a1');
+    Object.assign(a,{side,x:8,y:8,z:0});Object.assign(v,{side:other,x:13,y:8,z:0});
+    Object.assign(r.state,{deploy:null,high:null,terrain:[],models:[a,v],reserve:[],active:a.id});
+    const send=(type,data={},face=4)=>R.applyCommand(r,{type,id:a.id,target:v.id,actor:side,key:r.state.pending?.key,...data},()=>face);
+    const undo=()=>send('requestUndo',{actor:'shared',confirm:true});
+    send('charge');send('resolveRoll');
+    assert.deepEqual(r.state.models[0].chargedTargets,[v.id]);
+    undo();assert.equal(r.state.models[0].chargedTargets,undefined);
+    send('charge');send('resolveRoll');
+    const fight=weapon=>send('fight',{weapon}).pending;
+    assert.equal(fight(1).details.filter(d=>d.includes('Polearm Block')).length,1);
+    send('resolveRoll',{},1);
+    assert.equal(fight(0).mod,-1);
+    send('resolveRoll',{},1);send('end');
+    assert.deepEqual(r.state.models[0].chargedTargets,[v.id]);
+    send('turn');assert.equal(r.state.models[0].chargedTargets,undefined);
+    undo();assert.deepEqual(r.state.models[0].chargedTargets,[v.id]);
+    send('turn');send('activate');
+    assert.ok(!fight(1).details.some(d=>d.includes('Polearm Block')));
+  }
+});
+
+test('Bell routes bend, respect difficult ground, cap at D3 and do not spend the victim’s Move',()=>{
+  for(const face of [1,3,6]){
+    const x=brigade(2);x.b.x=10;
+    x.room.state.terrain=[{kind:'difficult',x:7,y:6,w:10,h:10,z:0}];
+    x.send('activate');
+    for(const weapon of [1,0]){
+      x.send('fight',{target:x.b.id,weapon});x.roll(weapon?1:4);
+    }
+    x.roll(face);
+    const distance=Math.ceil(face/2);
+    assert.equal(x.p().distance,distance);
+    for(const points of [[],[{x:NaN,y:9}],Array(21).fill({x:10,y:10})])
+      assert.throws(()=>x.send('directSorrow',{points}));
+    x.send('directSorrow',{points:[{x:10,y:8.25},{x:16,y:8.25}],distance:99});
+    if(x.p()?.stage==='strikeChoice')x.send('freeStrike',{skip:true});
+    const v=x.room.state.models[1];
+    assert.ok(Math.abs(v.x-(10+distance/2-.25))<.001);
+    assert.equal(v.y,8.25);assert.deepEqual(v.spent,[]);
+    assert.equal(x.room.state.active,x.a.id);
+    x.undo();assert.equal(x.room.state.models[1].x,10);
+  }
+});
+
+test('Block requires both the charged target and its Polearm, and ignores pistol substitutions',()=>{
+  for(const [same,polearm,pistol] of [[false,true,false],[true,false,false],[true,true,true],[true,true,false]]){
+    const room=R.newRoom('high'),s=room.state;
+    const m=s.reserve.find(u=>u.id===(pistol?'b1':'b2')),v=s.reserve.find(u=>u.id==='a1');
+    Object.assign(m,{x:8,y:8,z:0,chargedTargets:[same?v.id:'a2'],spent:['Charge']});
+    Object.assign(v,{x:10,y:8,z:0});
+    if(!polearm)v.equipment=v.equipment.filter(e=>e.id!=='eq_trenchpolearm');
+    Object.assign(s,{active:m.id,models:[v,m],deploy:null,terrain:[],high:null});
+    const p=R.applyCommand(room,{type:'fight',actor:'B',id:m.id,target:v.id,weapon:pistol?0:1}).pending;
+    assert.equal(p.details.some(d=>d.includes('Polearm Block')),same&&polearm&&!pistol);
+  }
+});
+
+test('Bell jump pauses at landing, then owner can stop, move or force another check with only remaining inches',()=>{
+  for(const choice of ['fail','stop','continue','climb','fail climb']){
+    const x=brigade(2),r=x.b.r,chain=choice.endsWith('climb');
+    Object.assign(x.b,{x:10,z:3});x.a.z=3;
+    const edge=10+r+(chain?0:1);
+    x.room.state.terrain=[{kind:'platform',x:5,y:5,w:edge-5,h:6,z:3}];
+    if(chain)x.room.state.terrain.push({kind:'platform',x:edge+2*r,y:5,w:6,h:6,z:3});
+    x.send('activate');
+    for(const weapon of [1,0]){
+      x.send('fight',{target:x.b.id,weapon});x.roll(weapon?1:4);
+    }
+    x.roll(6);
+    const key=x.p().key;
+    const drag={cross:true,points:[{x:17,y:8}]};
+    x.send('directSorrow',drag);
+    if(x.p()?.stage==='strikeChoice')x.send('freeStrike',{skip:true});
+    assert.equal(x.p()?.kind,'jump');
+    x.send('resolveRoll',{actor:'B'},choice==='fail'?1:6);
+    const victim=()=>x.room.state.models[1];
+    assert.ok(Math.abs(victim().x-edge-r)<.001);
+    if(choice==='fail')assert.equal(victim().status,'Down');
+    else{
+      assert.equal(x.p().rollerSide,'A');
+      assert.ok(Math.abs(x.p().distance-(chain?3:2))<.03);
+      assert.throws(()=>x.send('directSorrow',{...drag,key}));
+      assert.throws(()=>x.send('directSorrow',{...drag,actor:'B'}));
+      x.send('directSorrow',choice==='stop'?{stop:true}:drag);
+      if(chain){
+        assert.equal(x.p().kind,'climb');
+        x.send('resolveRoll',{actor:'B'},choice==='climb'?6:1);
+        assert.equal(victim().z,choice==='climb'?3:0);
+      }else assert.ok(Math.abs(victim().x-edge-r-(choice==='stop'?0:2))<.03);
+    }
+    assert.equal(x.p(),null);assert.equal(x.room.state.active,x.a.id);
+    x.undo();assert.equal(victim().x,10);assert.equal(victim().z,3);
+  }
+});
+
+test('Liquid Fire preserves armour on ordinary hits and bypasses it on critical hits only',()=>{
+  for(const face of [4,6]){
+    const x=battle(4,703595);
+    x.shoot();x.roll(face);
+    assert.equal(x.p().adjust,face===6?0:-2);
+    assert.deepEqual(x.p().elements,['Fire']);
+    x.send('chooseInjurySpend');x.roll(1);
+    assert.equal(x.room.state.models[1].blood,face===6?2:1);
+    x.undo();assert.equal(x.room.state.models[1].blood,0);
+  }
+});
+
+test('Critical greatsword adds two injury dice only on a critical hit, never Deadly',()=>{
+  for(const face of [4,6]){
+    const x=battle(7,709601);x.b.x=9.6;
+    x.fight(0);x.roll(face);
+    assert.equal(x.p().mod,face===6?3:1);
+    assert.equal(x.p().deadly,false);
+    assert.equal(x.p().adjust,-2);
+  }
+});
+
+test('Red Brigade Aim benefits the sniper once, clears next turn and fails Risky',()=>{
+  for(const face of [1,4]){
+    const x=brigade(3);
+    x.send('activate');x.send('aim');x.roll(face);
+    if(face===1){assert.equal(x.room.state.active,null);assert.ok(!x.room.state.models[0].aimed);continue;}
+    assert.throws(()=>x.send('aim'));
+    x.send('shoot',{target:x.b.id});assert.equal(x.p().mod,4);
+    x.roll(1);assert.throws(()=>x.send('shoot',{target:x.b.id}));
+    x.send('end');x.send('turn');x.send('activate');
+    x.send('shoot',{target:x.b.id});assert.equal(x.p().mod,2);
+  }
+});
+
+test('Strong and Negate Heavy independently lift Heavy, only Strong reduces non-Cumbersome hands',()=>{
+  for(const traits of [[],['Strong'],['Negate Heavy'],['Strong','Negate Heavy']]){
+    const m=battle(2,709601).a;
+    m.kit=[];m.abilities=traits;
+    const sword=G.loadout(m,true).find(w=>w.id==='eq_greatswordaxe');
+    assert.equal(sword.hands,traits.includes('Strong')?1:2);
+    assert.equal(sword.heavy,!traits.length);assert.equal(G.capped(m),!traits.length);
+    const v=battle(1,703595).a;v.abilities=traits;
+    assert.equal(G.loadout(v,true).find(w=>w.id==='eq_trenchpolearm').hands,2);
+  }
+});
+
+test('Fierce Loyalty copies only owner faction, not Elite, Leader or Tough',()=>{
+  const x=brigade(8),owner=brigade(1).a;
+  owner.combatKeywords=['kw_pilgrim','kw_elite','kw_tough','kw_leader'];
+  x.room.state.models.push(owner);
+  require('../src/effects.cjs').createHooks(catalog).deployment(x.room.state);
+  assert.throws(()=>x.send('chooseEffect',{choice:x.a.id}));
+  x.send('chooseEffect',{choice:owner.id});
+  assert.deepEqual(x.room.state.models[0].combatKeywords,['kw_pilgrim','kw_unpromotable']);
+  x.undo();assert.ok(x.room.state.models[0].combatKeywords.includes('kw_antioch'));
+});
+
+test('Dog Agile is restricted to Risky movement, and unarmed attacks never get the Prisoner penalty',()=>{
+  const x=brigade(8);x.b.x=9.5;x.send('activate');
+  x.send('fight',{target:x.b.id,weapon:0});assert.equal(x.p().mod,1);
+  x.send('cancelRoll');x.send('manualRisky',{name:'Other',mod:0});assert.equal(x.p().mod,0);
+});
+
+test('Current Brigade equipment separates Steadfast Down replacement from minor and Out results',()=>{
+  for(const [face,status,blood] of [[2,'Ready',1],[3,'Ready',1],[4,'Ready',1],[6,'Out',0]]){
+    const x=brigade(3,4);x.send('activate');x.send('shoot',{target:x.b.id});x.roll(6);
+    x.send('chooseInjurySpend');x.roll(face);
+    const v=x.room.state.models[1];
+    assert.equal(v.status,status);assert.equal(v.blood,blood);
+  }
+});
+
+test('Current Brigade Gunslinger, Engineer and shotgun use actual equipped instances',()=>{
+  const lieutenant=battle(1,709601);
+  for(const i of [0,1]){
+    for(let shot=0;shot<2;shot++){
+      lieutenant.shoot(i);lieutenant.roll(1);
+    }
+    assert.throws(()=>lieutenant.shoot(i));
+  }
+  const engineer=battle(6,709601);
+  const smg=G.loadout(engineer.a).findIndex(w=>w.id==='eq_submachinegun');
+  engineer.shoot(smg);engineer.roll(1);
+  engineer.send('move',{action:'Move',points:[{x:8,y:7}]});
+  assert.throws(()=>engineer.shoot(1-smg));
+  engineer.shoot(smg);engineer.roll(1);assert.throws(()=>engineer.shoot(smg));
+  for(const [n,gap,bonus] of [[4,6,2],[5,6.01,0]]){
+    const x=battle(n,709601);x.b.x=x.a.x+x.a.r+x.b.r+gap;
+    x.shoot();assert.equal(x.p().mod,2);x.roll(4);assert.equal(x.p().mod,bonus);
+  }
+});
+
+test('Iron Capirote grants both negations without cancelling Fire or granting armour',()=>{
+  for(const n of [8,9]){
+    const m=battle(n,703595).a;
+    assert.equal(G.negates(m,'Shrapnel'),true);
+    assert.equal(G.negates(m,'Fire'),false);
+    assert.ok(m.combatKeywords.includes('kw_negate_kw_fear'));
+    assert.equal(m.armour,0);
+  }
+});
+
+test('Current frag grenades preserve Shrapnel on ordinary hits, fumble on two and miss on four',()=>{
+  for(const face of [1,2,4]){
+    const x=battle(7,709601);
+    x.shoot();x.roll(face);
+    if(face===2){assert.ok(!x.p());continue;}
+    assert.equal(x.p().target,face===1?x.a.id:x.b.id);
+    assert.deepEqual(x.p().elements,['Shrapnel']);
+    assert.equal(x.p().critical,false);
+    assert.equal(G.loadout(x.m()).length,1);
+  }
+});
+
+test('Assault allows shooting after Charge but does not grant another action',()=>{
+  const x=battle(10,709601);
+  x.a.spent=['Charge'];
+  const guns=G.loadout(x.a);
+  assert.throws(()=>x.shoot(guns.findIndex(w=>w.id==='eq_boltactionrifle')),/Assault/);
+  const grenade=guns.findIndex(w=>w.id==='eq_grenades');
+  x.shoot(grenade);x.roll(2);assert.throws(()=>x.shoot(grenade));
+});
+
+test('Teeth and Claws does not duplicate Unarmed and disappears without its grant',()=>{
+  const m=brigade(8).a;
+  assert.deepEqual(G.loadout(m,true).map(w=>w.id),['eq_unarmed_nopenalty']);
+  m.equipment=[];assert.equal(G.loadout(m,true).length,1);
+  m.abilities=[];assert.equal(G.loadout(m,true).length,0);
+});
+
+test('Prisoner bonuses never leak to the opponent or a generic Risky roll',()=>{
+  for(const n of [8,9]){
+    const x=battle(n,703595);
+    x.send('manualRisky',{name:'Neutral',mod:0});assert.equal(x.p().mod,0);
+    x.send('cancelRoll');x.send('dash');assert.equal(x.p().mod,1);
+    x.send('cancelRoll');
+    const v=x.room.state.models[1];
+    v.x=9.5;x.room.state.active=v.id;
+    x.send('fight',{actor:'B',id:v.id,target:x.a.id,weapon:0});
+    assert.equal(x.p().mod,v.melee);
+  }
+});
+
+test('War-Cross ignores long range only within eight inches, rifle retains long penalty',()=>{
+  for(const [n,presetId,range,penalty] of [[7,703595,8,0],[9,709601,24,1]]){
+    const x=battle(n,presetId);
+    x.b.x=x.a.x+x.a.r+x.b.r+range;
+    x.shoot();assert.equal(x.p().mod,x.a.ranged-penalty);
+    x.send('cancelRoll');x.room.state.models[1].x+=.01;
+    assert.throws(()=>x.shoot());
+  }
+});
+
+test('Glory Hounds shares two doubled deeds between dogs and never changes the opposing score',()=>{
+  const x=brigade(8),second={...structuredClone(x.a),id:'a12',y:12};
+  x.room.state.models.push(second);
+  for(const [deed,performer,total] of [[0,x.a.id,2],[1,second.id,4],[2,second.id,5]]){
+    x.send('score',{side:'A',deed,performer});
+    assert.equal(G.dogGlory(x.room.state,'A'),total);
+    assert.equal(G.dogGlory(x.room.state,'B'),0);
+  }
+  x.undo();assert.equal(G.dogGlory(x.room.state,'A'),4);
 });

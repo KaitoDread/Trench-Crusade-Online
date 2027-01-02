@@ -15,7 +15,7 @@ function setup(s) {
   for(const [x,y,width,height] of [[10,20,1,4],[22,10,4,1],[13,25,1,3],[7,15,3,1]])
     for(const [a,b] of [[x,y],[G.W-x-width,G.H-y-height]]) patch('Sandbags',a,b,width,height,.8,'cover');
   Object.assign(s,{terrain,models:[],reserve:[],deploy:'A',done:[],cap:1000,log:['Five Heights · Pacific Rim deploys first.']});
-  for(const [side,presetId] of [['A','703595'],['B','say']])
+  for(const [side,presetId] of [['A','703595'],['B','709601']])
     loadBand(s,{side,presetId},()=>{},()=>{});
   return s;
 }
@@ -101,6 +101,9 @@ function deploy(s,c,requireSide,log) {
     log(side+' deployed '+m.name+' · '+spent(side)+'D');
   } else throw Error('Complete deployment first.');
   s.deploy=[other,side].find(a=>!s.done.includes(a)&&s.reserve.some(m=>m.side===a&&m.cost+spent(a)<=s.cap))||null;
-  if(!s.deploy){s.reserve=[];log('Deployment complete · Turn 1');}
+  if(!s.deploy){
+    s.deployedCount=Object.fromEntries(['A','B'].map(side=>[side,s.models.filter(m=>m.side===side).length]));
+    s.reserve=[];log('Deployment complete · Turn 1');
+  }
 }
 module.exports={setup,deploy};

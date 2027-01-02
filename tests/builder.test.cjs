@@ -189,3 +189,33 @@ test('Prisoner keeps one innate Capirote and rejects unrelated weapons',()=>{
   u.equipment.shift();
   assert.throws(()=>load(d),/Capirote/);
 });
+
+test('Sacred Geometry changes only its bearer and removing it restores base Ranged',()=>{
+  const d=draft(1),before=load(d);
+  d.units[1].equipment=d.units[1].equipment.filter(e=>e.id!=='eq_sacredgeometry');
+  const after=load(d);
+  assert.deepEqual([before[1].ranged,before[2].ranged,after[1].ranged,after[2].ranged],[1,0,0,0]);
+  assert.equal(before[1].cost-after[1].cost,10);
+});
+
+test('Held and Shield Combo distinguish allowed kit from extra hand use',()=>{
+  const d=draft(1),warnings=()=>b.resolve(d).warnings.join(' ');
+  assert.doesNotMatch(warnings(),/Held instrument|melee hands/);
+  d.units[3].equipment.push({id:'eq_automaticpistol',quantity:1});
+  assert.match(warnings(),/Held instrument/);
+  const red=draft(2),unit=red.units[6];
+  unit.equipment.push({id:'eq_trenchshield',quantity:1});
+  assert.match(b.resolve(red).warnings.join(' '),/melee hands/);
+  unit.equipment.find(e=>e.id==='eq_greatswordaxe').id='eq_trenchpolearm';
+  assert.doesNotMatch(b.resolve(red).warnings.join(' '),/melee hands/);
+});
+
+test('Innate mace and engineer armour are present in both current drafts and missing gear warns',()=>{
+  for(const [i,n,id,message] of [[1,1,'eq_bonebreakermace',/built-in helmet and mace/i],
+    [2,5,'eq_engineerbodyarmour',/Engineer Body Armour/i]]){
+    const d=draft(i),u=d.units[n];
+    assert.doesNotMatch(b.resolve(d).warnings.join(' '),message);
+    u.equipment=u.equipment.filter(e=>e.id!==id);
+    assert.match(b.resolve(d).warnings.join(' '),message);
+  }
+});

@@ -40,7 +40,7 @@ const ridgeRoom=require('../src/room.cjs');
 test('zone, whole base, seat, cost, kit, undo and early finish',()=>{
  const r=ridgeRoom.newRoom(true),send=c=>ridgeRoom.applyCommand(r,c);
  const put=(id,x,y,actor=id[0].toUpperCase())=>send({type:'deploy',actor,id,x,y});
- assert.equal(r.state.reserve.length,18);
+ assert.equal(r.state.reserve.length,20);
  send({type:'limit',actor:'A',cap:700});
  assert.ok(r.state.reserve.find(m=>m.id==='a2').kit.includes('Auto Cannon'));
  assert.ok(!r.state.reserve.find(m=>m.id==='a3').kit.includes('Auto Cannon'));
@@ -55,8 +55,16 @@ test('zone, whole base, seat, cost, kit, undo and early finish',()=>{
  assert.equal(r.state.deploy,null);send({type:'requestUndo',confirm:true});
  assert.equal(r.state.deploy,'B');
 });
+function legacyRidge(){
+ const room=ridgeRoom.newRoom(true);
+ ridgeRoom.applyCommand(room,{type:'loadBand',side:'B',presetId:'say'});
+ room.history.length=0;
+ room.state.undoDepth=0;
+ room.state.undoLabel=null;
+ return room;
+}
 function ledge(x,z){
- const r=ridgeRoom.newRoom(true);
+ const r=legacyRidge();
  r.state.terrain=[{kind:'platform',x:7,y:7,w:8,h:12,z:3,opaque:true},{kind:'cover',x:5,y:6,w:2,h:1,z:.8,opaque:true}];
  const m=r.state.reserve.find(m=>m.id==='b1');
  Object.assign(r.state,{models:[{...m,x,y:10,z}],deploy:null,active:m.id});
@@ -357,7 +365,7 @@ test('Scenario sizes and synchronized deed toggle with VP undo',()=>{
  const r=ridgeRoom.newRoom(true);
  assert.equal(r.state.terrain.filter(t=>t.kind==='platform'&&t.w===8&&t.h===10&&t.z===3).length,5);
  const mm=id=>Math.round(r.state.reserve.find(m=>m.id===id).r*50.8);
- assert.deepEqual(['a1','a2','a5','b4'].map(mm),[32,60,25,25]);
+ assert.deepEqual(['a1','a2','a5','b4'].map(mm),[32,60,25,40]);
  r.state.deploy=null;const send=c=>ridgeRoom.applyCommand(r,c);
  const c={type:'score',side:'B',actor:'B',deed:2};
  assert.throws(()=>send({...c,actor:'A'}));send(c);send(c);
@@ -365,7 +373,7 @@ test('Scenario sizes and synchronized deed toggle with VP undo',()=>{
  assert.deepEqual(send({type:'requestUndo',confirm:true}).scores.B.deeds,[2]);
 });
 test('Hotseat: raised corner disengage selects a legal exit and prompts Free Strike',()=>{
- const r=ridgeRoom.newRoom(true),s=r.state;
+ const r=legacyRidge(),s=r.state;
  s.deploy=null;s.active='b1';
  s.models=['b1','a1'].map((id,i)=>({...s.reserve.find(m=>m.id===id),x:27.3-i*1.3,y:19.7,z:3}));
  const send=c=>ridgeRoom.applyCommand(r,{...c,actor:'shared'});
@@ -533,7 +541,7 @@ test('Saved roster is seat-specific, validated, undoable and locked after first 
  assert.throws(()=>send({...load,units:[{...m,m:999}]}));
  const s=send({...load,actor:'B'});
  assert.equal(s.reserve.find(u=>u.id==='b1').gun.shots,2);
- assert.deepEqual(send({type:'requestUndo',confirm:true}).names,{A:'Pacific Rim',B:'Say It With Me'});
+ assert.deepEqual(send({type:'requestUndo',confirm:true}).names,{A:'Pacific Rim',B:'Blood & Execute'});
  send(load);send({type:'deploy',id:'a1',x:2,y:6});assert.throws(()=>send(load),/first placement/);
 });
 test('Crown north rim jump asks for opponent blood and restores the full Dash on undo',()=>{
@@ -640,7 +648,7 @@ test('Failed charge climb stays below without placement, a successful safe ascen
 });
 
 function doomAtWestEdge(){
- const r=ridgeRoom.newRoom(true),s=r.state;
+ const r=legacyRidge(),s=r.state;
  s.deploy=null;s.active='b1';
  s.models=['b1','a1'].map((id,i)=>({...s.reserve.find(m=>m.id===id),x:i?21.55:20.32,y:22.8,z:3}));
  return r;

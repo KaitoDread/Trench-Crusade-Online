@@ -819,7 +819,7 @@
     "id": "ab_channelledsorrow",
     "name": "Channelled Sorrow",
     "category": "ability",
-    "description": "Off-hand only. On success or critical success, the attacker moves the target D3″ straight in any direction instead of rolling injury. Leaving melee triggers free strikes. The attacker may force a climb or jump. Failure stops movement without ending the attacker’s activation.",
+    "description": "Off-hand only. On success or critical success, the attacker drags the target along a Move route of up to D3″ instead of rolling injury. Leaving melee triggers free strikes. After each successful climb or jump, the attacker may continue with the remaining distance. Failure stops movement without ending the attacker’s activation.",
     "review": "project-approved",
     "reviewSource": "Trench Companion · user-supplied ruling for 709601"
   },
@@ -914,5 +914,5 @@
   {"id":"ab_maddash","name":"Mad Dash","category":"ability","description":"Add one success die on a Risky Dash.","review":"project-approved","reviewSource":"Trench Companion · Saint Methodius and battlekit"},
   {"id":"ab_feebleflailing","name":"Feeble Flailing","category":"ability","description":"Apply one additional penalty die to an unarmed melee attack.","review":"project-approved","reviewSource":"Trench Companion · Saint Methodius and battlekit"},
   {"id":"eq_ironcapriote","name":"Iron Capirote","category":"equipment","description":"Innate protection against Fear and Shrapnel.","review":"project-approved","reviewSource":"Trench Companion · Saint Methodius and battlekit"},
-  {"id":"eq_trenchpolearm","name":"Polearm","category":"equipment","description":"Two-handed melee weapon with Cumbersome and Shield Combo. Resolve Block manually.","review":"project-approved","reviewSource":"Trench Companion · Saint Methodius and battlekit"}
+  {"id":"eq_trenchpolearm","name":"Polearm","category":"equipment","description":"Two-handed melee weapon with Cumbersome and Shield Combo. Block gives an attacker −1 die on each melee attack against this bearer for the rest of the turn in which it charged the bearer.","review":"project-approved","reviewSource":"Trench Companion · Saint Methodius and battlekit"}
 ]

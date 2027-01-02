@@ -168,3 +168,66 @@ test('Jump down gains Nun Agile but not Ropes and Pitons',()=>{
     x.roll(4);assert.equal(x.unit().z,0);
   }
 });
+
+test('Fanfare counts the bearer exactly once, never enemies or Out instruments',()=>{
+  const x=field(4,703595),state=x.r.state;
+  const copy={...x.m,id:'extra',x:10};
+  state.models.push(copy);
+  x.send('dash');assert.equal(x.p().mod,1);
+  x.send('cancelRoll');
+  const s=x.r.state;
+  s.models[2].side='B';
+  assert.equal(G.music(x.unit(),s),true);
+  x.unit().status='Out';
+  assert.equal(G.music({...x.unit(),id:'ally',status:'Ready',kit:[],equipment:[]},s),false);
+});
+
+test('Dog Agile covers Risky climbs and jumps, failure still ends a normal activation',()=>{
+  for(const up of [true,false]){
+    const x=field(8);
+    x.r.state.terrain=[{id:'lip',kind:'platform',x:9,y:5,w:6,h:6,z:3}];
+    if(!up)Object.assign(x.m,{x:10,z:3});
+    x.send('move',{action:'Move',points:[{x:up?12:7,y:8}]});
+    x.send('chooseClimb',{choice:'risk'});
+    assert.equal(x.p().kind,up?'climb':'jump');
+    assert.equal(x.p().mod,1);
+    x.roll(1);assert.equal(x.r.state.active,null);
+  }
+});
+
+test('Excluded mines, dormant upgrades and campaign keywords cannot be invoked as actions',()=>{
+  for(const [n,presetId,names] of [
+    [6,709601,['Set Mine','Defuse Mine','Negate Mined']],
+    [9,709601,['Trench Mole','Infiltrator']],
+    [2,709601,['Limited Potential']],
+    [8,703595,['Unpromotable','Awaited']],
+    [2,703595,['Manifold Blessings']]
+  ]){
+    const x=field(n,presetId);
+    for(const name of names){
+      assert.ok(!Object.hasOwn(G.specials,name));
+      assert.throws(()=>x.send('special',{name}),/unavailable/i);
+      assert.ok(!x.p());
+      assert.deepEqual(x.unit().spent,[]);
+    }
+  }
+});
+
+test('Shock Charge and Bulky do not change an ordinary charge or leak between actors',()=>{
+  const x=field(9);x.send('charge',{target:x.v.id});
+  assert.equal(x.p().count,1);x.roll(6);
+  assert.equal(x.r.state.lastRoll.total,6);
+});
+
+test('Nun Agile affects diving charge but not a generic Risky action',()=>{
+  for(const n of [5,1]){
+    const x=field(n,703595);
+    x.send('manualRisky',{name:'Other',mod:0});assert.equal(x.p().mod,0);
+    x.send('cancelRoll');
+    const [m,v]=x.r.state.models;
+    m.z=3;v.x=13;
+    x.r.state.terrain=[{id:'lip',kind:'platform',x:4,y:4,w:5,h:8,z:3,opaque:true}];
+    x.send('charge',{target:v.id,method:'risk'});x.roll(5);
+    assert.equal(x.p().kind,'dive');assert.equal(x.p().mod,n===5?1:0);
+  }
+});

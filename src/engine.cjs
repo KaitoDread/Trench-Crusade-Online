@@ -95,6 +95,10 @@ function apply(s,c,rng=randomInt,secrets={}){
      if(p.kind!=='shoot')p.mod+=weapon.hit;
      p.details.push(weapon.name+' '+(weapon.hit>0?'+':'')+weapon.hit+'D to hit');
    }
+   if(['fight','strike','trample','grind'].includes(p.kind)&&!weapon?.pistol&&
+      m.chargedTargets?.includes(v.id)&&G.equipped(v,'eq_trenchpolearm')){
+     p.mod--;p.details.push('Polearm Block −1 success die');
+   }
    if(['fight','strike','trample','grind'].includes(p.kind)&&G.fearPenalty(m,v,s)){
      p.mod--;p.details.push('Fear −1 success die');
    }
@@ -121,6 +125,7 @@ function apply(s,c,rng=randomInt,secrets={}){
    const path=G.chargePath(m,v,s,budget,method);
    const destination={x:path.x,y:path.y,z:path.z};
    m.spent.push('Charge');
+   (m.chargedTargets??=[]).push(v.id);
    if(path.crossing?.risky){
      const {up,before,landing,dive}=path.crossing;
      pending({kind:dive?'dive':up?'climb':'jump',action:'Charge',mode:'success',risky:true,id:m.id,target:v.id,mod:0,
@@ -201,6 +206,22 @@ function apply(s,c,rng=randomInt,secrets={}){
    if(mode.reload)end(m,'Full Auto · Reload');
  }
  const requireStage=(p,stage)=>{if(p.stage!==stage)fail('Resolve the current '+p.stage+' step first.');};
+ function moraleRoll(side,required=false,remaining=[]){
+   const {leader,whip}=G.morale(side,s);
+   const {ready,total,threshold}=G.moraleCount(side,s);
+   pending({kind:'morale',mode:'success',side,mod:leader+whip,required,remaining,
+     title:'Warband '+side+' · Morale'+(required?' · Turn '+s.turn:''),
+     details:[...(required?[ready+' Ready of '+total+' · below '+threshold]:[]),
+       'Standing Leader +'+leader+'D','Whip of God +'+whip+'D']});
+   if(required)log('Warband '+side+' must check morale · '+ready+'/'+total+' Ready');
+ }
+ function startMorale(){
+   const due=['A','B'].filter(side=>{
+     const {ready,threshold}=G.moraleCount(side,s);
+     return ready<threshold;
+   });
+   if(due.length)moraleRoll(due[0],true,due.slice(1));
+ }
  const refund=p=>{const m=find(p.kind==='injury'?p.target:p.id);if(m){m.blood=Math.min(6,m.blood+(p.blood||0)+(p.bathCost||0));m.blessing=Math.min(6,m.blessing+(p.blessing||0));}};
  const ordinaryInjury=(v,applied,detail)=>{
    if(applied==='Minor hit')v.blood=Math.min(6,v.blood+1);
@@ -213,16 +234,19 @@ function apply(s,c,rng=randomInt,secrets={}){
    if(!s.deploy){
      hooks.reset(s,'battle');
      hooks.deployment(s,true);
+     if(!s.pending&&!s.high)startMorale();
    }
    s.rev++;return s;
  }
  if(s.pending?.stage==='warbandSetup'){
    requireSide(s.pending.rollerSide);
    hooks.chooseSetup(s,c);
+   if(!s.pending&&!s.high)startMorale();
    s.rev++;return s;
  }
  if(s.pending?.kind==='effectChoice'){
    hooks.choose(s,c);
+   if(!s.pending&&!s.high&&s.deployedCount)startMorale();
    s.rev++;return s;
  }
  if(s.high){
@@ -230,6 +254,7 @@ function apply(s,c,rng=randomInt,secrets={}){
    if(!s.high.locked.A||!s.high.locked.B){
      if(c.type!=='priority')fail('Choose both secret priorities before play.');
      requireSide(c.side);High.choose(s,c,secrets);
+     if(s.deployedCount&&s.high.locked.A&&s.high.locked.B)startMorale();
      log(c.side+' locked a secret priority.');s.rev++;return s;
    }
  }
@@ -358,6 +383,10 @@ function apply(s,c,rng=randomInt,secrets={}){
      log(m.name+' has '+remaining.toFixed(2)+'″ of '+offer.action+' left.');
    }
  }
+ function directBell(owner,victim,distance,continuing=false){
+   s.pending={kind:'sorrow',stage:'sorrowDirection',key:'direction-'+(s.rev+1),distance,continuing,
+     id:owner.id,target:victim.id,rollerSide:owner.side,title:'Channelled Sorrow · '+victim.name};
+ }
  function advanceRetreat(){
    const r=s.retreat,m=find(r.id);
    s.pending=null;
@@ -373,8 +402,8 @@ function apply(s,c,rng=randomInt,secrets={}){
    if(r.forced){
      if(r.check){
        Object.assign(m,r.before);
-       pending({kind:r.check,forced:true,id:m.id,mode:'success',risky:true,mod:0,
-         title:m.name+' · Forced '+r.check,destination:r.destination,failure:r.check==='jump'?r.destination:r.before,
+       pending({kind:r.check,forced:true,bellOwner:r.bellOwner,remaining:r.remaining,id:m.id,mode:'success',risky:true,mod:0,
+         title:m.name+' · Forced '+r.check,destination:r.destination,failure:r.check==='jump'?r.landing:r.before,
          details:['Channelled Sorrow · failure stops the forced move, not the attacker’s activation.']});
      }else Object.assign(m,r.destination);
      return;
@@ -404,6 +433,7 @@ function apply(s,c,rng=randomInt,secrets={}){
    const enemy=G.engagedWith(m,s).find(v=>!p.engaged.includes(v.id));
    if(enemy&&!p.dash){
      if(!m.spent.includes('Charge'))m.spent.push('Charge');
+     (m.chargedTargets??=[]).push(enemy.id);
      log(m.name+' charges '+enemy.name+' via Loudspeakers.');
    }
    if(!p.dash)promptAdvance(p.remaining);
@@ -463,9 +493,7 @@ function apply(s,c,rng=randomInt,secrets={}){
  case 'morale':{
    if(s.active||!['A','B'].includes(c.side))fail('Choose a warband between activations.');
    requireSide(c.side);
-   const {leader,whip}=G.morale(c.side,s);
-   pending({kind:'morale',mode:'success',side:c.side,mod:leader+whip,title:'Warband '+c.side+' · Morale',
-     details:['Standing Leader +'+leader+'D','Whip of God +'+whip+'D']});
+   moraleRoll(c.side);
  }break;
  case 'supportMove':{
    const p=s.pending;
@@ -537,10 +565,15 @@ function apply(s,c,rng=randomInt,secrets={}){
    const p=rolling();requireStage(p,'sorrowDirection');requireSide(p.rollerSide);
    const victim=find(p.target);
    if(s.active!==p.id||!victim||victim.status==='Out'||(c.id!==undefined&&c.id!==p.id))fail('Invalid Bell displacement');
-   const path=G.sorrowPath(victim,s,p.distance,num(c.degrees,0,360),c.cross===true);
-   const queue=G.engagedWith(victim,s).filter(m=>baseRange({...victim,...path.destination},m,s)>1+1e-8).map(m=>m.id);
-   s.retreat={id:victim.id,forced:true,wasDown:victim.status==='Down',...path,queue};
-   log('Channelled Sorrow · '+victim.name+' forced '+p.distance+'″ at '+c.degrees+'°');
+   if(p.continuing&&c.stop===true){s.pending=null;log(victim.name+' ends forced movement.');break;}
+   if(!Array.isArray(c.points)||!c.points.length||c.points.length>20)fail('Invalid forced route');
+   const route=G.sorrowPath(victim,s,p.distance,c.points.map(pos),c.cross===true);
+   const {x,y,z,crossing}=route;
+   const queue=G.engagedWith(victim,s).filter(m=>route.path.some(q=>baseRange({...victim,...q},m,s)>1+1e-8)).map(m=>m.id);
+   s.retreat={id:victim.id,forced:true,wasDown:victim.status==='Down',destination:{x,y,z},queue,
+     bellOwner:p.id,remaining:crossing?.remaining,
+     check:crossing?.risky?(crossing.up?'climb':'jump'):null,before:crossing?.before,landing:crossing?.landing};
+   log('Channelled Sorrow · '+victim.name+' · '+route.used.toFixed(2)+'″ of '+p.distance+'″');
    advanceRetreat();
  }break;
  case 'freeStrike':{
@@ -577,7 +610,7 @@ function apply(s,c,rng=randomInt,secrets={}){
  }
  if(u.status==='Down'){u.status='Ready';u.halfMove=true;log(u.name+' stands up — half movement this turn');}log(u.name+' activates');break;
  case 'end': active();end(u,u.cannonVolley?.reload?'Full Auto · Reload':'');break;
- case 'turn':if(s.active)fail('End activation first');if(s.high){High.round(s,secrets,log);if(s.high.finished)break;}hooks.reset(s,'turn');s.turn++;for(const m of s.models){m.activated=false;m.spent=[];delete m.volley;delete m.cannonVolley;delete m.dive;delete m.offhand;delete m.lastShot;delete m.shootCount;delete m.firstBlade;delete m.pistolNext;delete m.aimed;m.dashReady=false;m.halfMove=false;}log('Turn '+s.turn);break;
+ case 'turn':if(s.active)fail('End activation first');if(s.high){High.round(s,secrets,log);if(s.high.finished)break;}hooks.reset(s,'turn');s.turn++;for(const m of s.models){m.activated=false;m.spent=[];delete m.chargedTargets;delete m.volley;delete m.cannonVolley;delete m.dive;delete m.offhand;delete m.lastShot;delete m.shootCount;delete m.firstBlade;delete m.pistolNext;delete m.aimed;m.dashReady=false;m.halfMove=false;}log('Turn '+s.turn);startMorale();break;
  case 'placeCharge':{
    const p=rolling();requireStage(p,'landing');requireSide(p.rollerSide);
    const m=find(p.id),v=find(p.target),q=pos(c);
@@ -712,7 +745,7 @@ function apply(s,c,rng=randomInt,secrets={}){
  v.blood-=bathCost+blood;Object.assign(p,{bloodbath:bath,bathCost,blood,deadly,mod:mod-Number(!!c.temper),adjust,stage:v.blessing>0?'injuryBlessing':'roll'});
  log(p.title+' — '+(bath?'Bloodbath ('+bathCost+' blood)':'Normal injury')+(blood?' + '+blood+' extra blood':'')+(deadly?' · Deadly':''));}break;
  case 'chooseInjuryBlessing':{let p=rolling();requireStage(p,'injuryBlessing');let v=find(p.target);requireSide(v.side);let blessing=int(c.blessing??0,0,v.blessing);if(Math.abs(p.mod+p.blood-blessing)>12)fail('Final injury modifier exceeds prototype limit.');v.blessing-=blessing;p.blessing=blessing;p.stage='roll';log('Warband '+v.side+' '+(blessing?'spends '+blessing+' blessing on '+v.name:'declines injury blessing for '+v.name));}break;
- case 'cancelRoll':{let p=rolling();if(p.advance)fail('Undo the full movement action.');if(p.kind==='sorrow'||p.forced)fail('Undo the Fight instead.');if(s.retreat)fail('Use Undo for a disengage');if(p.stage==='ledge')fail('Choose a ledge option');if(p.action==='Charge')fail('Undo the charge instead');if(p.kind==='trample')fail('Undo the entire Trample action.');if(p.kind==='injury')fail('Resolve or choose manual injury');requireSide(p.rollerSide);refund(p);s.pending=p.offer?{...p.offer,key:'ledge-'+(s.rev+1)}:null;log('Cancelled unrolled prompt: '+p.title);}break;
+ case 'cancelRoll':{let p=rolling();if(p.required)fail('Resolve the required morale check or undo the turn.');if(p.advance)fail('Undo the full movement action.');if(p.kind==='sorrow'||p.forced)fail('Undo the Fight instead.');if(s.retreat)fail('Use Undo for a disengage');if(p.stage==='ledge')fail('Choose a ledge option');if(p.action==='Charge')fail('Undo the charge instead');if(p.kind==='trample')fail('Undo the entire Trample action.');if(p.kind==='injury')fail('Resolve or choose manual injury');requireSide(p.rollerSide);refund(p);s.pending=p.offer?{...p.offer,key:'ledge-'+(s.rev+1)}:null;log('Cancelled unrolled prompt: '+p.title);}break;
  case 'manualInjury':{let p=rolling();if(p.kind!=='injury')fail('Not an injury prompt');requireSide(p.rollerSide);refund(p);s.pending=null;nextSplash(p);if(s.retreat)advanceRetreat();finishCannon(find(p.id),p.cannon);log('MANUAL injury: '+p.title+' — use dice tray and adjust markers/status by agreement.');}break;
  case 'resolveRoll':{let p=rolling();requireStage(p,'roll');requireSide(p.rollerSide);let m=find(p.id),v=find(p.target);
  if(c.blood!==undefined&&c.blood!==0)fail('Blood spending must be decided in its own step.');
@@ -728,13 +761,13 @@ function apply(s,c,rng=randomInt,secrets={}){
  const outcome={state:s,actor:m,target:v,pending:p,raw:result,result,detail:''};
  let effect='';
  if(p.kind==='sorrow'){
-   effect='Choose the direction of the '+total+'″ forced move.';
-   s.pending={kind:'sorrow',stage:'sorrowDirection',key:'direction-'+(s.rev+1),distance:total,
-     id:m.id,target:v.id,rollerSide:m.side,title:'Channelled Sorrow · '+v.name};
+   effect='Drag the target for the '+total+'″ forced move.';
+   directBell(m,v,total);
  }
  if(p.kind==='morale'){
    if(s.whipDice)delete s.whipDice[p.side];
    effect='Morale checked. Whip dice cleared.';
+   if(p.required&&p.remaining.length)moraleRoll(p.remaining[0],true,p.remaining.slice(1));
  }
  if(p.kind==='aim'){
    m.spent.push('Aim');
@@ -794,7 +827,10 @@ function apply(s,c,rng=randomInt,secrets={}){
  }else if(p.forced){
    Object.assign(m,total>=7?p.destination:p.failure);
    if(total<7&&p.kind==='jump')m.status='Down';
-   effect='Forced '+p.kind+(total>=7?' succeeded.':' failed.')+' Attacker continues.';
+   if(total>=7&&p.remaining>1e-8){
+     directBell(find(p.bellOwner),m,p.remaining,true);
+     effect='Forced '+p.kind+' succeeded. '+p.remaining.toFixed(2)+'″ remaining.';
+   }else effect='Forced '+p.kind+(total>=7?' succeeded.':' failed.')+' Attacker continues.';
  }else if(['climb','jump'].includes(p.kind)){
    Object.assign(m,total>=7?p.destination:p.failure);
    if(p.action==='Move'){if(!m.spent.includes('Move'))m.spent.push('Move');}else m.dashReady=false;
@@ -839,7 +875,7 @@ function apply(s,c,rng=randomInt,secrets={}){
      teamHit(p,v);
      effect='Channelled Sorrow · no injury. Roll D3 for displacement.';
      pending({kind:'sorrow',id:m.id,target:v.id,mode:'raw',count:1,mod:0,
-       title:'Channelled Sorrow · '+v.name,details:['D3″ straight-line forced movement. No Injury Roll.']});
+       title:'Channelled Sorrow · '+v.name,details:['D3″ forced Move. No Injury Roll.']});
    }else{
      effect='Hit. Choose injury spending next.';
      const targets=w?.blastIn?G.blastTargets(s,m,v,w.blastIn):[v];

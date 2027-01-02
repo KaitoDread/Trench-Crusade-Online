@@ -11,8 +11,8 @@ test('default reserves match explicit presets on both maps, without retired Tanz
   for(const scenario of [true,'high']){
     const room=R.newRoom(scenario);
     const defaults=structuredClone(room.state.reserve);
-    assert.equal(defaults.length,18);
-    for(const [side,presetId] of [['A','703595'],['B','say']]){
+    assert.equal(defaults.length,20);
+    for(const [side,presetId] of [['A','703595'],['B','709601']]){
       const s=R.applyCommand(room,{type:'loadBand',side,actor:side,presetId});
       assert.deepEqual(s.reserve.filter(u=>u.side===side),defaults.filter(u=>u.side===side));
     }
