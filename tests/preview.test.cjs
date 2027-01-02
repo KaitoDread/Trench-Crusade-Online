@@ -258,7 +258,7 @@ test('Quarter turns rotate both maps without touching state and reverses elevate
    $('angle').onclick();
  }
 });
-test('Hold Tab reads live team markers, activation and keywords without commands or reserve data',()=>{
+test('Tab toggles and reads live team markers, activation and keywords without commands or reserve data',()=>{
  const {room,$,events,receive,calls}=table(),s=room.state,overlay=$('muster');
  const tab={key:'Tab',preventDefault(){}};
  overlay.hidden=true;
@@ -270,14 +270,35 @@ test('Hold Tab reads live team markers, activation and keywords without commands
  s.rev++;receive();
  events.keydown(tab);
  assert.equal(overlay.hidden,false);
- assert.match(overlay.innerHTML,/1 \/ 2 in play/);
+ assert.match(overlay.innerHTML,/0 remaining/);
  assert.match(overlay.innerHTML,/Active.*Strong · &lt;custom&gt; · Tough \(spent\)/);
- assert.match(overlay.innerHTML,/Fallen.*Out.*<tfoot>.*?<td>2<\/td><td>3<\/td>/);
- assert.doesNotMatch(overlay.innerHTML,/Unplaced/);
+ assert.match(overlay.innerHTML,/<tfoot>.*?<td>2<\/td><td>3<\/td>/);
+ assert.doesNotMatch(overlay.innerHTML,/Unplaced|Fallen/);
  Object.assign(s.models[0],{blood:4,activated:true});s.active=null;s.rev++;receive();
  assert.match(overlay.innerHTML,/Done.*<tfoot>.*?<td>4<\/td><td>3<\/td>/);
- events.keyup(tab);assert.ok(overlay.hidden);assert.equal(overlay.innerHTML,'');
+ events.keydown(tab);assert.ok(overlay.hidden);assert.equal(overlay.innerHTML,'');
  assert.deepEqual(calls,[]);
+});
+test('Down remains eligible, joint members are excluded from remaining counts, and inspection cannot bypass the seat',()=>{
+ const {room,$,events,receive,context}=table(),s=room.state;
+ const overlay=$('muster');
+ const refresh=()=>{s.rev++;receive();};
+ $('playerSide').value='A';
+ s.active=null;
+ s.models[0].status='Down';
+ refresh();
+ $('bands').onclick();
+ assert.match(overlay.innerHTML,/1 remaining.*rosterActivate.*Down/);
+ context.choose('b1');
+ context.renderMuster();
+ assert.match(overlay.innerHTML,/data-id="b1"[^>]*picked/);
+ assert.doesNotMatch(overlay.innerHTML,/rosterActivate/);
+ s.models.push({...s.models[0],id:'a2',status:'Ready'});
+ s.active='a1';s.jointActivation={members:['a1','a2']};
+ refresh();
+ assert.match(overlay.innerHTML,/0 remaining.*Joint/);
+ events.keydown({key:'Escape',preventDefault(){}});
+ assert.ok(overlay.hidden);
 });
 test('Ruler takes priority over active model and pan, then releases both controls',async()=>{
  const {room,$,context,start,release,move,calls,events}=table();

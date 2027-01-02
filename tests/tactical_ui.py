@@ -9,8 +9,8 @@ from playwright.sync_api import sync_playwright, expect
 
 
 def open_warbands(page):
-    if not page.locator('#bands').evaluate('el => el.open'):
-        page.click('#bands > summary')
+    page.click('#bands')
+    expect(page.locator('#muster')).to_be_visible()
 
 
 def exercise(browser, url, shared):
@@ -98,11 +98,11 @@ def exercise(browser, url, shared):
     assert b.evaluate('!state.pending && state.models.reduce((n,m)=>n+m.blood,0)===4')
     send(a, 'priority', side='A', objective='hill1')
     send(b, 'priority', side='B', objective='hill2')
-    a.keyboard.down('Tab')
+    a.keyboard.press('Tab')
     ranges = {cell.get_attribute('data-threat'): cell.inner_text()
               for cell in a.locator('[data-threat]').all()}
     assert ranges['a2'] == '48″' and ranges['a7'] == '8″'
-    a.keyboard.up('Tab')
+    a.keyboard.press('Tab')
     assert ranges['a3'] == '—' and ranges['a1'] == '16″'
     assert ranges['b3'] == '48″' and ranges['b6'] == '16″'
     aura = a.locator('[data-fanfare=a4]')
@@ -111,7 +111,8 @@ def exercise(browser, url, shared):
     before = aura.get_attribute('cx')
     expect(b.locator('[data-onward=b10]')).to_have_count(1)
     open_warbands(b)
-    b.click('#roster [data-id=b10]')
+    b.click('#muster [data-id=b10]')
+    b.keyboard.press('Escape')
     send(b, 'activate', id='b10')
     b.click('#tabSpecial')
     expect(b.locator('[data-skill="God is With Us!"][data-recipient=a4]')).to_have_count(0)
@@ -133,7 +134,8 @@ def exercise(browser, url, shared):
     a.reload()
     expect(aura).to_have_count(1)
     open_warbands(a)
-    a.click('#roster [data-id=a1]')
+    a.click('#muster [data-id=a1]')
+    a.keyboard.press('Escape')
     expect(a.locator('#profile .stats')).to_have_count(1)
     assert 'Ducats' not in a.locator('#profile').inner_text()
     passive = a.locator('#profile .passive [data-rule=ab_mementomori]')
@@ -153,7 +155,8 @@ def exercise(browser, url, shared):
     for client, mid, selector, expected in [(b, 'b6', '[data-skill="Fortify"]', 'special'),
                                              (a, 'a2', '#dash', 'dash')]:
         open_warbands(client)
-        client.click('#roster [data-id='+mid+']')
+        client.click('#muster [data-id='+mid+']')
+        client.keyboard.press('Escape')
         if mid == 'b6':
             setup_click('#houndAction')
             setup_click('#houndAction')
@@ -176,7 +179,8 @@ def exercise(browser, url, shared):
     send(b, 'place', id='b6', x=5.2, y=11)
     send(b, 'status', id='b6', status='Down')
     open_warbands(a)
-    a.click('#roster [data-id=a3]')
+    a.click('#muster [data-id=a3]')
+    a.keyboard.press('Escape')
     send(a, 'activate', id='a3')
     a.click('#tabSpecial')
     a.click('[data-skill="Grind To Dust"][data-recipient=b6]')
@@ -188,7 +192,8 @@ def exercise(browser, url, shared):
     send(b, 'place', id='b2', x=5, y=3)
     send(b, 'blood', id='b2', delta=1)
     open_warbands(b)
-    b.click('#roster [data-id=b2]')
+    b.click('#muster [data-id=b2]')
+    b.keyboard.press('Escape')
     b.click('#houndAction')
     b.wait_for_function("state.active==='b2'&&!busy")
     for mid in ['b8','b2']:
@@ -200,7 +205,8 @@ def exercise(browser, url, shared):
     send(b, 'cancelRoll', key=b.evaluate('state.pending.key'))
     send(b, 'end', id='b2')
     open_warbands(a)
-    a.click('#roster [data-id=a1]')
+    a.click('#muster [data-id=a1]')
+    a.keyboard.press('Escape')
     send(a, 'activate', id='a1')
     if not shared:
         a.click('[data-model=b1] circle[fill="transparent"]', force=True)
@@ -208,7 +214,8 @@ def exercise(browser, url, shared):
         a.click('#returnModel')
         for page, mid in [(a,'b1'), (b,'b1'), (b,'a1'), (a,'b2'), (a,'b8')]:
             open_warbands(page)
-            page.click('#roster [data-id='+mid+']')
+            page.click('#muster [data-id='+mid+']')
+            page.keyboard.press('Escape')
             expect(page.locator('#inspection')).to_be_visible()
             expect(page.locator('#inspection .tile button:enabled')).to_have_count(0)
             if mid == 'b2':
@@ -226,10 +233,12 @@ def exercise(browser, url, shared):
     if not shared:
         b.wait_for_function('!!state.pending')
         open_warbands(b)
-        b.click('#roster [data-id=b1]')
+        b.click('#muster [data-id=b1]')
+        b.keyboard.press('Escape')
         b.click('#returnModel')
         open_warbands(b)
-        b.click('#roster [data-id=b1]')
+        b.click('#muster [data-id=b1]')
+        b.keyboard.press('Escape')
         assert b.evaluate("inspectedId==='b1'&&state.active==='a1'&&!!state.pending")
     # A genuine Risky roll may fail. In either case both clients must agree.
     send(a,'resolveRoll',key=a.evaluate('state.pending.key'))
@@ -293,7 +302,8 @@ def forced_order(browser, url):
     send(a,type='cancelRoll',key=a.evaluate('state.pending.key'))
     a.click('#diceTray summary')
     open_warbands(a)
-    a.click('#roster [data-id=a1]')
+    a.click('#muster [data-id=a1]')
+    a.keyboard.press('Escape')
     send(a,type='activate',id='a1')
     a.click('#tabSpecial')
     a.click('[data-skill="Hold Your Fire!"][data-recipient=b3]')

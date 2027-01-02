@@ -27,7 +27,7 @@ One PC hosts the game. Your friend needs a browser and [Tailscale](https://tails
 
 In the Pacific Rim preset, select a target for Gipsy Danger to choose Bursts or Full Auto. Full Auto ends activation on a miss or when shooting finishes. Vanga’s first rolled Out of action becomes No effect. The injury review shows both results.
 
-**Warbands → Catalog builder** opens the Red Brigade and Saint Methodius editor. Choose a faction and variant, then start from a roster or add equipped models individually. Select a row to rename, copy or remove it. Use + and − for quantities. Hover, focus or tap underlined names for profiles and rule summaries. Choose the active gun if carrying alternatives. Extra weapons remain listed for manual play.
+**Warband library → Catalog builder** opens the Red Brigade and Saint Methodius editor. Choose a faction and variant, then start from a roster or add equipped models individually. Select a row to rename, copy or remove it. Use + and − for quantities. Hover, focus or tap underlined names for profiles and rule summaries. Choose the active gun if carrying alternatives. Extra weapons remain listed for manual play.
 
 Expand **Cost breakdown** to check recruitment, equipment and upgrades. Older catalog drafts are repriced when opened. Armoury restrictions appear as warnings and allow manual play. The room’s deployment budget still applies.
 
@@ -35,7 +35,7 @@ For missing gear, choose **Add a missing item for manual play**, enter a name, c
 
  **Save draft** stores a local copy by name. Changing the name saves a separate copy. **Export v1** downloads the original library. **Restore v1** accepts that library file and backs up the previous value locally. Use **Back to library** to edit those drafts.
 
-Before the first placement, choose a side and open **Warbands**. Pick **Pacific Rim** (999D), **Blood & Execute** (999D), **Say It With Me** (995D) or **OP · House of Wisdom** (1,000D). Check Deploy as and click **Load into room**. Wait for both selections before placing a model. Either side can use any preset. Edits stay in a browser draft. Picking the original again restores a clean copy without overwriting changes.
+Before the first placement, choose a side and open **Warband library**. Pick **Pacific Rim** (999D), **Blood & Execute** (999D), **Say It With Me** (995D) or **OP · House of Wisdom** (1,000D). Check Deploy as and click **Load into room**. Wait for both selections before placing a model. Either side can use any preset. Edits stay in a browser draft. Picking the original again restores a clean copy without overwriting changes.
 
 OP uses provisional base sizes. Review these before deployment. Select the fresh OP preset to pick up new weapon flags. Existing local drafts stay unchanged. Resolve area attacks and unsupported equipment manually.
 
@@ -43,11 +43,11 @@ OP uses provisional base sizes. Review these before deployment. Select the fresh
 
 Open **Keyword guide** on a model card during play. On each Alchemist’s first activation, choose an element on the board. Open **Special** to use Medi-Kit or Trample. Eligible targets appear beside the action. Musical Instrument, Artificial Life and Tough apply automatically. Review the dice breakdown before rolling.
 
-In **Warbands → Create a weapon**, set Heavy on ranged weapons, two-handed on melee weapons, and Ignore Armour or an element on either. Add Strong, Negate Heavy, Artificial Life or Mastery of the Elements in the unit editor. Check the [playtest rules](docs/IMPLEMENTED-RULES.md#keyword-resolution-in-v0170) for targeting and exceptions.
+In **Warband library → Create a weapon**, set Heavy on ranged weapons, two-handed on melee weapons, and Ignore Armour or an element on either. Add Strong, Negate Heavy, Artificial Life or Mastery of the Elements in the unit editor. Check the [playtest rules](docs/IMPLEMENTED-RULES.md#keyword-resolution-in-v0170) for targeting and exceptions.
 
 ### Import a Trench Companion roster
 
-Open **Warbands → Import JSON**. Select a file up to 512 KiB or paste an export with 1–24 models. Preview the models, campaign notes, equipment, unknown IDs and conflicts. Exported costs and effective stats take precedence over catalog calculations. Enter missing dimensions and required stats. For unsupported weapons, leave the optional profile blank to use manual dice, or enter ranged distance and shots or a melee injury modifier. One gun and up to two melee profiles can be active. Resolve additional weapons and unsupported abilities manually.
+Open **Warband library → Import JSON**. Select a file up to 512 KiB or paste an export with 1–24 models. Preview the models, campaign notes, equipment, unknown IDs and conflicts. Exported costs and effective stats take precedence over catalog calculations. Enter missing dimensions and required stats. For unsupported weapons, leave the optional profile blank to use manual dice, or enter ranged distance and shots or a melee injury modifier. One gun and up to two melee profiles can be active. Resolve additional weapons and unsupported abilities manually.
 
 **Add to library** saves a separate snapshot in this browser. Use **Review imported profiles** to revise completion fields. Import an updated file to change names, loadouts or the roster. Select the desired draft and side, then **Load into room** before the first placement. Loading replaces only that side’s reserve. The existing room command limit is 65,536 characters including the selected roster and completion fields.
 
@@ -55,7 +55,7 @@ The original export stays in local storage and is included in library backups. L
 
 ### Build a warband before deployment
 
-Select A or B and open **Warbands**. Pick a sample profile and **Edit as new unit**, or start with **New unit**. Choose weapons and skills, check the total cost including kit and adjust armour manually. Use **Save unit** for each model. **Create a weapon** saves a reusable local profile. Save the unit again to equip it. Existing drafts remain available in the same browser profile on the same host address.
+Select A or B and open **Warband library**. Pick a sample profile and **Edit as new unit**, or start with **New unit**. Choose weapons and skills, check the total cost including kit and adjust armour manually. Use **Save unit** for each model. **Create a weapon** saves a reusable local profile. Save the unit again to equip it. Existing drafts remain available in the same browser profile on the same host address.
 
 Both players should **Load into room** before anyone confirms a placement. The load replaces only your chosen reserve. You can bring more options than the cap and select an affordable subset at deployment. Verify faction restrictions and equipment legality together. Optional roll modifiers are for agreed playtests. No third-party account or API is required.
 
@@ -103,7 +103,7 @@ Use the deed checkboxes for falls and exceptions. The helper tracks visits on co
 - The weapon editor links to the [Battlekit glossary](https://trench-companion.com/compendium/battlekit) for reference.
 - Click beyond an edge during Move or Dash. A risky jump costs 0″ vertically. Failure lands the model Down below and ends activation. A risky climb costs 3″, or pay 6″ without rolling. A clear landing may require extra travel along the edge. Spend any remaining distance or stop, then charge if Move is still available.
 - Automatic Pistol allows two shots. Resolve each separately. Choose the same target or another within 6″ of every earlier target, or stop shooting. Sacrificial Blade adds 2 to the injury result.
-- Open Warbands to build or duplicate a roster, save a weapon and equip it, or copy a selected model. Save each unit before switching. Load a side before the first placement. Saved rosters live in this browser on this site. Only loaded units are shared with the room.
+- Open Warband library to build or duplicate a roster, save a weapon and equip it, or copy a selected model. Save each unit before switching. Load a side before the first placement. Saved rosters live in this browser on this site. Only loaded units are shared with the room.
 - Each custom model supports one ranged weapon and two melee weapons. Enter the total cost including kit and set shots per Shoot for Automatic weapons. The editor does not enforce faction legality or automate arbitrary abilities.
 
 Both players open the same room link. Choose A (Pacific Rim, left) and B (Blood & Execute, right) or use Shared for hotseat. A starts. Drag an unplaced roster entry into your shaded strip, or select it and click there. Drag the gold base again to adjust it. Clear or Escape discards the preview. Only **Confirm placement** sends it to the other player. Click the front line to place the base flush against it. Occupied front positions slide to the nearest open space on the line. Clicks up to one base radius past the line also snap back inside. Alternate until neither side can afford another model or both have finished. Finish deployment leaves the rest off the board. Undo works during setup.
@@ -143,13 +143,13 @@ Leave **Guide on** beside Play as for contextual tips. The guide follows deploym
 
 ## Activation and dice
 
-Hold **Tab** to compare both warbands. Counts show models in play out of those deployed. Blood and Blessing totals exclude Out models. Each row shows individual markers, activation, condition and relevant keywords. Release Tab to dismiss the overview.
+In battle, press **Tab** or click **Warbands** to compare both sides. Click a row to select or inspect a model, then **Activate** to start its activation. You can also select and activate on the battlefield. Use **↑/↓** and **Enter** for keyboard selection. **Tab** or **Esc** closes the overview.
+
+Gold marks the active model. Grey rows are spent but still inspectable. Remaining counts include unused Down models and exclude current and spent activations. Out models disappear from the map and overview. Range shows the longest equipped weapon, without movement or target checks.
 
 On desktop, drag either divider to resize a sidebar. Double-click to reset it. With the divider focused, use the arrow keys to adjust, Home or End for the limits, and Enter to reset. Widths stay local to the current tab. Expand **Shared dice tray** or **Battle log** as needed. Closing the tray keeps the current modifier visible when nonzero.
 
 During battle, the right panel starts with the selected model. Move, Shoot, Fight and Special open their choices below the tabs. The tabs stay visible while you scroll through targets. Room and camera controls sit underneath the action panel.
-
-Select a ready model in the left roster and confirm activation directly below its name. The right profile retains the activation control when the roster is hidden.
 
 Blue numbers on the left show Blessing. Red numbers on the right show Blood. Zero counts are hidden.
 
@@ -170,7 +170,7 @@ Choose Warband A or Warband B in the header. The separate Shared / hotseat optio
 - The LOS engine samples height-aware rays (39 sample points) from a simplified eye position to the target's approximate body. It checks terrain prisms. Partial blockage by eligible terrain near the target suggests Cover. It is not an exact physical-model silhouette or official cover adjudication. Models are not LOS blockers, and window/door/overhang geometry is not supported.
 - Shooting suggests long range, cover and elevated modifiers; the editable prompt is the final authority. Target list includes visible and blocked/out-of-range enemies; override by agreement. Shooting into melee and other exceptions require manual adjudication before override. A normal Move/Dash stops near enemy engagement boundaries. Charge, free strikes and retreat have supported automatic workflows; complex routes and exceptional rules remain manual.
 - Choose Move or a successful Dash, then click a destination and confirm. Route move/dash allows intermediate waypoints, with reachable endpoint preview. Movement cost stops at the limit and detectable obstacles. See Five Heights above for ledge movement.
-- Use the roster for blood/blessing, status and editable stats. Use the battle log for manual rulings, and Next turn to reset activations. Initiative, compulsory actions, morale, wounds from ledges, repeat/action exceptions, terrain danger, and faction rules are not automatically enforced.
+- Use the selected profile for Blood, Blessing, status and editable stats. Use the battle log for manual rulings, and Next turn to reset activations. Initiative, compulsory actions, morale, wounds from ledges, repeat/action exceptions, terrain danger, and faction rules are not automatically enforced.
 
 ## Architecture
 - `src/engine.cjs`: authoritative action state, dice, pending decisions, automatic basic injury outcomes, markers.
