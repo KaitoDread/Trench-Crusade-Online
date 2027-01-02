@@ -151,6 +151,8 @@ On desktop, drag either divider to resize a sidebar. Double-click to reset it. W
 
 The Hero Profile shows the selected model’s stats, markers and traits. Hover, focus or tap a passive icon or keyword for its glossary entry. Open **Move**, **Shoot**, **Fight** or **Special** for detailed choices. Grey tabs explain limits and still let you review options. Matching weapons have separate entries. Choose the specific copy under Shoot or Fight.
 
+On desktop screens wider than 900 pixels, choose **Hotbar** to move the Hero Profile below the map. **Restore** brings back the right panel. This browser remembers your layout. Hide the hero to clear space, then select a model to show it again. The bottom toolbar stays available in both layouts.
+
 **End activation** sits below equipment and Advanced. The shared dice tray, battle log and battlefield editor each have their own menu. Expand **Models** or **Terrain** inside the editor.
 
 Blue numbers on the left show Blessing. Red numbers on the right show Blood. Zero counts are hidden.

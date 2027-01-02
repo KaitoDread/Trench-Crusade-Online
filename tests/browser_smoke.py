@@ -178,6 +178,96 @@ def check_camera(browser, url):
     page.close()
 
 
+def check_hotbar(browser, url):
+    page=browser.new_page(viewport=dict(width=1280,height=720))
+    page.set_default_timeout(7000)
+    errors=[]
+    page.on('pageerror',lambda e:errors.append(str(e)))
+    page.goto(url)
+    page.wait_for_function('state?.models.length===6')
+    def switch():
+        before=page.evaluate('[state,selected,menu,tool,yaw,scale,proposal?.command]')
+        page.click('#layoutToggle')
+        assert before==page.evaluate('[state,selected,menu,tool,yaw,scale,proposal?.command]')
+    def click_ground(x,y):
+        point=page.evaluate("""([x,y])=>{
+            const matrix=($('world')||board).getScreenCTM();
+            const pt=new DOMPoint(x,y).matrixTransform(matrix);
+            const q=boardPoint({clientX:pt.x,clientY:pt.y,target:board});
+            return [pt.x,pt.y,Math.hypot(q.x-x,q.y-y)];
+        }""",[x,y])
+        assert point[2]<.01,point
+        page.mouse.click(*point[:2])
+    page.click('[data-model=a1] circle[fill="transparent"]',force=True)
+    page.wait_for_function("selected==='a1'")
+    width=page.locator('.boardpanel').bounding_box()['width']
+    switch()
+    capture(page,'hud-selected')
+    assert page.locator('.boardpanel').bounding_box()['width']>width+200
+    page.click('#activate')
+    page.wait_for_function("state.active==='a1'&&!busy")
+    for w,h in [(1920,1080),(1024,640),(901,600),(1280,720)]:
+        page.set_viewport_size(dict(width=w,height=h))
+        page.wait_for_timeout(200)
+        assert page.evaluate("""() => {
+          const move=$('tabMove'),dash=$('dash');
+          if(Math.abs(move.getBoundingClientRect().width-dash.getBoundingClientRect().width)>0.1||move.offsetHeight!==dash.offsetHeight)return false;
+          const ids=['layoutToggle','topView','angle','orbit','less','more','fit','wide','bands','undo','ruler','cancel','hudPack','hudTools','hudHide','tabMove','tabShoot','tabFight','tabSpecial','dash','activate'];
+          if(document.fullscreenEnabled)ids.push('fullScreen');
+          const rects=ids.map(id=>$(id).getBoundingClientRect());
+          return document.documentElement.scrollWidth<=innerWidth && rects.every((r,i)=>
+            r.width>0&&r.height>0&&r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight&&
+            rects.slice(i+1).every(b=>r.right<=b.left||r.left>=b.right||r.bottom<=b.top||r.top>=b.bottom));
+        }"""), (w,h)
+        capture(page,'hotbar-'+str(w))
+    page.click('#hudPack')
+    page.click('#manualTools > summary')
+    expect(page.locator('#place')).to_be_visible()
+    capture(page,'hud-pack')
+    page.click('#hudTools')
+    expect(page.locator('#profile')).to_be_hidden()
+    page.click('#diceTray summary')
+    expect(page.locator('#rollRaw')).to_be_visible()
+    page.click('#roomToggle')
+    expect(page.locator('#playerSide')).to_be_visible()
+    capture(page,'hud-utilities')
+    page.click('#hudTools')
+    page.click('#hudHide')
+    expect(page.locator('#profile')).to_be_hidden()
+    page.click('[data-model=a1] circle[fill="transparent"]',force=True)
+    expect(page.locator('#profile')).to_be_visible()
+    page.click('#more')
+    switch()
+    switch()
+    page.click('#wide')
+    page.click('#tabMove')
+    page.click('#walk')
+    click_ground(6,7)
+    expect(page.locator('#acceptMove')).to_be_enabled()
+    switch()
+    switch()
+    capture(page,'hud-preview')
+    page.click('#acceptMove')
+    page.wait_for_function("!busy&&me().spent.includes('Move')")
+    page.click('#activate')
+    page.wait_for_function("!state.active&&!busy")
+    page.click('#fit')
+    page.click('#ruler')
+    click_ground(6,7)
+    click_ground(9,11)
+    assert abs(float(page.locator('#rulerLayer text').text_content()[:-1])-5)<.2
+    page.reload()
+    page.wait_for_function("document.body.classList.contains('tactical')")
+    switch()
+    page.click('[data-model=b1] circle[fill="transparent"]',force=True)
+    page.click('#activate')
+    page.wait_for_function("state.active==='b1'&&!busy")
+    page.click('#activate')
+    page.wait_for_function("!state.active&&!busy")
+    assert not errors,errors
+    page.close()
+
+
 def check_muster(browser, url):
     page = browser.new_page(viewport={'width':1280,'height':720})
     page.set_default_timeout(10000)
@@ -279,6 +369,7 @@ def check_manual_place(browser, url):
     page.keyboard.press('q')
     page.wait_for_function('!turnFrame')
     page.set_viewport_size({'width':1280,'height':885})
+    page.evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))))')
     page.keyboard.down('Shift')
     drag_to(15,24,3)
     page.keyboard.up('Shift')
@@ -456,6 +547,9 @@ def check_weapon_choices(browser, url):
     a.select_option('#weaponChoice',index=1)
     expect(a.locator('#weaponChoice option:checked')).to_contain_text('Satchel Charge')
     expect(a.locator('#weaponChoice option:checked')).to_contain_text('6″')
+    snapshot=a.evaluate('[state,selected,menu,weaponChoice.value]')
+    a.click('#layoutToggle')
+    assert snapshot==a.evaluate('[state,selected,menu,weaponChoice.value]')
     capture(a,'weapon-choice')
     a.click('#targets [data-target="b1"][data-override="false"]')
     for page in pages:
@@ -664,9 +758,14 @@ def check_injury_review(browser, url):
         page.goto(url)
         page.wait_for_function('state?.models.length===6')
         expect(page.locator('#playerSide')).to_have_value(side)
+    for page in (roller,watcher):
+        page.click('#layoutToggle')
+    assert roller.evaluate("cmd({type:'blood',id:'a1',delta:1})")
     assert roller.evaluate("cmd({type:'activate',id:'a1'})")
     for _ in range(5):
         assert roller.evaluate("cmd({type:'shoot',id:'a1',target:'b1',override:true})")
+        expect(roller.locator('#declineBlood')).to_have_count(0)
+        watcher.click('#declineBlood')
         expect(watcher.locator('#unrolledDice')).to_be_visible()
         expect(watcher.locator('#doRoll')).to_have_count(0)
         expect(watcher.locator('#dialogMod')).to_be_disabled()
@@ -1362,6 +1461,7 @@ if __name__ == '__main__':
                 check_cannon(browser)
                 check_sidebars(browser, base + '?room=sandbox-panels')
                 check_camera(browser, base + '?room=sandbox-camera')
+                check_hotbar(browser,base+'?room=sandbox-hotbar')
                 check_muster(browser, base + "?room=sandbox-muster")
                 check_manual_place(browser, base + '?room=sandbox-manual')
                 check_injury_review(browser, base + '?room=sandbox-review')

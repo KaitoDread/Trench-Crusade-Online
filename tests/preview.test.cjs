@@ -470,7 +470,7 @@ test('Hero Profile keeps manual tools collapsed and distinguishes spent actions 
  s.rev++;receive();
  const profile=$('profile').innerHTML;
  assert.match(profile,/data-type="A very long &lt;custom&gt; model type"/);
- assert.match(profile,/class="stats".*class="pools".*id="actionTabs".*Dash · Spent.*<summary>Advanced<\/summary>.*End activation/);
+ assert.match(profile,/class="stats".*class="pools".*id="actionTabs".*id="dash" disabled><svg .*Dash<small>Spent.*<summary>Advanced<\/summary>.*End activation/);
  assert.doesNotMatch(profile,/id="manualTools"[^>]* open/);
  const tabs=$('actionTabs').innerHTML;
  assert.match(tabs,/Move<small>Spent.*Shoot<small>Spent.*Fight<small>No target/);
